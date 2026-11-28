@@ -66,8 +66,11 @@ for its Repositories tab), read with
   - The Ideas tab and an idea's page (R10, R11; plain on every size) are in
     the address, `?tab=ideas` and `?idea=<id>`, so a reload and Back keep
     them. Only then does the loader read `GET /api/projects/:slug/ideas` or
-    `.../ideas/:id`, and no chats; the Overview reads no ideas. An unknown
-    idea is not found; a miss shows one line ("Ideas not read — the server
+    `.../ideas/:id`, and no chats; the Overview reads no ideas. An idea's
+    page shows where it came from with its day ("from your chat on 23
+    Nov", in the reader's time zone) and its Links: an idea's row opens
+    that idea's page; a decision's or a feature's row is no button
+    (NCC-201). An unknown idea is not found; a miss shows one line ("Ideas not read — the server
     answered 500"). Search, sort and the 10-row pager work on the rows read
     (`app/ProjectIdeasLive.test.tsx`, 1440, 1024 and 390 px with the fake).
   - The same read fills the Context drift panel (R9) from
