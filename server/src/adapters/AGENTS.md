@@ -253,6 +253,12 @@ proves it.
   `badReply` `comments`, as its newest ask could be past them. A read
   follows at most 5 pages, else `too-many` (`linearGraphql.ts`, `linearPortContract.ts`).
 - `projectIdeas.ts` reads plain idea files in the real folder only.
+  `source` gives its kind only (`sourceOf`). Only a detail reads its
+  idea's links: each relative `.md` link of the body, once, in body
+  order, to `ideas/`, `decisions/d-NNN-…` or `product/features/f-NNN…`
+  of the same project, read as a record of that `type` with a title and
+  a real path inside the folder; any other link is left out
+  (`projectIdeas.test.ts`).
 - gh calls are read-only (`ghPulls.ts`, `ghRepos.ts`, `ghCi.ts`). A
   release link off github.com is no release; a search page marked
   `incomplete_results` is the fault `incomplete`. `ghPulls.ts` (`gh pr
