@@ -67,6 +67,21 @@ describe('layoutOf', () => {
     expect(b.y).toBeGreaterThanOrEqual(0)
   })
 
+  it("sets a boundary at the left edge with its rows centred in it, so a phone's first view shows its parts", () => {
+    const layout = layoutOf(
+      model(
+        [part('web', 'b0'), part('api', 'b0'), part('a'), part('b'), part('c'), part('d')],
+        'web>api api>a api>b api>c api>d',
+        ['b0'],
+      ),
+    )
+    const { edge, inset, part: size } = layoutSizes
+    const [b] = layout.boundaries
+    expect(b?.x).toBe(edge)
+    for (const id of ['web', 'api']) expect(layout.parts.find((p) => p.id === id)?.x).toBe(edge + inset)
+    expect(b?.width).toBe(size.width + 2 * inset)
+  })
+
   it('sets a part that only calls into a boundary above it', () => {
     const layout = layoutOf(
       model([part('phone'), part('proxy', 'b0'), part('web', 'b0')], 'phone>web proxy>web', ['b0']),
