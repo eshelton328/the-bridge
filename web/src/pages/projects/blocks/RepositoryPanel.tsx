@@ -49,7 +49,8 @@ export function RepositoryPanel({
   children,
 }: RepositoryPanelProps) {
   return (
-    <section className={column} aria-label={title} aria-busy={busy} data-figma={figma}>
+    // A group, not a region: each card draws the same three panels, and a landmark's name must be unique (axe landmark-unique).
+    <div role="group" className={column} aria-label={title} aria-busy={busy} data-figma={figma}>
       <div className={layout === 'desktop' ? head.desktop : head.touch}>
         <PageHeader title={title} count={count} level={3} size="pane">
           {action}
@@ -58,6 +59,6 @@ export function RepositoryPanel({
       <Panel>
         <Stack gap={gap}>{children}</Stack>
       </Panel>
-    </section>
+    </div>
   )
 }

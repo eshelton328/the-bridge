@@ -233,7 +233,7 @@ const tilesOf = (name: string) =>
   [...card(name).element().querySelectorAll('dl')].map((dl) => [...dl.children].map((part) => part.textContent))
 
 /** A card's panel by its heading. */
-const panel = (name: string, title: string) => card(name).getByRole('region', { name: title })
+const panel = (name: string, title: string) => card(name).getByRole('group', { name: title })
 /** The panel's heading row as read: the title, its count and any action. */
 const headOf = (name: string, title: string) => panel(name, title).element().firstElementChild?.textContent
 /** The titles of the panel's rows. */
@@ -352,7 +352,7 @@ describe("A project's Repositories tab (increment two)", () => {
       expect(tilesOf('example-app').at(-1)).toEqual(['Drift findings', '5', 'at the last check'])
       await expect.element(panel('example-lib', 'Context drift').getByText('Not checked yet.')).toBeVisible()
       // A repository off GitHub has no panels.
-      expect(card('local-notes').getByRole('region').elements()).toHaveLength(0)
+      expect(card('local-notes').getByRole('group').elements()).toHaveLength(0)
       expect(getReports()).toEqual([])
     })
   }
