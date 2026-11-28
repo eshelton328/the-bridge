@@ -2,8 +2,8 @@
 // library's ArchitectureDiagram, which does no layout. A caller sits a row
 // above the part it calls (its longest path; an arrow that closes a loop does
 // not count). A part outside a boundary moves out of the boundary's rows, so
-// the outline holds only its own parts. A boundary's rows sit at the left
-// edge, so a phone's first view shows its parts. An arrow that skips a row
+// the outline holds only its own parts. A boundary's rows start at its left
+// inset, so a phone's first view shows the first part of each. An arrow that skips a row
 // runs in a lane of its own right of every part. One model gives one layout, in px of
 // frame 230:2; the drawing's text does not grow with the text size (d-131).
 import type { ArchitectureModel, ArchitecturePart } from '@bridge/contract'
@@ -127,22 +127,13 @@ export function layoutOf(model: ArchitectureModel): DiagramLayout {
   const content = widest + 2 * (edge + pad)
   const width = content + skips.length * lane
   const yOf = (r: number) => edge + (hasBoundary ? label + inset : 0) + r * (part.height + rowGap)
-  // A boundary's rows sit at the left edge, each centred within the boundary's widest row, so a narrow window, which
-  // shows the drawing from its left, shows the boundary's parts. Other rows are centred in the drawing.
+  // A boundary's rows start at its left inset, at the drawing's left edge, so a narrow window, which shows the
+  // drawing from its left, shows the first part of each of them whole (frame 229:2). Other rows are centred.
   const spanOf = (parts: readonly ArchitecturePart[]) => parts.length * part.width + (parts.length - 1) * gap
-  const groupOf = (parts: readonly ArchitecturePart[]) =>
-    parts.length > 0 && parts.every((p) => p.boundary !== undefined && p.boundary === parts[0]?.boundary)
-      ? parts[0]?.boundary
-      : undefined
-  const groupSpan = new Map<string, number>()
-  for (const parts of rows) {
-    const g = groupOf(parts)
-    if (g !== undefined) groupSpan.set(g, Math.max(groupSpan.get(g) ?? 0, spanOf(parts)))
-  }
+  const inBoundary = (parts: readonly ArchitecturePart[]) =>
+    parts.length > 0 && parts.every((p) => p.boundary !== undefined)
   const laid: LaidPart[] = rows.flatMap((parts, r) => {
-    const span = spanOf(parts)
-    const g = groupOf(parts)
-    const start = g === undefined ? (content - span) / 2 : edge + pad + ((groupSpan.get(g) ?? span) - span) / 2
+    const start = inBoundary(parts) ? edge + pad : (content - spanOf(parts)) / 2
     return parts.map((p, i) => ({ ...p, x: start + i * (part.width + gap), y: yOf(r), ...part }))
   })
   const box = new Map(laid.map((p) => [p.id, p]))
