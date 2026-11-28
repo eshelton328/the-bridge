@@ -8,7 +8,7 @@
 // The tab and the open idea are in the address (`?tab=ideas`, `?idea=`), so a
 // reload and the browser's Back keep them (R10, R11). A repository card's
 // Architecture opens `?tab=architecture&scope=<repository>` (d-135).
-// Run check (R9) keeps its busy state here, as the server has none.
+// Run check (R9), and a repository card's (R7), keeps its busy state here, as the server has none.
 import type { ChatStatus } from '@bridge/contract'
 import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
@@ -26,7 +26,7 @@ import type { ProjectChats, ProjectInbox } from './liveProjects.ts'
 import { ideaPrompt } from './ideaChat.ts'
 import type { QuickChatAttempt } from './liveQuickChat.ts'
 import { ProjectsScreen } from './screens/ProjectsScreen.tsx'
-import type { IdeaPage, ProjectDrift, ProjectsUi } from './types.ts'
+import type { IdeaPage, ProjectDrift, ProjectsUi, RepositoryRow } from './types.ts'
 
 const route = getRouteApi('/projects_/$slug')
 
@@ -150,6 +150,26 @@ export function ProjectPage() {
     const result = await import('./liveProjects.ts').then((live) => live.runDrift(slug))
     setDrift({ of: state, view: result.ok ? result.value : { ...before, busy: false, notRead: result.error } })
   }
+  // Each repository's Drift findings tile and Context drift panel after its Run check, for the loaded state.
+  type RepoDrift = Pick<RepositoryRow, 'drift' | 'driftCheck'>
+  const [repoDrift, setRepoDrift] = useState<{ of: typeof state; rows: Record<string, RepoDrift> } | undefined>()
+  const loadedRepos = state.data.repositories
+  const ranRepos = repoDrift?.of === state ? repoDrift.rows : {}
+  const repositories = loadedRepos && {
+    ...loadedRepos,
+    rows: loadedRepos.rows.map((r) => ({ ...r, ...ranRepos[r.id] })),
+  }
+  const runRepositoryDrift = async (repo: string) => {
+    const [slug, row] = [state.ui.open, repositories?.rows.find((r) => r.id === repo)]
+    const before = row?.driftCheck
+    if (slug === undefined || row === undefined || before === undefined || before.busy === true) return
+    const set = (part: RepoDrift) => {
+      setRepoDrift((c) => ({ of: state, rows: { ...(c?.of === state ? c.rows : {}), [repo]: part } }))
+    }
+    set({ drift: row.drift, driftCheck: { ...before, busy: true, notRead: undefined } })
+    const result = await import('./liveProjects.ts').then((live) => live.runRepositoryDrift(slug, repo))
+    set(result.ok ? result.value : { drift: row.drift, driftCheck: { ...before, busy: false, notRead: result.error } })
+  }
   const changeUi = (change: Partial<ProjectsUi>) => {
     setChanged((c) => ({ of: search.state, ui: { ...(c.of === search.state ? c.ui : {}), ...change } }))
   }
@@ -187,7 +207,12 @@ export function ProjectPage() {
     <ProjectsScreen
       settingsEntry
       navPages={navPages}
-      data={{ ...state.data, railBadge, overview: overview && { ...overview, drift: shownDrift } }}
+      data={{
+        ...state.data,
+        railBadge,
+        overview: overview && { ...overview, drift: shownDrift },
+        ...(repositories && { repositories }),
+      }}
       ui={ui}
       viewport="desktop"
       onNavigate={(page) => {
@@ -207,6 +232,7 @@ export function ProjectPage() {
           : (text) => run({ project: slug, text, createId: crypto.randomUUID(), sendId: crypto.randomUUID() })
       }
       onRunDrift={state.data.live === undefined ? undefined : () => void runDrift()}
+      onRunRepositoryDrift={state.data.live === undefined ? undefined : (repo) => void runRepositoryDrift(repo)}
       onChatOpen={(chat) => void navigate({ to: '/workspaces', search: { chat } })}
       onIdeaOpen={(idea) => {
         changeUi({ ideaChat: undefined })

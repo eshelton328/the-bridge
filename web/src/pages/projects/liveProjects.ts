@@ -14,7 +14,8 @@
 // and an idea's page `GET /api/projects/:slug/ideas/:id` (R10, R11); an
 // idea the server does not know is not found. Its Repositories tab reads
 // `GET /api/projects/:slug/repositories` (increment two) with each GitHub
-// repository's CI numbers and last drift check, its Architecture tab
+// repository's CI numbers and jobs and last drift check (Run check is
+// `runRepositoryDrift`), and its open PRs from the project's read; its Architecture tab
 // `GET /api/projects/:slug/architecture` and the shown scope's
 // `.../architecture/:scope` (increment two, R9, R10), and its QA tab
 // `GET /api/projects/:slug/qa` (increment three), each only while it shows.
@@ -59,7 +60,9 @@ import type {
   ProjectOverview,
   ProjectsData,
   ProjectsUi,
+  RepositoryRow,
 } from './types.ts'
+import { driftPartsOf, jobsOf } from './repositoryPanels.ts'
 
 /** How long a read or a pin waits for the server, in ms, as the Artifacts reads do. */
 const projectsTimeoutMs = 8000
@@ -81,6 +84,7 @@ type ProjectsStep =
   | 'repositories'
   | 'ci'
   | 'repositoryDrift'
+  | 'runRepositoryDrift'
   | 'qa'
   | 'drift'
   | 'runDrift'
@@ -262,7 +266,13 @@ export async function readProjectChats(slug: string, signal?: AbortSignal): Prom
   }
 }
 
-const pullRow = (p: ProjectPull) => ({ title: p.title, meta: `${p.repository}#${String(p.number)}`, status: p.status })
+const pullRow = (p: ProjectPull) => ({
+  title: p.title,
+  meta: `${p.repository}#${String(p.number)}`,
+  status: p.status,
+  repository: p.repository,
+  number: p.number,
+})
 
 /** `state` with the server's projects in place of the sample ones, or with none and the miss's line. */
 export async function withLiveProjects(
@@ -310,6 +320,7 @@ export async function withLiveProject(
     queue: {
       inProgress: queue.inProgress.map(pullRow),
       ...(queue.unread.length === 0 ? {} : { unread: `PRs not read: ${queue.unread.join(', ')}` }),
+      unreadRepositories: queue.unread,
     },
     drift,
     ...(chats === undefined ? {} : { chats }),
@@ -387,6 +398,14 @@ export async function withLiveRepositories(
   }
   const { repositories } = RepositoriesResponse.parse(readJson(answer.value))
   const now = new Date()
+  // Each repository's Open PRs panel (d-135) from the project's open PRs, which the project's read gave.
+  const queue = state.data.overview?.queue
+  const pullsOf = (repo: string, unread: readonly string[]) => ({
+    rows: (queue?.inProgress ?? []).flatMap((p) =>
+      p.repository === repo && p.number !== undefined ? [{ title: p.title, number: p.number, status: p.status }] : [],
+    ),
+    ...(unread.includes('pulls') || (queue?.unreadRepositories ?? []).includes(repo) ? { notRead: true } : {}),
+  })
   const rows = await Promise.all(
     repositories.map(async (r) => ({
       id: r.id,
@@ -397,7 +416,9 @@ export async function withLiveRepositories(
       openPulls: r.openPulls,
       worktrees: r.worktrees,
       unread: r.unread,
-      ...(r.github === null ? {} : await readRepositoryNumbers(slug, r.id, now, signal)),
+      ...(r.github === null
+        ? {}
+        : { pulls: pullsOf(r.id, r.unread), ...(await readRepositoryNumbers(slug, r.id, now, signal)) }),
     })),
   )
   return { ...state, data: { ...state.data, repositories: { rows } } }
@@ -477,20 +498,32 @@ async function readRepositoryCi(slug: string, repo: string, now: Date, signal: A
   )
   if (!answer.ok) {
     reportMiss('ci', answer.error)
-    return null
+    return { ci: null, jobs: null }
   }
   const { ci, readAt, reading } = RepositoryCiResponse.parse(readJson(answer.value))
-  if (ci === null) return reading ? { runs: null, runMinutes: null, merge: null, asOf: null } : null
+  if (ci === null)
+    return reading
+      ? { ci: { runs: null, runMinutes: null, merge: null, asOf: null }, jobs: 'reading' as const }
+      : { ci: null, jobs: null }
   const old = readAt !== null && now.getTime() - Date.parse(readAt) > ciFreshMs
   const merge = { medianHours: ci.merge.medianHours, p90Hours: ci.merge.p90Hours }
-  return { runs: ci.runs, runMinutes: ci.runMinutes, merge, asOf: old ? ageOf(readAt, now) : null }
+  return {
+    ci: { runs: ci.runs, runMinutes: ci.runMinutes, merge, asOf: old ? ageOf(readAt, now) : null },
+    jobs: jobsOf(ci),
+  }
 }
 
 /**
- * Repository `repo`'s last drift check (`GET /api/projects/:slug/repositories/:repo/drift`, R7): its findings,
- * `unchecked` before the first, `failed` when it did not run, or null when the read misses.
+ * Repository `repo`'s last drift check (`GET /api/projects/:slug/repositories/:repo/drift`, R7): the tile's findings,
+ * `unchecked` before the first, `failed` when it did not run, or null when the read misses, and the panel's groups or
+ * the miss's line.
  */
-async function readRepositoryDrift(slug: string, repo: string, signal: AbortSignal | undefined) {
+async function readRepositoryDrift(
+  slug: string,
+  repo: string,
+  now: Date,
+  signal: AbortSignal | undefined,
+): Promise<Pick<RepositoryRow, 'drift' | 'driftCheck'>> {
   const answer = await send(
     (init) =>
       api.api.projects[':slug'].repositories[':repo'].drift.$get({ param: { slug, repo } }, { init: { signal: init } }),
@@ -498,20 +531,45 @@ async function readRepositoryDrift(slug: string, repo: string, signal: AbortSign
   )
   if (!answer.ok) {
     reportMiss('repositoryDrift', answer.error)
-    return null
+    return { drift: null, driftCheck: { groups: [], notRead: missLine('Drift not read', answer.error) } }
   }
   const { last } = RepositoryDriftResponse.parse(readJson(answer.value))
-  if (last === null) return 'unchecked'
-  return last.result === 'failed' ? 'failed' : last.total
+  return driftPartsOf(last, now, (iso) => ageOf(iso, now))
+}
+
+/**
+ * Runs the `agents-md` check of repository `repo`'s snapshot (Run check, R7;
+ * `POST /api/projects/:slug/repositories/:repo/drift`), which answers when the check ends, and gives the tile and
+ * the panel of its run, or the miss's line.
+ */
+export async function runRepositoryDrift(
+  slug: string,
+  repo: string,
+): Promise<Result<Pick<RepositoryRow, 'drift' | 'driftCheck'>, string>> {
+  const sent = await send(
+    (signal) =>
+      api.api.projects[':slug'].repositories[':repo'].drift.$post(
+        { param: { slug, repo }, json: {} },
+        { init: { signal } },
+      ),
+    undefined,
+    driftRunTimeoutMs,
+  )
+  if (!sent.ok) {
+    reportMiss('runRepositoryDrift', sent.error)
+    return err(missLine('Check not run', sent.error))
+  }
+  const now = new Date()
+  return ok(driftPartsOf(RepositoryDriftResponse.parse(readJson(sent.value)).last, now, (iso) => ageOf(iso, now)))
 }
 
 /** A GitHub repository's card numbers: its CI numbers and its last drift check, read side by side. */
 async function readRepositoryNumbers(slug: string, repo: string, now: Date, signal: AbortSignal | undefined) {
   const [ci, drift] = await Promise.all([
     readRepositoryCi(slug, repo, now, signal),
-    readRepositoryDrift(slug, repo, signal),
+    readRepositoryDrift(slug, repo, now, signal),
   ])
-  return { ci, drift }
+  return { ...ci, ...drift }
 }
 
 /** The project's QA tab (increment three, R2 to R4) from `GET /api/projects/:slug/qa`; a miss gives its line. */

@@ -48,8 +48,18 @@ moves to `web/src/blocks/`.
   GitHub. Under it the library `KpiTile`s of `repositoryStats.ts` sit in a
   `Grid` 12 apart: five on the desktop, four on a tablet, two by two on
   the phone (no CI run time off the desktop). A repository off GitHub has
-  no tiles, only its worktree count. The Open PRs list, the CI job bars
-  and the drift groups are a later PR's.
+  no tiles, only its worktree count. `RepositoryPanels` draws the three
+  panels under the tiles (three columns 20 apart on the desktop, one on a
+  tablet or phone), each a `RepositoryPanel`: `PageHeader` at its pane
+  size with the count over a `Panel`, as `OverviewPanels` does.
+  `RepositoryPullsPanel` lists the open PRs as compact `ListRow`s ("#535"
+  and a `StatusPill` toned by `pullTones.ts`, as the Queue); a row opens
+  nothing, as in the Queue. `RepositoryJobsPanel` is the library
+  `HorizontalBarChart` of the slowest jobs with the line of the others (and
+  a run's minutes where no CI run time tile shows).
+  `RepositoryDriftPanel` has Run check (off while `busy`), the check's
+  line and a row per rule (its paths in mono, none on the
+  phone, the count and a chevron that opens nothing yet).
 - `QaList` is the QA tab: an h3 and a list for each group with items
   (Before merge, then After merge) of compact `ListRow` rows (issue ID and
   `<repository>#<pr>` in the meta, the status and worktree at the end, or

@@ -1,6 +1,7 @@
 // The Repositories tab (f-008 increment two, R2, R8; d-135): one card for each
 // repository in `project.yaml` order, each its head (name, visibility, role,
-// Architecture and View on GitHub) and its stat tiles; the line of a read
+// Architecture and View on GitHub), its stat tiles and its Open PRs, CI jobs
+// and Context drift panels; the line of a read
 // that missed, or of no repository. The first card starts 28 under the tabs
 // (their 12 gap and 16 here); the cards sit 32 apart, each after the first
 // under a rule 32 over its head, as D02 draws them. Props only.
@@ -24,9 +25,11 @@ export type RepositoriesListProps = {
   layout: Viewport
   /** Opens the Architecture tab on a repository. */
   onArchitecture?: ((repo: string) => void) | undefined
+  /** Run check of a repository's Context drift panel. */
+  onRunDrift?: ((repo: string) => void) | undefined
 }
 
-export function RepositoriesList({ repositories, words, layout, onArchitecture }: RepositoriesListProps) {
+export function RepositoriesList({ repositories, words, layout, onArchitecture, onRunDrift }: RepositoriesListProps) {
   if (repositories.notRead !== undefined)
     return (
       <p role="status" className={line}>
@@ -38,7 +41,13 @@ export function RepositoriesList({ repositories, words, layout, onArchitecture }
     <ul className={list} aria-label={words.repositories}>
       {repositories.rows.map((row) => (
         <li key={row.id} className={item}>
-          <RepositoryCard row={row} words={words} layout={layout} onArchitecture={onArchitecture} />
+          <RepositoryCard
+            row={row}
+            words={words}
+            layout={layout}
+            onArchitecture={onArchitecture}
+            onRunDrift={onRunDrift}
+          />
         </li>
       ))}
     </ul>

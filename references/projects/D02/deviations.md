@@ -21,10 +21,32 @@ What differs from the frame after round 1 of the fidelity loop
 
 ## Deviations
 
-- **Panels.** Each repository shows its head and its five stat tiles only.
-  The Open PRs panel, the CI jobs panel and the Context drift panel with Run
-  check under the tiles are the next PR (d-135 web PR 2), so the second
-  repository starts higher on the page and the page ends under its tiles.
+- **Panels.** Under the tiles each repository draws Open PRs, CI jobs and
+  Context drift in three columns, with D02's rows word for word (d-135 web
+  PR 2). The headings are `PageHeader` at its pane size (15 px, the count
+  in mono), where the frame has an 18/24 heading and a 13 px count, as on
+  the Overview (`LIBRARY_GAPS.md`: Section heading 18/24), so the panels
+  start a few px lower.
+- **PR pills.** Passing (the contract's `inReview`: checks passed or none)
+  takes the Queue panel's tone for it, `running`, where the frame draws it
+  green; Failing is `danger` and Draft `idle`, as in the Queue. A PR row
+  opens nothing, as a Queue row does.
+- **CI job bars.** The library `HorizontalBarChart` draws each bar's
+  minutes once after the bar, as the frame does; its label column and bar
+  lengths are the part's own.
+- **Context drift line.** The frame names the worktree the check ran in
+  ("Checked in worktree lib-beta-133 · 9ddca96a."). The server checks the
+  repository's snapshot and gives its commit and the check's time, not a
+  worktree, so the live line says "Checked 2h ago · 9ddca96." (the
+  accepted deviation, bridge-coord). The state keeps the frame's words.
+- **Drift groups.** Each rule's paths wrap under its title as the frame's
+  do; the count ("13 findings", mono) and the 16 px chevron sit at the
+  title's line, where the frame centres them on the row, and the chevron
+  opens nothing yet. Group titles for the rules D02 does not draw are the
+  app's words (`repositoryPanels.ts`).
+- **Run check.** Each repository's Run check posts
+  `.../repositories/:repo/drift` on the live page; in the state it does
+  nothing.
 - **GitHub and Architecture icons.** View on GitHub draws the library's
   external-link icon where the frame draws the GitHub mark, and
   Architecture the linked-nodes icon (`LIBRARY_GAPS.md`: GitHub mark icon,

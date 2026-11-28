@@ -19,11 +19,11 @@ export type StatTile = {
 }
 
 /** `text` with each `{name}` of `values` filled in. */
-const fill = (text: string, values: Readonly<Record<string, string>>) =>
+export const fill = (text: string, values: Readonly<Record<string, string>>) =>
   Object.entries(values).reduce((out, [name, value]) => out.replaceAll(`{${name}}`, value), text)
 
 /** Minutes to one decimal under 10, whole above, as the CI line wrote them. */
-const minutesOf = (n: number) => (n < 10 ? String(Math.round(n * 10) / 10) : String(Math.round(n)))
+export const minutesOf = (n: number) => (n < 10 ? String(Math.round(n * 10) / 10) : String(Math.round(n)))
 /** Hours to one decimal ("0.8"), as the frames write them. */
 const hoursOf = (n: number) => n.toFixed(1)
 

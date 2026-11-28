@@ -1,15 +1,17 @@
-// One repository of the Repositories tab (d-135): its head and its stat
-// tiles, 16 apart, with no box of its own, as the frames draw the card. The
+// One repository of the Repositories tab (d-135): its head, its stat tiles
+// and its panels (Open PRs, CI jobs, Context drift), 16 apart, with no box of
+// its own, as the frames draw the card. The
 // tiles are the library's `KpiTile` in a `Grid` 12 apart: five in a row on
 // the desktop, four on a tablet and two by two on the phone. A repository off
-// GitHub has no tiles; its worktree count shows under the head. The Open PRs
-// list, the CI job bars and the drift groups are a later PR's. Props only.
+// GitHub has no tiles and no panels; its worktree count shows under the head.
+// Props only.
 import { Grid, KpiTile } from '@eshelton328/component-library-1701'
 import { useId } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectPageWords, RepositoryRow } from '../types.ts'
 import { RepositoryHead } from './RepositoryHead.tsx'
+import { RepositoryPanels } from './RepositoryPanels.tsx'
 import { statTiles } from './repositoryStats.ts'
 
 const card = css({ display: 'flex', flexDirection: 'column', gap: '16' })
@@ -18,7 +20,7 @@ const line = css({ textStyle: 'small', color: 'fg.muted' })
 /** The words the card draws. */
 export type RepositoryCardWords = Pick<
   ProjectPageWords,
-  'visibility' | 'unread' | 'architecture' | 'repository' | 'stats' | 'ci' | 'counts'
+  'visibility' | 'unread' | 'architecture' | 'repository' | 'stats' | 'ci' | 'counts' | 'repoPanels'
 >
 
 export type RepositoryCardProps = {
@@ -26,6 +28,8 @@ export type RepositoryCardProps = {
   words: RepositoryCardWords
   layout: Viewport
   onArchitecture?: ((repo: string) => void) | undefined
+  /** Run check of the card's Context drift panel was pressed. */
+  onRunDrift?: ((repo: string) => void) | undefined
 }
 
 /** The worktree count of a repository off GitHub, or its line not read; none when the server gives none. */
@@ -35,7 +39,7 @@ function worktreesOf(row: RepositoryRow, words: RepositoryCardWords): string | n
   return (row.worktrees === 1 ? words.counts.worktree : words.counts.worktrees).replace('{n}', String(row.worktrees))
 }
 
-export function RepositoryCard({ row, words, layout, onArchitecture }: RepositoryCardProps) {
+export function RepositoryCard({ row, words, layout, onArchitecture, onRunDrift }: RepositoryCardProps) {
   const nameId = useId()
   const tiles = statTiles(row, words, layout)
   const worktrees = row.github === null ? worktreesOf(row, words) : null
@@ -53,6 +57,9 @@ export function RepositoryCard({ row, words, layout, onArchitecture }: Repositor
         </Grid>
       )}
       {worktrees === null ? null : <p className={line}>{worktrees}</p>}
+      {row.github === null ? null : (
+        <RepositoryPanels row={row} words={words} layout={layout} onRunDrift={onRunDrift} />
+      )}
     </section>
   )
 }

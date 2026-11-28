@@ -106,6 +106,32 @@ export const ProjectPageWords = z.object({
   /** A repository card's head (d-135): its link to GitHub, in full and on the phone. */
   repository: z.object({ github: z.string(), githubShort: z.string() }),
   /**
+   * A repository card's panels (d-135): Open PRs (each status's pill word), CI jobs (the chart's name, a bar's
+   * minutes `{n}`, the line of the jobs not drawn `{n}`, `{max}`, of the runs the medians come from `{n}` and, where
+   * no CI run time tile shows, of a run's minutes `{n}`) and Context drift (Run check and a group's `{n}` findings).
+   */
+  repoPanels: z.object({
+    pulls: z.string(),
+    noPulls: z.string(),
+    pullsNotRead: z.string(),
+    statuses: z.record(z.enum(['draft', 'ciFailed', 'ciRunning', 'inReview']), z.string()),
+    jobs: z.string(),
+    chart: z.string(),
+    minutes: z.string(),
+    more: z.string(),
+    moreOne: z.string(),
+    medians: z.string(),
+    mediansOne: z.string(),
+    runTakes: z.string(),
+    noJobs: z.string(),
+    jobsNotRead: z.string(),
+    drift: z.string(),
+    run: z.string(),
+    running: z.string(),
+    finding: z.string(),
+    findings: z.string(),
+  }),
+  /**
    * A repository card's stat tiles (d-135): each label, value (`{n}`) and caption (`{green}`, `{finished}`,
    * `{p90}`); `none` is the value of a figure read with nothing to count, under the line that says why
    * (`noMerge`, `noGreen`, `noCheck`, `checkFailed`), and `notRead` the value of one not read.
@@ -174,6 +200,9 @@ const PullRow = z.object({
   title: z.string(),
   meta: z.string(),
   status: z.enum(['draft', 'ciFailed', 'ciRunning', 'inReview']),
+  /** On the live page: its repository and number, for that repository's Open PRs panel (d-135). */
+  repository: z.string().optional(),
+  number: z.number().int().positive().optional(),
 })
 /**
  * A chat of the Chats panel (R7): a herdr chat tagged with the project, its workspace's label, its status and its
@@ -209,7 +238,12 @@ export type ProjectDrift = z.infer<typeof ProjectDrift>
 export const ProjectOverview = z.object({
   /** `notRead` is the line of an Inbox read that missed, such as "Inbox not read — the server answered 500". */
   inbox: z.object({ needsYou: z.array(InboxRow), toReview: z.array(InboxRow), notRead: z.string().optional() }),
-  queue: z.object({ inProgress: z.array(PullRow), unread: z.string().optional() }),
+  queue: z.object({
+    inProgress: z.array(PullRow),
+    unread: z.string().optional(),
+    /** On the live page: the repositories whose PRs were not read, for their Open PRs panels (d-135). */
+    unreadRepositories: z.array(z.string()).optional(),
+  }),
   /** The Context drift panel (D01, T01, T01b, M01). */
   drift: ProjectDrift.optional(),
   /** The Chats panel (R7), from the live page only; `notRead` is the line of a read that missed. */
@@ -231,6 +265,48 @@ export type IdeaRow = z.infer<typeof IdeaRow>
 /** The Ideas tab's rows, newest first, or none and the line of a read that missed. */
 export const ProjectIdeas = z.object({ rows: z.array(IdeaRow), notRead: z.string().optional() })
 export type ProjectIdeas = z.infer<typeof ProjectIdeas>
+
+/** An open PR of a repository card's Open PRs panel (d-135): its title, number and pill. */
+const RepositoryPull = z.object({
+  title: z.string(),
+  number: z.number().int().positive(),
+  status: z.enum(['draft', 'ciFailed', 'ciRunning', 'inReview']),
+})
+
+/** A CI job's bar (R6): its name and its median minutes in the newest green runs. */
+const RepositoryJob = z.object({ name: z.string().min(1), minutes: z.number().nonnegative() })
+
+/**
+ * A repository card's CI jobs panel (R6, d-135): the slowest jobs, the slowest first; `more` jobs not drawn, each at
+ * most `moreMinutes`; and the green runs (`runs`) the medians come from.
+ */
+export const RepositoryJobs = z.object({
+  rows: z.array(RepositoryJob),
+  more: z.number().int().nonnegative(),
+  moreMinutes: z.number().nonnegative().nullable(),
+  runs: z.number().int().nonnegative(),
+})
+export type RepositoryJobs = z.infer<typeof RepositoryJobs>
+
+/** One finding group of a repository's Context drift panel (R7): its rule's title, its paths and its findings. */
+const DriftGroup = z.object({ title: z.string(), paths: z.array(z.string()), count: z.number().int().positive() })
+
+/**
+ * A repository card's Context drift panel (R7, d-135): the line of the last check (when, and the snapshot's commit),
+ * its findings by rule and their `total` (none when no check ran or the read missed), `listed` when the server
+ * keeps fewer than `total`, `empty` in place of the groups, `busy` while Run check goes, and `notRead` for a read
+ * or a run that missed.
+ */
+export const RepositoryDriftCheck = z.object({
+  line: z.string().optional(),
+  groups: z.array(DriftGroup),
+  total: z.number().int().nonnegative().optional(),
+  listed: z.string().optional(),
+  empty: z.string().optional(),
+  busy: z.boolean().optional(),
+  notRead: z.string().optional(),
+})
+export type RepositoryDriftCheck = z.infer<typeof RepositoryDriftCheck>
 
 /**
  * One repository of the Repositories tab (increment two, R2, R8; its card, d-135), as the server gives it: each count
@@ -271,6 +347,15 @@ export const RepositoryRow = z.object({
     .union([z.number().int().nonnegative(), z.enum(['unchecked', 'failed'])])
     .nullable()
     .optional(),
+  /** Its Open PRs panel (d-135): the open PRs, or `notRead` when they were not read. */
+  pulls: z.object({ rows: z.array(RepositoryPull), notRead: z.boolean().optional() }).optional(),
+  /** Its CI jobs panel (R6): the jobs, `reading` while the first CI read runs, or null when not read. */
+  jobs: z
+    .union([RepositoryJobs, z.literal('reading')])
+    .nullable()
+    .optional(),
+  /** Its Context drift panel (R7). */
+  driftCheck: RepositoryDriftCheck.optional(),
 })
 export type RepositoryRow = z.infer<typeof RepositoryRow>
 

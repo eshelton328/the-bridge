@@ -3,7 +3,8 @@
 The Projects app's home (f-008, d-133): one card per brain project, the
 pinned ones first; and a project's page (`/projects/<slug>`, R4). Its
 frames are PNG references in `references/projects/` (D10, T10, T10b, M10
-for the home, D01, T01, T01b, M01 for a project's page), read with
+for the home, D01, T01, T01b, M01 for a project's page, D02, T02, T02b, M02
+for its Repositories tab), read with
 [../AGENTS.md](../AGENTS.md) and `references/AGENTS.md`.
 
 ## Rules
@@ -92,10 +93,17 @@ for the home, D01, T01, T01b, M01 for a project's page), read with
     (`GET .../repositories/:repo/ci`, R4) and its last drift check
     (`GET .../repositories/:repo/drift`, R7): CI pass rate (green of
     finished runs, with "as of" the read's age when older than 10 minutes),
-    PR merge time (median and p90 hours), CI run time (desktop only), Open
+    PR merge time (median and p90 hours), CI run time (on the desktop and an iPad in landscape), Open
     PRs and Drift findings; "Reading CI" while the first read runs, "CI not
     read" for a miss or no numbers, "Not read" for a drift or PR count not
-    read. Architecture opens `?tab=architecture&scope=<repository>`. On
+    read. Under the tiles are its Open PRs (the project read's open PRs of
+    that repository, R6), CI jobs (the slowest six of `jobs` and a line for
+    the others, `repositoryPanels.ts`) and Context drift (the last check's
+    findings grouped by rule). Its Run check posts
+    `.../repositories/:repo/drift`, which answers when the check ends (75 s
+    wait); `ProjectPage.tsx` keeps it off until the answer, also across a
+    loader refresh, and a miss shows one line and keeps the last check.
+    Architecture opens `?tab=architecture&scope=<repository>`. On
     `projects.changed`, and when the feed's stream opens again, the loader
     reads them again (`app/ProjectRepositoriesLive.test.tsx`, 1440, 1024
     and 390 px with the fake).
