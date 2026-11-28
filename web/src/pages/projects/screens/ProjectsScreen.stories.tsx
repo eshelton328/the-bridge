@@ -169,7 +169,7 @@ export const ProjectRepositories: Story = {
     await expect(canvas.getAllByRole('link', { name: 'View on GitHub' })).toHaveLength(2)
     // The panels, with D02's words: Open PRs, CI jobs and Context drift on each card.
     for (const text of [
-      "Open a chat's actions from the home list on a hold",
+      "Open a chat's actions from the home list on a hold or its ⋯",
       '#359',
       'Failing',
       'Draft',

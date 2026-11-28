@@ -2,7 +2,8 @@
 // and its panels (Open PRs, CI jobs, Context drift), 16 apart, with no box of
 // its own, as the frames draw the card. The
 // tiles are the library's `KpiTile` in a `Grid` 12 apart: five in a row on
-// the desktop, four on a tablet and two by two on the phone. A repository off
+// the desktop and on a wide tablet (T02b), four on a tablet and two by two on
+// the phone. A repository off
 // GitHub has no tiles and no panels; its worktree count shows under the head.
 // Props only.
 import { Grid, KpiTile } from '@eshelton328/component-library-1701'
@@ -27,6 +28,8 @@ export type RepositoryCardProps = {
   row: RepositoryRow
   words: RepositoryCardWords
   layout: Viewport
+  /** The desktop's row: five tiles and the panels in columns (the desktop, and a tablet in landscape). */
+  wide: boolean
   onArchitecture?: ((repo: string) => void) | undefined
   /** Run check of the card's Context drift panel was pressed. */
   onRunDrift?: ((repo: string) => void) | undefined
@@ -39,11 +42,11 @@ function worktreesOf(row: RepositoryRow, words: RepositoryCardWords): string | n
   return (row.worktrees === 1 ? words.counts.worktree : words.counts.worktrees).replace('{n}', String(row.worktrees))
 }
 
-export function RepositoryCard({ row, words, layout, onArchitecture, onRunDrift }: RepositoryCardProps) {
+export function RepositoryCard({ row, words, layout, wide, onArchitecture, onRunDrift }: RepositoryCardProps) {
   const nameId = useId()
-  const tiles = statTiles(row, words, layout)
+  const tiles = statTiles(row, words, wide)
   const worktrees = row.github === null ? worktreesOf(row, words) : null
-  const columns = layout === 'desktop' ? '5' : layout === 'tablet' ? '4' : '2'
+  const columns = wide ? '5' : layout === 'tablet' ? '4' : '2'
   return (
     <section className={card} aria-labelledby={nameId} data-figma={`repository card · ${row.id}`}>
       <RepositoryHead row={row} words={words} layout={layout} nameId={nameId} onArchitecture={onArchitecture} />
@@ -58,7 +61,7 @@ export function RepositoryCard({ row, words, layout, onArchitecture, onRunDrift 
       )}
       {worktrees === null ? null : <p className={line}>{worktrees}</p>}
       {row.github === null ? null : (
-        <RepositoryPanels row={row} words={words} layout={layout} onRunDrift={onRunDrift} />
+        <RepositoryPanels row={row} words={words} layout={layout} wide={wide} onRunDrift={onRunDrift} />
       )}
     </section>
   )

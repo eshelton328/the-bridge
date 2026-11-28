@@ -28,11 +28,12 @@ export const repositoryRows: ProjectRepositories = {
         asOf: null,
       },
       drift: 17,
-      // Nodes 219:202 to 219:232; the second title is node 219:226.
+      // Nodes 219:202 to 219:232; the second title is node 219:226, whose
+      // last word is the row's ⋯ button (the frame wraps it to two lines).
       pulls: {
         rows: [
           { title: 'Move the component library to 1.0.0-beta.133', number: 535, status: 'inReview' },
-          { title: "Open a chat's actions from the home list on a hold", number: 273, status: 'inReview' },
+          { title: "Open a chat's actions from the home list on a hold or its ⋯", number: 273, status: 'inReview' },
         ],
       },
       // Nodes 219:236 to 219:312.

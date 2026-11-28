@@ -5,10 +5,14 @@
 // sizes Quick chat. View on GitHub is a plain link that opens a new tab, drawn
 // with the library's `button` recipe as `Button` draws it (as Artifacts' Open
 // artifact), so the Home Screen app opens Safari. Off GitHub it is left out.
-// The buttons sit centred beside the name and role, 4 apart (D02). Props
-// only; the entry opens the Architecture tab.
+// The buttons sit centred beside the name and role, 4 apart (D02); on the
+// desktop and the tablet the name and role take the room the buttons leave,
+// so the name's pills wrap under the name and the buttons stay at the end
+// (T02); only when the buttons do not fit beside the name (a 430 px tablet
+// layout, the phone) do they wrap under the role.
+// Props only; the entry opens the Architecture tab.
 import { Badge, Button, ExternalLinkIcon, LinksIcon } from '@eshelton328/component-library-1701'
-import { css } from '../../../../styled-system/css/index.js'
+import { css, cx } from '../../../../styled-system/css/index.js'
 import { button } from '../../../../styled-system/recipes/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectPageWords, RepositoryRow } from '../types.ts'
@@ -21,10 +25,11 @@ const head = css({
   gap: '12',
 })
 const titled = css({ display: 'flex', flexDirection: 'column', gap: '4' })
+const titledGrows = css({ flex: '1' })
 const nameRow = css({ display: 'flex', alignItems: 'center', gap: '8', flexWrap: 'wrap' })
 const name = css({ textStyle: 'title', color: 'fg.default', overflowWrap: 'anywhere' })
 const role = css({ textStyle: 'small', color: 'fg.muted' })
-const actions = css({ display: 'flex', gap: '8', flexWrap: 'wrap' })
+const actions = css({ display: 'flex', gap: '8', flexWrap: 'wrap', flexShrink: '0' })
 
 /** The words the head draws. */
 type RepositoryHeadWords = Pick<ProjectPageWords, 'visibility' | 'unread' | 'architecture' | 'repository'>
@@ -45,7 +50,7 @@ export function RepositoryHead({ row, words, layout, nameId, onArchitecture }: R
   const github = row.github
   return (
     <div className={head} data-figma="repository head">
-      <div className={titled}>
+      <div className={layout === 'phone' ? titled : cx(titled, titledGrows)}>
         <div className={nameRow}>
           <h2 id={nameId} className={name}>
             {row.id}

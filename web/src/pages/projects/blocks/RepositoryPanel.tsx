@@ -1,7 +1,8 @@
 // One panel of a repository card (d-135): its heading with its count, and
 // any action at its end (Run check), over a library Panel, as the Overview's
 // panels draw theirs: `PageHeader` at its pane size in a row 32 high (44 on
-// touch), 16 over the Panel (LIBRARY_GAPS.md: Section heading 18/24). The
+// touch), 10 over the Panel as D02, T02, T02b and M02 draw it (LIBRARY_GAPS.md:
+// Section heading 18/24). The
 // Panel fills its column, so the three panels of the desktop row are as tall
 // as each other. Props only.
 import { PageHeader, Panel, Stack } from '@eshelton328/component-library-1701'
@@ -12,7 +13,7 @@ import type { Viewport } from '../../../lib/screenState.ts'
 const column = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '16',
+  gap: '10',
   minW: '[0]',
   '& > :last-child': { flex: '1' },
 })
@@ -32,10 +33,21 @@ export type RepositoryPanelProps = {
   busy?: boolean | undefined
   /** The panel's name in the frames, for the fidelity tools. */
   figma: string
+  /** The space between the panel's parts: 4 unless the frame sets another (D02's and T02's drift line 8 over its groups, their CI note 10 under the bars, 221:264, 221:250). */
+  gap?: '4' | '8' | '10' | undefined
   children: ReactNode
 }
 
-export function RepositoryPanel({ title, count, layout, action, busy, figma, children }: RepositoryPanelProps) {
+export function RepositoryPanel({
+  title,
+  count,
+  layout,
+  action,
+  busy,
+  figma,
+  gap = '4',
+  children,
+}: RepositoryPanelProps) {
   return (
     <section className={column} aria-label={title} aria-busy={busy} data-figma={figma}>
       <div className={layout === 'desktop' ? head.desktop : head.touch}>
@@ -44,7 +56,7 @@ export function RepositoryPanel({ title, count, layout, action, busy, figma, chi
         </PageHeader>
       </div>
       <Panel>
-        <Stack gap="4">{children}</Stack>
+        <Stack gap={gap}>{children}</Stack>
       </Panel>
     </section>
   )

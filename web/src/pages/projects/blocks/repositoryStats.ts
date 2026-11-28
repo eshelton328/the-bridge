@@ -1,11 +1,11 @@
 // The stat tiles of a repository card (d-135): CI pass rate, PR merge time,
 // CI run time, Open PRs and Drift findings, each its label, value and
-// caption, as the frames word them. The desktop draws all five; a tablet or
-// phone leaves out CI run time, as its frames do. A figure read with nothing
+// caption, as the frames word them. The desktop and a wide tablet (T02b) draw
+// all five; a tablet in portrait or the phone leaves out CI run time, as its
+// frames do. A figure read with nothing
 // to count shows "None" over the line that says why; one not read says so
 // (the CI words while the first CI read runs or when it missed). A
 // repository off GitHub has no tiles. Pure.
-import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectPageWords, RepositoryRow } from '../types.ts'
 
 /** The words the tiles draw. */
@@ -86,9 +86,9 @@ function driftTile(drift: RepositoryRow['drift'], { stats }: StatWords): StatTil
   return { ...tile, value: String(drift), caption: stats.driftAt }
 }
 
-/** The card's tiles in the frames' order; CI run time only on the desktop, and none off GitHub. */
-export function statTiles(row: RepositoryRow, words: StatWords, layout: Viewport): StatTile[] {
+/** The card's tiles in the frames' order; CI run time only in the desktop's row (`wide`), and none off GitHub. */
+export function statTiles(row: RepositoryRow, words: StatWords, wide: boolean): StatTile[] {
   if (row.github === null) return []
   const tiles = [...ciTiles(row.ci ?? null, words), pullsTile(row, words), driftTile(row.drift, words)]
-  return layout === 'desktop' ? tiles : tiles.filter((tile) => tile.key !== 'runTime')
+  return wide ? tiles : tiles.filter((tile) => tile.key !== 'runTime')
 }

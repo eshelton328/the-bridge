@@ -1,12 +1,12 @@
 // A repository card's Open PRs panel (d-135): its open PRs with their count,
 // each a compact `ListRow` (title, "#535" and a `StatusPill` toned as the
-// Overview's Queue tones it: Passing, Failing, Draft); the line with no PR, or
+// frames tone it: Passing green, Failing danger, Draft idle); the line with no PR, or
 // of PRs not read. As the Queue's rows, a row opens nothing. Props only.
 import { ListRow, Stack, StatusPill } from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectPageWords, RepositoryRow } from '../types.ts'
-import { pullTones } from './pullTones.ts'
+import { repositoryPullTones } from './pullTones.ts'
 import { RepositoryPanel } from './RepositoryPanel.tsx'
 
 // The line starts where the rows' text does: their 10 side, 4 with the phone's sides.
@@ -40,7 +40,7 @@ export function RepositoryPullsPanel({ pulls, words, layout }: RepositoryPullsPa
               padding={layout === 'phone' ? 'phoneSides' : undefined}
               title={p.title}
               meta={`#${String(p.number)}`}
-              trailing={<StatusPill label={words.statuses[p.status]} tone={pullTones[p.status]} dot />}
+              trailing={<StatusPill label={words.statuses[p.status]} tone={repositoryPullTones[p.status]} dot />}
             />
           ))}
         </Stack>

@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {
+      "rule": "hiddenOverflow",
+      "selector": "[data-figma=\"project tabs\"] > div.item-tabs__root > div.item-tabs__list:nth-of-type(1)",
+      "reason": "The tab row scrolls: the frame (frame.png) draws its row of tabs past the right edge, Architecture ending at the screen's edge and QA beyond it, and the page's five tabs run past it too, in a row that runs to the screen's edge as the frame's does; a tap on Ideas at 390 px opens it (app/ProjectQaLive.test.tsx)."
+    }
+  ]
+}
