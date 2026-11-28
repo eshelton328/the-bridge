@@ -17,6 +17,7 @@ import {
   useInboxBadge,
   useInboxChanges,
   useChatStatus,
+  useArchitectureChanges,
   useProjectsChanges,
   useWorkspacesChanges,
 } from '../../lib/inboxFeed.ts'
@@ -81,6 +82,11 @@ export function ProjectPage() {
   // The server's PR answer changed after a run behind a read (NCC-156): the loader reads the project again.
   const router = useRouter()
   useProjectsChanges(live && state.ui.open !== undefined, () => void router.invalidate())
+  // A diagram run ended (R12): the loader reads the scopes and the shown diagram again.
+  useArchitectureChanges(
+    live && state.ui.open !== undefined && state.ui.tab === 'architecture',
+    () => void router.invalidate(),
+  )
   // The Chats panel's latest read after a change. One read at a time; a change during it gives one more after it.
   const [chats, setChats] = useState<{ of: typeof state; read: ProjectChats } | undefined>(undefined)
   // `seen`: each chat.status that came during the running read, newer than that read's answer may be.
@@ -206,6 +212,23 @@ export function ProjectPage() {
       : { of: latestRef.current, ok: false, line: result.error }
     setRepoRuns((r) => ({ ...r, [key]: answer }))
   }
+  // The Architecture tab after a Regenerate, for the loaded state it replaces: running until the loader reads the
+  // server's running state, or the line of a miss.
+  const [regen, setRegen] = useState<{ of: typeof state; running: boolean; line?: string } | undefined>(undefined)
+  const loadedArch = state.data.architecture
+  const shownArch =
+    loadedArch === undefined || regen?.of !== state
+      ? loadedArch
+      : { ...loadedArch, running: regen.running || loadedArch.running, notRegenerated: regen.line }
+  const regenerate = async () => {
+    const slug = state.ui.open
+    if (slug === undefined || shownArch === undefined || shownArch.running) return
+    const of = state
+    setRegen({ of, running: true })
+    const result = await import('./liveProjects.ts').then((live) => live.regenerateArchitecture(slug, shownArch.scope))
+    if (result.ok) void router.invalidate()
+    else setRegen({ of, running: false, line: result.error })
+  }
   const changeUi = (change: Partial<ProjectsUi>) => {
     setChanged((c) => ({ of: search.state, ui: { ...(c.of === search.state ? c.ui : {}), ...change } }))
   }
@@ -248,6 +271,7 @@ export function ProjectPage() {
         railBadge,
         overview: overview && { ...overview, drift: shownDrift },
         ...(repositories && { repositories }),
+        architecture: shownArch,
       }}
       ui={ui}
       viewport="desktop"
@@ -269,6 +293,7 @@ export function ProjectPage() {
       }
       onRunDrift={state.data.live === undefined ? undefined : () => void runDrift()}
       onRunRepositoryDrift={state.data.live === undefined ? undefined : (repo) => void runRepositoryDrift(repo)}
+      onRegenerate={state.data.live === undefined ? undefined : () => void regenerate()}
       onChatOpen={(chat) => void navigate({ to: '/workspaces', search: { chat } })}
       onIdeaOpen={(idea) => {
         changeUi({ ideaChat: undefined })

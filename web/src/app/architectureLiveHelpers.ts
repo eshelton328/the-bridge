@@ -14,7 +14,7 @@ import { routeTree } from './routeTree.gen.ts'
 
 const commit = 'a'.repeat(40)
 /** System with no diagram yet, then a repository with one. */
-const scopes = [
+export const alphaScopes = [
   {
     scope: '@system',
     title: 'How the system works',
@@ -49,6 +49,10 @@ const appModel = {
   ],
 }
 
+let inbox = fakeInboxServer({ items: [] })
+/** The Inbox fake of the last `withServer()`, which sends the feed's events. */
+export const liveFeed = () => inbox
+
 /**
  * The fake Projects server with the project alpha and its scopes (none with `{ scopes: false }`, so the fake's own
  * default shows), and an empty Inbox, as `fetch`.
@@ -56,9 +60,9 @@ const appModel = {
 export function withServer({ scopes: withScopes = true } = {}) {
   const projects = fakeProjectsServer(
     [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
-    { architecture: withScopes ? { alpha: { scopes, models: { 'example-app': appModel } } } : {} },
+    { architecture: withScopes ? { alpha: { scopes: alphaScopes, models: { 'example-app': appModel } } } : {} },
   )
-  const inbox = fakeInboxServer({ items: [] })
+  inbox = fakeInboxServer({ items: [] })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const path = new URL(url, window.location.origin).pathname

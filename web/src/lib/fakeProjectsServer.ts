@@ -14,7 +14,8 @@
 // changes it; 404 as the CI route; a POST is a clean run now on the last
 // run's commit, kept as the last), `GET /api/projects/:slug/qa` (the test's QA
 // items of the project, none by default), `GET /api/projects/:slug/architecture` and
-// `.../architecture/:scope` (the test's scopes and kept diagrams; by default
+// `.../architecture/:scope` (the test's scopes and kept diagrams, `setArchitecture` changes them; a
+// regenerate's POST sets its scope running and answers 202; by default
 // System alone with no diagram, as the server answers; an unknown scope is 404), `GET /api/projects/:slug/drift` (the test's last
 // drift run, none by default) and `POST /api/projects/:slug/drift` (a clean run
 // now, kept as the last). Every project, body and answer is checked against the
@@ -28,6 +29,7 @@ import {
   ArchitectureModel,
   ArchitectureResponse,
   ArchitectureScopeResponse,
+  RegenerateResponse,
   DriftResponse,
   IdeaDetailResponse,
   IdeasResponse,
@@ -62,6 +64,7 @@ export type ProjectsCall =
   | 'runDrift'
   | 'architecture'
   | 'diagram'
+  | 'regenerate'
 
 /** A project's Architecture list with no fixture: System alone, with no diagram yet, as the server answers. */
 const noArchitecture = ArchitectureResponse.parse({
@@ -136,7 +139,7 @@ export function fakeProjectsServer(
     architecture = {},
   }: FakeProjectsOptions = {},
 ) {
-  const archOf = new Map(
+  const archOf = new Map<string, { list: ArchitectureResponse; models: Map<string, ArchitectureModel | null> }>(
     Object.entries(architecture).map(([slug, a]) => [
       slug,
       {
@@ -215,6 +218,12 @@ export function fakeProjectsServer(
     setRepositoryDrift: (slug: string, repo: string, answer: unknown) => {
       repoDriftOf.set(`${slug}/${repo}`, RepositoryDriftResponse.parse(answer))
     },
+    /** Sets a project's scopes and, for the scopes it names, their kept diagrams, as a run's end does. */
+    setArchitecture: (slug: string, scopes: unknown, models: Readonly<Record<string, unknown>> = {}) => {
+      const was = archOf.get(slug)?.models ?? new Map<string, ArchitectureModel | null>()
+      for (const [scope, m] of Object.entries(models)) was.set(scope, ArchitectureModel.nullable().parse(m))
+      archOf.set(slug, { list: ArchitectureResponse.parse({ scopes }), models: was })
+    },
     /** Answers the next request of `call` with `answer`. */
     answerNext: (call: ProjectsCall, answer: () => Response | Promise<Response>) => {
       answers.set(call, answer)
@@ -234,6 +243,7 @@ export function fakeProjectsServer(
       const driftPath = /^\/api\/projects\/([^/]+)\/drift$/.exec(path)
       const archPath = /^\/api\/projects\/([^/]+)\/architecture$/.exec(path)
       const diagramPath = /^\/api\/projects\/([^/]+)\/architecture\/([^/]+)$/.exec(path)
+      const regenPath = /^\/api\/projects\/([^/]+)\/architecture\/([^/]+)\/regenerate$/.exec(path)
       const call: ProjectsCall | undefined =
         path === '/api/projects' && method === 'GET'
           ? 'list'
@@ -265,7 +275,9 @@ export function fakeProjectsServer(
                                     ? 'architecture'
                                     : diagramPath !== null && method === 'GET'
                                       ? 'diagram'
-                                      : undefined
+                                      : regenPath !== null && method === 'POST'
+                                        ? 'regenerate'
+                                        : undefined
       if (call === undefined) return undefined
       requests.push({ call, path, body: bodyOf(init) })
       const next = answers.get(call)
@@ -314,6 +326,19 @@ export function fakeProjectsServer(
         if (!stored.has(slug))
           return errorAnswer({ kind: 'not-found', path, message: 'no project has this slug', requestId: 'r-404' }, 404)
         return json(qaOf.get(slug) ?? { items: [] })
+      }
+      if (call === 'regenerate') {
+        // A run starts and stays running until the test sets the scope's state again (setArchitecture).
+        const slug = decodeURIComponent(regenPath?.[1] ?? '')
+        const scope = decodeURIComponent(regenPath?.[2] ?? '')
+        const arch = archOf.get(slug)
+        const at = arch?.list.scopes.findIndex((s) => s.scope === scope) ?? -1
+        const was = arch?.list.scopes[at]
+        if (arch === undefined || was === undefined)
+          return errorAnswer({ kind: 'not-found', path, message: 'no such scope', requestId: 'r-404' }, 404)
+        const state = { ...was, running: true }
+        arch.list = ArchitectureResponse.parse({ scopes: arch.list.scopes.map((s, i) => (i === at ? state : s)) })
+        return json(RegenerateResponse.parse({ state }), 202)
       }
       if (call === 'architecture' || call === 'diagram') {
         const slug = decodeURIComponent((archPath ?? diagramPath)?.[1] ?? '')

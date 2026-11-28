@@ -82,7 +82,9 @@ moves to `web/src/blocks/`.
   ("Diagram scope") over a `Panel` with the scope's title and the
   library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack
   `Panel` of `Badge` groups beside it on the desktop, under it on a
-  tablet or phone. Regenerate and the Parts panel are part two's next PR.
+  tablet or phone. With `onRegenerate` the panel's actions hold the
+  secondary Regenerate with its `RefreshIcon` (off while `running`), and a
+  `role="status"` line shows a miss. The Parts panel is a later PR's.
 - `ContextDrift` is the Context drift panel (R9): `PageHeader` with the
   secondary Run check and its `RefreshIcon` (off while `busy`) over a
   `Panel` with the check's time and scope and a compact `ListRow` for each

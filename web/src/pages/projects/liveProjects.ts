@@ -91,6 +91,7 @@ type ProjectsStep =
   | 'chats'
   | 'architecture'
   | 'diagram'
+  | 'regenerate'
 
 /** A miss for report(): a stable name and, in its message, only the step, the kind and the status. */
 class ProjectsMissError extends Error {
@@ -241,6 +242,22 @@ export async function runDrift(slug: string): Promise<Result<ProjectDrift, strin
     return err(missLine('Check not run', sent.error))
   }
   return ok(driftView(DriftResponse.parse(readJson(sent.value)).last, new Date()))
+}
+
+/**
+ * Regenerate (R12): starts a run of `scope`'s diagram; the server answers 202 at once, and `architecture.changed`
+ * tells its end. A run of another scope that goes is 409 (busy), which is no fault, so it is not reported.
+ */
+export async function regenerateArchitecture(slug: string, scope: string): Promise<Result<void, string>> {
+  const sent = await send((signal) =>
+    api.api.projects[':slug'].architecture[':scope'].regenerate.$post(
+      { param: { slug, scope }, json: {} },
+      { init: { signal } },
+    ),
+  )
+  if (sent.ok) return ok(undefined)
+  if (sent.error.status !== 409) reportMiss('regenerate', sent.error)
+  return err(missLine('Not regenerated', sent.error))
 }
 
 export type ProjectChats = NonNullable<ProjectOverview['chats']>

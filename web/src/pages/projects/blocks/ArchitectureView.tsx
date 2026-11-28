@@ -2,9 +2,16 @@
 // scope chips (System, then each repository), and the shown scope's title,
 // caption and drawn diagram: the library's ArchitectureDiagram with the boxes
 // of `layoutOf`, its legend and the hidden lists of its parts, boundaries and
-// arrows. A repository's Stack groups its package.json badges. Regenerate and
-// the Parts panel are a later PR's. Props only.
-import { ArchitectureDiagram, Badge, FilterChips, Panel } from '@eshelton328/component-library-1701'
+// arrows. Regenerate (R12) starts a run, off while one goes. A repository's
+// Stack groups its package.json badges. The Parts panel is a later PR's. Props only.
+import {
+  ArchitectureDiagram,
+  Badge,
+  Button,
+  FilterChips,
+  Panel,
+  RefreshIcon,
+} from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { layoutOf } from '../../../lib/architectureLayout.ts'
@@ -35,9 +42,11 @@ export type ArchitectureViewProps = {
   layout: Viewport
   /** Shows another scope (`?scope=`). */
   onScopeChange?: ((scope: string) => void) | undefined
+  /** Starts a run of the shown scope's diagram (R12); with none, no Regenerate shows. */
+  onRegenerate?: (() => void) | undefined
 }
 
-export function ArchitectureView({ architecture, words, layout, onScopeChange }: ArchitectureViewProps) {
+export function ArchitectureView({ architecture, words, layout, onScopeChange, onRegenerate }: ArchitectureViewProps) {
   const { arch } = words
   const { model } = architecture
   const drawing = model === null ? null : layoutOf(model)
@@ -68,7 +77,27 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange }:
     <div className={tab}>
       {chips}
       <div className={body[layout]}>
-        <Panel title={architecture.title}>
+        <Panel
+          title={architecture.title}
+          actions={
+            onRegenerate === undefined ? undefined : (
+              <Button
+                variant="secondary"
+                size={layout === 'desktop' ? 'md' : 'lg'}
+                disabled={architecture.running}
+                onClick={onRegenerate}
+              >
+                <RefreshIcon />
+                {arch.regenerate}
+              </Button>
+            )
+          }
+        >
+          {architecture.notRegenerated === undefined ? null : (
+            <p role="status" className={line}>
+              {architecture.notRegenerated}
+            </p>
+          )}
           {architecture.running ? (
             <p role="status" className={line}>
               {arch.running}
