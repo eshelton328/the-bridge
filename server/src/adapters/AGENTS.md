@@ -300,6 +300,12 @@ proves it.
   `agents-md` check as `python3 -I`, 60 s, only PATH, HOME and LANG; an
   unknown kind is `unknown-kind`
   and an unreadable line `EBADDATA`, never a dropped line.
+- `herdrBranchOwners.ts` (R11) runs `git worktree list --porcelain -z`
+  with an argument list, a 10 s limit, the clone
+  `<chat root>/projects/<slug>/<repo>` as its folder and only PATH, HOME
+  and LANG. It skips the clone itself and a detached worktree, and matches
+  each other worktree to herdr's pane folders by real path; a missing clone
+  has none. The fake and the real one run `branchOwnersContract.ts`.
 - `diskWorktrees.ts` goes at most 8 levels down (a folder still unread
   past that is `too-deep`), follows no symlink and refuses a folder whose real
   path leaves the chat root (`diskWorktrees.test.ts`).

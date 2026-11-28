@@ -29,6 +29,7 @@ import { createNccCheck } from './adapters/projectDrift.ts'
 import { createDiskUploads } from './adapters/diskUploads.ts'
 import { createWebPushSender } from './adapters/webPushSender.ts'
 import { createHerdrAgents } from './adapters/herdrAgents.ts'
+import { createHerdrBranchOwners } from './adapters/herdrBranchOwners.ts'
 import { processAncestors } from './adapters/processAncestors.ts'
 import { sipsConvert } from './adapters/sipsConvert.ts'
 import { createApp } from './app.ts'
@@ -136,6 +137,13 @@ const projects = createProjects({
     store: createDiskRepositoryDriftStore(projectsRoot),
   },
   worktrees: createDiskWorktrees(config.value.chatRoot),
+  branchOwners: createHerdrBranchOwners({
+    socket: herdrSocket,
+    machine,
+    agents,
+    chatRoot: config.value.chatRoot,
+    env: process.env,
+  }),
   agents,
   snapshotLock,
 })

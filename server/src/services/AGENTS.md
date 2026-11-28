@@ -113,6 +113,11 @@ unless it names another test.
 
 - `fileStore.ts` is the port of git's tracked files in a root; `files.ts`
   gives each an ID and reads text only from the index (`files.test.ts`).
+- `branchOwners.ts` is the port of the Queue's PR owners (R11): by
+  repository and branch, the first agent chat in the workspaces' order
+  whose pane folder is that branch's linked worktree (never the clone or a
+  detached worktree). The service passes IDs, never a path; a herdr or git
+  fault is its code only (`projects.ts` `owners`, `../routes/projects.test.ts`).
 - `projects.ts`: the slug is checked against the brain's list before any
   read. Pinned cards come first. Each repository's PRs are kept and
   crossing requests share one run (`keptPulls`; a failed first run is not
