@@ -7,7 +7,7 @@ import { maxProjectTitle, maxQaText } from '@bridge/contract'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { createLinearIssues } from './linearGraphql.ts'
-import { contractTeams, linearPortContract } from './linearPortContract.ts'
+import { contractQueues, contractTeams, linearPortContract } from './linearPortContract.ts'
 
 const key = 'made-up-key-5150'
 let dir: string
@@ -23,12 +23,61 @@ const Body = z.object({
   query: z.string(),
   variables: z.object({ team: z.string(), labels: z.array(z.string()), after: z.string().nullable() }),
 })
+const QueueBody = z.object({ variables: z.object({ team: z.string(), numbers: z.array(z.number()) }) })
+
+/**
+ * Linear's answer to the Queue read for `contractQueues`; each open issue past the listed ones is in progress. `more`
+ * marks a next page of the projects or of each project's issues.
+ */
+function queueReply(
+  { variables: { team, numbers } }: z.infer<typeof QueueBody>,
+  more: 'projects' | 'issues' | null = null,
+) {
+  const queue = contractQueues[team]
+  const priorities = Object.entries(queue?.priorities ?? {})
+  const issue = (key: string, title: string, priority: number, name: string, type: string) => ({
+    identifier: key,
+    title,
+    priority,
+    state: { name, type },
+  })
+  const projects = (queue?.projects ?? []).map((p) => ({
+    id: p.id,
+    name: p.name,
+    priority: p.priority,
+    status: { name: p.status },
+    issues: {
+      nodes: [
+        ...p.issues.map((i) =>
+          issue(i.key, i.title, i.priority, i.state, i.state === 'Todo' ? 'unstarted' : 'backlog'),
+        ),
+        ...Array.from({ length: p.openIssues - p.issues.length }, (_, n) =>
+          issue(`NCC-${String(90 + n)}`, 't', 0, 'In Progress', 'started'),
+        ),
+      ],
+      pageInfo: { hasNextPage: more === 'issues' },
+    },
+  }))
+  const issues = priorities
+    .filter(([key]) => numbers.includes(Number(key.split('-')[1])))
+    .map(([identifier, p]) => ({
+      identifier,
+      priority: p.issue,
+      project: p.project === 0 ? null : { priority: p.project },
+    }))
+  return {
+    data: { issues: { nodes: issues }, projects: { nodes: projects, pageInfo: { hasNextPage: more === 'projects' } } },
+  }
+}
 type Sent = { url: string; authorization: string | null; query: string; variables: z.infer<typeof Body>['variables'] }
 
 /** A fetch that answers as Linear for `contractTeams`, a page of one issue at a time, and keeps each request. */
 function linearStub(sent: Sent[] = []): typeof fetch {
   return (input, init) => {
-    const { query, variables } = Body.parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}'))
+    const json: unknown = JSON.parse(typeof init?.body === 'string' ? init.body : '{}')
+    const queue = QueueBody.safeParse(json)
+    if (queue.success) return Promise.resolve(Response.json(queueReply(queue.data)))
+    const { query, variables } = Body.parse(json)
     const url = input instanceof Request ? input.url : input.toString()
     sent.push({ url, authorization: new Headers(init?.headers).get('authorization'), query, variables })
     const all = (contractTeams[variables.team] ?? []).filter((i) => i.labels.some((l) => variables.labels.includes(l)))
@@ -156,6 +205,25 @@ describe('createLinearIssues', () => {
     expect(await createLinearIssues({ keyFile, fetch: more }).qaIssues('NCC', ['Branch'])).toEqual({
       ok: false,
       error: { reason: 'badReply', code: 'comments' },
+    })
+  })
+  /** A fetch that answers the Queue read with a next page of `more`. */
+  const queuePaged =
+    (more: 'projects' | 'issues'): typeof fetch =>
+    (_input, init) =>
+      Promise.resolve(
+        Response.json(queueReply(QueueBody.parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}')), more)),
+      )
+  it('refuses a Queue read with a second page of projects, as a cut list would give a wrong Up next', async () => {
+    expect(await createLinearIssues({ keyFile, fetch: queuePaged('projects') }).queue('NCC', ['NCC-1'])).toEqual({
+      ok: false,
+      error: { reason: 'badReply', code: 'too-many' },
+    })
+  })
+  it("refuses a Queue read with a second page of a project's issues, as a cut list would give a wrong open issue count", async () => {
+    expect(await createLinearIssues({ keyFile, fetch: queuePaged('issues') }).queue('NCC', ['NCC-1'])).toEqual({
+      ok: false,
+      error: { reason: 'badReply', code: 'too-many' },
     })
   })
   it('gives each fault a reason and a code, never the key', async () => {

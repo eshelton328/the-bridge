@@ -259,6 +259,10 @@ proves it.
   follows at most 10 pages of 25 issues, else `too-many`, so each query
   stays under Linear's limit of 10,000 complexity points (NCC-225,
   `linearGraphql.ts`, `linearPortContract.ts`).
+  The Queue read is one POST: the priority of each asked issue key with
+  its Linear project's priority, and the team's projects not completed or
+  canceled, each with its open issue count and its Backlog and Todo issues;
+  a project list or issue list with a next page is `too-many`.
 - `projectIdeas.ts` reads plain idea files in the real folder only.
   `source` gives its kind only (`sourceOf`). Only a detail reads its
   idea's links: each relative `.md` link of the body, once, in body

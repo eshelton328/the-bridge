@@ -199,7 +199,8 @@ unless it names another test.
   time that is not ISO is left out; with no key a read is `unavailable`.
   One row `QaItem` refuses makes the list `badReply` (502), never a
   dropped row, as a dropped row would hide an issue that waits for the
-  owner (`../routes/qa.test.ts`).
+  owner (`../routes/qa.test.ts`). The port's Queue read goes through the
+  same `kept`, by team and sorted keys (`qa.test.ts`).
 - An item's page (`qa.ts`) has the row, the newest ask's steps and the
   threads (`threadsOf`): comments that are not an ask or an answer, each
   reply under its thread's first comment, in time order; a reply to an
