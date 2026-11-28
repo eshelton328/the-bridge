@@ -47,6 +47,7 @@ import { createInbox } from './services/inbox.ts'
 import { createProjects } from './services/projects.ts'
 import { createSnapshotLock } from './services/snapshotLock.ts'
 import { createQa } from './services/qa.ts'
+import { createQueue } from './services/queue.ts'
 import { createLinearIssues } from './adapters/linearGraphql.ts'
 import { createPushSeen } from './services/push.ts'
 import { createPushNotifier } from './services/pushNotifier.ts'
@@ -117,6 +118,7 @@ const projectsRoot = join(dirname(dbFile), 'projects')
 // One lock and one sync for each snapshot, which the drift check and the Architecture runner share.
 const snapshotLock = createSnapshotLock()
 const snapshots = createGitSnapshots({ command: 'git', root: join(dirname(dbFile), 'snapshots'), env: process.env })
+const linear = config.value.linearKeyFile === null ? null : createLinearIssues({ keyFile: config.value.linearKeyFile })
 const projects = createProjects({
   brain: brainProjects,
   pins: createDiskPins(projectsRoot),
@@ -179,12 +181,9 @@ const server = serve(
       watchProjects: (onChange) => projects.watch(onChange),
       files: createFiles(createDiskFiles({ brainDir: config.value.brainDir, env: process.env })),
       projects,
-      // With no BRIDGE_LINEAR_KEY_FILE, each QA read of a project with a Linear team is 503.
-      qa: createQa({
-        brain: brainProjects,
-        linear:
-          config.value.linearKeyFile === null ? null : createLinearIssues({ keyFile: config.value.linearKeyFile }),
-      }),
+      // With no BRIDGE_LINEAR_KEY_FILE, each QA read of a project with a Linear team is 503, and the Queue's `notRead`.
+      qa: createQa({ brain: brainProjects, linear }),
+      queue: createQueue({ brain: brainProjects, projects, linear }),
       architecture,
     }).fetch,
     port,

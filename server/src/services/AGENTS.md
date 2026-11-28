@@ -207,3 +207,14 @@ unless it names another test.
   ask, an answer or a comment not read starts its own thread. The author
   is "You" only for a comment the server posted, else "Agent", never
   Linear's name, as the key is the owner's.
+- `queue.ts` is the Queue (increment four, R9 to R11, R14): the open PRs
+  of the projects service's `get` (no GitHub read of its own), each with
+  the issue of the team that its branch names (`issueOfBranch`, else
+  `local`), its priority and its owner (`projects.ts` `owners`). "In
+  progress" goes by the issue's project priority, then the issue's (1 to
+  4, then 0), then the local PRs, in a stable sort; "Up next" by project
+  priority, each project's issues by issue priority, at most
+  `maxQueueIssues`. An item's ID hashes its key (`pr:<repo>#<number>`,
+  `project:<id>`, `issue:<key>`). No team is `noTeam` with no Linear read;
+  a Linear fault (or no key) is `notRead`, and an owners fault gives each
+  row a null owner; both still answer (`queue.test.ts`).
