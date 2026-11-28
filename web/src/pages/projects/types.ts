@@ -157,7 +157,7 @@ export const ProjectPageWords = z.object({
     search: z.string(),
     chips: z.string(),
     noMatch: z.string(),
-    heads: z.record(z.enum(['work', 'repository', 'status', 'worktree', 'comments', 'asked']), z.string()),
+    heads: z.record(z.enum(['work', 'repository', 'status', 'worktree', 'comments', 'asked', 'action']), z.string()),
     launch: z.string(),
     stop: z.string(),
     open: z.string(),

@@ -1,6 +1,6 @@
 import type { QaItem } from '@bridge/contract'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { QaList } from './QaList.tsx'
 
 const words = {
@@ -30,6 +30,7 @@ const words = {
       worktree: 'Worktree',
       comments: 'Comments',
       asked: 'Asked',
+      action: 'Actions',
     },
     launch: 'Launch',
     stop: 'Stop',
@@ -121,6 +122,20 @@ export const Phone: Story = {
     await expect(canvas.queryByRole('table')).toBeNull()
     await expect(canvas.getByText('example-app · #12')).toBeVisible()
     await expect(canvas.getByText('example-app · NCC-3')).toBeVisible()
+  },
+}
+
+/** A press on a row opens its item; a press on its Launch does not. */
+export const Open: Story = {
+  args: { onOpen: fn() },
+  play: async ({ canvas, args }) => {
+    const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    const first = before.getAllByRole('row')[2]
+    if (first === undefined) throw new Error('no second row')
+    await userEvent.click(within(first).getByRole('button', { name: 'Launch' }))
+    await expect(args.onOpen).not.toHaveBeenCalled()
+    await userEvent.click(within(first).getByRole('button', { name: /Sample work that waits for a check/ }))
+    await expect(args.onOpen).toHaveBeenCalledWith('NCC-7')
   },
 }
 

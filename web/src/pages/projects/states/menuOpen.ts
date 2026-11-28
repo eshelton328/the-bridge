@@ -131,6 +131,8 @@ export const menuOpen = {
           worktree: 'Worktree',
           comments: 'Comments',
           asked: 'Asked',
+          // No frame draws this head; a screen reader reads it for the row buttons' column.
+          action: 'Actions',
         },
         launch: 'Launch',
         stop: 'Stop',

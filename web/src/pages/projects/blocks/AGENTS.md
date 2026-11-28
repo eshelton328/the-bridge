@@ -50,18 +50,21 @@ moves to `web/src/blocks/`.
   the phone (no CI run time off the desktop). A repository off GitHub has
   no tiles, only its worktree count. The Open PRs list, the CI job bars
   and the drift groups are a later PR's.
-- `QaList` is the QA tab (D06, T06, T06b, M06): a `SearchField` and
-  `FilterChips` of the items' repositories with their counts, which filter
-  both groups, then a `QaSection` for each group with items (Before merge,
-  then After merge): `PageHeader` with the count (and Stop all before
-  merge) over a `Panel` with `QaTable` (cards, `QaCards`, on the phone)
-  and the library `Pager`. Each section keeps its sort (Asked, newest
-  first, by default) and page in `useState`. `QaTable` has seven columns
-  on the desktop and four on a tablet, at the frames' shares; each head but
-  Comments sorts. `QaAction` is the row's Launch, Stop or Open (Launch off
-  when `launch.blocked`), and `QaWorktreeMark` the worktree's pill or
-  word. The buttons do nothing yet (increment three PR 7). `qaRow.ts` has
-  the pill tones, the work's ID and the age from `readAt`.
+- `QaList` is the QA tab (D06, T06, T06b, M06): the library
+  `DataTableToolbar` (search, and chips of the items' repositories with
+  their counts), which filters both groups, then a `QaSection` for each
+  group with items (Before merge, then After merge): `PageHeader` with the
+  count (and Stop all before merge) over `QaTable`, the library
+  `DataTable` in a `Panel variant="section"` with its pager, or
+  `QaCards` and the `Pager` on the phone until DataTable has phone cards.
+  Each section keeps its sort (Asked, newest first, by default) and page in
+  `useState`. `QaTable` has seven columns on the desktop; a tablet hides
+  Repository, Comments and Asked (`tablet: 'hide'`). Each head but
+  Comments sorts. With `onOpen` a press on a row opens its item; a press
+  on its `QaAction` (Launch, Stop or Open, off when `launch.blocked`)
+  does not. `QaWorktreeMark` is the worktree's pill or word. The buttons
+  do nothing yet (increment three PR 7). `qaRow.ts` has the pill tones,
+  the work's ID and the age from `readAt`.
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
   ("Diagram scope") over a `Panel` with the scope's title and the
   library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack

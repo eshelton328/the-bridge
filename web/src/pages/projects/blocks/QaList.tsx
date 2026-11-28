@@ -2,7 +2,7 @@
 // count, which filter both groups (R5), then Before merge and After merge, each a QaSection with its table (cards
 // on the phone) and pager. A group with no item is not drawn. Props only.
 import type { QaItem, QaPhase } from '@bridge/contract'
-import { FilterChips, SearchField, SearchIcon } from '@eshelton328/component-library-1701'
+import { DataTableToolbar } from '@eshelton328/component-library-1701'
 import { useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
@@ -12,10 +12,6 @@ import type { QaWords } from './qaRow.ts'
 
 // The frames put each part 28 under the one above, which no spacing token has (LIBRARY_GAPS.md, Spacing 28).
 const page = css({ display: 'flex', flexDirection: 'column', gap: '24' })
-const tools = {
-  wide: css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12', minW: '[0]' }),
-  touch: css({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '10', minW: '[0]' }),
-}
 const line = css({ textStyle: 'small', color: 'fg.muted', px: '10', pt: '12' })
 const phases: readonly QaPhase[] = ['beforeMerge', 'afterMerge']
 
@@ -30,9 +26,11 @@ export type QaListProps = {
   qa: ProjectQa
   words: QaWords
   layout: Viewport
+  /** A press on a table row opens its QA item (bridge-inbox wires it). */
+  onOpen?: ((issue: string) => void) | undefined
 }
 
-export function QaList({ qa, words, layout }: QaListProps) {
+export function QaList({ qa, words, layout, onOpen }: QaListProps) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   if (qa.notRead !== undefined)
@@ -53,31 +51,28 @@ export function QaList({ qa, words, layout }: QaListProps) {
   const t = words.qaTools
   return (
     <div className={page}>
-      <div className={layout === 'desktop' ? tools.wide : tools.touch}>
-        <SearchField
-          label={t.search}
-          placeholder={t.search}
-          icon={<SearchIcon />}
-          value={query}
-          onValueChange={setQuery}
-        />
-        {chips.length === 0 ? null : (
-          <FilterChips
-            label={t.chips}
-            items={chips}
-            value={active}
-            size={layout === 'phone' ? 'phone' : 'compact'}
-            onValueChange={setPicked}
-          />
-        )}
-      </div>
+      <DataTableToolbar
+        layout={layout}
+        search={{ label: t.search, value: query, onValueChange: setQuery }}
+        chips={
+          chips.length === 0 ? undefined : { label: t.chips, items: chips, value: active, onValueChange: setPicked }
+        }
+      />
       <p role="status" className={line} hidden={shown.length > 0}>
         {t.noMatch}
       </p>
       {phases.map((phase) => {
         const rows = shown.filter((r) => r.phase === phase)
         return rows.length === 0 ? null : (
-          <QaSection key={phase} phase={phase} rows={rows} words={words} layout={layout} readAt={qa.readAt} />
+          <QaSection
+            key={phase}
+            phase={phase}
+            rows={rows}
+            words={words}
+            layout={layout}
+            readAt={qa.readAt}
+            onOpen={onOpen}
+          />
         )
       })}
     </div>
