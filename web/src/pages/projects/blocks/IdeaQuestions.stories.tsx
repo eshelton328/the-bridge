@@ -21,6 +21,15 @@ export const Default: Story = {
   },
 }
 
+// A question keeps its Markdown: a link in it is a link, as in the record's text.
+export const WithLink: Story = {
+  args: { questions: ['Which engine, after [the spec](https://example.com/spec)?'] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'the spec' })).toHaveAttribute('href', 'https://example.com/spec')
+    await expect(canvas.queryByText(/\]\(/)).toBeNull()
+  },
+}
+
 export const None: Story = {
   args: { questions: [] },
   play: async ({ canvasElement }) => {
