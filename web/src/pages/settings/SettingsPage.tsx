@@ -50,6 +50,8 @@ export function SettingsPage() {
   const settings = own ? { mode, textSize, chatWidth, richText, nav: [...nav], chat, pushPreview } : state.data.settings
   return (
     <SettingsScreen
+      // Another state starts a new screen, so the More drawer starts from that state's `moreOpen` (NCC-186).
+      key={search.state ?? ''}
       data={{ ...state.data, railBadge, settings }}
       ui={ui}
       viewport="desktop"

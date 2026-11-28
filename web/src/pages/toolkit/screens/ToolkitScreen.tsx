@@ -98,6 +98,9 @@ export type ToolkitScreenProps = {
   onCopyPath?: ((path: string) => void) | undefined
   /** Copies an answer of the item's discussion, from its Copy button (D5). */
   onCopyText?: ((text: string) => void) | undefined
+  /** Also reports the More drawer's open state through `onUiChange`, so the page that replaces this one starts with
+      it (`ToolkitPending`, NCC-186); other entries keep it in the drawer's store alone. */
+  reportMoreOpen?: boolean | undefined
 }
 
 type ToolkitLayoutProps = Omit<ToolkitScreenProps, 'viewport' | 'onUiChange'> & {
@@ -121,6 +124,7 @@ function ToolkitLayout({
   onCopyText,
   listScroll,
   onListScroll,
+  reportMoreOpen = false,
 }: ToolkitLayoutProps) {
   // Opening another item, or none, closes the discussion (D5, T5, M7).
   const onUiChange = (change: Partial<ToolkitUi>) => {
@@ -129,6 +133,9 @@ function ToolkitLayout({
   const desktop = layout === 'desktop'
   // The drawer reads its own store, so More renders the drawer and not this page (NCC-186).
   const more = useMoreOpen(ui.moreOpen === true)
+  const reportMore = (open: boolean) => {
+    if (reportMoreOpen) onUiChange({ moreOpen: open })
+  }
   const nav = navLayout(navPages, layout)
   const view = listView(data, ui)
   const open = openItem(data, ui)
@@ -480,8 +487,10 @@ function ToolkitLayout({
               inboxBadge={data.railBadge}
               onSelect={(next) => {
                 // The phone's and the tablet's More open the drawer (d-119).
-                if (next === 'more') more.set(true)
-                else onNavigate?.(next)
+                if (next === 'more') {
+                  more.set(true)
+                  reportMore(true)
+                } else onNavigate?.(next)
               }}
             />
           )
@@ -542,6 +551,7 @@ function ToolkitLayout({
       <MoreDrawerHost
         settings={settingsEntry}
         open={more}
+        onOpenChange={reportMore}
         pages={navLayout(navPages, layout === 'tablet' ? 'tablet' : 'phone').more}
         selected="toolkit"
         counts={{ artifacts: data.artifactsCount, toolkit: data.count }}

@@ -45,6 +45,8 @@ export function ToolkitPage() {
   const own = changed.of === state.ui ? changed.ui : {}
   return (
     <ToolkitScreen
+      // Another state starts a new screen, so the More drawer starts from that state's `moreOpen` (NCC-186).
+      key={search.state ?? ''}
       // The app always shows the Settings gear and the drawer's Settings row (d-119); a Figma state's story does not.
       settingsEntry
       navPages={navPages}

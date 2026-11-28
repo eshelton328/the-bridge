@@ -1,13 +1,14 @@
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import '../index.css'
-import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { afterRendering } from '../lib/rendering.ts'
 import { testRender, unmountRendered } from '../lib/testRender.ts'
 import { resetAllStores } from '../state/resetStores.ts'
+import { Route as toolkitRoute } from '../routes/toolkit.tsx'
 import { routeTree } from './routeTree.gen.ts'
 import { stubLiveServer } from './liveServerStub.ts'
 
@@ -55,18 +56,25 @@ async function openTablet(path: string) {
   onTestFinished(view.unmount)
   await expect.poll(() => document.querySelector('[data-figma="tab bar"]')).not.toBeNull()
   await afterRendering()
+  return router
 }
 
-/** Taps More and waits for the drawer, then closes it with Escape. Counts from the tap on. */
-async function openAndCloseMore() {
-  Object.assign(renders, { appearance: 0, richText: 0, listTools: 0 })
+const drawer = page.getByRole('dialog', { name: 'More' })
+
+/** Taps the tab bar's More and waits for the drawer. */
+async function tapMore() {
   await page
     .getByRole('tab', { name: 'More' })
     .or(page.getByRole('button', { name: 'More' }))
     .first()
     .click()
-  const drawer = page.getByRole('dialog', { name: 'More' })
   await expect.element(drawer).toBeVisible()
+}
+
+/** Taps More and waits for the drawer, then closes it with Escape. Counts from the tap on. */
+async function openAndCloseMore() {
+  Object.assign(renders, { appearance: 0, richText: 0, listTools: 0 })
+  await tapMore()
   await userEvent.keyboard('{Escape}')
   await expect.element(drawer).not.toBeInTheDocument()
   await afterRendering()
@@ -92,5 +100,31 @@ describe('the More drawer on the tablet (NCC-186)', () => {
     await userEvent.fill(search, 'review')
     await expect.element(search).toHaveValue('review')
     expect(renders.listTools).toBeGreaterThan(0)
+  })
+})
+
+// The drawer's open state is the screen's own, so it starts again with each screen: the loaded Toolkit takes it from
+// its pending page, and another `?state=` starts from that state's `moreOpen`.
+describe('the More drawer across a new screen (NCC-186)', () => {
+  it('stays open when the loaded Toolkit replaces its pending page', async () => {
+    await page.viewport(820, 1180)
+    const pending = toolkitRoute.options.pendingComponent
+    if (pending === undefined) throw new Error('the Toolkit route has no pending component')
+    const pendingRouter = createRouter({
+      routeTree: createRootRoute({ component: pending }),
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+    })
+    const pendingView = await testRender(<RouterProvider router={pendingRouter} />)
+    await tapMore()
+    await pendingView.unmount()
+    await openTablet('/toolkit')
+    await expect.element(drawer).toBeVisible()
+  })
+
+  it('closes when another Settings state loads', async () => {
+    const router = await openTablet('/settings?state=settingsTablet')
+    await tapMore()
+    await router.navigate({ to: '/settings', search: { state: 'settingsTabletLight' } })
+    await expect.element(drawer).not.toBeInTheDocument()
   })
 })
