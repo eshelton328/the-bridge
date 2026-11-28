@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
 import { IdeaActions } from './IdeaActions.tsx'
 
-const ideaPage = { makeFeature: 'Make a feature', park: 'Park', questions: 'Open questions' }
+const ideaPage = { makeFeature: 'Make a feature', park: 'Park' }
 
 const meta = {
   title: 'Pages/Projects/Blocks/IdeaActions',
