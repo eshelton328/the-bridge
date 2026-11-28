@@ -1,0 +1,59 @@
+{
+  "frameId": "M09",
+  "inputs": "6ba8dca9737509093ffe8fec76fc637fedd45dbb449c22d481b19ab2b5569709",
+  "library": "1.0.0-beta.140",
+  "recordSha256": "07fc52f4e5707cae8948c2e46efa7149ce7a010fff9b4c22dab48a7866e67c90",
+  "record": {
+    "verdict": "match",
+    "viewport": "phone 390 x 1400, Dark",
+    "inputs": {
+      "layout": "side-by-side",
+      "reference": "reports/fidelity/projects/M09.sideBySide.png",
+      "render": "reports/fidelity/projects/M09.sideBySide.png",
+      "reference_side": "left"
+    },
+    "summary": "Apart from the five accepted deviations, the render matches the reference: header, action card, record text, Open questions, Links and tab bar have the same content, order, widths and states.",
+    "findings": [],
+    "accepted_deviations": [
+      {
+        "id": "A1",
+        "as_given": "Owner's name: the text says \"the owner\" where the reference has a person's name (\"Requirements from the owner\", \"while the owner speaks\").",
+        "status": "as-described",
+        "finding": null,
+        "note": "The render shows \"the owner\" in the first paragraph, the heading \"Requirements from the owner\" and the first list item. The longer words only change line breaks inside the panel, and nothing is cut."
+      },
+      {
+        "id": "A2",
+        "as_given": "Record text: the paragraphs and list items are a muted grey where the reference has white text, and the body text is about 14 px where the reference has about 15 px, so some lines break at other words; the section headings (\"Requirements from ...\", \"The two engines to compare\", \"Test plan\") are smaller with less space above them; the quote is upright (not italic) with a grey bar, sits about 7 px closer to the paragraph above it, and its text starts about 5 px closer to its bar; list items sit further apart. The Open questions list has the same wider item spacing. The smaller headings with less space make the text panel shorter than the reference's; the wider item spacing make the Open questions panel taller. In lists, a wrapped item starts its second line at the panel's text edge under the bullet (no hanging indent), and the bullets and item text sit about 5 to 8 px further left.",
+        "status": "as-described",
+        "finding": null,
+        "note": "All of these show as described: grey, smaller body text with other line breaks, smaller headings, an upright quote with a grey bar, wider item spacing, and wrapped items that do not hang. The text panel ends at about y 857, where the reference ends at about y 891. Bullets measure only about 2 px further left in the render (about x 37 against x 39), and the first line of each item starts at about the same x (about 53) in both. The described left shift therefore looks smaller than given, but it is not a difference beyond the description."
+      },
+      {
+        "id": "A3",
+        "as_given": "Link rows: the rows in the Links panel are about 6 px further apart than the reference's, so the Links panel is taller.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Row titles are about 64 px apart in the render and about 58 px apart in the reference. The panel is about 232 px tall in the render and about 216 px in the reference. Rows, icons, subtitles and chevrons match."
+      },
+      {
+        "id": "A4",
+        "as_given": "Top: the back row sits about 4 px higher.",
+        "status": "as-described",
+        "finding": null,
+        "note": "The back row, title, chips and action card all sit about 3 to 4 px higher together. Their sizes and widths match."
+      },
+      {
+        "id": "A5",
+        "as_given": "Tab bar: the bottom bar shows Home, Inbox, Workspaces, Projects and More, where the reference has Inbox, Workspaces, Projects and More.",
+        "status": "as-described",
+        "finding": null,
+        "note": "The render shows five evenly spaced tabs, with Projects selected in cyan, as in the reference."
+      }
+    ],
+    "limits": [
+      "The animated starfield and glow behind the panels sit in other places in the two pictures (a glow at the top of the text panel in the reference, near the bottom of the text panel in the render). I treated them as a moving decorative background, not as a finding.",
+      "I could not confirm whether the quote text in the render is a slightly lighter grey than the reference's muted quote grey. Any tone difference there is at most slight."
+    ]
+  }
+}
