@@ -166,11 +166,11 @@ let inbox = fakeInboxServer({ items: [] })
  * The fakes as the page's fetch: Alpha with three repositories and an empty Inbox; example-app's CI was read 3 hours
  * ago and example-lib's first CI read runs; example-app's last drift check found 17 problems, and example-lib has none.
  */
-function withServer() {
+function withServer(repositories: readonly unknown[] = sections) {
   const projects = fakeProjectsServer(
     [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
     {
-      repositories: { alpha: sections },
+      repositories: { alpha: repositories },
       ci: {
         'alpha/example-app': appCi(3),
         'alpha/example-lib': { ci: null, readAt: null, reading: true },
@@ -537,6 +537,50 @@ describe("A project's Repositories tab (increment two)", () => {
         expect([i, k, apart]).toEqual([i, k, true])
       }
     }
+  })
+
+  it("wraps a long release tag inside the phone card and keeps the head's parts inside the card (390 px)", async () => {
+    // A valid tag shape wider than the 358 px phone card at Small (the shorter 'v1.0.0-beta.133+build.2026-11-28.long-
+    // suffix-for-the-phone-card' is 349 px and fits).
+    const tag = 'v1.0.0-beta.133+build.2026-11-28.a-long-suffix-that-is-wider-than-the-phone-card'
+    const [first, ...rest] = sections
+    if (first === undefined) throw new Error('no repository in the sample')
+    withServer([
+      {
+        ...first,
+        release: {
+          tag,
+          url: `https://github.com/example-owner/example-app/releases/tag/${tag}`,
+          publishedAt: '2026-11-21T10:00:00.000Z',
+        },
+      },
+      ...rest,
+    ])
+    await open('/projects/alpha?tab=repositories', 390, 844)
+    const app = card('example-app')
+    const pill = app.getByText(tag, { exact: true })
+    await expect.element(pill).toBeVisible()
+    const edge = app.element().getBoundingClientRect()
+    // Each part's box, and the box of the pills' text itself, so a pill that shrinks but keeps its text on one line
+    // still fails.
+    const text = (el: Element) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getBoundingClientRect()
+    }
+    const pills = [...app.element().querySelectorAll('[data-figma="repository head"] .badge__root')]
+    expect(pills.map((el) => el.textContent)).toEqual(['Public', tag])
+    const parts = [
+      app.getByRole('heading', { name: 'example-app' }).element(),
+      app.getByText('The app', { exact: true }).element(),
+      app.getByRole('button', { name: 'Architecture' }).element(),
+      app.getByRole('link', { name: 'GitHub', exact: true }).element(),
+      ...pills,
+    ].map((el) => el.getBoundingClientRect())
+    for (const [i, box] of [...parts, ...pills.map(text)].entries()) {
+      expect([i, box.left >= edge.left - 0.5 && box.right <= edge.right + 0.5]).toEqual([i, true])
+    }
+    expect(getReports()).toEqual([])
   })
 
   it('says the repositories were not read when the read misses', async () => {

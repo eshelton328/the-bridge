@@ -24,9 +24,21 @@ const head = css({
   justifyContent: 'space-between',
   gap: '12',
 })
-const titled = css({ display: 'flex', flexDirection: 'column', gap: '4' })
+// minW 0 lets the name and role shrink to the card on the phone, where they do not grow, so a long name or pill wraps
+// inside the card.
+const titled = css({ display: 'flex', flexDirection: 'column', gap: '4', minW: '[0]' })
 const titledGrows = css({ flex: '1' })
-const nameRow = css({ display: 'flex', alignItems: 'center', gap: '8', flexWrap: 'wrap' })
+// The library `Badge` keeps its label on one line and never shrinks (`whiteSpace: nowrap`, `flexShrink: 0`) and takes no
+// class (LIBRARY_GAPS.md, Badge that wraps), so a long release tag such as
+// "v1.0.0-beta.133+build.2026-11-28.…" would run past a phone card. Here its pills may shrink and wrap the whole tag.
+const nameRow = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8',
+  flexWrap: 'wrap',
+  minW: '[0]',
+  '& .badge__root': { flexShrink: '1', minW: '[0]', whiteSpace: 'normal', overflowWrap: 'anywhere' },
+})
 const name = css({ textStyle: 'title', color: 'fg.default', overflowWrap: 'anywhere' })
 const role = css({ textStyle: 'small', color: 'fg.muted' })
 const actions = css({ display: 'flex', gap: '8', flexWrap: 'wrap', flexShrink: '0' })
