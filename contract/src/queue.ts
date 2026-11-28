@@ -4,9 +4,10 @@
 // `QueueItemId` and an issue by its Linear key (`QaIssueId`), never by a
 // path or a raw key in a URL.
 import { z } from 'zod'
-import { QueueItemId } from './ids.ts'
+import { ChatId, QueueItemId } from './ids.ts'
 import { maxProjectTitle, maxRepositoryPulls, ProjectPull } from './projects.ts'
 import { QaIssueId } from './qa.ts'
+import { ChatSummary } from './workspaces.ts'
 
 /** A Linear priority: 0 No priority, 1 Urgent, 2 High, 3 Medium, 4 Low. */
 export const LinearPriority = z.int().min(0).max(4)
@@ -37,7 +38,17 @@ export const QueueProject = z.strictObject({
 })
 export type QueueProject = z.infer<typeof QueueProject>
 
-/** An open PR of "In progress" (R11): with the Linear issue that its branch names, or local with none. */
+/**
+ * The chat that works on a PR (R11): the live chat whose pane folder is the PR branch's worktree. Its ID and title
+ * only, never a folder or a branch (backend-coord, 2026-11-28).
+ */
+export const QueueOwner = z.strictObject({ chat: ChatId, title: ChatSummary.shape.title })
+export type QueueOwner = z.infer<typeof QueueOwner>
+
+/**
+ * An open PR of "In progress" (R11): with the Linear issue that its branch names, or local with none, and its owner
+ * chat, or null when no live chat works in the branch's worktree.
+ */
 export const QueuePull = z
   .strictObject({
     kind: z.enum(['pull', 'local']),
@@ -45,6 +56,7 @@ export const QueuePull = z
     pull: ProjectPull,
     issue: QaIssueId.nullable(),
     priority: LinearPriority,
+    owner: QueueOwner.nullable(),
   })
   .refine((p) => (p.kind === 'local') === (p.issue === null), {
     message: 'only a PR with no issue is local',

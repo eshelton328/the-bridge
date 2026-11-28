@@ -160,6 +160,7 @@ export {
   MoveToLinearRequest,
   MoveToLinearResponse,
   QueueIssue,
+  QueueOwner,
   QueuePriorityRequest,
   QueueProject,
   QueuePull,
