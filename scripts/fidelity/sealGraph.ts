@@ -29,35 +29,78 @@ export function storyEdges(data: unknown): Map<string, Set<string>> {
   return edges
 }
 
+/** Where a Storybook module id points: a repository file, outside the repository, or a repository path no file is. */
+export type GraphPath = { kind: 'repo'; path: string } | { kind: 'outside' } | { kind: 'unmapped'; path: string }
+
 /**
- * The repository path of a Storybook module id, or undefined for one outside the repository's `known` files
- * (a package, a virtual module, generated CSS). Ids are relative to `web/` (`./src/…`, `./../shared/…`).
+ * Maps a Storybook module id to a path in the repository at `root`. Vite gives an id relative to `web/`
+ * (`./src/…`, `./../shared/…`), an absolute path, or either behind a `\0` and with a `?query`. A package (any
+ * `node_modules` folder) and an id outside `root` (`/virtual:/…`) are outside. A path in the repository that is not
+ * one of `known` (the files git tracks or would track) is unmapped.
  */
-export function graphPath(id: string, known: ReadonlySet<string>): string | undefined {
+export function graphPath(id: string, root: string, known: ReadonlySet<string>): GraphPath {
   const bare = id.replace(/^\0/, '').replace(/\?.*$/, '')
-  if (!bare.startsWith('./')) return undefined
-  const path = posix.normalize(posix.join('web', bare))
-  return known.has(path) ? path : undefined
+  const base = posix.normalize(root).replace(/\/$/, '')
+  let path: string
+  if (bare.startsWith('./')) path = posix.normalize(posix.join('web', bare))
+  else if (bare.startsWith(`${base}/`)) path = posix.normalize(bare.slice(base.length + 1))
+  else return { kind: 'outside' }
+  if (path.startsWith('../') || path.split('/').includes('node_modules')) return { kind: 'outside' }
+  return known.has(path) ? { kind: 'repo', path } : { kind: 'unmapped', path }
+}
+
+const repoPath = (id: string, root: string, known: ReadonlySet<string>) => {
+  const p = graphPath(id, root, known)
+  return p.kind === 'repo' ? p.path : undefined
+}
+
+/** Storybook's own entry page: the builder writes it, so no repository file is behind its id. */
+const builderEntries: ReadonlySet<string> = new Set(['web/iframe.html'])
+
+/**
+ * The unmapped paths that fail the check: all but those git ignores (generated, as `web/styled-system/`, which the
+ * seal stands for by Panda's config) and Storybook's own entry page.
+ */
+export function unhashedPaths(unmapped: readonly string[], ignored: ReadonlySet<string>): string[] {
+  return unmapped.filter((p) => !ignored.has(p) && !builderEntries.has(p))
+}
+
+/** Every repository path in the graph that is not a known file, sorted: the check cannot hash it, so it must not pass. */
+export function unmappedPaths(
+  edges: ReadonlyMap<string, ReadonlySet<string>>,
+  root: string,
+  known: ReadonlySet<string>,
+): string[] {
+  const ids = new Set<string>([...edges.keys(), ...[...edges.values()].flatMap((s) => [...s])])
+  return [
+    ...new Set(
+      [...ids].flatMap((id) => {
+        const p = graphPath(id, root, known)
+        return p.kind === 'unmapped' ? [p.path] : []
+      }),
+    ),
+  ].sort()
 }
 
 /** The repository files that `page`'s stories and Storybook's config reach in the module graph. */
 export function storyGraphFiles(
   edges: ReadonlyMap<string, ReadonlySet<string>>,
   page: string,
+  root: string,
   known: ReadonlySet<string>,
 ): string[] {
   const ids = new Set<string>([...edges.keys(), ...[...edges.values()].flatMap((s) => [...s])])
   const isRoot = (path: string | undefined) =>
     path !== undefined &&
     ((path.startsWith(`web/src/pages/${page}/`) && path.endsWith('.stories.tsx')) || path.startsWith('web/.storybook/'))
-  const queue = [...ids].filter((id) => isRoot(graphPath(id, known)))
+  const queue = [...ids].filter((id) => isRoot(repoPath(id, root, known)))
   const seen = new Set<string>()
   for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
     if (seen.has(id)) continue
     seen.add(id)
     for (const next of edges.get(id) ?? []) if (!seen.has(next)) queue.push(next)
   }
-  return [...new Set([...seen].flatMap((id) => graphPath(id, known) ?? []))].sort()
+  return [...new Set([...seen].flatMap((id) => repoPath(id, root, known) ?? []))].sort()
 }
 
 /**
