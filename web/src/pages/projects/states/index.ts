@@ -8,6 +8,7 @@ import { projectOverview } from './projectOverview.ts'
 import { projectOverviewTablet } from './projectOverviewTablet.ts'
 import { projectOverviewTabletWide } from './projectOverviewTabletWide.ts'
 import { projectOverviewPhone } from './projectOverviewPhone.ts'
+import { projectRepositories } from './projectRepositories.ts'
 
 export const projectsStates = {
   menuOpen,
@@ -18,4 +19,5 @@ export const projectsStates = {
   projectOverviewTablet,
   projectOverviewTabletWide,
   projectOverviewPhone,
+  projectRepositories,
 }

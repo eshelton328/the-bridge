@@ -149,3 +149,23 @@ export const ProjectOverviewPhone: Story = {
     await expectProject(canvas)
   },
 }
+
+export const ProjectRepositories: Story = {
+  name: "D02: NCC-1701's page on the desktop, on its Repositories tab",
+  args: {
+    data: projectsStates.projectRepositories.data,
+    ui: projectsStates.projectRepositories.ui,
+    viewport: 'desktop',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('tab', { name: 'Repositories' })).toHaveAttribute('aria-selected', 'true')
+    await expect(canvas.getByRole('heading', { level: 2, name: 'the-bridge' })).toBeVisible()
+    await expect(canvas.getByRole('heading', { level: 2, name: 'component-library-1701' })).toBeVisible()
+    // The stat tiles, with D02's numbers: the five of the desktop, CI run time too.
+    for (const text of ['75%', '70 of 93 runs', 'median · p90 4.9 h', '39 worktrees', '88%', '85 worktrees']) {
+      await expect(canvas.getByText(text)).toBeVisible()
+    }
+    await expect(canvas.getAllByText('CI run time')).toHaveLength(2)
+    await expect(canvas.getAllByRole('link', { name: 'View on GitHub' })).toHaveLength(2)
+  },
+}
