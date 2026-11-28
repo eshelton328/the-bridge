@@ -72,6 +72,7 @@ describe('A wide diagram on a phone', () => {
     const outline = body.querySelector('rect')?.getBoundingClientRect()
     if (outline === undefined) throw new Error('no boundary')
     expect(outline.left).toBeGreaterThanOrEqual(view.left)
+    expect(outline.left).toBeLessThan(view.left + 48)
     const firsts = new Map<number, DOMRect>()
     for (const g of body.querySelectorAll('g[data-shape]')) {
       const r = g.getBoundingClientRect()
