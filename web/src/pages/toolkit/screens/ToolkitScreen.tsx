@@ -32,7 +32,8 @@ import { css, cx } from '../../../../styled-system/css/index.js'
 import { reportShellDiagnostic } from '../../../errors/shellDiagnostic.ts'
 import { AppRail } from '../../../blocks/AppRail.tsx'
 import { AppTabBar } from '../../../blocks/AppTabBar.tsx'
-import { MoreDrawer } from '../../../blocks/MoreDrawer.tsx'
+import { MoreDrawerHost } from '../../../blocks/MoreDrawerHost.tsx'
+import { useMoreOpen } from '../../../blocks/moreOpen.ts'
 import { ViewportFrame } from '../../../blocks/ViewportFrame.tsx'
 import { defaultVisiblePages, type BarPage, navLayout } from '../../../lib/deviceSettings.ts'
 import type { Viewport } from '../../../lib/screenState.ts'
@@ -126,6 +127,8 @@ function ToolkitLayout({
     report(withDiscussReset(ui, change))
   }
   const desktop = layout === 'desktop'
+  // The drawer reads its own store, so More renders the drawer and not this page (NCC-186).
+  const more = useMoreOpen(ui.moreOpen === true)
   const nav = navLayout(navPages, layout)
   const view = listView(data, ui)
   const open = openItem(data, ui)
@@ -477,7 +480,7 @@ function ToolkitLayout({
               inboxBadge={data.railBadge}
               onSelect={(next) => {
                 // The phone's and the tablet's More open the drawer (d-119).
-                if (next === 'more') onUiChange({ moreOpen: true })
+                if (next === 'more') more.set(true)
                 else onNavigate?.(next)
               }}
             />
@@ -536,12 +539,9 @@ function ToolkitLayout({
       />
       {/* The phone's and the tablet's More open it (d-119); a state with `moreOpen` (M4) shows it at any width, as a
           story renders it. */}
-      <MoreDrawer
+      <MoreDrawerHost
         settings={settingsEntry}
-        open={ui.moreOpen === true}
-        onOpenChange={(open) => {
-          onUiChange({ moreOpen: open })
-        }}
+        open={more}
         pages={navLayout(navPages, layout === 'tablet' ? 'tablet' : 'phone').more}
         selected="toolkit"
         counts={{ artifacts: data.artifactsCount, toolkit: data.count }}

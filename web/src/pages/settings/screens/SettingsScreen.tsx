@@ -12,7 +12,8 @@ import { css } from '../../../../styled-system/css/index.js'
 import { AppRail } from '../../../blocks/AppRail.tsx'
 import { AppTabBar } from '../../../blocks/AppTabBar.tsx'
 import { DetailFrame } from '../../../blocks/DetailFrame.tsx'
-import { MoreDrawer } from '../../../blocks/MoreDrawer.tsx'
+import { MoreDrawerHost } from '../../../blocks/MoreDrawerHost.tsx'
+import { useMoreOpen } from '../../../blocks/moreOpen.ts'
 import { ViewportFrame } from '../../../blocks/ViewportFrame.tsx'
 import { reportShellDiagnostic } from '../../../errors/shellDiagnostic.ts'
 import {
@@ -90,6 +91,8 @@ export function SettingsScreen({
     onPreviewChange: () => undefined,
   }
   const navPages = visibleNavPages(data.settings.nav)
+  // The drawer reads its own store, so More renders the drawer and not this page (NCC-186).
+  const more = useMoreOpen(ui.moreOpen === true)
   return (
     <ViewportFrame initial={viewport}>
       {(layout) => {
@@ -123,7 +126,7 @@ export function SettingsScreen({
                     device={layout === 'tablet' ? 'tablet' : 'phone'}
                     inboxBadge={data.railBadge}
                     onSelect={(next) => {
-                      if (next === 'more') onUiChange?.({ moreOpen: true })
+                      if (next === 'more') more.set(true)
                       else onNavigate?.(next)
                     }}
                   />
@@ -158,11 +161,8 @@ export function SettingsScreen({
               }
             />
             {/* M3: the phone's and the tablet's More open it (d-119); a state with `moreOpen` shows it at any width. */}
-            <MoreDrawer
-              open={ui.moreOpen === true}
-              onOpenChange={(moreOpen) => {
-                onUiChange?.({ moreOpen })
-              }}
+            <MoreDrawerHost
+              open={more}
               pages={navLayout(navPages, layout === 'tablet' ? 'tablet' : 'phone').more}
               selected="settings"
               settings
