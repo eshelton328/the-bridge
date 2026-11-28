@@ -155,7 +155,9 @@ route's statuses are in its file and proven by the test named below.
   its code in the log at warn. `GET /:slug/chats` gives the chats tagged
   `project=<slug>` (R7, d-120); herdr's fault there is 503 or 502 through
   `agentErrorJson`.
-- `qa.ts` (`qa.test.ts`): 503 `linear-unavailable` (also with no key),
+- `qa.ts` (`qa.test.ts`): `GET /:slug/qa` lists the items and
+  `GET /:slug/qa/:issue` gives one item's page; a key the contract does
+  not take or an issue not listed is 404. 503 `linear-unavailable` (also with no key),
   502 `linear-bad-reply`, 500 for a key file fault. The log line holds
   the reason and code only, never the Linear API key, a title or text.
 - `architecture.ts` (`architecture.test.ts`): a regenerate is 202

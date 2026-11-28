@@ -185,7 +185,7 @@ unless it names another test.
   lists it, its `PR:` only as a positive integer of that repository, its
   numbered lines are the steps, cut to the contract's limits. `QA answer:
   <Approved|Changes requested|Denied>` is an answer only when its comment
-  ID is one the server recorded when it posted it: the key is the
+  ID is one the server recorded when it posted it (`recordedPosts`): the key is the
   owner's, as is each agent chat's Linear access, so the author cannot
   tell them apart. No comment text goes into a log.
 - `qa.ts` lists the `Branch` issues in QA and the `Main` issues in Done
@@ -195,3 +195,9 @@ unless it names another test.
   One row `QaItem` refuses makes the list `badReply` (502), never a
   dropped row, as a dropped row would hide an issue that waits for the
   owner (`../routes/qa.test.ts`).
+- An item's page (`qa.ts`) has the row, the newest ask's steps and the
+  threads (`threadsOf`): comments that are not an ask or an answer, each
+  reply under its thread's first comment, in time order; a reply to an
+  ask, an answer or a comment not read starts its own thread. The author
+  is "You" only for a comment the server posted, else "Agent", never
+  Linear's name, as the key is the owner's.

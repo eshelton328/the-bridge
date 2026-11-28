@@ -253,7 +253,7 @@ proves it.
 - The Linear key comes from the 0600 file `BRIDGE_LINEAR_KEY_FILE` names
   (another mode is `EMODE`) and goes only in the Authorization header;
   text is cut to contract limits before the schema reads it, and each
-  fault is a code only. An issue with more than 100 comments is
+  fault is a code only. A reply's parent comes as Linear's scalar `parentId`. An issue with more than 100 comments is
   `badReply` `comments`, as its newest ask could be past them. A read
   follows at most 5 pages, else `too-many` (`linearGraphql.ts`, `linearPortContract.ts`).
 - `projectIdeas.ts` reads plain idea files in the real folder only.
