@@ -22,6 +22,10 @@ second page needs it.
   screen, which passes it on; a Figma page's states pass none, as Figma
   draws neither (`app/SettingsEntryRoute.test.tsx` fails when an entry
   stops passing it).
+- The Settings and Toolkit screens keep the More drawer's open state in
+  `useMoreOpen` and draw `MoreDrawerHost` (`moreOpen.ts`, NCC-186): More sets the
+  store, so the tap renders the drawer and not the page. The state's
+  `moreOpen` is the store's start (`app/MoreDrawerRenders.test.tsx`).
 - Wrap rich content that can fail to render (markdown, code, charts) in
   `BlockBoundary` from `errors/`.
 - `MarkdownText` draws only the rich text features that are on

@@ -37,6 +37,8 @@ export function ToolkitPending() {
         if (to !== undefined) void navigate({ to })
       }}
       onUiChange={changePending}
+      // The loaded page replaces this one, so the drawer's open state goes to the store with the other changes.
+      reportMoreOpen
       onCopyPath={(path) => {
         void copyText(path, { report: reportCopy })
       }}
