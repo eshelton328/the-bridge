@@ -2,7 +2,7 @@
 
 What differs from the frame after the fix rounds of the fidelity loop
 (`pnpm fidelity projects M02`, 2026-11-28, against the installed library
-1.0.0-beta.135), each with its reason. The library gaps are in
+1.0.0-beta.140), each with its reason. The library gaps are in
 `web/src/pages/projects/LIBRARY_GAPS.md`. The reference is Figma node 222:2
 "Phone / Repositories" of page "Project overview" (73:2, d-135); the layout
 values below come from that node's Figma record, not the picture.
@@ -16,9 +16,8 @@ values below come from that node's Figma record, not the picture.
   scrollWidth 531 against clientWidth 374). The frame draws its tab row past
   the right edge too (Architecture ends at the screen's edge and QA is past
   it), and the row scrolls, as in M01.
-- Review: `noReview` until a blind `fidelity-reviewer` record of the
-  side-by-side is given with `--review` and sealed in `review.json`. Until
-  then `pnpm check:reviews` fails on M02.
+- Review: a blind `fidelity-reviewer` record with no P1 or P2 finding,
+  sealed in `review.json`.
 - `pnpm fidelity:check-build` cannot take this record: it needs a
   `frame.json`, and a PNG reference has none (`scripts/fidelity/README.md`).
 

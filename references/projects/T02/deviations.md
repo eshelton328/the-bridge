@@ -2,7 +2,7 @@
 
 What differs from the frame after the fix rounds of the fidelity loop
 (`pnpm fidelity projects T02`, 2026-11-28, against the installed library
-1.0.0-beta.139), each with its reason. The library gaps are in
+1.0.0-beta.140), each with its reason. The library gaps are in
 `web/src/pages/projects/LIBRARY_GAPS.md`. The reference is Figma node 221:2
 "iPad mini / Repositories" of page "Project overview" (73:2, d-135); the
 layout values below come from that node's Figma record, not the picture.
@@ -13,9 +13,8 @@ layout values below come from that node's Figma record, not the picture.
 - Rules: pass (no finding, nothing excepted), so T02 has no
   `exceptions.json`: its five tabs fit the 744 px row, so the tab row has
   no `hiddenOverflow` as M01 and M02 have.
-- Review: `noReview` until a blind `fidelity-reviewer` record of the
-  side-by-side is given with `--review` and sealed in `review.json`. Until
-  then `pnpm check:reviews` fails on T02.
+- Review: a blind `fidelity-reviewer` record with no P1 or P2 finding,
+  sealed in `review.json`.
 - `pnpm fidelity:check-build` cannot take this record: it needs a
   `frame.json`, and a PNG reference has none (`scripts/fidelity/README.md`).
 
