@@ -1,8 +1,8 @@
 // The Overview's Context drift panel (R9, NCC-131; D01, T01, T01b, M01): the
 // heading with the findings' count and Run check, then a Panel with the last
-// check's time and scope and a row for each finding, or, with groups, a row
-// for each repository and the folder layout (DriftGroupRows). Props only.
-import { Button, ListRow, PageHeader, Panel, RefreshIcon, Stack } from '@eshelton328/component-library-1701'
+// check's time and scope and a row for each repository and the folder layout
+// (DriftGroupRows). Props only.
+import { Button, PageHeader, Panel, RefreshIcon, Stack } from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectDrift } from '../types.ts'
@@ -21,14 +21,6 @@ const head = {
 const line = css({ textStyle: 'small', color: 'fg.muted', px: '10' })
 const phoneLine = css({ textStyle: 'small', color: 'fg.muted', px: '4' })
 
-/**
- * A finding as the frames draw it: `ncc check` puts backticks around a command ("run `ncc check --fix`"), and
- * the row shows the command's text with no backticks (NCC-189). `ListRow`'s title is plain text.
- */
-function plainFinding(text: string): string {
-  return text.replace(/`([^`]*)`/g, '$1')
-}
-
 export type ContextDriftProps = {
   drift: ProjectDrift
   layout: Viewport
@@ -38,8 +30,8 @@ export type ContextDriftProps = {
 
 export function ContextDrift({ drift, layout, onRun }: ContextDriftProps) {
   const busy = drift.busy === true
-  const groups = drift.groups
-  const total = groups === undefined ? drift.findings.length : groups.reduce((n, g) => n + g.count, 0)
+  const groups = drift.groups ?? []
+  const total = groups.reduce((n, g) => n + g.count, 0)
   return (
     <section className={panel[layout]} aria-label={drift.title} aria-busy={busy} data-figma="context drift">
       <div className={layout === 'desktop' ? head.desktop : head.touch}>
@@ -53,29 +45,14 @@ export function ContextDrift({ drift, layout, onRun }: ContextDriftProps) {
         </PageHeader>
       </div>
       <Panel>
-        <Stack gap={groups === undefined ? '4' : '8'}>
+        <Stack gap="8">
           {drift.checked === undefined ? null : (
             <p className={layout === 'phone' ? phoneLine : line}>
               <span>{drift.checked}</span>
               {drift.scope === undefined ? null : `. ${drift.scope}`}
             </p>
           )}
-          {groups === undefined ? null : <DriftGroupRows groups={groups} layout={layout} />}
-          {groups !== undefined || drift.findings.length === 0 ? null : (
-            <Stack gap="0">
-              {drift.findings.map((text) => (
-                <ListRow
-                  key={text}
-                  density="compact"
-                  padding={layout === 'phone' ? 'phoneSides' : undefined}
-                  title={plainFinding(text)}
-                />
-              ))}
-            </Stack>
-          )}
-          {groups !== undefined || drift.empty === undefined ? null : (
-            <p className={layout === 'phone' ? phoneLine : line}>{drift.empty}</p>
-          )}
+          <DriftGroupRows groups={groups} layout={layout} />
           {drift.notRead === undefined ? null : (
             <p role="status" className={layout === 'phone' ? phoneLine : line}>
               {drift.notRead}

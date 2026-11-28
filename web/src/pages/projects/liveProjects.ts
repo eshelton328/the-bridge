@@ -240,20 +240,31 @@ export async function readDriftGroup(slug: string, repo: string, signal?: AbortS
   return read.ok ? repositoryGroup(repo, read.value) : repositoryGroup(repo, null, missLine('Not read', read.error))
 }
 
-/** Runs project `slug`'s layout check (Run check, R9): its panel with `kept`, the groups read, or the miss's line. */
-export async function runDrift(slug: string, kept: ContextDriftGroup[]): Promise<Result<ProjectDrift, string>> {
-  const sent = await send(
-    (signal) => api.api.projects[':slug'].drift.$post({ param: { slug }, json: {} }, { init: { signal } }),
-    undefined,
-    driftRunTimeoutMs,
-  )
+/** Runs repository `repo`'s check and gives its group, or the miss's line in its place. */
+async function runDriftGroup(slug: string, repo: string): Promise<ContextDriftGroup> {
+  const run = await postRepositoryRun(slug, repo)
+  return run.ok ? repositoryGroup(repo, run.value) : repositoryGroup(repo, null, missLine('Check not run', run.error))
+}
+
+/**
+ * Runs the layout check of project `slug` (Run check, R9) and, at once, the check of each of `repos`, and gives the
+ * panel of the runs, or the layout check's miss line. A repository whose run missed shows its line in its group.
+ */
+export async function runDrift(slug: string, repos: readonly string[] = []): Promise<Result<ProjectDrift, string>> {
+  const [sent, groups] = await Promise.all([
+    send(
+      (signal) => api.api.projects[':slug'].drift.$post({ param: { slug }, json: {} }, { init: { signal } }),
+      undefined,
+      driftRunTimeoutMs,
+    ),
+    Promise.all(repos.map((r) => runDriftGroup(slug, r))),
+  ])
   if (!sent.ok) {
     reportMiss('runDrift', sent.error)
     return err(missLine('Check not run', sent.error))
   }
   const view = driftView(DriftResponse.parse(readJson(sent.value)).last, new Date())
-  const read = new Map(kept.map((g) => [g.key, g]))
-  return ok(withGroups(view, [...read.keys()], read))
+  return ok(withGroups(view, repos, new Map(groups.map((g) => [g.key, g]))))
 }
 
 /**
@@ -593,6 +604,17 @@ export async function runRepositoryDrift(
   slug: string,
   repo: string,
 ): Promise<Result<Pick<RepositoryRow, 'drift' | 'driftCheck'>, string>> {
+  const run = await postRepositoryRun(slug, repo)
+  if (!run.ok) return err(missLine('Check not run', run.error))
+  const now = new Date()
+  return ok(driftPartsOf(run.value, now, (iso) => ageOf(iso, now)))
+}
+
+/**
+ * Runs repository `repo`'s `agents-md` check (`POST /api/projects/:slug/repositories/:repo/drift`), which answers
+ * when the check ends: its run, or the miss, which it reports.
+ */
+async function postRepositoryRun(slug: string, repo: string) {
   const sent = await send(
     (signal) =>
       api.api.projects[':slug'].repositories[':repo'].drift.$post(
@@ -604,10 +626,9 @@ export async function runRepositoryDrift(
   )
   if (!sent.ok) {
     reportMiss('runRepositoryDrift', sent.error)
-    return err(missLine('Check not run', sent.error))
+    return err(sent.error)
   }
-  const now = new Date()
-  return ok(driftPartsOf(RepositoryDriftResponse.parse(readJson(sent.value)).last, now, (iso) => ageOf(iso, now)))
+  return ok(RepositoryDriftResponse.parse(readJson(sent.value)).last)
 }
 
 /** A GitHub repository's card numbers: its CI numbers and its last drift check, read side by side. */

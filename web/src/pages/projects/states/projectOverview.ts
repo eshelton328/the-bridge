@@ -34,11 +34,11 @@ export const overviewRows = {
       pr('component-library-1701#357', 'Fade a thread line under the composer in a dock move', 'draft'),
     ],
   },
-  // The check gives a line for each finding, not D01's groups for each repository.
+  // The check's line for each finding, and D01's groups below.
   drift: {
     title: 'Context drift',
     checked: 'Checked 12m ago',
-    scope: 'Folder layout and hooks.',
+    scope: 'AGENTS.md length, links and folder layout.',
     findings: [
       'not a git clone: projects/ncc-1701/verify-move.log (only <repo>/ and <repo>-worktrees/ go here)',
       'no commit-msg hook in component-library-1701 (run `ncc check --fix`)',
@@ -46,6 +46,30 @@ export const overviewRows = {
     ],
     run: 'Run check',
     running: 'Checking…',
+    // D01's groups: each repository's AGENTS.md findings by kind, then the folder layout's (d-135).
+    groups: [
+      {
+        key: 'the-bridge',
+        title: 'the-bridge',
+        meta: '13\u00a0too\u00a0long ·\u00a02\u00a0old\u00a0links ·\u00a02\u00a0not\u00a0needed',
+        count: 17,
+        findings: [],
+      },
+      {
+        key: 'component-library-1701',
+        title: 'component-library-1701',
+        meta: '3\u00a0too\u00a0long ·\u00a01\u00a0old\u00a0links',
+        count: 4,
+        findings: [],
+      },
+      {
+        key: 'folder layout',
+        title: 'Folder layout',
+        meta: 'projects/ncc-1701/verify-move.log',
+        count: 1,
+        findings: ['not a git clone: projects/ncc-1701/verify-move.log (only <repo>/ and <repo>-worktrees/ go here)'],
+      },
+    ],
   },
 }
 

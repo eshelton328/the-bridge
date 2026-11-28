@@ -174,24 +174,18 @@ export function ProjectPage() {
   })
   const [driftRuns, setDriftRuns] = useState<Record<string, Ran<ProjectDrift, typeof state>>>({})
   const [repoRuns, setRepoRuns] = useState<Record<string, Ran<RepoDrift, typeof state>>>({})
-  // Each repository group that loads is read (useRepositoryDrift); a Run check's answer keeps them, read or loading.
+  // Each repository group that loads is read (useRepositoryDrift); a Run check's answer has each repository's run.
   const readDrift = useRepositoryDrift(state.ui.open, state.data.overview?.drift)
   const shownDrift = withRun(readDrift, driftRuns[state.ui.open ?? ''], state, {
     busy: (d) => ({ ...d, busy: true, notRead: undefined }),
-    answered: (d, run) => {
-      if (!run.ok) return { ...d, busy: false, notRead: run.line }
-      const groups = run.value.groups?.map(
-        (g) => (g.loading === true ? d.groups?.find((r) => r.key === g.key) : g) ?? g,
-      )
-      return { ...run.value, groups }
-    },
+    answered: (d, run) => (run.ok ? run.value : { ...d, busy: false, notRead: run.line }),
   })
   const runDrift = async () => {
     const slug = state.ui.open
     if (slug === undefined || shownDrift === undefined || shownDrift.busy === true) return
     setDriftRuns((r) => ({ ...r, [slug]: 'busy' }))
-    const kept = shownDrift.groups?.filter((g) => g.key !== folderKey) ?? []
-    const result = await import('./liveProjects.ts').then((live) => live.runDrift(slug, kept))
+    const repos = shownDrift.groups?.filter((g) => g.key !== folderKey).map((g) => g.key) ?? []
+    const result = await import('./liveProjects.ts').then((live) => live.runDrift(slug, repos))
     const answer: Ran<ProjectDrift, typeof state> = result.ok
       ? { of: latestRef.current, ok: true, value: result.value }
       : { of: latestRef.current, ok: false, line: result.error }

@@ -89,10 +89,9 @@ moves to `web/src/blocks/`.
   `role="status"` line shows a miss or the scope's last failed run. The Parts panel is a later PR's.
 - `ContextDrift` is the Context drift panel (R9): `PageHeader` with the
   secondary Run check and its `RefreshIcon` (off while `busy`) over a
-  `Panel` with the check's time and scope and a compact `ListRow` for each
-  finding, its backtick spans shown as plain text (`plainFinding`,
-  NCC-189); `OverviewPanels` draws it under Inbox and Queue, across both
-  columns on the desktop. With groups it draws `DriftGroupRows`: a
+  `Panel` with the check's time and scope; `OverviewPanels` draws it under
+  Inbox and Queue, across both columns on the desktop. It draws
+  `DriftGroupRows`, with each text's backtick spans as plain text (NCC-189): a
   `ListRow` for each group (compact on the desktop, the default density
   on a tablet or phone, as the frames draw them) with its line in the
   meta and the count and a chevron at the end, whose press opens its

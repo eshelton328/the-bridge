@@ -19,14 +19,18 @@ Since d-135 the reference is Figma node 178:2 of page "Project overview" (73:2),
 - **Panels.** The Overview tab shows the Inbox, Queue and Context drift
   panels (R5, R6, R9) and no Chats panel: that is NCC-130's next PR (Chats,
   with its pager; `LIBRARY_GAPS.md`).
-- **Context drift.** `ncc check` gives one line of text for each finding,
-  with no repository and no kind, so the panel has a row for each finding
-  (3 here) where the frame groups 22 findings by repository with a count and
-  a chevron. The line over the rows says when the check ran and what it
-  reads ("Checked 12m ago. Folder layout and hooks."), where the frame has a
-  clock time and other checks ("AGENTS.md length, links and folder
-  layout"), which wait for a later check. The
-  heading is `PageHeader` at its pane size, as Inbox and Queue are.
+- **Context drift.** The panel groups the findings as the frame does
+  (d-135): a row for each GitHub repository, with its `agents-md`
+  check's kinds counted ("13 too long · 2 old links · 2 not needed"), its
+  count and a chevron that opens its findings, then the folder layout's
+  row from `ncc check`. The line over the rows says when the check ran
+  ("Checked 12m ago. AGENTS.md length, links and folder layout."), where
+  the frame has a clock time. The heading is `PageHeader` at its pane
+  size, as Inbox and Queue are.
+- **Drift rows.** The group rows are 62 px apart where the frame's are
+  64, so the panel is shorter: the library's default `ListRow` with a
+  title and a meta line is 62 high (`LIBRARY_GAPS.md`, List row 64 on
+  touch).
 - **Queue.** "In progress" lists the open PRs with their pills, and no
   priority mark or owner chat on a row ("the-bridge#535" without
   "· bridge-workbench"): both come from Linear, which is out of scope.

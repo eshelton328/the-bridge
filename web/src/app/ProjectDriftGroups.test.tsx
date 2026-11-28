@@ -17,7 +17,7 @@ import { routeTree } from './routeTree.gen.ts'
 
 // A live project's Context drift panel grouped by repository (D01, d-135) with the contract-checked fakes only: the
 // page paints with a loading row for each GitHub repository, then each group shows its kinds counted, its count and a
-// chevron that opens its findings; Run check keeps them.
+// chevron that opens its findings; Run check also runs each repository's check.
 document.documentElement.classList.add('dark')
 document.documentElement.dataset.pandaTheme = 'viewscreen'
 
@@ -127,20 +127,18 @@ describe("A project's Context drift panel by repository (D01)", () => {
     })
   }
 
-  it("keeps each repository's group on Run check, also one that still loads", async () => {
+  it("runs the layout check and each repository's check on Run check", async () => {
     const server = withServer()
-    let answer: () => void = () => undefined
-    const held = new Promise<void>((r) => (answer = r))
-    server.answerNext('repositoryDrift', async () => {
-      await held
-      return Response.json({ last: webRun })
-    })
     await openAlpha(1440, 900)
-    await userEvent.click(runButton())
-    await expect.element(drift().getByText('No drift found')).toBeVisible()
-    expect(server.calls('runDrift').map((c) => c.path)).toEqual(['/api/projects/alpha/drift'])
-    answer()
     await expect.element(drift().getByText('3 findings')).toBeVisible()
+    await userEvent.click(runButton())
+    // Both checks ran clean: each group says so, and the repository's old count is gone.
+    await expect.poll(() => drift().getByText('No drift found').all().length).toBe(2)
+    expect(drift().getByText('3 findings').query()).toBeNull()
+    expect(server.calls('runDrift').map((c) => c.path)).toEqual(['/api/projects/alpha/drift'])
+    expect(server.calls('runRepositoryDrift')).toEqual([
+      { call: 'runRepositoryDrift', path: '/api/projects/alpha/repositories/alpha-web/drift', body: {} },
+    ])
     expect(titles()).toEqual(['alpha-web', 'Folder layout'])
   })
 
