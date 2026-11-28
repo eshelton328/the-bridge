@@ -94,7 +94,8 @@ moves to `web/src/blocks/`.
   `ListRow` for each group (compact on the desktop, the default density
   on a tablet or phone, as the frames draw them) with its line in the
   meta and the count and a chevron at the end, whose press opens its
-  findings as nested rows (`useState`).
+  findings as nested rows (`useState`). A group that loads is a loading
+  row in a `SkeletonGroup`.
 - `ChatsPanel` is the Overview's Chats panel (R7): a `SearchField` (title
   or workspace) and `FilterChips` of the chats' area tags over compact
   `ListRow` rows (title, workspace and tags, a `StatusPill` toned as the

@@ -28,7 +28,9 @@ import type { ProjectChats, ProjectInbox } from './liveProjects.ts'
 import { ideaPrompt } from './ideaChat.ts'
 import type { QuickChatAttempt } from './liveQuickChat.ts'
 import { ProjectsScreen } from './screens/ProjectsScreen.tsx'
+import { folderKey } from './driftGroups.ts'
 import type { IdeaPage, ProjectDrift, ProjectsUi, RepositoryDriftCheck, RepositoryRow } from './types.ts'
+import { useRepositoryDrift } from './useRepositoryDrift.ts'
 
 const route = getRouteApi('/projects_/$slug')
 
@@ -172,15 +174,24 @@ export function ProjectPage() {
   })
   const [driftRuns, setDriftRuns] = useState<Record<string, Ran<ProjectDrift, typeof state>>>({})
   const [repoRuns, setRepoRuns] = useState<Record<string, Ran<RepoDrift, typeof state>>>({})
-  const shownDrift = withRun(state.data.overview?.drift, driftRuns[state.ui.open ?? ''], state, {
+  // Each repository group that loads is read (useRepositoryDrift); a Run check's answer keeps them, read or loading.
+  const readDrift = useRepositoryDrift(state.ui.open, state.data.overview?.drift)
+  const shownDrift = withRun(readDrift, driftRuns[state.ui.open ?? ''], state, {
     busy: (d) => ({ ...d, busy: true, notRead: undefined }),
-    answered: (d, run) => (run.ok ? run.value : { ...d, busy: false, notRead: run.line }),
+    answered: (d, run) => {
+      if (!run.ok) return { ...d, busy: false, notRead: run.line }
+      const groups = run.value.groups?.map(
+        (g) => (g.loading === true ? d.groups?.find((r) => r.key === g.key) : g) ?? g,
+      )
+      return { ...run.value, groups }
+    },
   })
   const runDrift = async () => {
     const slug = state.ui.open
     if (slug === undefined || shownDrift === undefined || shownDrift.busy === true) return
     setDriftRuns((r) => ({ ...r, [slug]: 'busy' }))
-    const result = await import('./liveProjects.ts').then((live) => live.runDrift(slug))
+    const kept = shownDrift.groups?.filter((g) => g.key !== folderKey) ?? []
+    const result = await import('./liveProjects.ts').then((live) => live.runDrift(slug, kept))
     const answer: Ran<ProjectDrift, typeof state> = result.ok
       ? { of: latestRef.current, ok: true, value: result.value }
       : { of: latestRef.current, ok: false, line: result.error }

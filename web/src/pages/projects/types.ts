@@ -224,8 +224,8 @@ const ChatRow = z.object({
 })
 
 /**
- * One group of the Context drift panel (D01): the folder layout's findings. `meta` is the one finding, "N problems"
- * or the line in place of them; `count` the findings.
+ * One group of the Context drift panel (D01): a repository's `agents-md` findings, or the folder layout's. `meta` is
+ * the kinds with their counts ("13 too long · 2 old links") or the line in place of them; `count` the findings.
  */
 export const ContextDriftGroup = z.object({
   key: z.string(),
@@ -234,6 +234,8 @@ export const ContextDriftGroup = z.object({
   count: z.number().int().nonnegative(),
   /** Each finding's line, shown when the group is open. */
   findings: z.array(z.string()),
+  /** The group's read runs: a loading row in its place. */
+  loading: z.boolean().optional(),
 })
 export type ContextDriftGroup = z.infer<typeof ContextDriftGroup>
 
@@ -252,7 +254,7 @@ export const ProjectDrift = z.object({
   busy: z.boolean().optional(),
   /** The line of a read or a run that missed, such as "Drift not read — the server answered 500". */
   notRead: z.string().optional(),
-  /** The findings by group (D01): the folder layout's; with groups the panel shows them in place of `findings`. */
+  /** The findings by repository, then the folder layout's (D01): the panel's rows. */
   groups: z.array(ContextDriftGroup).optional(),
 })
 export type ProjectDrift = z.infer<typeof ProjectDrift>

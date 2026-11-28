@@ -110,6 +110,8 @@ type FakeProjectsOptions = {
   readonly repositories?: Readonly<Record<string, readonly unknown[]>>
   /** Each repository's CI answer (`RepositoryCiResponse`) by `<slug>/<repository ID>`; not read by default. */
   readonly ci?: Readonly<Record<string, unknown>>
+  /** Each project's repositories (`ProjectRepository`) in its detail, by its slug; none by default. */
+  readonly detailRepositories?: Readonly<Record<string, readonly unknown[]>>
   /** Each repository's drift answer (`RepositoryDriftResponse`) by `<slug>/<repository ID>`; no run by default. */
   readonly repositoryDrift?: Readonly<Record<string, unknown>>
   /** Each project's QA items (`QaItem`) by its slug, in the list's order; none by default. */
@@ -142,6 +144,7 @@ export function fakeProjectsServer(
     repositories = {},
     ci = {},
     repositoryDrift = {},
+    detailRepositories = {},
     qa = {},
     drift = {},
     architecture = {},
@@ -162,6 +165,12 @@ export function fakeProjectsServer(
     Object.entries(repositories).map(([slug, list]) => [slug, RepositoriesResponse.parse({ repositories: list })]),
   )
   const ciOf = new Map(Object.entries(ci).map(([key, answer]) => [key, RepositoryCiResponse.parse(answer)]))
+  const detailOf = new Map(
+    Object.entries(detailRepositories).map(([slug, list]) => [
+      slug,
+      ProjectDetailResponse.shape.repositories.parse(list),
+    ]),
+  )
   const repoDriftOf = new Map(
     Object.entries(repositoryDrift).map(([key, answer]) => [key, RepositoryDriftResponse.parse(answer)]),
   )
@@ -197,7 +206,11 @@ export function fakeProjectsServer(
     if (project === undefined)
       return errorAnswer({ kind: 'not-found', path, message: 'no project has this slug', requestId: 'r-404' }, 404)
     return json(
-      ProjectDetailResponse.parse({ project, repositories: [], queue: queues[slug] ?? { inProgress: [], unread: [] } }),
+      ProjectDetailResponse.parse({
+        project,
+        repositories: detailOf.get(slug) ?? [],
+        queue: queues[slug] ?? { inProgress: [], unread: [] },
+      }),
     )
   }
 
@@ -313,7 +326,9 @@ export function fakeProjectsServer(
         const found = ciPath ?? repoDriftPath
         const slug = decodeURIComponent(found?.[1] ?? '')
         const repo = decodeURIComponent(found?.[2] ?? '')
-        const listed = sectionsOf.get(slug)?.repositories.some((r) => r.id === repo) ?? false
+        const listed = [...(sectionsOf.get(slug)?.repositories ?? []), ...(detailOf.get(slug) ?? [])].some(
+          (r) => r.id === repo,
+        )
         if (!stored.has(slug) || !listed)
           return errorAnswer(
             { kind: 'not-found', path, message: 'no project has a repository with this name', requestId: 'r-404' },
