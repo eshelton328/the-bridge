@@ -67,19 +67,18 @@ describe('layoutOf', () => {
     expect(b.y).toBeGreaterThanOrEqual(0)
   })
 
-  it("sets a boundary at the left edge with its rows centred in it, so a phone's first view shows its parts", () => {
+  it("starts each of a boundary's rows at its inset, at the left edge, so a phone's first view shows them", () => {
     const layout = layoutOf(
       model(
-        [part('web', 'b0'), part('api', 'b0'), part('a'), part('b'), part('c'), part('d')],
-        'web>api api>a api>b api>c api>d',
+        [part('web', 'b0'), part('api', 'b0'), part('db', 'b0'), part('a'), part('b'), part('c'), part('d')],
+        'web>api web>db api>a api>b api>c api>d',
         ['b0'],
       ),
     )
-    const { edge, inset, part: size } = layoutSizes
-    const [b] = layout.boundaries
-    expect(b?.x).toBe(edge)
-    for (const id of ['web', 'api']) expect(layout.parts.find((p) => p.id === id)?.x).toBe(edge + inset)
-    expect(b?.width).toBe(size.width + 2 * inset)
+    const { edge, inset, part: size, gap } = layoutSizes
+    expect(layout.boundaries[0]?.x).toBe(edge)
+    const x = (id: string) => layout.parts.find((p) => p.id === id)?.x
+    expect(['web', 'api', 'db'].map(x)).toEqual([edge + inset, edge + inset, edge + inset + size.width + gap])
   })
 
   it('sets a part that only calls into a boundary above it', () => {

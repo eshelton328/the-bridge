@@ -11,11 +11,12 @@ import { setViewport } from '../lib/rendering.ts'
 import { unmountRendered } from '../lib/testRender.ts'
 import { resetAllStores } from '../state/resetStores.ts'
 import { open } from './architectureLiveHelpers.ts'
+import { servedBridgeModel } from './architectureServedModel.ts'
 
-// A wide diagram on a phone (f-008 R16): the shape of the-bridge's own model, a repository boundary of six layers
-// over seven outer systems, with three arrows that skip a row, so the drawing is far wider than the window. Frames
-// 227:2 and 229:2 draw it at full size from its left edge: the first view shows the boundary's parts, and the scroll
-// hint and the legend follow the drawing.
+// A wide diagram on a phone (f-008 R16): the served model of the-bridge, a repository boundary of six layers over
+// seven outer systems, with arrows that skip a row, so the drawing is far wider than the window. Frames 227:2 and
+// 229:2 draw it at full size from its left edge: the first view shows the first part of each of the boundary's rows
+// whole, and the scroll hint and the legend follow the drawing.
 document.documentElement.classList.add('dark')
 document.documentElement.dataset.pandaTheme = 'viewscreen'
 
@@ -29,23 +30,6 @@ afterEach(async () => {
   await setViewport(1512, 982)
 })
 
-const inside = ['web', 'routes', 'contract', 'services', 'shared', 'adapters']
-const outside = ['push', 'herdr', 'claude', 'disk', 'github', 'linear', 'library']
-const wide = {
-  view: 'component',
-  parts: [
-    ...inside.map((id) => ({ id, name: id + '/', shape: 'service', ours: true, typeLine: 'Layer', boundary: 'b0' })),
-    ...outside.map((id) => ({ id, name: id, shape: 'service', ours: false, typeLine: 'System' })),
-  ],
-  boundaries: [{ id: 'b0', label: 'example repository', kind: 'repository' }],
-  arrows: [
-    ...'web>routes routes>services routes>contract routes>shared services>adapters web>contract web>shared web>library'
-      .split(' ')
-      .map((a) => a.split('>')),
-    ...outside.slice(0, 6).map((to) => ['adapters', to]),
-  ].map(([from = '', to = '']) => ({ from, to, label: 'calls' })),
-  stack: [],
-}
 const commit = 'a'.repeat(40)
 const scope = (id: string, title: string, at: string | null) => ({
   scope: id,
@@ -58,14 +42,14 @@ const scope = (id: string, title: string, at: string | null) => ({
 })
 
 describe('A wide diagram on a phone', () => {
-  it("shows the boundary's parts in the first view at 390 px, with the hint and legend under the drawing", async () => {
+  it('shows the first part of each boundary row whole in the first view at 390 px, with the hint and legend under it', async () => {
     const projects = fakeProjectsServer(
       [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
       {
         architecture: {
           alpha: {
             scopes: [scope('@system', 'How the system works', null), scope('example', 'How example works', commit)],
-            models: { example: wide },
+            models: { example: servedBridgeModel },
           },
         },
       },
@@ -84,11 +68,20 @@ describe('A wide diagram on a phone', () => {
     const body = figure.getByRole('group', { name: 'How example works' }).element()
     const view = body.getBoundingClientRect()
     expect(body.scrollWidth).toBeGreaterThan(3 * body.clientWidth)
-    // The top row (web/) and the boundary's outline start inside the first view.
-    const box = (selector: string) => body.querySelector(selector)?.getBoundingClientRect()
-    expect(box('g[data-shape]')?.left).toBeLessThan(view.right)
-    expect(box('rect')?.left).toBeGreaterThanOrEqual(view.left)
-    expect(box('rect')?.left).toBeLessThan(view.left + 48)
+    // The boundary's outline starts in the first view, and so does the first part of each of its rows, whole.
+    const outline = body.querySelector('rect')?.getBoundingClientRect()
+    if (outline === undefined) throw new Error('no boundary')
+    expect(outline.left).toBeGreaterThanOrEqual(view.left)
+    expect(outline.left).toBeLessThan(view.left + 48)
+    const firsts = new Map<number, DOMRect>()
+    for (const g of body.querySelectorAll('g[data-shape]')) {
+      const r = g.getBoundingClientRect()
+      if (r.top < outline.top || r.bottom > outline.bottom) continue
+      const was = firsts.get(Math.round(r.top))
+      if (was === undefined || r.left < was.left) firsts.set(Math.round(r.top), r)
+    }
+    expect(firsts.size).toBe(4)
+    for (const r of firsts.values()) expect([r.left >= view.left, r.right <= view.right]).toEqual([true, true])
     const hint = figure.getByText('Scroll sideways to see the whole diagram.')
     hint.element().scrollIntoView()
     await expect.element(hint).toBeVisible()
