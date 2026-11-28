@@ -8,6 +8,10 @@ import { projectOverview } from './projectOverview.ts'
 import { projectOverviewTablet } from './projectOverviewTablet.ts'
 import { projectOverviewTabletWide } from './projectOverviewTabletWide.ts'
 import { projectOverviewPhone } from './projectOverviewPhone.ts'
+import { qaTab } from './qaTab.ts'
+import { qaTabTablet } from './qaTabTablet.ts'
+import { qaTabTabletWide } from './qaTabTabletWide.ts'
+import { qaTabPhone } from './qaTabPhone.ts'
 
 export const projectsStates = {
   menuOpen,
@@ -18,4 +22,8 @@ export const projectsStates = {
   projectOverviewTablet,
   projectOverviewTabletWide,
   projectOverviewPhone,
+  qaTab,
+  qaTabTablet,
+  qaTabTabletWide,
+  qaTabPhone,
 }

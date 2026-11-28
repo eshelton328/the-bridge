@@ -97,7 +97,7 @@ export const menuOpen = {
       qaGroups: { beforeMerge: 'Before merge', afterMerge: 'After merge' },
       noQa: 'Nothing waits for your check',
       qaStatuses: {
-        waiting: 'Waiting',
+        waiting: 'Waiting for you',
         changesRequested: 'Changes requested',
         ciFailing: 'CI failing',
         approved: 'Approved',
@@ -119,6 +119,24 @@ export const menuOpen = {
         stack: 'Stack',
         stackSource: 'From package.json',
         running: 'Making the diagram',
+      },
+      qaTools: {
+        search: 'Search QA',
+        chips: 'Repositories',
+        noMatch: 'No QA item matches',
+        heads: {
+          work: 'Work',
+          repository: 'Repository',
+          status: 'Status',
+          worktree: 'Worktree',
+          comments: 'Comments',
+          asked: 'Asked',
+        },
+        launch: 'Launch',
+        stop: 'Stop',
+        open: 'Open',
+        stopAll: 'Stop all',
+        ago: { minutes: 'min ago', hours: 'h ago', days: 'd ago' },
       },
     },
     projects: [

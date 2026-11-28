@@ -149,3 +149,50 @@ export const ProjectOverviewPhone: Story = {
     await expectProject(canvas)
   },
 }
+
+/** What every QA state shows: the search, the chips with their counts and both groups with their items. */
+async function expectQa(canvas: Canvas) {
+  await expect(canvas.getByRole('searchbox', { name: 'Search QA' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: /^the-bridge/ })).toBeVisible()
+  const before = canvas.getByRole('region', { name: 'Before merge' })
+  await expect(within(before).getAllByRole('button', { name: 'Launch' })).toHaveLength(3)
+  await expect(within(before).getByRole('button', { name: 'Stop' })).toBeVisible()
+  await expect(within(before).getByRole('button', { name: 'Stop all' })).toBeVisible()
+  const after = canvas.getByRole('region', { name: 'After merge' })
+  await expect(within(after).getAllByRole('button', { name: 'Open' })).toHaveLength(2)
+}
+
+export const QaTab: Story = {
+  name: "D06: NCC-1701's page on the desktop, on its QA tab",
+  args: { data: projectsStates.qaTab.data, ui: projectsStates.qaTab.ui, viewport: 'desktop' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+    await expect(canvas.getByText('40 min ago')).toBeVisible()
+    const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    await expect(before.getByRole('columnheader', { name: 'Asked' })).toHaveAttribute('aria-sort', 'descending')
+  },
+}
+
+export const QaTabTablet: Story = {
+  name: "T06: NCC-1701's page on an iPad in portrait, on its QA tab",
+  args: { data: projectsStates.qaTabTablet.data, ui: projectsStates.qaTabTablet.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+  },
+}
+
+export const QaTabTabletWide: Story = {
+  name: "T06b: NCC-1701's page on an iPad in landscape, on its QA tab",
+  args: { data: projectsStates.qaTabTabletWide.data, ui: projectsStates.qaTabTabletWide.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+  },
+}
+
+export const QaTabPhone: Story = {
+  name: "M06: NCC-1701's page on the phone, on its QA tab",
+  args: { data: projectsStates.qaTabPhone.data, ui: projectsStates.qaTabPhone.ui, viewport: 'phone' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+  },
+}

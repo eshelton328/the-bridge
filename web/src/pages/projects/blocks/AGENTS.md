@@ -50,11 +50,18 @@ moves to `web/src/blocks/`.
   the phone (no CI run time off the desktop). A repository off GitHub has
   no tiles, only its worktree count. The Open PRs list, the CI job bars
   and the drift groups are a later PR's.
-- `QaList` is the QA tab: an h3 and a list for each group with items
-  (Before merge, then After merge) of compact `ListRow` rows (issue ID and
-  `<repository>#<pr>` in the meta, the status and worktree at the end, or
-  after the meta on the phone). The frames' tables, search, chips and pager
-  are later PRs'.
+- `QaList` is the QA tab (D06, T06, T06b, M06): a `SearchField` and
+  `FilterChips` of the items' repositories with their counts, which filter
+  both groups, then a `QaSection` for each group with items (Before merge,
+  then After merge): `PageHeader` with the count (and Stop all before
+  merge) over a `Panel` with `QaTable` (cards, `QaCards`, on the phone)
+  and the library `Pager`. Each section keeps its sort (Asked, newest
+  first, by default) and page in `useState`. `QaTable` has seven columns
+  on the desktop and four on a tablet, at the frames' shares; each head but
+  Comments sorts. `QaAction` is the row's Launch, Stop or Open (Launch off
+  when `launch.blocked`), and `QaWorktreeMark` the worktree's pill or
+  word. The buttons do nothing yet (increment three PR 7). `qaRow.ts` has
+  the pill tones, the work's ID and the age from `readAt`.
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
   ("Diagram scope") over a `Panel` with the scope's title and the
   library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack
