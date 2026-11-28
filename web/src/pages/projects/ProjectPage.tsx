@@ -8,7 +8,8 @@
 // The tab and the open idea are in the address (`?tab=ideas`, `?idea=`), so a
 // reload and the browser's Back keep them (R10, R11). A repository card's
 // Architecture opens `?tab=architecture&scope=<repository>` (d-135).
-// Run check (R9), and a repository card's (R7), keeps its busy state here, as the server has none.
+// Run check (R9), and a repository card's (R7), keeps its busy state and its answer here, as the server keeps no
+// busy state, by project and repository, so a loader read during a check keeps both.
 import type { ChatStatus } from '@bridge/contract'
 import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
@@ -26,11 +27,28 @@ import type { ProjectChats, ProjectInbox } from './liveProjects.ts'
 import { ideaPrompt } from './ideaChat.ts'
 import type { QuickChatAttempt } from './liveQuickChat.ts'
 import { ProjectsScreen } from './screens/ProjectsScreen.tsx'
-import type { IdeaPage, ProjectDrift, ProjectsUi, RepositoryRow } from './types.ts'
+import type { IdeaPage, ProjectDrift, ProjectsUi, RepositoryDriftCheck, RepositoryRow } from './types.ts'
 
 const route = getRouteApi('/projects_/$slug')
 
 type Changed = { of: string | undefined; ui: Partial<ProjectsUi> }
+
+type RepoDrift = Pick<RepositoryRow, 'drift' | 'driftCheck'>
+
+/** A Run check: busy until its answer, then its run or the miss's line, for the state `of` shown when it came. */
+type Ran<T, S> = 'busy' | ({ of: S } & ({ ok: true; value: T } | { ok: false; line: string }))
+
+/** `shown` while `run` goes, from any loader read; then with its answer while `state` is the one it came to. */
+function withRun<V, T, S>(
+  shown: V | undefined,
+  run: Ran<T, S> | undefined,
+  state: S,
+  change: { busy: (shown: V) => V; answered: (shown: V, run: Exclude<Ran<T, S>, 'busy'>) => V },
+): V | undefined {
+  if (shown === undefined || run === undefined) return shown
+  if (run === 'busy') return change.busy(shown)
+  return run.of === state ? change.answered(shown, run) : shown
+}
 
 export function ProjectPage() {
   const state = route.useLoaderData()
@@ -139,36 +157,54 @@ export function ProjectPage() {
     loaded === undefined
       ? undefined
       : { ...loaded, inbox: shown?.inbox ?? loaded.inbox, chats: shownChats ?? loaded.chats }
-  // The Context drift panel after a Run check, for the loaded state it replaces.
-  const [drift, setDrift] = useState<{ of: typeof state; view: ProjectDrift } | undefined>(undefined)
-  const shownDrift = drift?.of === state ? drift.view : state.data.overview?.drift
+  // Each Run check by `<slug>` (the project's) or `<slug>/<repo>`: busy until its answer, then the answer for the
+  // state shown when it came. A loader read (on projects.changed) replaces `state` but keeps both; the next read
+  // after the answer gives the server's kept check, the answer's own run.
+  const latestRef = useRef(state)
+  useEffect(() => {
+    latestRef.current = state
+  })
+  const [driftRuns, setDriftRuns] = useState<Record<string, Ran<ProjectDrift, typeof state>>>({})
+  const [repoRuns, setRepoRuns] = useState<Record<string, Ran<RepoDrift, typeof state>>>({})
+  const shownDrift = withRun(state.data.overview?.drift, driftRuns[state.ui.open ?? ''], state, {
+    busy: (d) => ({ ...d, busy: true, notRead: undefined }),
+    answered: (d, run) => (run.ok ? run.value : { ...d, busy: false, notRead: run.line }),
+  })
   const runDrift = async () => {
     const slug = state.ui.open
     if (slug === undefined || shownDrift === undefined || shownDrift.busy === true) return
-    const before = shownDrift
-    setDrift({ of: state, view: { ...before, busy: true, notRead: undefined } })
+    setDriftRuns((r) => ({ ...r, [slug]: 'busy' }))
     const result = await import('./liveProjects.ts').then((live) => live.runDrift(slug))
-    setDrift({ of: state, view: result.ok ? result.value : { ...before, busy: false, notRead: result.error } })
+    const answer: Ran<ProjectDrift, typeof state> = result.ok
+      ? { of: latestRef.current, ok: true, value: result.value }
+      : { of: latestRef.current, ok: false, line: result.error }
+    setDriftRuns((r) => ({ ...r, [slug]: answer }))
   }
-  // Each repository's Drift findings tile and Context drift panel after its Run check, for the loaded state.
-  type RepoDrift = Pick<RepositoryRow, 'drift' | 'driftCheck'>
-  const [repoDrift, setRepoDrift] = useState<{ of: typeof state; rows: Record<string, RepoDrift> } | undefined>()
+  // Each repository's Drift findings tile and Context drift panel, with its Run check.
   const loadedRepos = state.data.repositories
-  const ranRepos = repoDrift?.of === state ? repoDrift.rows : {}
+  const check = (row: RepositoryRow, change: Partial<RepositoryDriftCheck>) =>
+    row.driftCheck === undefined ? row : { ...row, driftCheck: { ...row.driftCheck, ...change } }
   const repositories = loadedRepos && {
     ...loadedRepos,
-    rows: loadedRepos.rows.map((r) => ({ ...r, ...ranRepos[r.id] })),
+    rows: loadedRepos.rows.map(
+      (r) =>
+        withRun(r, repoRuns[`${state.ui.open ?? ''}/${r.id}`], state, {
+          busy: (row) => check(row, { busy: true, notRead: undefined }),
+          answered: (row, run) => (run.ok ? { ...row, ...run.value } : check(row, { busy: false, notRead: run.line })),
+        }) ?? r,
+    ),
   }
   const runRepositoryDrift = async (repo: string) => {
     const [slug, row] = [state.ui.open, repositories?.rows.find((r) => r.id === repo)]
     const before = row?.driftCheck
     if (slug === undefined || row === undefined || before === undefined || before.busy === true) return
-    const set = (part: RepoDrift) => {
-      setRepoDrift((c) => ({ of: state, rows: { ...(c?.of === state ? c.rows : {}), [repo]: part } }))
-    }
-    set({ drift: row.drift, driftCheck: { ...before, busy: true, notRead: undefined } })
+    const key = `${slug}/${repo}`
+    setRepoRuns((r) => ({ ...r, [key]: 'busy' }))
     const result = await import('./liveProjects.ts').then((live) => live.runRepositoryDrift(slug, repo))
-    set(result.ok ? result.value : { drift: row.drift, driftCheck: { ...before, busy: false, notRead: result.error } })
+    const answer: Ran<RepoDrift, typeof state> = result.ok
+      ? { of: latestRef.current, ok: true, value: result.value }
+      : { of: latestRef.current, ok: false, line: result.error }
+    setRepoRuns((r) => ({ ...r, [key]: answer }))
   }
   const changeUi = (change: Partial<ProjectsUi>) => {
     setChanged((c) => ({ of: search.state, ui: { ...(c.of === search.state ? c.ui : {}), ...change } }))

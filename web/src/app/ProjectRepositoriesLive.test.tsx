@@ -392,6 +392,35 @@ describe("A project's Repositories tab (increment two)", () => {
     })
   }
 
+  it("keeps a repository's Run check busy across a projects.changed refresh, then shows its run", async () => {
+    const projects = withServer()
+    await open('/projects/alpha?tab=repositories')
+    const drift = panel('example-app', 'Context drift')
+    await expect.element(drift.getByText('17 findings')).toBeVisible()
+    await expect.poll(() => inbox.streams()).toBe(1)
+    let resolve: (r: Response) => void = () => undefined
+    const slow = new Promise<Response>((r) => (resolve = r))
+    projects.answerNext('runRepositoryDrift', () => slow)
+    await userEvent.click(drift.getByRole('button', { name: 'Run check' }))
+    await expect.element(drift.getByRole('button', { name: 'Checking…' })).toBeDisabled()
+    await expect.poll(() => projects.calls('runRepositoryDrift')).toHaveLength(1)
+    // The server's CI read ends while the check runs: the loader reads the cards again, with the last check before it.
+    projects.setCi('alpha', 'example-app', appCi(0, 19))
+    inbox.emit('projects.changed')
+    await expect.element(card('example-app').getByText('19 of 20 runs', { exact: true })).toBeVisible()
+    expect(projects.calls('repositoryDrift')).toHaveLength(4)
+    await expect.element(drift.getByRole('button', { name: 'Checking…' })).toBeDisabled()
+    await expect.element(drift).toHaveAttribute('aria-busy', 'true')
+    const run = { result: 'clean', checkedAt: new Date().toISOString(), commit: 'c'.repeat(40), findings: [], total: 0 }
+    resolve(new Response(JSON.stringify({ last: run }), { headers: { 'content-type': 'application/json' } }))
+    await expect.element(drift.getByText('No drift found.')).toBeVisible()
+    await expect.element(drift.getByText('Checked just now · ccccccc.')).toBeVisible()
+    await expect.element(drift.getByRole('button', { name: 'Run check' })).toBeEnabled()
+    expect(tilesOf('example-app').at(-1)).toEqual(['Drift findings', '0', 'at the last check'])
+    expect(tilesOf('example-app')[0]).toEqual(['CI pass rate', '95%', '19 of 20 runs'])
+    expect(getReports()).toEqual([])
+  })
+
   it("says a Run check that misses and keeps the last check's groups", async () => {
     const projects = withServer()
     await open('/projects/alpha?tab=repositories')
