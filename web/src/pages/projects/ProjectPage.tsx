@@ -61,7 +61,8 @@ export function ProjectPage() {
   const ui = {
     ...state.ui,
     ...(changed.of === search.state ? changed.ui : {}),
-    tab: search.tab ?? state.ui.tab,
+    // A QA item shows on the QA tab whatever `?tab=` says, as the loader reads it there.
+    tab: search.qa !== undefined ? 'qa' : (search.tab ?? state.ui.tab),
     scope: search.scope ?? state.ui.scope,
   }
   // The search with `tab`, `idea`, `scope` and `qa` as given; a key with no value is left out, so the address has none.

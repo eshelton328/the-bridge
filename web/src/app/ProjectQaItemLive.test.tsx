@@ -160,4 +160,14 @@ describe("A QA item's page (d-135)", () => {
       'A projects request missed: qaItem linear-unavailable 503',
     )
   })
+
+  it('shows the miss on the QA tab when the address names another tab (Codex review of #646)', async () => {
+    const projects = withServer()
+    projects.answerNext('qaItem', () =>
+      errorAnswer({ kind: 'linear-unavailable', message: 'Linear does not answer', requestId: 'r-503' }, 503),
+    )
+    await open('/projects/alpha?tab=repositories&qa=NCC-7')
+    await expect.element(page.getByRole('tab', { name: 'QA', selected: true })).toBeVisible()
+    await expect.element(page.getByRole('status')).toHaveTextContent('QA item not read — the server answered 503')
+  })
 })
