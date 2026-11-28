@@ -1,5 +1,13 @@
 // The Projects page's view models, display-ready, each from its Zod schema.
-import { ArchitectureModel, ChatStatus, QaItem, QaPhase, QaStatus, QaWorktree } from '@bridge/contract'
+import {
+  ArchitectureModel,
+  ChatStatus,
+  QaItem,
+  QaItemDetailResponse,
+  QaPhase,
+  QaStatus,
+  QaWorktree,
+} from '@bridge/contract'
 import { z } from 'zod'
 
 /** One card of the Projects home (R2): the project's tile, name and purpose, and whether the owner pinned it (R3). */
@@ -162,6 +170,14 @@ export const ProjectPageWords = z.object({
   noQa: z.string(),
   qaStatuses: z.record(QaStatus, z.string()),
   qaWorktrees: z.record(QaWorktree, z.string()),
+  /** A QA item's page (d-135): its back row to the QA tab, its two headings and the line with no comment. */
+  qaItem: z.object({
+    back: z.string(),
+    backLabel: z.string(),
+    steps: z.string(),
+    review: z.string(),
+    noComments: z.string(),
+  }),
   /**
    * The Architecture tab (increment two, R9, R10, R14, R15): the chip row's name and the System chip, the line with
    * no diagram, the caption (`{view}`, `{commit}`, `{date}`) and each view's name, the line under a diagram wider
@@ -449,6 +465,8 @@ export const ProjectsData = z.object({
   architecture: ProjectArchitecture.optional(),
   /** The idea whose page shows in place of the tabs (R11). */
   idea: IdeaPage.optional(),
+  /** The QA item whose page shows in place of the tabs (d-135), as the server gives it. */
+  qaItem: QaItemDetailResponse.optional(),
   /** The line of a read or a pin that missed, such as "Projects not read — the server answered 500". */
   notice: z.string().optional(),
 })
@@ -479,6 +497,8 @@ export const ProjectsUi = z.object({
   ideaChat: QuickChatStatus.optional(),
   /** The ID of the idea whose page shows (`?idea=`, R11). */
   idea: z.string().optional(),
+  /** The issue key of the QA item whose page shows (`?qa=`, d-135). */
+  qa: z.string().optional(),
   /** The Ideas tab's search, sort and page; the defaults when not set. */
   ideasView: IdeasView.optional(),
   /** The Overview's groups the owner opened or closed; "Needs you" and "In progress" start open. */

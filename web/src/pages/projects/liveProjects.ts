@@ -43,6 +43,7 @@ import {
   type ProjectPull,
   ProjectsResponse,
   type ProjectSummary,
+  QaItemDetailResponse,
   QaListResponse,
   RepositoriesResponse,
   RepositoryCiResponse,
@@ -90,6 +91,7 @@ type ProjectsStep =
   | 'repositoryDrift'
   | 'runRepositoryDrift'
   | 'qa'
+  | 'qaItem'
   | 'drift'
   | 'runDrift'
   | 'chats'
@@ -657,6 +659,33 @@ async function readRepositoryNumbers(slug: string, repo: string, now: Date, sign
     readRepositoryDrift(slug, repo, now, signal),
   ])
   return { ...ci, ...drift }
+}
+
+/**
+ * `state` with the QA item `issue`'s page (d-135) from `GET /api/projects/:slug/qa/:issue`. An issue the server does
+ * not list keeps `ui.qa` with no page, so the loader says it is not found; another miss shows the QA tab's place
+ * with its line.
+ */
+export async function withLiveQaItem(
+  state: ProjectsState,
+  slug: string,
+  issue: string,
+  { signal }: { readonly signal?: AbortSignal | undefined } = {},
+): Promise<ProjectsState> {
+  const answer = await send(
+    (init) => api.api.projects[':slug'].qa[':issue'].$get({ param: { slug, issue } }, { init: { signal: init } }),
+    signal,
+  )
+  const ui = { ...state.ui, qa: issue }
+  if (answer.ok)
+    return { ...state, ui, data: { ...state.data, qaItem: QaItemDetailResponse.parse(readJson(answer.value)) } }
+  if (answer.error.kind === 'not-found') return { ...state, ui }
+  reportMiss('qaItem', answer.error)
+  return {
+    ...state,
+    ui,
+    data: { ...state.data, qa: { rows: [], notRead: missLine('QA item not read', answer.error) } },
+  }
 }
 
 /** The project's QA tab (increment three, R2 to R4) from `GET /api/projects/:slug/qa`; a miss gives its line. */

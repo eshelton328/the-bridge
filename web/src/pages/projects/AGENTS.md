@@ -122,6 +122,10 @@ for its Repositories tab), read with
     worktree. A miss shows one line ("QA items not read — the server
     answered 503" when the server has no Linear key)
     (`app/ProjectQaLive.test.tsx`, 1440, 1024 and 390 px with the fake).
+  - A QA item's page (d-135; plain) is `?tab=qa&qa=<issue>`, read from
+    `GET /api/projects/:slug/qa/:issue`. An unlisted issue is not found;
+    another miss shows the QA tab with one line. No QA row opens it until
+    NCC-187 (`app/ProjectQaItemLive.test.tsx`, 1440, 1024 and 390 px).
   - The Architecture tab (R9, R10, R14, R15; plain on every size) is
     `?tab=architecture`, and `?scope=` names the shown scope. Only then
     does the loader read `GET /api/projects/:slug/architecture` (System,
