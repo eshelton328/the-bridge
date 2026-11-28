@@ -5,7 +5,7 @@
 // sizes Quick chat. View on GitHub is a plain link that opens a new tab, drawn
 // with the library's `button` recipe as `Button` draws it (as Artifacts' Open
 // artifact), so the Home Screen app opens Safari. Off GitHub it is left out.
-// The buttons sit centred beside the name and role, 4 apart (D02); on the
+// The buttons sit centred beside the name and role, 12 apart (D02, T02; 8 on the phone, M02); on the
 // desktop and the tablet the name and role take the room the buttons leave,
 // so the name's pills wrap under the name and the buttons stay at the end
 // (T02); only when the buttons do not fit beside the name (a 430 px tablet
@@ -34,14 +34,17 @@ const titledGrows = css({ flex: '1' })
 const nameRow = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '8',
+  // A pill that wraps sits 4 under the name, near the frame's 5 (T02); no spacing token is 5.
+  columnGap: '8',
+  rowGap: '4',
   flexWrap: 'wrap',
   minW: '[0]',
   '& .badge__root': { flexShrink: '1', minW: '[0]', whiteSpace: 'normal', overflowWrap: 'anywhere' },
 })
 const name = css({ textStyle: 'title', color: 'fg.default', overflowWrap: 'anywhere' })
 const role = css({ textStyle: 'small', color: 'fg.muted' })
-const actions = css({ display: 'flex', gap: '8', flexWrap: 'wrap', flexShrink: '0' })
+const actions = css({ display: 'flex', gap: '12', flexWrap: 'wrap', flexShrink: '0' })
+const actionsPhone = css({ gap: '8' })
 
 /** The words the head draws. */
 type RepositoryHeadWords = Pick<ProjectPageWords, 'visibility' | 'unread' | 'architecture' | 'repository'>
@@ -74,7 +77,7 @@ export function RepositoryHead({ row, words, layout, nameId, onArchitecture }: R
         </div>
         <p className={role}>{[row.role, ...about].filter((part) => part !== '').join(' · ')}</p>
       </div>
-      <div className={actions}>
+      <div className={layout === 'phone' ? cx(actions, actionsPhone) : actions}>
         <Button variant="secondary" size={size} keepIconSize onClick={() => onArchitecture?.(row.id)}>
           <LinksIcon size="16" />
           {words.architecture}

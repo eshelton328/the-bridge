@@ -1,0 +1,128 @@
+{
+  "frameId": "T02b",
+  "inputs": "c34de54956cd700a18fe84b6d99efac6844fe6ff166f919173d74efe7ff673c2",
+  "library": "1.0.0-beta.140",
+  "recordSha256": "e321a1692fc9d79f6f6ca2e1ecefaecd6825316262619479c02d75d935281ae5",
+  "record": {
+    "verdict": "differences",
+    "viewport": "iPad landscape 1133 wide",
+    "inputs": {
+      "layout": "side-by-side",
+      "reference": "reports/fidelity/projects/T02b.sideBySide.png",
+      "render": "reports/fidelity/projects/T02b.sideBySide.png",
+      "reference_side": "left"
+    },
+    "summary": "The render matches the reference apart from the accepted deviations and one small difference: the-bridge's role line and the stat tiles under it sit about 2 px lower relative to the repository name.",
+    "findings": [
+      {
+        "id": "F1",
+        "priority": "P3",
+        "kind": "spacing",
+        "region": "the-bridge repository head",
+        "reference_location": "1:1 crop, left side under the name \"the-bridge\" (name at about y 102, role line at about y 126, stat tiles start at about y 150)",
+        "reference_shows": "the role line \"The app: web, server and contract, a pnpm monorepo\" sits about 24 px under the name's line, and the tile row starts about 24 px under the role line",
+        "render_location": "1:1 crop, the same place (name at about y 102, role line at about y 128, stat tiles start at about y 152)",
+        "render_shows": "the name is at the same height, but the role line and the five stat tiles under it are about 2 px lower, so the gap from the name to the role line is about 2 px larger",
+        "accepted": null
+      }
+    ],
+    "accepted_deviations": [
+      {
+        "id": "A1",
+        "as_given": "Layout. At 1133 px the app is in its tablet layout, and a tablet Repositories list as wide as shell.detailWide (1024; here 1069) draws the frame's row: five stat tiles with CI run time, Open PRs beside CI jobs (two columns 20 apart) and Context drift across both under them, as node 220:147 has it. The width decides it, not the orientation, so a 1024 px iPad in portrait (a list 960 wide) keeps T02's four tiles and one column. The CI jobs line ends with the runs, as the frame's does, with no \"a run takes\" part.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Both pictures have five tiles, Open PRs beside CI jobs and Context drift across both columns."
+      },
+      {
+        "id": "A2",
+        "as_given": "Panels. The headings are PageHeader at its pane size (15 px, the count in mono) in a 44 px row, where the frame has an 18/24 heading and a 13 px count (LIBRARY_GAPS.md: Section heading 18/24); the panel sits 10 under the row, as the frame's. Inside a panel the CI jobs line sits 10 under the last bar, the drift line 8 over the rule rows and the rows 2 apart, 64 from row to row, as T02 has them (221:250, 221:270); the panels' padding is the library Panel's.",
+        "status": "as-described",
+        "finding": null,
+        "note": "The section headings are slightly smaller in the render. Panel positions match within a few pixels."
+      },
+      {
+        "id": "A3",
+        "as_given": "Rule between repositories. The rule over component-library-1701 sits 32 under the-bridge's card and its head 24 under the rule, where the tablet frames have 28 and 28 (T02 221:311): no spacing token is 28 (LIBRARY_GAPS.md: Spacing 28 and 36).",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A4",
+        "as_given": "PR pills. Passing (the contract's inReview) is the library's done tone, the frame's green; Failing is danger and Draft idle, the frame's red and grey.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A5",
+        "as_given": "PR titles. The second PR of the-bridge reads \"Open a chat's actions from the home list on a hold or its ⋯\", the full title of the four Repositories frames (D02 node 219:226; projectRepositories.ts), on one line, as the frame draws it; the \"⋯\" is the title's last word (the row's ⋯ button), not a cut.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A6",
+        "as_given": "Drift groups. Each rule's row has the frame's 14/20 title with its paths 4 under it (default ListRow); the count (\"13 findings\", mono) and the 24 px chevron sit at the row's end, centred on the row, 10 apart. The chevron opens nothing yet.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A7",
+        "as_given": "Context drift line. The state keeps the frame's words (\"Checked in worktree lib-beta-133 · 9ddca96a.\"). The server checks the repository's snapshot and gives its commit and the check's time, not a worktree, so the live line says \"Checked 2h ago · 9ddca96.\" (the accepted deviation, as in D02).",
+        "status": "as-described",
+        "finding": null,
+        "note": "This render shows the frame's words."
+      },
+      {
+        "id": "A8",
+        "as_given": "GitHub and Architecture icons. View on GitHub draws the library's external-link icon where the frame draws the GitHub mark, and Architecture the linked-nodes icon (LIBRARY_GAPS.md: GitHub mark icon, Architecture button icon).",
+        "status": "as-described",
+        "finding": null,
+        "note": "Both pictures show the external-link and linked-nodes icons."
+      },
+      {
+        "id": "A9",
+        "as_given": "Owner's name. NCC-1701's purpose starts \"The owner's personal workspace\", where the frame has the owner's name: the secret scan's personal-term rule keeps the name out of web/.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A10",
+        "as_given": "Tabs. The tab row shows Overview, Repositories, Architecture, QA and Ideas, where the frame has no Ideas: Ideas is a shipped increment (d-133), as in T01b.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A11",
+        "as_given": "Top and sides. The back row, the picture, the name and the purpose sit about 4 px higher than the frame's: the page starts 24 down, where the frame has 28, which no spacing token has (LIBRARY_GAPS.md: Spacing 28 and 36, as in D01 and D02).",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A12",
+        "as_given": "Text width. The repository names and roles are about 4 % narrower than the frame's: title (20/28) and small (12) set Geist with no tracking, where Figma's glyphs are wider, as on the Projects home.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A13",
+        "as_given": "Tab bar. The tab bar is the app's shared one in the default order (d-105, d-119), with Home and Artifacts, where the frame draws an older bar with Inbox, Workspaces, Projects and More, as in T01b.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      }
+    ],
+    "limits": [
+      "The full side-by-side image (2290x1928) was shown scaled to 2095x1764, so I could not check differences under about 2 px outside the 1:1 crop.",
+      "The 1:1 crop covers only the tab row, the-bridge's head and its stat tiles. I measured F1 by eye from the crop, so the offset could be 1 to 3 px.",
+      "I did not use the pixel diff image."
+    ]
+  }
+}

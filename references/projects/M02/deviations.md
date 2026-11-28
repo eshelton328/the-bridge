@@ -71,6 +71,10 @@ values below come from that node's Figma record, not the picture.
 - **Spacing.** The page keeps the home's 24 top, where the project page's
   frames have 28, which no spacing token has (`LIBRARY_GAPS.md`: Spacing 28
   and 36, as in D02).
+- **Background.** The star dots of the page's background differ from the
+  frame's in number, size and place: the background is the app's shared
+  random one, so no render draws the frame's dots.
+- **Rule between repositories.** The rule over component-library-1701 sits 20 under the-bridge's card, as the frame's, and its head 24 under the rule, where the frame has about 28, which no spacing token has (`LIBRARY_GAPS.md`: Spacing 28 and 36), as on the desktop and the tablet.
 - **Text width.** The repository names and roles are about 4 % narrower
   than the frame's: `title` (20/28) and `small` (12) set Geist with no
   tracking, where Figma's glyphs are wider, as on the Projects home.

@@ -41,8 +41,9 @@ moves to `web/src/blocks/`.
   issue's.
 - `RepositoriesList` is the Repositories tab: a `RepositoryCard` per
   repository (d-135), each after the first under a `border.default` rule 32 under
-  the card before and 24 over its head (32 on the phone; the frames have 28
-  and 28, no token). `RepositoryHead` draws the name (`title`, an h2),
+  the card before and 24 over its head (the frames have 28 and 28, no
+  token; on the phone 20 under the card, as M02, and the first card 20
+  under the tabs). `RepositoryHead` draws the name (`title`, an h2),
   the visibility as `Badge variant="pill" tone="idle"`, the role
   (`small`, muted) and Architecture and View on GitHub ("GitHub" on the
   phone), secondary, md on the desktop and lg elsewhere; View on GitHub is

@@ -1,0 +1,129 @@
+{
+  "frameId": "T02",
+  "inputs": "bd472e1cdd960b30a7fdda0aa92012b9e83da215b2ac4e5929f2051ac8c8054a",
+  "library": "1.0.0-beta.140",
+  "recordSha256": "72524bca8a372eecd0fbcd0c59e5dea5f44412f3beb5a87c166e1a9b4a38e3c4",
+  "record": {
+    "verdict": "match",
+    "viewport": "iPad portrait 744 wide",
+    "inputs": {
+      "layout": "side-by-side",
+      "reference": "reports/fidelity/projects/T02.sideBySide.png",
+      "render": "reports/fidelity/projects/T02.sideBySide.png",
+      "reference_side": "left"
+    },
+    "summary": "Apart from the accepted deviations, the render matches the reference. In the component-library-1701 head, the name, the release pill, the role, the buttons and the stat tiles sit within the accepted 2 to 4 px shifts.",
+    "findings": [],
+    "accepted_deviations": [
+      {
+        "id": "A1",
+        "as_given": "Repository head. As in the frame, Architecture and View on GitHub sit at the head's end, centred on the name and role, and component-library-1701's release pill (v1.0.0-beta.133) wraps under its name: the name and role take the room the buttons leave. The buttons go under the role only when they do not fit beside the name (a 430 px tablet layout, the phone). When the release pill wraps under the name, it sits 4 under the name, where the frame has about 5 (no spacing token is 5), and the role sits 4 under the pill: so in component-library-1701's head the role and the stat tiles sit about 2 px lower than the frame's.",
+        "status": "as-described",
+        "finding": null,
+        "note": "In the 1:1 crops the role baseline is at about y 133 against 131, and the tiles span about 157-242 against 155-240. Both are 2 px lower. The buttons stay centred at the head's end."
+      },
+      {
+        "id": "A2",
+        "as_given": "Layout. At 744 px the list is narrower than shell.detailWide, so it draws the frame's portrait column: four stat tiles (no CI run time) and Open PRs, CI jobs and Context drift one under the other, 20 apart (node 221:137). The CI jobs line ends with a run's minutes (\"a run takes 6.9 min.\"), as the frame's does.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A3",
+        "as_given": "Panels. The headings are PageHeader at its pane size (15 px, the count in mono) in a 44 px row, where the frame has an 18/24 heading and a 13 px count (LIBRARY_GAPS.md: Section heading 18/24). Inside a panel the CI jobs line sits 10 under the last bar (node 221:250 at 146, the last bar row ending at 136), the drift line 8 over the rule rows and the rows 2 apart, 64 from row to row (221:270, rows at 0, 64 and 128), as the frame has them. The first card ends at 1190, as the frame's.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A4",
+        "as_given": "Rule between repositories. The rule over component-library-1701 sits 32 under the-bridge's card and its head 24 under the rule, where the frame has 28 and 28 (rule 221:311 at 1218, card 221:312 at 1247): no spacing token is 28 (LIBRARY_GAPS.md: Spacing 28 and 36). The rule sits 4 px lower than the frame's and the second repository starts where the frame's does (1247); the second card ends 2 px lower (2149 against 2147).",
+        "status": "as-described",
+        "finding": null,
+        "note": "In the crops the rule is at about y 40 against 36, and the name starts at the same height."
+      },
+      {
+        "id": "A5",
+        "as_given": "PR pills. Passing (the contract's inReview) is the library's done tone, the frame's green; Failing is danger and Draft idle.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A6",
+        "as_given": "PR titles. The second PR of the-bridge reads \"Open a chat's actions from the home list on a hold or its ⋯\", the full title of the four Repositories frames (D02 node 219:226; projectRepositories.ts), on one line, as the frame draws it; the \"⋯\" is the title's last word (the row's ⋯ button), not a cut.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A7",
+        "as_given": "Drift groups. Each rule's row has the frame's 14/20 title with its paths 4 under it (default ListRow). The paths are mono (Mono 12/16), as node 221:276 has them (\"web/src/pages/workspaces/AGENTS.md · server/src/adapters/AGENTS.md\" 475 wide on one line), and the count (\"13 findings\") is mono too, as node 221:280 (80 wide; Figma's line is 17, the token's 16 on the 4 px grid). The count and the 24 px chevron sit at the row's end, centred on the row, 10 apart. The chevron opens nothing yet.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A8",
+        "as_given": "Context drift line. The state keeps the frame's words (\"Checked in worktree lib-beta-133 · 9ddca96a.\"). The server checks the repository's snapshot and gives its commit and the check's time, not a worktree, so the live line says \"Checked 2h ago · 9ddca96.\" (the accepted deviation, as in D02).",
+        "status": "as-described",
+        "finding": null,
+        "note": "The render shows the frame's words."
+      },
+      {
+        "id": "A9",
+        "as_given": "GitHub and Architecture icons. View on GitHub draws the library's external-link icon where the frame draws the GitHub mark, and Architecture the linked-nodes icon (LIBRARY_GAPS.md: GitHub mark icon, Architecture button icon).",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A10",
+        "as_given": "Owner's name. NCC-1701's purpose starts \"The owner's personal workspace\", where the frame has the owner's name: the secret scan's personal-term rule keeps the name out of web/, so the purpose wraps at another word.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A11",
+        "as_given": "Tabs. The tab row shows Overview, Repositories, Architecture, QA and Ideas, where the frame has no Ideas: Ideas is a shipped increment (d-133), as in T01. The tab row sits about 4 px lower under the purpose than the frame's (about 62 px from the purpose's last line to the tab labels, against the frame's 58): the tabs sit 32 under the purpose, where the frame has 28, which no spacing token has (LIBRARY_GAPS.md: Spacing 28 and 36). With the page starting 4 px higher (Top, below), the tab row and the content under it end 0 to 4 px lower than the frame's.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A12",
+        "as_given": "Top. The back row, the picture, the name and the purpose sit about 4 px higher than the frame's: the page starts 24 down, where the frame has 28, which no spacing token has (LIBRARY_GAPS.md: Spacing 28 and 36, as in D01 and D02).",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A13",
+        "as_given": "Background. The star dots of the page's background differ from the frame's in number, size and place: the background is the app's shared random one, so no render draws the frame's dots.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A14",
+        "as_given": "Text width. The repository names and roles are about 4 % narrower than the frame's: title (20/28) and small (12) set Geist with no tracking, where Figma's glyphs are wider, as on the Projects home.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Because the name is narrower, the Public badge after component-library-1701 has a clear gap. In the frame the badge touches the name's last digit. The buttons are 1 to 2 px narrower from the same glyph width."
+      },
+      {
+        "id": "A15",
+        "as_given": "Tab bar. The tab bar is the app's shared one in the default order (d-105, d-119), with Home and Artifacts, where the frame draws an older bar with Inbox, Workspaces, Projects and More, as in T01.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      }
+    ],
+    "limits": [
+      "Only the component-library-1701 head region has 1:1 crops. I checked the rest of the screen on the side-by-side image as shown to me, where I could not resolve differences under about 2 px.",
+      "I did not open the pixel diff image; the comparison uses the crops and the side-by-side image."
+    ]
+  }
+}

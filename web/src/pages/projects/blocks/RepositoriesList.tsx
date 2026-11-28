@@ -6,25 +6,24 @@
 // (an iPad in landscape, T02b) lays each card out as the desktop's row does
 // (`useWideCards`). The first card starts 28 under the tabs
 // (their 12 gap and 16 here); the cards sit 32 apart, each after the first
-// under a rule 24 over its head (32 on the phone). D02's rule 219:372 and
-// T02's 221:311 sit 28 under the card and 28 over the next, which no spacing
-// token has, so the rule stays 32 under the card and the head comes 24 under
-// it. Props only.
+// under a rule 24 over its head. D02's rule 219:372 and T02's 221:311 sit 28
+// under the card and 28 over the next, which no spacing token has, so the
+// rule stays 32 under the card and the head comes 24 under it. On the phone
+// (M02) the first card starts 20 under the tabs and the rule sits 20 under
+// the card, as the frame draws them. Props only.
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectPageWords, ProjectRepositories } from '../types.ts'
 import { RepositoryCard, type RepositoryCardWords } from './RepositoryCard.tsx'
 import { useWideCards } from './useWideCards.ts'
 
-const list = css({ display: 'flex', flexDirection: 'column', gap: '32', pt: '16' })
-const item = {
-  wide: css({
-    '& + &': { pt: '24', borderTopWidth: 'default', borderTopStyle: 'solid', borderTopColor: 'border.default' },
-  }),
-  phone: css({
-    '& + &': { pt: '32', borderTopWidth: 'default', borderTopStyle: 'solid', borderTopColor: 'border.default' },
-  }),
+const list = {
+  wide: css({ display: 'flex', flexDirection: 'column', gap: '32', pt: '16' }),
+  phone: css({ display: 'flex', flexDirection: 'column', gap: '20', pt: '8' }),
 }
+const item = css({
+  '& + &': { pt: '24', borderTopWidth: 'default', borderTopStyle: 'solid', borderTopColor: 'border.default' },
+})
 const line = css({ textStyle: 'small', color: 'fg.muted', px: '10', pt: '12' })
 
 /** The words the list draws. */
@@ -51,9 +50,9 @@ export function RepositoriesList({ repositories, words, layout, onArchitecture, 
     )
   if (repositories.rows.length === 0) return <p className={line}>{words.noRepositories}</p>
   return (
-    <ul ref={listRef} className={list} aria-label={words.repositories}>
+    <ul ref={listRef} className={layout === 'phone' ? list.phone : list.wide} aria-label={words.repositories}>
       {repositories.rows.map((row) => (
-        <li key={row.id} className={layout === 'phone' ? item.phone : item.wide}>
+        <li key={row.id} className={item}>
           <RepositoryCard
             row={row}
             words={words}

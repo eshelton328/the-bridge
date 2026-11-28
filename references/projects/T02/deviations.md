@@ -25,7 +25,7 @@ layout values below come from that node's Figma record, not the picture.
   at the head's end, centred on the name and role, and component-library-1701's
   release pill (v1.0.0-beta.133) wraps under its name: the name and role take
   the room the buttons leave. The buttons go under the role only when they do
-  not fit beside the name (a 430 px tablet layout, the phone).
+  not fit beside the name (a 430 px tablet layout, the phone). When the release pill wraps under the name, it sits 4 under the name, where the frame has about 5 (no spacing token is 5), and the role sits 4 under the pill: so in component-library-1701's head the role and the stat tiles sit about 2 px lower than the frame's.
 - **Layout.** At 744 px the list is narrower than `shell.detailWide`, so it
   draws the frame's portrait column: four stat tiles (no CI run time) and
   Open PRs, CI jobs and Context drift one under the other, 20 apart (node
