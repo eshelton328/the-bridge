@@ -50,6 +50,7 @@ import { api } from '../../lib/api.ts'
 import { InboxMissError, readInboxList } from '../../lib/inboxClient.ts'
 import type { ScreenState } from '../../lib/screenState.ts'
 import type {
+  IdeaLink,
   IdeaPage,
   IdeaRow,
   ProjectArchitecture,
@@ -325,10 +326,36 @@ const ideaRow = (i: Idea, now: Date): IdeaRow => ({
   age: ageOf(i.updated, now),
 })
 
-/** An idea's page from its detail (R11): its row, its text less its Open questions list, that list's items and its file. */
+/** A day as an idea's page words it, such as "23 Nov" (D09's "from your chat on 23 Nov"), in the reader's time zone. */
+const dayOf = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(iso))
+
+/** A link as the Links panel shows it: a decision's or a feature's ref before its title ("d-112 Push and machine load"). */
+const ideaLink = (link: IdeaDetailResponse['links'][number]): IdeaLink =>
+  link.idea === null
+    ? { kind: link.kind, title: link.ref === null ? link.title : `${link.ref} ${link.title}` }
+    : { kind: link.kind, title: link.title, ideaId: link.idea }
+
+/**
+ * An idea's page from its detail (R11; d-135, D09): its row, its text less its Open questions list, that list's
+ * items, its file, where it came from with the day it was made, and the records its text links to.
+ */
 const ideaPage = (read: IdeaDetailResponse, now: Date): IdeaPage => {
   const body = splitIdeaBody(read.body)
-  return { row: ideaRow(read.idea, now), body: body.text, questions: body.questions, file: read.file }
+  const source =
+    read.source === null
+      ? undefined
+      : read.created === null
+        ? { kind: read.source }
+        : { kind: read.source, day: dayOf(read.created) }
+  return {
+    row: ideaRow(read.idea, now),
+    body: body.text,
+    questions: body.questions,
+    file: read.file,
+    ...(source === undefined ? {} : { source }),
+    links: read.links.map(ideaLink),
+  }
 }
 
 /**

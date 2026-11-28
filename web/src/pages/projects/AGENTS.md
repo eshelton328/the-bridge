@@ -71,7 +71,10 @@ T10b, M10 for the home, D01, T01, T01b, M01 for a project's page), read with
     on every size) are in the address: `?tab=ideas` and `?idea=<id>`, so a
     reload and Back keep them. Only then does the loader read
     `GET /api/projects/:slug/ideas`, or `.../ideas/:id` for an idea, and no
-    chats; the Overview reads no ideas. An idea the server does not know is
+    chats; the Overview reads no ideas. An idea's page shows where it came
+    from with its day ("from your chat on 23 Nov", in the reader's time
+    zone) and its Links: an idea's row opens that idea's page, a decision's
+    or a feature's row ("d-112 Push and machine load") does nothing. An idea the server does not know is
     not found; a list or an idea that misses shows one line ("Ideas not
     read — the server answered 500"). The search, the sort and the 10-row
     pager work on the rows read. `app/ProjectIdeasLive.test.tsx` checks it
