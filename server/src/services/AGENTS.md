@@ -201,3 +201,9 @@ unless it names another test.
   ask, an answer or a comment not read starts its own thread. The author
   is "You" only for a comment the server posted, else "Agent", never
   Linear's name, as the key is the owner's.
+- `brainWrites.ts` is the port of the brain's writes (increment four) and
+  `slugOf`, the slug of a project name. A create makes no GitHub
+  repository and no Linear team or project, and tells the projects
+  watchers, so `/api/events` sends `projects.changed`. The server only
+  commits in the brain; `brain-sync push` in `autocommit.sh` pushes main
+  later.

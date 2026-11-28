@@ -41,6 +41,7 @@ const logMessages = [
   'projects read failed',
   'project row skipped',
   'drift check failed',
+  'project write failed',
   'ci read failed',
   'architecture read failed',
   'architecture run failed',
