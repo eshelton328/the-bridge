@@ -97,10 +97,27 @@ const packageEntries: Record<string, string> = {
   '@bridge/server/client': 'server/src/client.ts',
 }
 
+/**
+ * A whole type-only statement: `import type … from '…'` or `export type … from '…'`, with a default, a named list
+ * (one or more lines) or a namespace. TypeScript erases it; an inline `import { type A, b }` is a value import.
+ */
+const typeOnlyStatement =
+  /^[ \t]*(?:import|export)[ \t]+type[ \t]+(?:\{[^}]*\}|\*(?:[ \t]+as[ \t]+[\w$]+)?|[\w$]+)\s*from\s*['"]([^'"]+)['"]/gm
+
 /** Every module specifier in a source file: static and dynamic imports, side-effect imports and re-exports. */
 export function importSpecifiers(source: string): string[] {
   const re = /(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm
   return [...source.matchAll(re)].flatMap((m) => (m[1] === undefined ? [] : [m[1]]))
+}
+
+/**
+ * The specifiers of a source file that only whole type-only statements name: no value import, re-export or dynamic
+ * import of the same specifier. The build erases them.
+ */
+export function typeOnlySpecifiers(source: string): Set<string> {
+  const types = [...source.matchAll(typeOnlyStatement)].flatMap((m) => (m[1] === undefined ? [] : [m[1]]))
+  const values = new Set(importSpecifiers(source.replace(typeOnlyStatement, '')))
+  return new Set(types.filter((spec) => !values.has(spec)))
 }
 
 /**
@@ -156,9 +173,14 @@ export function reviewInputs(root: string, page: string, frameId: string): { fil
     if (seen.has(path)) continue
     seen.add(path)
     if (!/\.(ts|tsx)$/.test(path)) continue
-    for (const spec of importSpecifiers(readFileSync(join(root, path), 'utf8'))) {
+    const source = readFileSync(join(root, path), 'utf8')
+    const typeOnly = typeOnlySpecifiers(source)
+    for (const spec of importSpecifiers(source)) {
       const next = resolveImport(path, spec, known)
-      if (next !== undefined && !seen.has(next)) queue.push(next)
+      // A server file that only a type-only statement names cannot change a render: client.ts's
+      // `import type { AppType } from './app.ts'` named 43 server files that no story loads.
+      if (next === undefined || seen.has(next) || (typeOnly.has(spec) && next.startsWith('server/src/'))) continue
+      queue.push(next)
     }
   }
   const files = [...seen].map((path) => ({ path, sha256: sha256(readFileSync(join(root, path))) }))

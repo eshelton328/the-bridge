@@ -39,6 +39,11 @@ rejects.
   Storybook and refuses `--skip-build`, so it never seals an old render. `pnpm check:reviews`
   (CI) fails a built PNG frame whose record is missing, stale or edited
   (`reviewSeal.ts`). Never write or edit a `review.json` by hand.
+- The seal's inputs skip a `server/src` file that only a whole
+  `import type` or `export type` statement names; an inline `type` import
+  is a value import and stays. `pnpm check:seal-graph` (CI, after
+  `pnpm build-storybook`) fails when Storybook's module graph loads a
+  repository file that a PNG frame's seal does not hash (`sealGraph.ts`).
 - `--sealed` (CI) takes the committed `review.json` as the reviewer's
   gate of each PNG frame, only while its inputs hash is current
   (`sealedReviewGate`). It never seals, and it cannot go with `--review`.

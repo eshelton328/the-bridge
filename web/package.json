@@ -13,7 +13,7 @@
     "build:canvas": "vite build --config vite.canvas.config.ts",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build --stats-json"
   },
   "dependencies": {
     "@bridge/contract": "workspace:*",
