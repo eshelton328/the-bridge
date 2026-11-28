@@ -583,6 +583,28 @@ describe("A project's Repositories tab (increment two)", () => {
     expect(getReports()).toEqual([])
   })
 
+  it('keeps a short release tag on one line in its pill at 744 px', async () => {
+    // 50b81fd1 lets the head's pills shrink and wrap a long tag; a short tag that fits must lay out as before, one line
+    // high like the Public pill beside it (T02).
+    const tag = 'v1.0.0-beta.133'
+    const [first, ...rest] = sections
+    if (first === undefined) throw new Error('no repository in the sample')
+    withServer([{ ...first, release: { ...first.release, tag } }, ...rest])
+    await open('/projects/alpha?tab=repositories', 744, 1133)
+    const app = card('example-app')
+    await expect.element(app.getByText(tag, { exact: true })).toBeVisible()
+    const pills = [...app.element().querySelectorAll('[data-figma="repository head"] .badge__root')]
+    expect(pills.map((el) => el.textContent)).toEqual(['Public', tag])
+    const lines = pills.map((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return [el.getBoundingClientRect().height, range.getClientRects().length]
+    })
+    expect(lines).toEqual([lines[0], lines[0]])
+    expect(lines[0]?.[1]).toBe(1)
+    expect(getReports()).toEqual([])
+  })
+
   it('says the repositories were not read when the read misses', async () => {
     const projects = withServer()
     projects.answerNext('repositories', () =>
