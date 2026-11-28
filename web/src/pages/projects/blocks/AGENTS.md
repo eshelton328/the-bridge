@@ -88,8 +88,13 @@ moves to `web/src/blocks/`.
 - `ContextDrift` is the Context drift panel (R9): `PageHeader` with the
   secondary Run check and its `RefreshIcon` (off while `busy`) over a
   `Panel` with the check's time and scope and a compact `ListRow` for each
-  finding, its backtick spans shown as plain text (`plainFinding`, NCC-189); `OverviewPanels` draws it under Inbox and Queue, across both
-  columns on the desktop.
+  finding, its backtick spans shown as plain text (`plainFinding`,
+  NCC-189); `OverviewPanels` draws it under Inbox and Queue, across both
+  columns on the desktop. With groups it draws `DriftGroupRows`: a
+  `ListRow` for each group (compact on the desktop, the default density
+  on a tablet or phone, as the frames draw them) with its line in the
+  meta and the count and a chevron at the end, whose press opens its
+  findings as nested rows (`useState`).
 - `ChatsPanel` is the Overview's Chats panel (R7): a `SearchField` (title
   or workspace) and `FilterChips` of the chats' area tags over compact
   `ListRow` rows (title, workspace and tags, a `StatusPill` toned as the

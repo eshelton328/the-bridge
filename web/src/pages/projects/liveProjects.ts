@@ -19,7 +19,8 @@
 // `GET /api/projects/:slug/architecture` and the shown scope's
 // `.../architecture/:scope` (increment two, R9, R10), and its QA tab
 // `GET /api/projects/:slug/qa` (increment three), each only while it shows.
-// The Context drift panel (R9) reads the last check with it; Run check is `runDrift`.
+// The Context drift panel (R9) reads the last check with it, as the folder layout's group (D01); Run check is
+// `runDrift`.
 //
 // A read or a pin that misses shows one short line by status ("Projects not
 // read — the server answered 500"), and a list that misses shows no projects,
@@ -53,6 +54,7 @@ import { api } from '../../lib/api.ts'
 import { modelLabel } from '../../lib/modelLabel.ts'
 import { InboxMissError, readInboxList } from '../../lib/inboxClient.ts'
 import type { ScreenState } from '../../lib/screenState.ts'
+import { withGroups } from './driftGroups.ts'
 import type {
   IdeaRow,
   ProjectArchitecture,
@@ -242,7 +244,7 @@ export async function runDrift(slug: string): Promise<Result<ProjectDrift, strin
     reportMiss('runDrift', sent.error)
     return err(missLine('Check not run', sent.error))
   }
-  return ok(driftView(DriftResponse.parse(readJson(sent.value)).last, new Date()))
+  return ok(withGroups(driftView(DriftResponse.parse(readJson(sent.value)).last, new Date())))
 }
 
 /**
@@ -342,7 +344,7 @@ export async function withLiveProject(
       ...(queue.unread.length === 0 ? {} : { unread: `PRs not read: ${queue.unread.join(', ')}` }),
       unreadRepositories: queue.unread,
     },
-    drift,
+    drift: withGroups(drift),
     ...(chats === undefined ? {} : { chats }),
   }
   return { ...state, ui, data: { ...state.data, projects: [projectCard(project)], live: {}, overview } }
