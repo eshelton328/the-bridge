@@ -26,6 +26,15 @@ describe('splitIdeaBody', () => {
     expect(splitIdeaBody('Intro.\n')).toEqual({ text: 'Intro.\n', questions: [] })
   })
 
+  it('reads no heading inside a fenced code block, and keeps the blank lines of code outside the section', () => {
+    const example = 'Intro.\n\n```md\n## Open questions\n\n- Not a question\n\n## Next\n```\n'
+    expect(splitIdeaBody(example)).toEqual({ text: example, questions: [] })
+    const code = 'Intro.\n\n```\na\n\n\n\nb\n```\n\n## Open questions\n\n- One\n'
+    expect(splitIdeaBody(code)).toEqual({ text: 'Intro.\n\n```\na\n\n\n\nb\n```\n', questions: ['One'] })
+    const around = '## Open questions\n\n- One\n\n## Code\n\n~~~\nx\n\n\n\ny\n~~~\n'
+    expect(splitIdeaBody(around)).toEqual({ text: '## Code\n\n~~~\nx\n\n\n\ny\n~~~\n', questions: ['One'] })
+  })
+
   it('reads only a level-two heading, and a level-three heading stays inside the section', () => {
     const deeper = '### Open questions\n\n- One\n'
     expect(splitIdeaBody(deeper)).toEqual({ text: deeper, questions: [] })
