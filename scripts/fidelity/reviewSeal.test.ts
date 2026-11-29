@@ -16,6 +16,7 @@ import {
   importSpecifiers,
   typeOnlySpecifiers,
   inputsDigest,
+  referenceDigest,
   resolveImport,
   reviewInputs,
   resealLoadLimit,
@@ -225,7 +226,10 @@ function rendered(t: { after: (fn: () => void) => void }) {
   const file = join(s.root, 'references', 'settings', 'D01', 'review.json')
   const sealWith = (rec: unknown, render: Buffer) => {
     const inputs = reviewInputs(s.root, 'settings', 'D01')
-    const sealed = sealReview('D01', inputsDigest(inputs.files, inputs.library), inputs.library, rec, render)
+    const sealed = sealReview('D01', inputsDigest(inputs.files, inputs.library), inputs.library, rec, {
+      render,
+      reference: referenceDigest(inputs.files, 'settings', 'D01'),
+    })
     s.write('references/settings/D01/review.json', `${JSON.stringify(sealed, null, 2)}\n`)
     return sealed
   }
@@ -237,6 +241,7 @@ function rendered(t: { after: (fn: () => void) => void }) {
       inputsDigest(inputs.files, inputs.library),
       inputs.library,
       render,
+      referenceDigest(inputs.files, 'settings', 'D01'),
     )
     if (result.ok && result.sealed !== undefined)
       s.write('references/settings/D01/review.json', `${JSON.stringify(result.sealed, null, 2)}\n`)
@@ -278,6 +283,24 @@ void test('a reseal moves the seal to the new inputs when the render is the same
   assert.deepEqual(s.reseal(pngA), { ok: true, sealed: undefined, detail: 'the seal is current' })
 })
 
+void test('a reseal is refused when the reference changed, even with the same render (NCC-218)', (t) => {
+  for (const change of [
+    'references/settings/D01/frame.png',
+    'references/settings/D01/note.txt',
+    'references/settings/D01/exceptions.json',
+    'references/settings/D01/deviations.md',
+  ]) {
+    const s = rendered(t)
+    s.sealWith(record(), pngA)
+    s.write(change, '{"changed": true}\n')
+    assert.equal(s.result()[0]?.problem, 'stale', change)
+    const result = s.reseal(pngA)
+    assert.equal(result.ok, false, change)
+    assert.match(result.detail, /reference changed/, change)
+    assert.equal(s.result()[0]?.problem, 'stale', change)
+  }
+})
+
 void test('an edited render hash fails as an edited record (NCC-218)', (t) => {
   const s = rendered(t)
   const sealed = s.sealWith(record(), pngA)
@@ -289,6 +312,11 @@ void test('an edited render hash fails as an edited record (NCC-218)', (t) => {
   assert.equal(s.result()[0]?.problem, 'edited')
   s.write('web/src/blocks/Frame.tsx', 'export const Frame = 2\n')
   assert.match(s.reseal(pngB).detail, /^edited/)
+  s.write(
+    'references/settings/D01/review.json',
+    `${JSON.stringify({ ...sealed, referenceSha256: createHash('sha256').update('other').digest('hex') }, null, 2)}\n`,
+  )
+  assert.match(s.reseal(pngA).detail, /^edited/)
 })
 
 void test('a seal of the format before has no reseal and keeps the path of today (NCC-218)', (t) => {

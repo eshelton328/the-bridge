@@ -50,6 +50,11 @@ const sealedReview = z.strictObject({
    * it (the format before) is never resealed: any input change needs a new review.
    */
   renderSha256: hex64.optional(),
+  /**
+   * inputsDigest of the frame's reference files (its folder, without review.json) when the reviewer read the render,
+   * written with `renderSha256`: a reseal needs the same reference, as the review compared the render with it.
+   */
+  referenceSha256: hex64.optional(),
   /** The fidelity-reviewer agent's record, as it returned it. */
   record: z.unknown(),
 })
@@ -236,24 +241,48 @@ export function reviewRunProblem(frames: number, skipBuild: boolean): string | u
   return undefined
 }
 
-/** The record hash of a seal: of the record alone, or with the render hash when the seal has one. */
-const recordDigest = (record: unknown, renderSha256: string | undefined) =>
-  sha256(canonicalJson(renderSha256 === undefined ? record : { record, renderSha256 }))
+/** The record hash of a seal: of the record alone, or with the render and reference hashes when the seal has them. */
+const recordDigest = (record: unknown, renderSha256: string | undefined, referenceSha256: string | undefined) =>
+  sha256(
+    canonicalJson(
+      renderSha256 === undefined && referenceSha256 === undefined ? record : { record, renderSha256, referenceSha256 },
+    ),
+  )
+
+/** The hash of the frame's reference files among `files` (its folder under references/, review.json is no input). */
+export function referenceDigest(files: readonly InputFile[], page: string, frameId: string): string {
+  const folder = `references/${page}/${frameId}/`
+  return inputsDigest(
+    files.filter((f) => f.path.startsWith(folder)),
+    '',
+  )
+}
 
 /**
- * The sealed record of a passing review of `frameId` whose inputs hash to `inputs`. `render` is the exact PNG the
- * reviewer read; its hash lets `--reseal-unchanged` move the seal to new inputs only while the render stays the same.
+ * The sealed record of a passing review of `frameId` whose inputs hash to `inputs`. `reviewed` is the exact PNG the
+ * reviewer read and the `referenceDigest` of what it was compared with; their hashes let `--reseal-unchanged` move the
+ * seal to new inputs only while the render and the reference stay the same.
  */
 export function sealReview(
   frameId: string,
   inputs: string,
   library: string,
   record: unknown,
-  render?: Buffer,
+  reviewed?: { render: Buffer; reference: string },
 ): SealedReview {
-  if (render === undefined) return { frameId, inputs, library, recordSha256: recordDigest(record, undefined), record }
-  const renderSha256 = sha256(render)
-  return { frameId, inputs, library, recordSha256: recordDigest(record, renderSha256), renderSha256, record }
+  if (reviewed === undefined)
+    return { frameId, inputs, library, recordSha256: recordDigest(record, undefined, undefined), record }
+  const renderSha256 = sha256(reviewed.render)
+  const referenceSha256 = reviewed.reference
+  return {
+    frameId,
+    inputs,
+    library,
+    recordSha256: recordDigest(record, renderSha256, referenceSha256),
+    renderSha256,
+    referenceSha256,
+    record,
+  }
 }
 
 /** The 1-minute load at which `--reseal-unchanged` refuses to render: a loaded machine draws a frame differently. */
@@ -283,8 +312,9 @@ export type Reseal = { ok: true; sealed: SealedReview | undefined; detail: strin
 
 /**
  * Moves a stale seal of `frameId` to the inputs `inputs` (`library`) when `render`, the frame's render from those
- * inputs, is byte for byte the PNG the reviewer read. The record and both its hashes stay as the review saved them. A
- * current seal needs nothing (`sealed` undefined). A seal without a render hash, an edited or failing record and a
+ * inputs, is byte for byte the PNG the reviewer read and `reference`, the frame's `referenceDigest` now, is the one it
+ * was compared with. The record and its hashes stay as the review saved them. A current seal needs nothing (`sealed`
+ * undefined). A seal without the render and reference hashes, an edited or failing record, a changed reference and a
  * render that differs in any byte are refused: the frame needs a new review.
  */
 export function resealUnchanged(
@@ -293,6 +323,7 @@ export function resealUnchanged(
   inputs: string,
   library: string,
   render: Buffer,
+  reference: string,
 ): Reseal {
   const now = checkSeal(data, frameId, inputs)
   if (now.ok) return { ok: true, sealed: undefined, detail: 'the seal is current' }
@@ -300,8 +331,10 @@ export function resealUnchanged(
   const sealed = sealedReview.parse(data)
   const before = checkSeal(sealed, frameId, sealed.inputs)
   if (!before.ok) return { ok: false, detail: `${before.problem ?? 'seal'}: ${before.detail}` }
-  if (sealed.renderSha256 === undefined)
+  if (sealed.renderSha256 === undefined || sealed.referenceSha256 === undefined)
     return { ok: false, detail: 'the seal has no render hash (the format before NCC-218): review the frame again' }
+  if (reference !== sealed.referenceSha256)
+    return { ok: false, detail: 'the reference changed since the review: review the frame again' }
   if (sha256(render) !== sealed.renderSha256)
     return { ok: false, detail: 'the render differs from the one the reviewer read: review the frame again' }
   return {
@@ -329,7 +362,7 @@ export function checkSeal(data: unknown, frameId: string, inputs: string): SealC
   const sealed = parsed.data
   if (sealed.frameId !== frameId)
     return { ok: false, problem: 'otherFrame', detail: `the record is for ${sealed.frameId}, not ${frameId}` }
-  if (recordDigest(sealed.record, sealed.renderSha256) !== sealed.recordSha256)
+  if (recordDigest(sealed.record, sealed.renderSha256, sealed.referenceSha256) !== sealed.recordSha256)
     return { ok: false, problem: 'edited', detail: 'the record differs from the one the review saved' }
   if (sealed.inputs !== inputs)
     return {

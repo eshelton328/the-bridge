@@ -59,6 +59,7 @@ import { comparePngs } from './pixelDiff.ts'
 import { parseReview, pngLabel, pngReviewGate } from './pngReview.ts'
 import {
   inputsDigest,
+  referenceDigest,
   reviewFileName,
   reviewInputs,
   resealRunProblem,
@@ -305,7 +306,15 @@ async function runPngFrame(b: Browser, origin: string, frameId: string) {
   if (sealed !== undefined) {
     const inputs = reviewInputs(repoRoot, page, frameId)
     // The reviewer read `reviewed`; the gate passed, so it is byte for byte this run's render.
-    const seal = sealReview(frameId, inputsDigest(inputs.files, inputs.library), inputs.library, reviewData, reviewed)
+    const seal = sealReview(
+      frameId,
+      inputsDigest(inputs.files, inputs.library),
+      inputs.library,
+      reviewData,
+      reviewed === undefined
+        ? undefined
+        : { render: reviewed, reference: referenceDigest(inputs.files, page, frameId) },
+    )
     writeFileSync(sealed, sealedReviewText(repoRoot, seal))
   }
   const report = {
@@ -354,6 +363,7 @@ function resealFrame(frameId: string, render: Buffer, clean: boolean): { ok: boo
     inputsDigest(inputs.files, inputs.library),
     inputs.library,
     render,
+    referenceDigest(inputs.files, page, frameId),
   )
   if (result.ok && result.sealed !== undefined) writeFileSync(file, sealedReviewText(repoRoot, result.sealed))
   return { ok: result.ok, detail: result.detail }
