@@ -84,8 +84,14 @@ moves to `web/src/blocks/`.
   the phone draws a card for each row (title, repository and ID, status
   and worktree, comments). Each section keeps its own sort (Asked, newest
   first) and pager (10, 25 or 50 rows); a new sort goes back to page 1.
-  With `onOpen` a press on a row opens its item. The row buttons and the
-  frames' widths and gaps are later PRs' (NCC-187).
+  With `onOpen` a press on a row opens its item. Each column takes the
+  share of the table width that D06 and T06 draw for its table (`share`,
+  `actionShare`). `QaAction` is a row's button: Open on an After merge
+  row is a link to the served app's root in a new tab (R10); Launch and
+  Stop, and Stop all in Before merge's head, are off until NCC-202, and a
+  line under Before merge says why (brain fadac23), which they name with
+  `aria-describedby`. The phone frame's gaps and card line (M06) and T06b
+  are a later PR's (NCC-187).
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
   ("Diagram scope") over a `Panel` with the scope's title and the
   library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack

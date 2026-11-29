@@ -181,12 +181,18 @@ export const ProjectPageWords = z.object({
     /** The line of the scope's last run when it failed (`{code}`, `{date}`); only a good run clears it. */
     failed: z.string(),
   }),
-  /** The QA tables (R4, R5; D06, T06b, T06, M06): the search, the chips, the heads and the ages. */
+  /** The QA tables (R4 to R6; D06, T06b, T06, M06): the search, the chips, the heads, the row buttons and the ages. */
   qaTools: z.object({
     search: z.string(),
     chips: z.string(),
     noMatch: z.string(),
-    heads: z.record(z.enum(['work', 'repository', 'status', 'worktree', 'comments', 'asked']), z.string()),
+    heads: z.record(z.enum(['work', 'repository', 'status', 'worktree', 'comments', 'asked', 'action']), z.string()),
+    launch: z.string(),
+    stop: z.string(),
+    open: z.string(),
+    stopAll: z.string(),
+    /** The line under Before merge that says why Launch, Stop and Stop all are off, with the issue that turns them on. */
+    offLine: z.string(),
     /** The age of an ask after its number: "min ago", "h ago", "d ago". */
     ago: z.object({ minutes: z.string(), hours: z.string(), days: z.string() }),
   }),

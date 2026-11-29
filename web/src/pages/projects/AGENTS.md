@@ -4,7 +4,7 @@ The Projects app's home (f-008, d-133): one card per brain project, the
 pinned ones first; and a project's page (`/projects/<slug>`, R4). Its
 frames are PNG references in `references/projects/` (D10, T10, T10b, M10
 for the home, D01, T01, T01b, M01 for a project's page, D02, T02, T02b, M02
-for its Repositories tab), read with
+for its Repositories tab, D06 and T06 for its QA tab), read with
 [../AGENTS.md](../AGENTS.md) and `references/AGENTS.md`.
 
 ## Rules

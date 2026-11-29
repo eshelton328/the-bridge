@@ -30,4 +30,5 @@ export const projectsScreens = {
     landscape: true,
     tablet: 'projectRepositoriesTabletWide',
   },
+  qa: { title: "A project's QA tab", desktop: 'qaTab', tablet: 'qaTabTablet' },
 } as const satisfies ScreenMap<keyof typeof projectsStates>

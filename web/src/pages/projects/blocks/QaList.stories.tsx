@@ -30,7 +30,13 @@ const words = {
       worktree: 'Worktree',
       comments: 'Comments',
       asked: 'Asked',
+      action: 'Actions',
     },
+    launch: 'Launch',
+    stop: 'Stop',
+    open: 'Open',
+    stopAll: 'Stop all',
+    offLine: 'Launch, Stop and Stop all are off until NCC-202: the server cannot start or stop a build yet.',
     ago: { minutes: 'min ago', hours: 'h ago', days: 'd ago' },
   },
 }
@@ -75,7 +81,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Two tables, Asked newest first. */
+/** Two tables, Asked newest first; Launch is off for an item whose CI fails. */
 export const Groups: Story = {
   play: async ({ canvas }) => {
     const before = within(canvas.getByRole('region', { name: 'Before merge' }))
@@ -84,6 +90,7 @@ export const Groups: Story = {
     await expect(titles[0]).toHaveTextContent('Another sample in a second repository')
     await expect(titles[0]).toHaveTextContent('30 min ago')
     await expect(before.getByRole('columnheader', { name: 'Repository' })).toBeVisible()
+    await expect(before.getAllByRole('button', { name: 'Launch' })[0]).toBeDisabled()
     await expect(within(canvas.getByRole('region', { name: 'After merge' })).getByText('NCC-3')).toBeVisible()
   },
 }
@@ -136,11 +143,43 @@ export const FilterPage: Story = {
   },
 }
 
-/** A press on a row opens its item. */
+/** The phone draws a card for each item: its title over the repository and the work's ID. */
+export const Phone: Story = {
+  args: { layout: 'phone' },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('table')).toBeNull()
+    await expect(canvas.getByText('Sample work that waits for a check')).toBeVisible()
+    await expect(canvas.getByText('example-app · NCC-3')).toBeVisible()
+    // A screen reader hears what the card's number counts, as its icon is hidden.
+    await expect(canvas.getByText('Comments').parentElement).toHaveTextContent('2 Comments')
+  },
+}
+
+/**
+ * A press on a row opens its item; a press on its Open does not. Open opens the served app in a new tab (R10);
+ * Launch, Stop and Stop all are off until the server has their routes (NCC-202).
+ */
 export const Open: Story = {
   args: { onOpen: fn() },
   play: async ({ canvas, args }) => {
     const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    await expect(before.getByRole('button', { name: 'Stop all' })).toBeDisabled()
+    for (const b of before.getAllByRole('button', { name: /^(Launch|Stop)$/ })) await expect(b).toBeDisabled()
+    const after = within(canvas.getByRole('region', { name: 'After merge' }))
+    const open = after.getAllByRole('link', { name: 'Open' })[0]
+    if (open === undefined) throw new Error('no Open link')
+    await expect(open).toHaveAttribute('href', '/')
+    await expect(open).toHaveAttribute('target', '_blank')
+    // The test keeps the new tab shut; the press still reaches the row, which must not open the item.
+    open.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault()
+      },
+      { once: true },
+    )
+    await userEvent.click(open)
+    await expect(args.onOpen).not.toHaveBeenCalled()
     const first = before.getAllByRole('row')[2]
     if (first === undefined) throw new Error('no second row')
     await userEvent.click(within(first).getByRole('button', { name: /Sample work that waits for a check/ }))
@@ -155,18 +194,6 @@ export const Tablet: Story = {
     await expect(before.queryByRole('columnheader', { name: 'Repository' })).toBeNull()
     await expect(before.queryByRole('columnheader', { name: 'Comments' })).toBeNull()
     await expect(before.getByText('example-app · #12')).toBeVisible()
-  },
-}
-
-/** The phone draws a card for each item: its title over the repository and the work's ID. */
-export const Phone: Story = {
-  args: { layout: 'phone' },
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByRole('table')).toBeNull()
-    await expect(canvas.getByText('Sample work that waits for a check')).toBeVisible()
-    await expect(canvas.getByText('example-app · NCC-3')).toBeVisible()
-    // A screen reader hears what the card's number counts, as its icon is hidden.
-    await expect(canvas.getByText('Comments').parentElement).toHaveTextContent('2 Comments')
   },
 }
 

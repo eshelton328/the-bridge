@@ -1,9 +1,9 @@
-// One QA group (R2 to R6; D06, T06, M06): its heading with the count over a Panel
+// One QA group (R2 to R6; D06, T06, M06): its heading with the count, and Stop all before merge, over a Panel
 // with the table (the cards on the phone) and the pager. The sort (Asked, newest first, by default) and the page
 // are its own; a new sort or filter goes back to page 1. Props only.
 import type { QaItem, QaPhase } from '@bridge/contract'
-import { type DataTableSort, PageHeader, Panel } from '@eshelton328/component-library-1701'
-import { useState } from 'react'
+import { Button, type DataTableSort, PageHeader, Panel, StopIcon } from '@eshelton328/component-library-1701'
+import { useId, useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { QaTable } from './QaTable.tsx'
@@ -14,6 +14,8 @@ const head = {
   desktop: css({ display: 'flex', alignItems: 'center', minH: 'control.md', '& > *': { flex: '1' } }),
   touch: css({ display: 'flex', alignItems: 'center', minH: 'control.xl', '& > *': { flex: '1' } }),
 }
+// The reason Launch, Stop and Stop all are off, with its issue (brain fadac23): no frame draws it.
+const offLine = css({ textStyle: 'small', color: 'fg.muted' })
 const pageSizes = [10, 25, 50] as const
 const statusOrder = ['waiting', 'changesRequested', 'ciFailing', 'approved']
 const worktreeOrder = ['running', 'starting', 'failed', 'stopped', 'servedApp']
@@ -69,14 +71,29 @@ export function QaSection({ phase, rows, words, layout, readAt, filter, onOpen }
     },
   }
   const touch = layout !== 'desktop'
+  const offNoteId = useId()
+  const before = phase === 'beforeMerge'
   return (
     <section className={column} aria-label={title} data-figma={`qa · ${phase}`}>
       <div className={touch ? head.touch : head.desktop}>
-        <PageHeader title={title} count={rows.length} level={2} size="pane" />
+        <PageHeader title={title} count={rows.length} level={2} size="pane">
+          {phase === 'beforeMerge' ? (
+            <Button variant="secondaryDanger" size={touch ? 'lg' : 'md'} disabled aria-describedby={offNoteId}>
+              <StopIcon />
+              {words.qaTools.stopAll}
+            </Button>
+          ) : null}
+        </PageHeader>
       </div>
+      {before ? (
+        <p id={offNoteId} className={offLine}>
+          {words.qaTools.offLine}
+        </p>
+      ) : null}
       <Panel variant="section">
         <QaTable
           label={title}
+          phase={phase}
           rows={shown}
           words={words}
           layout={layout}
@@ -88,6 +105,7 @@ export function QaSection({ phase, rows, words, layout, readAt, filter, onOpen }
           }}
           pager={pager}
           onOpen={onOpen}
+          offNote={before ? offNoteId : undefined}
         />
       </Panel>
     </section>

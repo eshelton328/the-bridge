@@ -1,5 +1,5 @@
-// What the QA tables and cards draw for one item (R4, R6): the work's second line, the status pill's tone and the
-// age of the ask. Props-only helpers for QaTable.
+// What the QA tables and cards draw for one item (R4, R6): the work's second line, the status pill's tone, the
+// age of the ask and the row's button. Props-only helpers for QaTable.
 import type { QaItem, QaStatus } from '@bridge/contract'
 import type { ProjectPageWords } from '../types.ts'
 
@@ -24,4 +24,10 @@ export function qaAge(row: QaItem, readAt: string | undefined, ago: QaWords['qaT
   if (minutes < 60) return `${String(minutes)} ${ago.minutes}`
   if (minutes < 24 * 60) return `${String(Math.floor(minutes / 60))} ${ago.hours}`
   return `${String(Math.floor(minutes / (24 * 60)))} ${ago.days}`
+}
+
+/** The row's button: Open after merge, Stop while the worktree runs or starts, else Launch. */
+export function qaAction(row: QaItem): 'open' | 'stop' | 'launch' {
+  if (row.phase === 'afterMerge') return 'open'
+  return row.worktree === 'running' || row.worktree === 'starting' ? 'stop' : 'launch'
 }

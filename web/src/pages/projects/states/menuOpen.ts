@@ -154,7 +154,15 @@ export const menuOpen = {
           worktree: 'Worktree',
           comments: 'Comments',
           asked: 'Asked',
+          // No frame draws this head; a screen reader reads it for the row buttons' column.
+          action: 'Actions',
         },
+        launch: 'Launch',
+        stop: 'Stop',
+        open: 'Open',
+        stopAll: 'Stop all',
+        // No frame draws this line; the rule of brain fadac23 asks each off control to say why, with its issue.
+        offLine: 'Launch, Stop and Stop all are off until NCC-202: the server cannot start or stop a build yet.',
         ago: { minutes: 'min ago', hours: 'h ago', days: 'd ago' },
       },
     },
