@@ -69,7 +69,10 @@ export const Rows: Story = {
     await expect(canvas.getByText('Today')).toBeVisible()
     // New idea is drawn as the frames have it, but off; its wrapper names the reason (NCC-215).
     await expect(canvas.getByRole('button', { name: 'New idea' })).toBeDisabled()
-    await expect(canvas.getByLabelText(/^New idea: Comes with increment four \(NCC-215\)/)).toHaveAttribute('tabindex', '0')
+    await expect(canvas.getByLabelText(/^New idea: Comes with increment four \(NCC-215\)/)).toHaveAttribute(
+      'tabindex',
+      '0',
+    )
     await userEvent.click(canvas.getByText('Sample idea about speech'))
     await expect(args.onOpen).toHaveBeenCalledWith('sample-1')
   },
