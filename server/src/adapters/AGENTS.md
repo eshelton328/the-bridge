@@ -245,7 +245,11 @@ proves it.
   KiB in a real folder, never a symlink, and names its CI and diagram
   files by a sha256, so no path comes from GitHub's text; a missing or
   bad CI or diagram file is no answer, never a fault
-  (`diskProjects.test.ts`).
+  (`diskProjects.test.ts`). A " #" outside quotes starts a YAML comment
+  in a value. Each repository row the reader leaves out (a bad or
+  repeated ID) is a `project row skipped` warning with the slug and the
+  row number, and a record that lists rows but keeps none is
+  `EBADDATA`, never a project with no repositories (NCC-211).
 - The Linear key comes from the 0600 file `BRIDGE_LINEAR_KEY_FILE` names
   (another mode is `EMODE`) and goes only in the Authorization header;
   text is cut to contract limits before the schema reads it, and each

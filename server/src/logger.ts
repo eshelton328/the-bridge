@@ -39,6 +39,7 @@ const logMessages = [
   'artifacts store failed',
   'inbox read failed',
   'projects read failed',
+  'project row skipped',
   'drift check failed',
   'ci read failed',
   'architecture read failed',
