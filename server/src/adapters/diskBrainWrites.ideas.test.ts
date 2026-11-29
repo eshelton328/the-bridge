@@ -149,6 +149,32 @@ describe('setIdeaState', () => {
     expect(ideaStateMessage(long, 'open')).toBe('chore(projects): reopen an idea')
   })
 
+  it("keeps another chat's edit made after the status check, with no commit", async () => {
+    const bin = join(dir, 'bin')
+    await mkdir(bin)
+    const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim()
+    // A git that, after `git status`, edits the record as another chat would.
+    await writeFile(
+      join(bin, 'git'),
+      `#!/bin/sh\n"${realGit}" "$@"; code=$?\n[ "$1" = status ] && printf 'More.\\n' >> "${record}"\nexit $code\n`,
+    )
+    await chmod(join(bin, 'git'), 0o755)
+    const head = git('rev-parse', 'HEAD')
+    const raced = createDiskBrainWrites({
+      brainDir: brain,
+      chatRoot: dir,
+      python: join(dir, 'python'),
+      helper: '/h.py',
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
+    })
+    expect(await raced.setIdeaState({ slug, id, state: 'parked', at })).toEqual({
+      ok: false,
+      error: { reason: 'busy' },
+    })
+    expect(await readFile(record, 'utf8')).toBe(`${idea('open')}More.\n`)
+    expect(git('rev-parse', 'HEAD')).toBe(head)
+  })
+
   it('puts the record back when the commit fails', async () => {
     const hook = join(brain, 'toolkit', 'hooks', 'pre-commit')
     await writeFile(hook, '#!/bin/sh\nexit 1\n')

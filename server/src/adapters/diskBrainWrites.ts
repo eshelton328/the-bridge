@@ -256,23 +256,29 @@ export function createDiskBrainWrites(options: DiskBrainWritesOptions): BrainWri
         if (!edited.ok) return failed(`git-${edited.code}`)
         if (edited.stdout !== '') return err({ reason: 'busy' })
         const file = join(folder, match.name)
-        /** Replaces the record in one rename, with its mode. */
-        const replace = (text: string) =>
+        /**
+         * Replaces the record in one rename, with its mode, only while it still holds `expected`: another chat's edit
+         * after the status check stays, and this write is `busy`.
+         */
+        const replace = (text: string, expected: string) =>
           attempt(async () => {
             const temporary = join(folder, `.${randomUUID()}.tmp`)
             try {
               await writeFile(temporary, text, { flag: 'wx', mode: (await stat(file)).mode & 0o777 })
+              if ((await readFile(file, 'utf8')) !== expected) return false
               await rename(temporary, file)
+              return true
             } finally {
               await rm(temporary, { force: true })
             }
           })
-        const written = await replace(edit.text)
+        const written = await replace(edit.text, match.text)
         if (!written.ok) return written
+        if (!written.value) return err({ reason: 'busy' })
         const undo = async (fault: Result<never, BrainWriteFault>) => {
           await run('git', ['reset', '-q', '--', path], brain, gitEnv)
-          const back = await replace(match.text)
-          return back.ok ? fault : failed('undo')
+          const back = await replace(match.text, edit.text)
+          return back.ok && back.value ? fault : failed('undo')
         }
         const added = await git(brain, ['add', '--', path])
         if (!added.ok) return undo(added)
