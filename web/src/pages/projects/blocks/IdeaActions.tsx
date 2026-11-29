@@ -13,7 +13,7 @@ const later = css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap
 const line = css({ textStyle: 'small', color: 'fg.muted', pt: '8', _empty: { pt: '0' } })
 
 export type IdeaActionsProps = {
-  words: Pick<ProjectPageWords, 'ideaChat' | 'ideaPage'>
+  words: Pick<ProjectPageWords, 'ideaChat'> & { ideaPage: Pick<ProjectPageWords['ideaPage'], 'makeFeature' | 'park'> }
   /** The chat start's status: busy, or the line of a miss. */
   chat?: QuickChatStatus | undefined
   onChat?: (() => void) | undefined

@@ -5,10 +5,24 @@ import { IdeaView } from './IdeaView.tsx'
 const words = {
   ideas: 'Ideas',
   noIdeas: 'No ideas yet',
-  ideaBack: 'Ideas',
+  ideaBack: 'Back to Ideas',
   ideaBackLabel: 'Back to Ideas',
   ideaChat: 'Chat about this idea',
-  ideaPage: { makeFeature: 'Make a feature', park: 'Park', questions: 'Open questions' },
+  ideaPage: {
+    makeFeature: 'Make a feature',
+    park: 'Park',
+    questions: 'Open questions',
+    links: 'Links',
+    linkKinds: { idea: 'Idea', decision: 'Decision', feature: 'Feature' },
+    sources: {
+      chat: 'from your chat',
+      capture: 'from a capture',
+      inbox: 'from the Inbox',
+      other: 'from another source',
+    },
+    sourceDay: '{source} on {day}',
+    tags: 'Tags',
+  },
   ideaKinds: { idea: 'Idea', proposal: 'Proposal', audit: 'Audit' },
   ideaStates: {
     open: 'Open',
