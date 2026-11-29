@@ -38,6 +38,24 @@ export const IdeasView = z.object({
 })
 export type IdeasView = z.infer<typeof IdeasView>
 
+/**
+ * A link on an idea's page (d-135, D09): a brain record that the idea's text links to, with its kind and its title as
+ * the row shows it ("d-112 Push and machine load"), and for an idea its ID, which opens that idea's page. A decision
+ * or a feature has no page in the app yet.
+ */
+export const IdeaLink = z.object({
+  kind: z.enum(['idea', 'decision', 'feature']),
+  title: z.string().min(1),
+  ideaId: z.string().min(1).optional(),
+})
+export type IdeaLink = z.infer<typeof IdeaLink>
+
+/** Where an idea came from (d-135, D09's "from your chat on 23 Nov"): the kind of source and the day, when known. */
+const IdeaSource = z.object({
+  kind: z.enum(['chat', 'capture', 'inbox', 'other']),
+  day: z.string().min(1).optional(),
+})
+
 /** The words of a project's page (R4): its back row, Quick chat and the tabs of increment one (d-133). */
 export const ProjectPageWords = z.object({
   back: z.string(),
@@ -64,10 +82,20 @@ export const ProjectPageWords = z.object({
   /** The idea page's button that starts a chat about the idea (NCC-132 AC2). */
   ideaChat: z.string(),
   /**
-   * An idea's page (d-135, D09): Make a feature and Park (increment four, which do nothing yet) and the Open
-   * questions panel's title.
+   * An idea's page (d-135, D09): Make a feature and Park (increment four, which do nothing yet), the Open questions
+   * and Links panels' titles, each link kind's word, each source's words and the source with its day (`{source}`,
+   * `{day}`), and the tags' name for assistive tech.
    */
-  ideaPage: z.object({ makeFeature: z.string(), park: z.string(), questions: z.string() }),
+  ideaPage: z.object({
+    makeFeature: z.string(),
+    park: z.string(),
+    questions: z.string(),
+    links: z.string(),
+    linkKinds: z.record(IdeaLink.shape.kind, z.string()),
+    sources: z.record(IdeaSource.shape.kind, z.string()),
+    sourceDay: z.string(),
+    tags: z.string(),
+  }),
   noIdeas: z.string(),
   ideaKinds: z.record(z.enum(['idea', 'proposal', 'audit']), z.string()),
   ideaStates: z.record(z.enum(['open', 'in-design', 'needs-you', 'decided', 'parked']), z.string()),
@@ -276,6 +304,10 @@ export const IdeaPage = z.object({
   file: z.string().nullable(),
   /** The items of the record's "## Open questions" list, which `body` then leaves out (ideaBody.ts); none when it has none. */
   questions: z.array(z.string()).optional(),
+  /** Where it came from; none when not known. */
+  source: IdeaSource.optional(),
+  /** The brain records that its text links to (D09's Links panel); none when not known. */
+  links: z.array(IdeaLink).optional(),
 })
 export type IdeaPage = z.infer<typeof IdeaPage>
 
