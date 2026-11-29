@@ -15,9 +15,30 @@ Since d-135 the reference is Figma node 180:2 of page "Project overview" (73:2),
 
 ## Deviations
 
-- **Panels.** The Overview tab shows the Inbox, Queue and Context drift
-  panels (R5, R6, R9) and no Chats panel: that is NCC-130's next PR (Chats,
-  with its pager; `LIBRARY_GAPS.md`).
+- **Chats.** Page 1 of the Chats table shows the frame's ten chats word
+  for word, with their model, context, tags and status. The frame draws no
+  page 2, so its eight chats are sample data that keep the frame's area
+  counts (bridge 12, library 3, toolkit 1, harness 2). The area chips are in
+  tag name order (bridge, harness, library, toolkit), where the frame has
+  bridge, library, toolkit, harness: the page sorts the chips by name.
+- **Chat cards.** A card has no Claude mark before its title, and its text
+  column is narrower than the frame's: `DataTableCard` has no leading slot
+  and keeps a column for the status pill (`LIBRARY_GAPS.md`). A long title
+  wraps to two lines where the frame cuts it with an ellipsis, and
+  bridge-coord's tags wrap to two lines, so those cards are taller and the
+  pager sits lower than the frame's. The area chips scroll sideways, as the
+  frame draws them past the right edge (`exceptions.json`).
+- **Card lines.** A card's title, model line and tag line are 22 px apart,
+  where the frame has 18, so each card is about 12 px taller and the pager
+  sits lower: `DataTableCard` sets its line gap and takes no density
+  (`LIBRARY_GAPS.md`, Phone table card line gap).
+- **Card title.** A card's title is about 1 px larger than the frame's, so
+  some titles wrap where the frame fits them on one line: `DataTableCard`
+  takes the title as text only and sets it in `label` (`LIBRARY_GAPS.md`,
+  Phone table card title size). The model line is `monoSm`, as the frame's.
+- **Background.** The star dots of the page's background differ from the
+  frame's in number, size and place: the background is the app's shared
+  random one, so no render draws the frame's dots.
 - **Context drift.** The panel groups the findings as the frame does
   (d-135): a row for each GitHub repository, with its `agents-md`
   check's kinds counted ("13 too long · 2 old links · 2 not needed"), its
@@ -26,6 +47,9 @@ Since d-135 the reference is Figma node 180:2 of page "Project overview" (73:2),
   ("Checked 12m ago. AGENTS.md length, links and folder layout."), where
   the frame has a clock time. The heading is `PageHeader` at its pane
   size, as Inbox and Queue are.
+- **Drift counts.** A group row's count ("17 findings") is `monoSm`
+  (13 px), so it is about 7 px narrower than the frame's: the count style
+  is `DriftGroupRows`'s on every size.
 - **Drift rows.** The group rows are 62 px apart where the frame's are
   64, so the panel is shorter: the library's default `ListRow` with a
   title and a meta line is 62 high (`LIBRARY_GAPS.md`, List row 64 on
@@ -39,7 +63,7 @@ Since d-135 the reference is Figma node 180:2 of page "Project overview" (73:2),
 - **To review.** The group shows as the frame draws it, closed with 17. On
   the live page it is empty until backend-coord decides how a chat's
   Inbox item names its project.
-- **Panel headings.** "Inbox" and "Queue" are `PageHeader` at its pane
+- **Panel headings.** "Inbox", "Queue" and "Chats" are `PageHeader` at its pane
   size (15 px, the count in mono), where the frame has an 18/24 heading
   and a 13 px count: no text style is 18 px (`LIBRARY_GAPS.md`).
 - **Panel border.** Each panel heading sits where the frame draws it,
