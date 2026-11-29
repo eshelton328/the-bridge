@@ -48,10 +48,12 @@ export async function checkPr(
   const pulls = Pulls.safeParse(reply)
   if (!pulls.success) return { ok: false, refusal: 'failed' }
   const open = pulls.data.filter((p) => p.state === 'open' && p.base.repo.full_name === slug)
-  const [pull] = open
-  if (pull === undefined || open.length > 1) return { ok: false, refusal: 'notOpen' }
+  // The commit can be in more PRs than the one whose head it is, so only a PR at the head counts.
+  const atHead = open.filter((p) => p.head.sha === head)
+  const [pull] = atHead
+  if (pull === undefined) return { ok: false, refusal: open.length > 0 ? 'headMoved' : 'notOpen' }
+  if (atHead.length > 1) return { ok: false, refusal: 'notOpen' }
   if (pull.head.repo?.full_name !== slug) return { ok: false, refusal: 'fork' }
   if (pull.user.login !== ownerLogin) return { ok: false, refusal: 'notOwner' }
-  if (pull.head.sha !== head) return { ok: false, refusal: 'headMoved' }
   return { ok: true, pr: pull.number }
 }

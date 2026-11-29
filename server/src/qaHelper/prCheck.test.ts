@@ -38,12 +38,17 @@ describe('checkPr', () => {
     ['a PR of another author', [pull({ login: 'someone' })], 'notOwner'],
     ['a closed PR', [pull({ state: 'closed' })], 'notOpen'],
     ['no PR', [], 'notOpen'],
-    ['two open PRs', [pull(), { ...pull(), number: 13 }], 'notOpen'],
+    ['two open PRs at the head', [pull(), { ...pull(), number: 13 }], 'notOpen'],
     ['a head that moved', [pull({ sha: 'c'.repeat(40) })], 'headMoved'],
     ['a reply that is not JSON', 'not json', 'failed'],
     ['a reply the schema rejects', [{ number: 12 }], 'failed'],
   ])('refuses %s', async (_, reply, refusal) => {
     expect(await check(reply).result).toEqual({ ok: false, refusal })
+  })
+
+  it('takes the PR at the head when the commit is also in another open PR', async () => {
+    const other = { ...pull({ sha: 'c'.repeat(40) }), number: 9 }
+    expect(await check([other, pull()]).result).toEqual({ ok: true, pr: 12 })
   })
 
   it('refuses when gh fails', async () => {
