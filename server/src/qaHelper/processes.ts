@@ -23,11 +23,21 @@ export async function markOf(runner: CommandRunner, pid: number): Promise<Proces
   return started === undefined ? undefined : { pid, started }
 }
 
-const isSame = async (runner: CommandRunner, mark: ProcessMark) => (await startedAt(runner, mark.pid)) === mark.started
+/** The processes of the group `pgid`, each with its start time; empty when `ps` fails. */
+async function groupOf(runner: CommandRunner, pgid: number): Promise<ProcessMark[]> {
+  const ran = await runner.run({ file: 'ps', args: ['-A', '-o', 'pid=,pgid=,lstart='], env: psEnv }, 5000)
+  if (ran.code !== 0) return []
+  return ran.stdout.split('\n').flatMap((line) => {
+    const [, pid, group, started] = /^\s*(\d+)\s+(\d+)\s+(\S.*?)\s*$/.exec(line) ?? []
+    return pid !== undefined && started !== undefined && Number(group) === pgid ? [{ pid: Number(pid), started }] : []
+  })
+}
 
 /**
- * Stops the group that `mark` leads: SIGTERM, then SIGKILL after `termWaitMs` if it still runs. `gone` when it
- * had already ended, `reused` when another process has the PID now; neither sends a signal.
+ * Stops the group that `mark` leads: SIGTERM, then SIGKILL after `termWaitMs` if the leader or a process that was in
+ * the group at the SIGTERM still runs with the same start time. A live member keeps the group ID from reuse, so the
+ * SIGKILL reaches only this group. `gone` when the leader had already ended, `reused` when another process has the
+ * PID now; neither sends a signal.
  */
 export async function stopProcess(
   runner: CommandRunner,
@@ -37,8 +47,12 @@ export async function stopProcess(
   const started = await startedAt(runner, mark.pid)
   if (started === undefined) return 'gone'
   if (started !== mark.started) return 'reused'
+  const members = [mark, ...(await groupOf(runner, mark.pid))]
   runner.signal(mark.pid, 'SIGTERM')
   await wait(termWaitMs)
-  if (await isSame(runner, mark)) runner.signal(mark.pid, 'SIGKILL')
+  const left = await groupOf(runner, mark.pid)
+  if (left.some((p) => members.some((m) => m.pid === p.pid && m.started === p.started))) {
+    runner.signal(mark.pid, 'SIGKILL')
+  }
   return 'stopped'
 }
