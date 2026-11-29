@@ -54,7 +54,7 @@ import { api } from '../../lib/api.ts'
 import { modelLabel } from '../../lib/modelLabel.ts'
 import { InboxMissError, readInboxList } from '../../lib/inboxClient.ts'
 import type { ScreenState } from '../../lib/screenState.ts'
-import { repositoryGroup, withGroups } from './driftGroups.ts'
+import { folderKey, repositoryGroup, withGroups } from './driftGroups.ts'
 import type {
   ContextDriftGroup,
   IdeaRow,
@@ -240,31 +240,50 @@ export async function readDriftGroup(slug: string, repo: string, signal?: AbortS
   return read.ok ? repositoryGroup(repo, read.value) : repositoryGroup(repo, null, missLine('Not read', read.error))
 }
 
-/** Runs repository `repo`'s check and gives its group, or the miss's line in its place. */
-async function runDriftGroup(slug: string, repo: string): Promise<ContextDriftGroup> {
-  const run = await postRepositoryRun(slug, repo)
-  return run.ok ? repositoryGroup(repo, run.value) : repositoryGroup(repo, null, missLine('Check not run', run.error))
+/**
+ * Runs the check of the repository of `shown`, its group as the panel shows it, and gives its new group; on a miss
+ * the shown count and findings stay, with the miss's line in place of its meta.
+ */
+async function runDriftGroup(slug: string, shown: ContextDriftGroup): Promise<ContextDriftGroup> {
+  const run = await postRepositoryRun(slug, shown.key)
+  if (run.ok) return repositoryGroup(shown.key, run.value)
+  const { key, title, count, findings } = shown
+  return { key, title, count, findings, meta: missLine('Check not run', run.error) }
 }
 
+/** A Run check whose layout check missed: its line, and the group of each repository's run. */
+export type DriftRunMiss = { readonly line: string; readonly groups: readonly ContextDriftGroup[] }
+
 /**
- * Runs the layout check of project `slug` (Run check, R9) and, at once, the check of each of `repos`, and gives the
- * panel of the runs, or the layout check's miss line. A repository whose run missed shows its line in its group.
+ * Runs the layout check of project `slug` (Run check, R9) and, at once, the check of each repository of `shown`,
+ * the panel's groups, and gives the panel of the runs. When the layout check misses, its line and each repository's
+ * group, so the runs that answered still show. A repository whose run missed keeps its findings with its line.
  */
-export async function runDrift(slug: string, repos: readonly string[] = []): Promise<Result<ProjectDrift, string>> {
+export async function runDrift(
+  slug: string,
+  shown: readonly ContextDriftGroup[] = [],
+): Promise<Result<ProjectDrift, DriftRunMiss>> {
+  const repos = shown.filter((g) => g.key !== folderKey)
   const [sent, groups] = await Promise.all([
     send(
       (signal) => api.api.projects[':slug'].drift.$post({ param: { slug }, json: {} }, { init: { signal } }),
       undefined,
       driftRunTimeoutMs,
     ),
-    Promise.all(repos.map((r) => runDriftGroup(slug, r))),
+    Promise.all(repos.map((g) => runDriftGroup(slug, g))),
   ])
   if (!sent.ok) {
     reportMiss('runDrift', sent.error)
-    return err(missLine('Check not run', sent.error))
+    return err({ line: missLine('Check not run', sent.error), groups })
   }
   const view = driftView(DriftResponse.parse(readJson(sent.value)).last, new Date())
-  return ok(withGroups(view, repos, new Map(groups.map((g) => [g.key, g]))))
+  return ok(
+    withGroups(
+      view,
+      repos.map((g) => g.key),
+      new Map(groups.map((g) => [g.key, g])),
+    ),
+  )
 }
 
 /**

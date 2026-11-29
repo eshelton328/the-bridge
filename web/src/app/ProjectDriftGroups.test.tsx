@@ -84,6 +84,9 @@ const drift = () => page.getByRole('region', { name: 'Context drift' })
 const runButton = () => drift().getByRole('button', { name: /Run check|Checking/ })
 const titles = () =>
   [...document.querySelectorAll('section[aria-label="Context drift"] .list-row__title')].map((el) => el.textContent)
+/** Group `name`'s text: its title, meta and count, and its findings when open. */
+const rowText = (name: string) =>
+  document.querySelector(`section[aria-label="Context drift"] [data-figma="drift group · ${name}"]`)?.textContent ?? ''
 const group = (name: string) => drift().getByRole('button', { name: new RegExp(`^${name}`) })
 
 describe("A project's Context drift panel by repository (D01)", () => {
@@ -140,6 +143,48 @@ describe("A project's Context drift panel by repository (D01)", () => {
       { call: 'runRepositoryDrift', path: '/api/projects/alpha/repositories/alpha-web/drift', body: {} },
     ])
     expect(titles()).toEqual(['alpha-web', 'Folder layout'])
+  })
+
+  it("shows each repository's run when the layout check's POST misses (Codex P2)", async () => {
+    const server = withServer()
+    await openAlpha(1440, 900)
+    await expect.element(drift().getByText('3 findings')).toBeVisible()
+    server.answerNext('runDrift', () =>
+      errorAnswer({ kind: 'internal', message: 'Internal error', requestId: 'r-500' }, 500),
+    )
+    await userEvent.click(runButton())
+    // The layout check's line shows, and the repository's clean run replaces its old findings.
+    await expect.element(drift().getByText('Check not run — the server answered 500')).toBeVisible()
+    await expect.poll(() => rowText('alpha-web')).toContain('No drift found')
+    expect(drift().getByText('3 findings').query()).toBeNull()
+    expect(rowText('Folder layout')).toContain('not a git clone: projects/alpha/notes.log')
+    expect(titles()).toEqual(['alpha-web', 'Folder layout'])
+    expect(getReports().map((r) => r.error.message)).toEqual(['A projects request missed: runDrift internal 500'])
+  })
+
+  it("keeps a repository's last findings when its run's POST misses (Codex P2)", async () => {
+    const server = withServer()
+    await openAlpha(1440, 900)
+    await expect.element(drift().getByText('3 findings')).toBeVisible()
+    server.answerNext('runRepositoryDrift', () =>
+      errorAnswer({ kind: 'internal', message: 'Internal error', requestId: 'r-500' }, 500),
+    )
+    await userEvent.click(runButton())
+    // The layout check ran clean; the repository keeps its count and findings with the miss's line.
+    await expect.poll(() => rowText('Folder layout')).toContain('No drift found')
+    await expect.poll(() => rowText('alpha-web')).toContain('Check not run — the server answered 500')
+    expect(rowText('alpha-web')).toContain('3 findings')
+    await userEvent.click(group('alpha-web'))
+    expect(titles()).toEqual([
+      'alpha-web',
+      'too long · web/AGENTS.md (165 > 60 lines)',
+      'too long · server/AGENTS.md (90 > 60 lines)',
+      'old links · AGENTS.md',
+      'Folder layout',
+    ])
+    expect(getReports().map((r) => r.error.message)).toEqual([
+      'A projects request missed: runRepositoryDrift internal 500',
+    ])
   })
 
   it("shows a repository's miss in its group and still shows the others", async () => {
