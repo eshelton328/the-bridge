@@ -36,7 +36,6 @@ const meta = {
   title: 'Pages/Projects/Blocks/ArchitectureParts',
   component: ArchitectureParts,
   args: {
-    title: 'Parts',
     parts,
     repositories: ['example-app', 'example-lib'],
     layout: 'desktop',
@@ -49,7 +48,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByText('3')).toBeVisible()
     await expect(canvas.getByText('example-app · web/')).toBeVisible()
     // A part of a repository is a button that opens its scope; a part of none is not a button.
     await expect(canvas.getAllByRole('button')).toHaveLength(2)
