@@ -2,8 +2,9 @@
 // `shell: false`, so no value in it is ever read by a shell. Its environment is exactly `env`: nothing comes from
 // the helper's own environment, so a token reaches only the command that is given it, and never an argument.
 // Output is kept only for a command whose stdout the helper parses (gh, ps). Tests pass `stubRunner` and never
-// start a launch. The start of a launch's long-running process, with its log file, comes with launch (NCC-202 4b).
+// start a launch. A started process writes to its own log file, which `start` opens without following a symlink.
 import { spawn } from 'node:child_process'
+import { closeSync, constants, fstatSync, openSync } from 'node:fs'
 
 export type Command = {
   readonly file: string
@@ -18,6 +19,8 @@ type Ran = { readonly code: number | null; readonly stdout: string }
 export type CommandRunner = {
   /** Runs `command` to its end, or ends its whole process group after `timeoutMs` and gives code null. */
   run(command: Command, timeoutMs: number): Promise<Ran>
+  /** Starts `command` as the leader of a new process group, its output appended to `log`; undefined when no PID came. */
+  start(command: Command, log: string): Promise<number | undefined>
   /** Sends `signal` to the process group that `pid` leads; false when no such group is left. */
   signal(pid: number, signal: 'SIGTERM' | 'SIGKILL'): boolean
 }
@@ -34,6 +37,23 @@ function killGroup(pid: number, signal: NodeJS.Signals): boolean {
   } catch {
     return false
   }
+}
+
+/**
+ * The log file of a started process, opened to append, or undefined: a symlink is never followed, and a file that
+ * is not a regular 0600 file of this user is refused, so a launch never writes into a file that it did not make.
+ */
+function openLog(log: string): number | undefined {
+  let fd: number
+  try {
+    fd = openSync(log, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW, 0o600)
+  } catch {
+    return undefined
+  }
+  const stat = fstatSync(fd)
+  if (stat.isFile() && (stat.mode & 0o777) === 0o600 && stat.uid === process.getuid?.()) return fd
+  closeSync(fd)
+  return undefined
 }
 
 export const realRunner: CommandRunner = {
@@ -85,20 +105,46 @@ export const realRunner: CommandRunner = {
         end(code)
       })
     }),
+  start: (command, log) =>
+    new Promise((resolve) => {
+      const out = openLog(log)
+      if (out === undefined) {
+        resolve(undefined)
+        return
+      }
+      const child = spawn(command.file, [...command.args], {
+        cwd: command.cwd,
+        env: { ...command.env },
+        shell: false,
+        detached: true,
+        stdio: ['ignore', out, out],
+      })
+      closeSync(out)
+      child.once('error', () => {
+        resolve(undefined)
+      })
+      child.once('spawn', () => {
+        child.unref()
+        resolve(child.pid)
+      })
+    }),
   signal: killGroup,
 }
 
 type StubRunner = CommandRunner & {
-  /** Each command run, in order. */
+  /** Each command run or started, in order. */
   readonly calls: Command[]
   /** Each signal sent, in order. */
   readonly signals: { pid: number; signal: 'SIGTERM' | 'SIGKILL' }[]
 }
 
 /**
- * A runner for tests: `answer` gives each command's result. No program runs.
+ * A runner for tests: `answer` gives each command's result, and `started` the PID of each start. No program runs.
  */
-export function stubRunner(answer: (command: Command) => Ran = () => ({ code: 0, stdout: '' })): StubRunner {
+export function stubRunner(
+  answer: (command: Command) => Ran = () => ({ code: 0, stdout: '' }),
+  started: (command: Command) => number | undefined = () => undefined,
+): StubRunner {
   const calls: Command[] = []
   const signals: StubRunner['signals'] = []
   return {
@@ -107,6 +153,10 @@ export function stubRunner(answer: (command: Command) => Ran = () => ({ code: 0,
     run: (command) => {
       calls.push(command)
       return Promise.resolve(answer(command))
+    },
+    start: (command) => {
+      calls.push(command)
+      return Promise.resolve(started(command))
     },
     signal: (pid, signal) => {
       signals.push({ pid, signal })

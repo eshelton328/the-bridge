@@ -1,5 +1,9 @@
+import { chmodSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { markOf, startedAt } from './processes.ts'
 import { realRunner, stubRunner } from './runner.ts'
 
 const node = process.execPath
@@ -64,15 +68,51 @@ describe('realRunner', () => {
     expect(ran.code).toBeNull()
     process.kill(Number(ran.stdout), 'SIGKILL')
   }, 10_000)
+  it('refuses a log that is a symlink, or a file that is not 0600', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'qa-helper-'))
+    const target = join(dir, 'target')
+    writeFileSync(target, 'kept\n', { mode: 0o600 })
+    symlinkSync(target, join(dir, 'link.log'))
+    const open = join(dir, 'open.log')
+    writeFileSync(open, '')
+    chmodSync(open, 0o644)
+    const command = { file: node, args: ['-e', 'console.log("written")'], env: {} }
+    expect(await realRunner.start(command, join(dir, 'link.log'))).toBeUndefined()
+    expect(await realRunner.start(command, open)).toBeUndefined()
+    expect(readFileSync(target, 'utf8')).toBe('kept\n')
+    expect(readFileSync(open, 'utf8')).toBe('')
+  })
+
+  it('starts a process group that writes to its log, and ends it with a signal to the group', async () => {
+    const log = join(mkdtempSync(join(tmpdir(), 'qa-helper-')), 'launch.log')
+    const script = 'console.log("up"); setInterval(() => {}, 1000)'
+    const pid = await realRunner.start({ file: node, args: ['-e', script], env: {} }, log)
+    if (pid === undefined) throw new Error('no pid')
+    await expect.poll(() => readFileSync(log, 'utf8')).toBe('up\n')
+    const mark = await markOf(realRunner, pid)
+    expect(mark?.started).toBe(await startedAt(realRunner, pid))
+    expect(realRunner.signal(pid, 'SIGKILL')).toBe(true)
+    await expect.poll(() => alive(pid)).toBe(false)
+    expect(realRunner.signal(pid, 'SIGKILL')).toBe(false)
+  })
+
+  it('gives undefined for a program that is not there', async () => {
+    const log = join(mkdtempSync(join(tmpdir(), 'qa-helper-')), 'launch.log')
+    expect(await realRunner.start({ file: '/no/such/program', args: [], env: {} }, log)).toBeUndefined()
+  })
 })
 
 describe('stubRunner', () => {
   it('records each command and signal, gives the answers it was given, and runs nothing', async () => {
-    const runner = stubRunner((command) => ({ code: command.args[0] === 'fail' ? 1 : 0, stdout: 'out' }))
+    const runner = stubRunner(
+      (command) => ({ code: command.args[0] === 'fail' ? 1 : 0, stdout: 'out' }),
+      () => 31_337,
+    )
     const command = { file: '/no/such/program', args: ['fail'], env: { TOKEN: 'x' } }
     expect(await runner.run(command, 1000)).toEqual({ code: 1, stdout: 'out' })
+    expect(await runner.start(command, '/no/such/log')).toBe(31_337)
     expect(runner.signal(31_337, 'SIGTERM')).toBe(true)
-    expect(runner.calls).toEqual([command])
+    expect(runner.calls).toEqual([command, command])
     expect(runner.signals).toEqual([{ pid: 31_337, signal: 'SIGTERM' }])
   })
 })
