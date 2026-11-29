@@ -96,6 +96,17 @@ describe("A project's Context drift panel (R9)", () => {
     expect(getReports()).toEqual([])
   })
 
+  it("tells assistive tech whether the folder layout's group is open", async () => {
+    withServer(findings)
+    await openAlpha()
+    const group = drift().getByRole('button', { name: /^Folder layout/ })
+    await expect.element(group).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(group)
+    await expect.element(group).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(group)
+    await expect.element(group).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('says when no run, a clean run or a failed run found nothing', async () => {
     withServer()
     await openAlpha()

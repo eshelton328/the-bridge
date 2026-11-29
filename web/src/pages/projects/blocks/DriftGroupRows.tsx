@@ -45,6 +45,7 @@ export function DriftGroupRows({ groups, layout }: DriftGroupRowsProps) {
                 )
               }
               onSelect={g.findings.length === 0 ? undefined : toggle}
+              expanded={g.findings.length === 0 ? undefined : isOpen}
             />
             {isOpen
               ? g.findings.map((f) => (
