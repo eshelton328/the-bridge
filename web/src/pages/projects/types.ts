@@ -96,6 +96,8 @@ export const ProjectPageWords = z.object({
     clear: z.string(),
     note: z.string(),
     columns: z.record(z.enum(['chat', 'model', 'context', 'tags', 'status']), z.string()),
+    /** Each agent's name, the mark's `title`: on a tablet no Model column shows, so the mark alone names the agent. */
+    agents: z.record(z.enum(['claude', 'codex']), z.string()),
   }),
   /**
    * The Repositories tab (increment two, R2, R8): the empty list, each visibility, the worktree count with `{n}` and

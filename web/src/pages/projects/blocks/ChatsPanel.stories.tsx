@@ -13,6 +13,7 @@ const words = {
   clear: 'Clear the search',
   note: 'Tags come from herdr ncc-tags',
   columns: { chat: 'Chat', model: 'Model', context: 'Context', tags: 'Tags', status: 'Status' },
+  agents: { claude: 'Claude', codex: 'Codex' },
 }
 // 12 chats of area/bridge and 6 of area/library.
 const rows = Array.from({ length: 18 }, (_, i) => ({

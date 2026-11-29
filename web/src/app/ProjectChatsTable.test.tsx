@@ -114,6 +114,8 @@ describe("A project's Chats table (R7)", () => {
     expect(shown.filter((h) => h !== '')).toEqual(heads)
     await expect.element(panel().getByText('Tags come from herdr ncc-tags')).toBeVisible()
     await expect.element(panel().getByRole('meter').first()).toBeVisible()
+    // With no Model column on a tablet, the mark alone names the agent.
+    await expect.element(panel().getByRole('img', { name: 'Claude' }).first()).toBeInTheDocument()
   })
 
   it('shows no count when the chats were not read', async () => {

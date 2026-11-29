@@ -44,8 +44,8 @@ function columns(words: ProjectPageWords['chats']): DataTableColumn<Row>[] {
       share: { desktop: 40, tablet: 40 },
       cell: (r) => (
         <span className={chatCell}>
-          {r.kind === undefined ? null : <KindMark kind={r.kind} />}
-          {r.title}
+          {r.kind === undefined ? null : <KindMark kind={r.kind} title={words.agents[r.kind]} />}
+          <span>{r.title}</span>
         </span>
       ),
     },
