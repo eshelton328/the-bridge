@@ -5,10 +5,10 @@ import { IdeaRow, type IdeaSort, type ProjectPageWords } from '../types.ts'
 /** The words the list draws. */
 export type IdeaWords = Pick<ProjectPageWords, 'ideas' | 'noIdeas' | 'ideaKinds' | 'ideaStates' | 'ideaTools'>
 
-/** Each tag of `rows` with its number of ideas, the most first, then by name. */
+/** Each tag of `rows` with its number of ideas, the most first, then by name. A tag twice on one idea counts once. */
 export function tagChips(rows: IdeaRow[]) {
   const counts = new Map<string, number>()
-  for (const tag of rows.flatMap((r) => r.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  for (const tag of rows.flatMap((r) => [...new Set(r.tags)])) counts.set(tag, (counts.get(tag) ?? 0) + 1)
   return [...counts]
     .sort(([a, n], [b, m]) => m - n || a.localeCompare(b))
     .map(([value, count]) => ({ value, label: value, count }))
