@@ -40,7 +40,7 @@ export function IdeaLinks({ links, words, onOpen }: IdeaLinksProps) {
             leading={icons[link.kind]}
             trailing={opens ? <ChevronRightIcon /> : undefined}
             onSelect={
-              id === undefined || onOpen === undefined
+              !opens || id === undefined || onOpen === undefined
                 ? undefined
                 : () => {
                     onOpen(id)
