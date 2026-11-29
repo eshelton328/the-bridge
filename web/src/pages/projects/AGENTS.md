@@ -21,7 +21,9 @@ for its Repositories tab), read with
   nothing (d-133). A click on a card opens its project's page.
 - A project's page is `ui.open` on the same state, so it shares the home's
   data and screen: the header and the tabs Overview, Repositories,
-  Architecture, QA and Ideas (d-133). The Overview draws the Inbox and
+  Architecture, QA and Ideas (d-133). On the phone the tab row scrolls,
+  and `ProjectDetail.tsx` scrolls the selected tab into view when the page
+  opens and on each tab change (`app/ProjectTabScroll.test.tsx`, NCC-206). The Overview draws the Inbox and
   Queue panels (R5, R6) from `data.overview` (fixture rows, or the live
   page's from the server); with none it draws no panel. Its entry is
   `ProjectPage.tsx` on the route `projects_.$slug.tsx` (not nested in
