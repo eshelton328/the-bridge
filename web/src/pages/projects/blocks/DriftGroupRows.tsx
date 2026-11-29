@@ -1,7 +1,15 @@
 // The Context drift panel's groups (D01, T01, T01b, M01; d-135): a row for
-// each group, with its line, the findings' count and a chevron. A press opens
-// the group's findings under it. Props only.
-import { ChevronDownIcon, ChevronRightIcon, ListRow, Stack } from '@eshelton328/component-library-1701'
+// each repository and one for the folder layout, with the kinds counted, the
+// findings' count and a chevron. A press opens the group's findings under it;
+// a group that loads is a loading row. Props only.
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ListRow,
+  Skeleton,
+  SkeletonGroup,
+  Stack,
+} from '@eshelton328/component-library-1701'
 import { useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
@@ -24,6 +32,12 @@ export function DriftGroupRows({ groups, layout }: DriftGroupRowsProps) {
   return (
     <Stack gap="0">
       {groups.map((g) => {
+        if (g.loading === true)
+          return (
+            <SkeletonGroup key={g.key} label={`Reading ${g.title}`}>
+              <ListRow loading density={density} padding={padding} title={g.title} meta={<Skeleton width="word" />} />
+            </SkeletonGroup>
+          )
         const isOpen = open.includes(g.key)
         const toggle = () => {
           setOpen((o) => (isOpen ? o.filter((k) => k !== g.key) : [...o, g.key]))

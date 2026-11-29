@@ -20,7 +20,7 @@
 // `.../architecture/:scope` (increment two, R9, R10), and its QA tab
 // `GET /api/projects/:slug/qa` (increment three), each only while it shows.
 // The Context drift panel (R9) reads the last check with it, as the folder layout's group (D01); Run check is
-// `runDrift`.
+// `runDrift`. Each GitHub repository's group loads after the page paints (`readDriftGroup`).
 //
 // A read or a pin that misses shows one short line by status ("Projects not
 // read — the server answered 500"), and a list that misses shows no projects,
@@ -54,8 +54,9 @@ import { api } from '../../lib/api.ts'
 import { modelLabel } from '../../lib/modelLabel.ts'
 import { InboxMissError, readInboxList } from '../../lib/inboxClient.ts'
 import type { ScreenState } from '../../lib/screenState.ts'
-import { withGroups } from './driftGroups.ts'
+import { repositoryGroup, withGroups } from './driftGroups.ts'
 import type {
+  ContextDriftGroup,
   IdeaRow,
   ProjectArchitecture,
   ProjectCard,
@@ -233,8 +234,14 @@ async function readDrift(slug: string, signal?: AbortSignal): Promise<ProjectDri
   return driftView(DriftResponse.parse(readJson(answer.value)).last, new Date())
 }
 
-/** Runs the layout check of project `slug` (Run check, R9) and gives the panel of its run, or the miss's line. */
-export async function runDrift(slug: string): Promise<Result<ProjectDrift, string>> {
+/** Repository `repo`'s group of project `slug`'s Context drift panel: its last check, or the miss's line. */
+export async function readDriftGroup(slug: string, repo: string, signal?: AbortSignal): Promise<ContextDriftGroup> {
+  const read = await readRepositoryRun(slug, repo, signal)
+  return read.ok ? repositoryGroup(repo, read.value) : repositoryGroup(repo, null, missLine('Not read', read.error))
+}
+
+/** Runs project `slug`'s layout check (Run check, R9): its panel with `kept`, the groups read, or the miss's line. */
+export async function runDrift(slug: string, kept: ContextDriftGroup[]): Promise<Result<ProjectDrift, string>> {
   const sent = await send(
     (signal) => api.api.projects[':slug'].drift.$post({ param: { slug }, json: {} }, { init: { signal } }),
     undefined,
@@ -244,7 +251,9 @@ export async function runDrift(slug: string): Promise<Result<ProjectDrift, strin
     reportMiss('runDrift', sent.error)
     return err(missLine('Check not run', sent.error))
   }
-  return ok(withGroups(driftView(DriftResponse.parse(readJson(sent.value)).last, new Date())))
+  const view = driftView(DriftResponse.parse(readJson(sent.value)).last, new Date())
+  const read = new Map(kept.map((g) => [g.key, g]))
+  return ok(withGroups(view, [...read.keys()], read))
 }
 
 /**
@@ -336,7 +345,9 @@ export async function withLiveProject(
     const notice = missLine('Project not read', answer.error)
     return { ...state, ui, data: { ...state.data, projects: [], live: {}, notice } }
   }
-  const { project, queue } = ProjectDetailResponse.parse(readJson(answer.value))
+  const { project, repositories, queue } = ProjectDetailResponse.parse(readJson(answer.value))
+  // Only a GitHub repository has a snapshot to check.
+  const repos = repositories.filter((r) => r.github !== null).map((r) => r.id)
   const overview = {
     inbox: inbox.inbox,
     queue: {
@@ -344,7 +355,7 @@ export async function withLiveProject(
       ...(queue.unread.length === 0 ? {} : { unread: `PRs not read: ${queue.unread.join(', ')}` }),
       unreadRepositories: queue.unread,
     },
-    drift: withGroups(drift),
+    drift: withGroups(drift, repos),
     ...(chats === undefined ? {} : { chats }),
   }
   return { ...state, ui, data: { ...state.data, projects: [projectCard(project)], live: {}, overview } }
@@ -543,6 +554,20 @@ async function readRepositoryCi(slug: string, repo: string, now: Date, signal: A
   }
 }
 
+/** Repository `repo`'s last `agents-md` run (null before the first), or the miss, which it reports. */
+async function readRepositoryRun(slug: string, repo: string, signal: AbortSignal | undefined) {
+  const answer = await send(
+    (init) =>
+      api.api.projects[':slug'].repositories[':repo'].drift.$get({ param: { slug, repo } }, { init: { signal: init } }),
+    signal,
+  )
+  if (!answer.ok) {
+    reportMiss('repositoryDrift', answer.error)
+    return err(answer.error)
+  }
+  return ok(RepositoryDriftResponse.parse(readJson(answer.value)).last)
+}
+
 /**
  * Repository `repo`'s last drift check (`GET /api/projects/:slug/repositories/:repo/drift`, R7): the tile's findings,
  * `unchecked` before the first, `failed` when it did not run, or null when the read misses, and the panel's groups or
@@ -554,17 +579,9 @@ async function readRepositoryDrift(
   now: Date,
   signal: AbortSignal | undefined,
 ): Promise<Pick<RepositoryRow, 'drift' | 'driftCheck'>> {
-  const answer = await send(
-    (init) =>
-      api.api.projects[':slug'].repositories[':repo'].drift.$get({ param: { slug, repo } }, { init: { signal: init } }),
-    signal,
-  )
-  if (!answer.ok) {
-    reportMiss('repositoryDrift', answer.error)
-    return { drift: null, driftCheck: { groups: [], notRead: missLine('Drift not read', answer.error) } }
-  }
-  const { last } = RepositoryDriftResponse.parse(readJson(answer.value))
-  return driftPartsOf(last, now, (iso) => ageOf(iso, now))
+  const read = await readRepositoryRun(slug, repo, signal)
+  if (!read.ok) return { drift: null, driftCheck: { groups: [], notRead: missLine('Drift not read', read.error) } }
+  return driftPartsOf(read.value, now, (iso) => ageOf(iso, now))
 }
 
 /**
