@@ -7,7 +7,7 @@
 // an open idea's page shows in place of the tabs (R11).
 // The Overview's other panels are later issues'. Props only.
 import { BulbIcon, FolderIcon, GridIcon, ItemTabs, LinksIcon, PlayIcon } from '@eshelton328/component-library-1701'
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { ArchitectureView } from '../blocks/ArchitectureView.tsx'
@@ -72,19 +72,20 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onRunRepositoryDrift,
   } = props
   // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end. Only the tab
-  // row scrolls, never the page, so a turn of the device keeps the reader's place.
-  const tabsRef = useRef<HTMLDivElement>(null)
+  // row scrolls, never the page, so a turn of the device keeps the reader's place. The row is an element in state, so a
+  // new row (Back to Ideas mounts it again, scrolled to its start) scrolls again too.
+  const [tabRow, setTabRow] = useState<HTMLDivElement | null>(null)
   const selected = ui.tab ?? 'overview'
   useEffect(() => {
     if (layout !== 'phone') return
-    const list = tabsRef.current?.querySelector('[role="tablist"]')
+    const list = tabRow?.querySelector('[role="tablist"]')
     const tab = list?.querySelector('[role="tab"][aria-selected="true"]')
     if (!(list instanceof HTMLElement) || !(tab instanceof HTMLElement)) return
     const row = list.getBoundingClientRect()
     const box = tab.getBoundingClientRect()
     if (box.right > row.right) list.scrollLeft += box.right - row.right
     else if (box.left < row.left) list.scrollLeft -= row.left - box.left
-  }, [layout, selected])
+  }, [layout, selected, tabRow])
   const words = data.page
   // The panels are the Overview tab's content, so its tab controls them; the tabs' 12 gap and the panels' own
   // top (12, or 6 on a phone) keep them 24 (18) under the tabs.
@@ -141,7 +142,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
   return (
     <div className={page[layout]}>
       <ProjectHeader project={project} words={words} layout={layout} onBack={onBack} onQuickChat={onQuickChat} />
-      <div className={layout === 'phone' ? tabs.phone : tabs.wide} data-figma="project tabs" ref={tabsRef}>
+      <div className={layout === 'phone' ? tabs.phone : tabs.wide} data-figma="project tabs" ref={setTabRow}>
         <ItemTabs
           label={words.tabs}
           tone="accent"

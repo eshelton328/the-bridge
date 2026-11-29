@@ -3,11 +3,11 @@ import '@fontsource-variable/geist-mono'
 import '../index.css'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { NotFound } from '../errors/NotFound.tsx'
 import { RouteError } from '../errors/RouteError.tsx'
 import { fakeInboxServer } from '../lib/fakeInboxServer.ts'
-import { fakeProjectsServer } from '../lib/fakeProjectsServer.ts'
+import { fakeIdeaDetail, fakeProjectsServer } from '../lib/fakeProjectsServer.ts'
 import { answerLateServerReads } from '../lib/lateServerReads.ts'
 import { queryClient } from '../lib/queryClient.ts'
 import { setViewport } from '../lib/rendering.ts'
@@ -31,10 +31,24 @@ afterEach(async () => {
   await setViewport(1512, 982)
 })
 
+const ideaId = '7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f'
+const idea = {
+  id: ideaId,
+  title: 'Sample idea',
+  summary: 'Made up.',
+  tags: [],
+  kind: 'idea',
+  state: 'open',
+  updated: '2026-11-25T10:00:00.000Z',
+}
+
 function withServer() {
   const projects = fakeProjectsServer(
     [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
-    { qa: { alpha: [] }, ideas: { alpha: [] } },
+    {
+      qa: { alpha: [] },
+      ideas: { alpha: [fakeIdeaDetail(idea, '# Sample idea\n\nMade up.\n', `ideas/${ideaId}.md`)] },
+    },
   )
   const inbox = fakeInboxServer({ items: [] })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -85,6 +99,14 @@ describe('The project tab row on the phone (NCC-206)', () => {
       await expect.poll(() => tabInView(name)).toBe(true)
     })
   }
+
+  it('shows the Ideas tab whole again after Back to Ideas from an idea', async () => {
+    withServer()
+    await open(`/projects/alpha?tab=ideas&idea=${ideaId}`)
+    await userEvent.click(page.getByRole('button', { name: 'Back to Ideas' }))
+    await expect.element(page.getByRole('tab', { name: 'Ideas', selected: true })).toBeInTheDocument()
+    await expect.poll(() => tabInView('Ideas')).toBe(true)
+  })
 
   it('scrolls each newly selected tab into view', async () => {
     withServer()
