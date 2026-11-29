@@ -42,11 +42,16 @@ function killGroup(pid: number, signal: NodeJS.Signals): boolean {
 /**
  * The log file of a started process, opened to append, or undefined: a symlink is never followed, and a file that
  * is not a regular 0600 file of this user is refused, so a launch never writes into a file that it did not make.
+ * `O_NONBLOCK` makes the open of a FIFO with no reader fail at once, where it would stop the helper.
  */
 function openLog(log: string): number | undefined {
   let fd: number
   try {
-    fd = openSync(log, constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW, 0o600)
+    fd = openSync(
+      log,
+      constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+      0o600,
+    )
   } catch {
     return undefined
   }

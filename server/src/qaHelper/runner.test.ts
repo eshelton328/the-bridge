@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -81,6 +82,12 @@ describe('realRunner', () => {
     expect(await realRunner.start(command, open)).toBeUndefined()
     expect(readFileSync(target, 'utf8')).toBe('kept\n')
     expect(readFileSync(open, 'utf8')).toBe('')
+  })
+
+  it('refuses a FIFO log with no reader at once, and starts nothing', async () => {
+    const fifo = join(mkdtempSync(join(tmpdir(), 'qa-log-')), 'fifo.log')
+    execFileSync('mkfifo', ['-m', '600', fifo])
+    expect(await realRunner.start({ file: node, args: ['-e', ''], env: {} }, fifo)).toBeUndefined()
   })
 
   it('starts a process group that writes to its log, and ends it with a signal to the group', async () => {
