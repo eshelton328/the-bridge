@@ -38,6 +38,7 @@ const meta = {
   component: IdeaView,
   args: {
     words,
+    layout: 'desktop',
     onBack: fn(),
     idea: {
       row: {
@@ -113,6 +114,29 @@ export const ChatOnFixtures: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Chat about this idea' }))
     await expect(canvas.getByRole('status')).toHaveTextContent('')
+  },
+}
+
+export const SourceAndLinks: Story = {
+  args: {
+    onIdeaOpen: fn(),
+    idea: {
+      ...meta.args.idea,
+      source: { kind: 'chat', day: '23 Nov' },
+      links: [{ kind: 'idea', title: 'Sample prototype lab', ideaId: 'sample-2' }],
+    },
+  },
+  play: async ({ canvas, args, userEvent }) => {
+    await expect(canvas.getByText('from your chat on 23 Nov')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Sample prototype lab' }))
+    await expect(args.onIdeaOpen).toHaveBeenCalledWith('sample-2')
+  },
+}
+
+export const SourceWithNoDay: Story = {
+  args: { idea: { ...meta.args.idea, source: { kind: 'inbox' } } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('from the Inbox')).toBeVisible()
   },
 }
 
