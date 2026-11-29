@@ -129,7 +129,8 @@ for its Repositories tab), read with
     shown scope, the first one when `?scope=` names none the project has.
     It shows the scope's title, "No diagram yet" or the diagram
     (`ArchitectureView`) with its caption (view, commit and date), and a
-    repository's Stack. A miss shows one line ("Architecture not read — the
+    repository's Stack, or the System scope's Parts panel, whose row of a
+    repository's part opens that scope (`app/ProjectArchitectureParts.test.tsx`). A miss shows one line ("Architecture not read — the
     server answered 500") (`app/ProjectArchitectureLive.test.tsx`, 1440,
     1024 and 390 px with the fake). Regenerate (R12) posts
     `.../architecture/:scope/regenerate`; the button is off and "Making the

@@ -53,14 +53,46 @@ let inbox = fakeInboxServer({ items: [] })
 /** The Inbox fake of the last `withServer()`, which sends the feed's events. */
 export const liveFeed = () => inbox
 
+/** A System diagram as the server joins it (NCC-210): example-app's web container, a facts part and a facts arrow. */
+const systemModel = {
+  view: 'container',
+  parts: [
+    {
+      id: 'example-app/web',
+      name: 'example-app web',
+      shape: 'webApp',
+      ours: true,
+      typeLine: 'Web app · React',
+      boundary: 'm0',
+      where: 'example-app · web/',
+    },
+    {
+      id: 'fact.proxy',
+      name: 'Sample proxy',
+      shape: 'service',
+      ours: false,
+      typeLine: 'Proxy · HTTPS',
+      boundary: 'm0',
+      where: 'serves the web app',
+    },
+  ],
+  boundaries: [{ id: 'm0', label: 'Mac (test-mac)', kind: 'machine' }],
+  arrows: [{ from: 'fact.proxy', to: 'example-app/web', label: 'serves' }],
+  stack: [],
+}
+
 /**
  * The fake Projects server with the project alpha and its scopes (none with `{ scopes: false }`, so the fake's own
- * default shows), and an empty Inbox, as `fetch`.
+ * default shows; System with `systemModel` as its kept diagram with `{ system: true }`), and an empty Inbox, as
+ * `fetch`.
  */
-export function withServer({ scopes: withScopes = true } = {}) {
+export function withServer({ scopes: withScopes = true, system = false } = {}) {
+  const [systemScope, ...rest] = alphaScopes
+  const scopes = system ? [{ ...systemScope, commit, generatedAt: '2026-11-28T10:00:00.000Z' }, ...rest] : alphaScopes
+  const models = system ? { 'example-app': appModel, '@system': systemModel } : { 'example-app': appModel }
   const projects = fakeProjectsServer(
     [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
-    { architecture: withScopes ? { alpha: { scopes: alphaScopes, models: { 'example-app': appModel } } } : {} },
+    { architecture: withScopes ? { alpha: { scopes, models } } : {} },
   )
   inbox = fakeInboxServer({ items: [] })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {

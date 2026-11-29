@@ -165,7 +165,7 @@ export const ProjectPageWords = z.object({
   /**
    * The Architecture tab (increment two, R9, R10, R14, R15): the chip row's name and the System chip, the line with
    * no diagram, the caption (`{view}`, `{commit}`, `{date}`) and each view's name, the line under a diagram wider
-   * than its box (R16), Regenerate (R12), the Stack's heading and source, and the line while a run goes.
+   * than its box (R16), Regenerate (R12), the Stack's heading and source, the Parts heading, and the line while a run goes.
    */
   arch: z.object({
     chips: z.string(),
@@ -177,6 +177,8 @@ export const ProjectPageWords = z.object({
     regenerate: z.string(),
     stack: z.string(),
     stackSource: z.string(),
+    /** The System scope's Parts panel heading (NCC-210). */
+    parts: z.string(),
     running: z.string(),
     /** The line of the scope's last run when it failed (`{code}`, `{date}`); only a good run clears it. */
     failed: z.string(),

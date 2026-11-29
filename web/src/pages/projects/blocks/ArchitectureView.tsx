@@ -3,7 +3,8 @@
 // caption and drawn diagram: the library's ArchitectureDiagram with the boxes
 // of `layoutOf`, its legend and the hidden lists of its parts, boundaries and
 // arrows. Regenerate (R12) starts a run, off while one goes. A repository's
-// Stack groups its package.json badges. The Parts panel is a later PR's. Props only.
+// Stack groups its package.json badges; the System scope's Parts panel lists the
+// diagram's parts (`ArchitectureParts`). Props only.
 import {
   ArchitectureDiagram,
   Badge,
@@ -12,10 +13,12 @@ import {
   Panel,
   RefreshIcon,
 } from '@eshelton328/component-library-1701'
+import { systemScope } from '@bridge/contract'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { layoutOf } from '../../../lib/architectureLayout.ts'
 import type { ProjectArchitecture, ProjectPageWords } from '../types.ts'
+import { ArchitectureParts } from './ArchitectureParts.tsx'
 
 const tab = css({ display: 'flex', flexDirection: 'column', gap: '20', pt: '12' })
 const body = {
@@ -73,6 +76,8 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange, o
       </div>
     )
   const stack = model?.stack ?? []
+  const system = architecture.scope === systemScope
+  const repositories = architecture.chips.flatMap((c) => (c.value === systemScope ? [] : [c.value]))
   return (
     <div className={tab}>
       {chips}
@@ -136,6 +141,15 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange, o
               </section>
             ))}
           </Panel>
+        )}
+        {!system || model === null ? null : (
+          <ArchitectureParts
+            title={arch.parts}
+            parts={model.parts}
+            repositories={repositories}
+            layout={layout}
+            onScopeChange={onScopeChange}
+          />
         )}
       </div>
     </div>
