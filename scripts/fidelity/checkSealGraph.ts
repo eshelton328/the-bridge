@@ -42,13 +42,13 @@ for (const page of readdirSync(refs, { withFileTypes: true }).filter((d) => d.is
     (d) => d.isDirectory() && frameKind(join(refs, page.name, d.name)) === 'png',
   )
   if (frames.length === 0) continue
-  const graph = storyGraphFiles(edges, page.name, repoRoot, known)
   for (const frame of frames) {
     checked += 1
+    const inputs = reviewInputs(repoRoot, page.name, frame.name)
     const problem = graphProblem(
-      graph,
-      reviewInputs(repoRoot, page.name, frame.name).files.map((f) => f.path),
-      page.name,
+      storyGraphFiles(edges, inputs.story, repoRoot, known),
+      inputs.files.map((f) => f.path),
+      inputs.story,
     )
     if (problem !== undefined) failed.push({ frame: `${page.name}/${frame.name}`, problem })
   }

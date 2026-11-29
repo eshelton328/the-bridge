@@ -3,8 +3,8 @@
 // statement names. This check holds that walk to the module graph that
 // Storybook's own build loads: `pnpm build-storybook` writes
 // `web/storybook-static/preview-stats.json` (`--stats-json`), and every
-// repository file that a page's stories or Storybook's config reach in it
-// must be an input of each PNG frame of that page.
+// repository file that a frame's story file or Storybook's config reach in
+// it must be an input of that PNG frame.
 import { posix } from 'node:path'
 import { z } from 'zod'
 
@@ -82,17 +82,16 @@ export function unmappedPaths(
   ].sort()
 }
 
-/** The repository files that `page`'s stories and Storybook's config reach in the module graph. */
+/** The repository files that the story file `story` and Storybook's config reach in the module graph. */
 export function storyGraphFiles(
   edges: ReadonlyMap<string, ReadonlySet<string>>,
-  page: string,
+  story: string,
   root: string,
   known: ReadonlySet<string>,
 ): string[] {
   const ids = new Set<string>([...edges.keys(), ...[...edges.values()].flatMap((s) => [...s])])
   const isRoot = (path: string | undefined) =>
-    path !== undefined &&
-    ((path.startsWith(`web/src/pages/${page}/`) && path.endsWith('.stories.tsx')) || path.startsWith('web/.storybook/'))
+    path !== undefined && (path === story || path.startsWith('web/.storybook/'))
   const queue = [...ids].filter((id) => isRoot(repoPath(id, root, known)))
   const seen = new Set<string>()
   for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
@@ -104,12 +103,11 @@ export function storyGraphFiles(
 }
 
 /**
- * Why a frame's inputs miss its stories' graph, or undefined when they cover it. A page with no story in the graph
- * fails too, so a build without the page cannot pass by having nothing to compare.
+ * Why a frame's inputs miss its story file's graph, or undefined when they cover it. A graph without the story file
+ * fails too, so a build without the frame's story cannot pass by having nothing to compare.
  */
-export function graphProblem(graph: readonly string[], inputs: readonly string[], page: string): string | undefined {
-  if (!graph.some((p) => p.startsWith(`web/src/pages/${page}/`)))
-    return `the Storybook graph has no story of ${page}: build Storybook with --stats-json first`
+export function graphProblem(graph: readonly string[], inputs: readonly string[], story: string): string | undefined {
+  if (!graph.includes(story)) return `the Storybook graph has no ${story}: build Storybook with --stats-json first`
   const have = new Set(inputs)
   const missing = graph.filter((p) => !have.has(p))
   return missing.length > 0 ? `Storybook loads files the seal does not hash: ${missing.join(', ')}` : undefined

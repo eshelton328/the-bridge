@@ -71,36 +71,55 @@ void test('an absolute id of a story import is in the graph, and an unmapped rep
     ],
   }
   const withExtra = new Set([...known, 'shared/src/extra.ts'])
-  assert.ok(storyGraphFiles(storyEdges(abs), 'settings', root, withExtra).includes('shared/src/extra.ts'))
+  assert.ok(
+    storyGraphFiles(
+      storyEdges(abs),
+      'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
+      root,
+      withExtra,
+    ).includes('shared/src/extra.ts'),
+  )
   const unmapped = unmappedPaths(storyEdges(abs), root, withExtra)
   assert.deepEqual(unmapped, ['server/src/app.ts', 'web/iframe.html', 'web/styled-system/css/index.js'])
   assert.deepEqual(unhashedPaths(unmapped, new Set(['web/styled-system/css/index.js'])), ['server/src/app.ts'])
 })
 
-void test("storyGraphFiles follows a page's stories and Storybook's config, not another page", () => {
-  assert.deepEqual(storyGraphFiles(storyEdges(stats), 'settings', root, known), [
-    'shared/src/index.ts',
-    'web/.storybook/preview.tsx',
-    'web/src/blocks/Frame.tsx',
-    'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
-    'web/src/theme.css',
-  ])
+void test("storyGraphFiles follows the frame's story file and Storybook's config, not another story file", () => {
+  assert.deepEqual(
+    storyGraphFiles(storyEdges(stats), 'web/src/pages/settings/screens/SettingsScreen.stories.tsx', root, known),
+    [
+      'shared/src/index.ts',
+      'web/.storybook/preview.tsx',
+      'web/src/blocks/Frame.tsx',
+      'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
+      'web/src/theme.css',
+    ],
+  )
 })
 
-void test('graphProblem fails a graph file the inputs miss, and a graph with no story of the page', () => {
-  const graph = storyGraphFiles(storyEdges(stats), 'settings', root, known)
-  assert.equal(graphProblem(graph, graph, 'settings'), undefined)
+void test('graphProblem fails a graph file the inputs miss, and a graph without the story file', () => {
+  const graph = storyGraphFiles(
+    storyEdges(stats),
+    'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
+    root,
+    known,
+  )
+  assert.equal(graphProblem(graph, graph, 'web/src/pages/settings/screens/SettingsScreen.stories.tsx'), undefined)
   assert.match(
     graphProblem(
       graph,
       graph.filter((p) => p !== 'shared/src/index.ts'),
-      'settings',
+      'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
     ) ?? '',
     /does not hash: shared\/src\/index\.ts/,
   )
   assert.match(
-    graphProblem(storyGraphFiles(storyEdges(stats), 'inbox', root, known), [], 'inbox') ?? '',
-    /no story of inbox/,
+    graphProblem(
+      storyGraphFiles(storyEdges(stats), 'web/src/pages/inbox/screens/InboxScreen.stories.tsx', root, known),
+      [],
+      'web/src/pages/inbox/screens/InboxScreen.stories.tsx',
+    ) ?? '',
+    /has no web\/src\/pages\/inbox\/screens\/InboxScreen\.stories\.tsx/,
   )
 })
 
