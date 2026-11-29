@@ -17,6 +17,7 @@ const words = {
   },
   ideaTools: {
     search: 'Search ideas',
+    chips: 'Filter by tag',
     sort: 'Sort by',
     sorts: { updated: 'Updated', title: 'Idea', kind: 'Kind', state: 'State' },
     noMatch: 'No idea matches',
@@ -25,10 +26,11 @@ const words = {
 const row: IdeaRow = {
   id: 'sample-1',
   title: 'Sample idea about speech',
+  summary: 'Talk to a chat from the phone.',
   tags: ['voice'],
   kind: 'idea',
   state: 'in-design',
-  age: '2d',
+  updated: 'Today',
 }
 
 /** The list with its view kept here, as the page keeps it. */
@@ -60,6 +62,9 @@ export const Rows: Story = {
   play: async ({ canvas, args, userEvent }) => {
     await expect(canvas.getByText('Sample idea about speech')).toBeVisible()
     await expect(canvas.getByText('Idea · In design · voice')).toBeVisible()
+    // The heading with the count beside it, and the day of the change at the row's end (D08 262:2).
+    await expect(canvas.getByRole('heading', { name: 'Ideas', level: 2 }).parentElement).toHaveTextContent('Ideas1')
+    await expect(canvas.getByText('Today')).toBeVisible()
     await userEvent.click(canvas.getByText('Sample idea about speech'))
     await expect(args.onOpen).toHaveBeenCalledWith('sample-1')
   },
@@ -82,7 +87,14 @@ export const NotRead: Story = {
 const three: IdeaRow[] = [
   row,
   { ...row, id: 'sample-2', title: 'Another idea about tags', tags: [], kind: 'proposal', state: 'open' },
-  { ...row, id: 'sample-3', title: 'Bridge audit of the library', tags: ['audit'], kind: 'audit', state: 'parked' },
+  {
+    ...row,
+    id: 'sample-3',
+    title: 'Bridge audit of the library',
+    tags: ['audit', 'voice'],
+    kind: 'audit',
+    state: 'parked',
+  },
 ]
 const titles = (canvas: { getAllByRole: (role: 'listitem') => HTMLElement[] }) =>
   canvas.getAllByRole('listitem').map((li) => li.textContent.split(/Idea|Proposal|Audit/)[0])
@@ -115,5 +127,16 @@ export const Searched: Story = {
     await expect(canvas.getByText('Bridge audit of the library')).toBeVisible()
     await userEvent.type(canvas.getByRole('searchbox', { name: 'Search ideas' }), ' nothing')
     await expect(canvas.getByRole('status')).toHaveTextContent('No idea matches')
+  },
+}
+
+export const Chips: Story = {
+  args: { ideas: { rows: three } },
+  play: async ({ canvas, userEvent }) => {
+    // One chip per tag with its count, the most first (D08 262:151); a pick keeps the ideas with that tag.
+    const group = canvas.getByRole('group', { name: 'Filter by tag' })
+    await expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['voice2', 'audit1'])
+    await userEvent.click(canvas.getByRole('button', { name: /^audit/ }))
+    await expect(titles(canvas)).toEqual(['Bridge audit of the library'])
   },
 }

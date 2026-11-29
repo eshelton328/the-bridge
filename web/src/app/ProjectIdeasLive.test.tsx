@@ -178,6 +178,15 @@ describe("A project's Ideas tab (R10)", () => {
     await expect.element(page.getByText('1–8 of 8')).toBeVisible()
   })
 
+  it('filters by a tag chip, back on page 1 (AC1)', async () => {
+    withServer()
+    await open('/projects/alpha?tab=ideas')
+    await expect.element(page.getByText('1–2 of 2')).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: /^voice/ }))
+    await expect.element(page.getByText('1–1 of 1')).toBeVisible()
+    expect(ideaList().getByText('Sample proposal about tags').elements()).toHaveLength(0)
+  })
+
   it('keeps the search, sort and page when Back to Ideas returns from an idea', async () => {
     withServer()
     await open('/projects/alpha?tab=ideas')

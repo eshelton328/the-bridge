@@ -24,13 +24,15 @@ moves to `web/src/blocks/`.
   word (`words.kinds`) as its `title`, so assistive tech names the kind.
   `ProjectDetail` passes the block as the Overview tab's `content`, so the
   tab's `aria-controls` panel holds it.
-- `IdeasList` is the Ideas tab: a `SearchField` (title, tags, kind and
-  state words) and a `SelectField` sort (Updated, the server's order, or
-  Idea, Kind or State) over compact `ListRow` rows (kind, state and tags in
-  the meta, the age at the end), with the library `Pager` (10, 25 or 50
-  rows). The page keeps the search, sort and page as `ui.ideasView`
-  (`view`, `onViewChange`), so Back to Ideas returns to them; a search or
-  a sort goes back to page 1. A `role="status"` line, always in the
+- `IdeasList` is the Ideas tab: `PageHeader` with the count, then
+  `DataTableToolbar` with the search (title, summary, tags, kind and state
+  words), a chip per tag with its count (the most first, `ideaRows.ts`) and
+  a `SelectField` sort (Updated, the server's order, or Idea, Kind or
+  State) at its end, over compact `ListRow` rows (kind, state and tags in
+  the meta, the day of the change at the end), with the library `Pager`
+  (10, 25 or 50 rows). The page keeps the search, chips, sort and page as
+  `ui.ideasView` (`view`, `onViewChange`), so Back to Ideas returns to
+  them; a search, a chip or a sort goes back to page 1. A `role="status"` line, always in the
   page, says when no idea matches, so a screen reader hears it. A row opens its idea.
   `IdeaView` is an idea's page: `BackRow` (Back to Ideas), the title as an
   `h2`, and the record's text with `MarkdownText`, less its first `# `

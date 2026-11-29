@@ -52,6 +52,7 @@ export const menuOpen = {
       },
       ideaTools: {
         search: 'Search ideas',
+        chips: 'Filter by tag',
         sort: 'Sort by',
         sorts: { updated: 'Updated', title: 'Idea', kind: 'Kind', state: 'State' },
         noMatch: 'No idea matches',
