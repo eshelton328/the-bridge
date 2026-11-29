@@ -346,7 +346,11 @@ describe('/api/projects', () => {
     const run = {
       result: 'findings',
       checkedAt: '2026-11-22T09:00:00.000Z',
-      findings: [{ text: 'not a git clone: projects/example-project/stray.log (only <repo>/ go here)' }],
+      // The loose file names no project, so it is a finding of each project (NCC-216).
+      findings: [
+        { text: 'not a git clone: projects/example-project/stray.log (only <repo>/ go here)' },
+        { text: 'loose file in projects/: projects/other.txt' },
+      ],
     }
     expect(DriftResponse.parse(await ran.json())).toEqual({ last: run })
     const again = server()

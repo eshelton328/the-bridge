@@ -317,22 +317,36 @@ export function keptFacts(source: RepositoryFacts, now: () => Date): RepositoryF
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+/** A project's slug and its repository folder names, as `findingsFor` matches a line to a project. */
+export type DriftScope = { readonly slug: string; readonly repositories: readonly string[] }
+
+const aboutScope = ({ slug, repositories }: DriftScope) => {
+  const s = escape(slug)
+  const about = new RegExp(`(^|[\\s/:])projects/${s}([/\\s):]|$)|\\bproject ${s}([\\s:,]|$)`)
+  const repos = repositories.map((r) => new RegExp(`(^|\\s)${escape(r)}(\\s|$)`))
+  return (line: string) => about.test(line) || repos.some((r) => r.test(line))
+}
+
 /**
  * The lines of a layout check that are about one project: a path in `projects/<slug>` (the code folder or the
  * brain's notes folder), a line that names "project <slug>", or one that names one of its repositories by its folder
- * name alone, as the git hook lines do ("no commit-msg hook in the-bridge").
+ * name alone, as the git hook lines do ("no commit-msg hook in the-bridge"). When `all` lists the brain's projects,
+ * it also keeps each line that names none of them (such as "missing folder: projects" or a loose file in
+ * `projects/`): such a line is a fault of every project's layout, so it is never dropped, and a check that finds only
+ * such lines is never a clean run (NCC-216).
  */
 export function findingsFor(
   slug: ProjectSlug,
   repositories: readonly string[],
   lines: readonly string[],
+  all: readonly DriftScope[] = [],
 ): DriftFinding[] {
-  const s = escape(slug)
-  const about = new RegExp(`(^|[\\s/:])projects/${s}([/\\s):]|$)|\\bproject ${s}([\\s:,]|$)`)
-  const repos = repositories.map((r) => new RegExp(`(^|\\s)${escape(r)}(\\s|$)`))
+  const own = aboutScope({ slug, repositories })
+  const others = all.map(aboutScope)
+  const unscoped = (line: string) => all.length > 0 && !others.some((about) => about(line))
   return lines
     .map((line) => line.trim())
-    .filter((line) => line !== '' && (about.test(line) || repos.some((r) => r.test(line))))
+    .filter((line) => line !== '' && (own(line) || unscoped(line)))
     .slice(0, maxDriftFindings)
     .map((line) => ({ text: line.slice(0, 1_000) }))
 }
@@ -656,7 +670,11 @@ export function createProjects({
       })
       const checkedAt = now().toISOString()
       const repositories = record.value.repositories.map((r) => r.id)
-      const findings = lines.ok ? findingsFor(slug, repositories, lines.value) : []
+      // Every project, so a line that names none of them stays in this run (NCC-216).
+      const listed = await brain.list()
+      if (!listed.ok) return listed
+      const all = listed.value.map((p) => ({ slug: p.slug, repositories: p.repositories.map((r) => r.id) }))
+      const findings = lines.ok ? findingsFor(slug, repositories, lines.value, all) : []
       const run: DriftRun = {
         result: !lines.ok ? 'failed' : findings.length > 0 ? 'findings' : 'clean',
         checkedAt,

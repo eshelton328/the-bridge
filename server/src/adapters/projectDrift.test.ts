@@ -69,6 +69,23 @@ describe('findingsFor', () => {
     expect(findingsFor('example-project', [], lines).map((f) => f.text)).toEqual(lines.slice(0, 3))
   })
 
+  it('keeps each line that names no listed project, but not a line about another project (NCC-216)', () => {
+    const all = [
+      { slug: 'example-project', repositories: ['example-repo'] },
+      { slug: 'example-project-two', repositories: ['example-repo-two'] },
+    ]
+    const global = ['missing folder: projects', 'loose file in projects/: projects/other.txt']
+    expect(
+      findingsFor('example-project', ['example-repo'], [...lines.slice(3), ...global], all).map((f) => f.text),
+    ).toEqual([
+      'loose file in projects/: projects/other.txt',
+      'no commit-msg hook in example-repo (run `ncc check --fix`)',
+      'example-repo sets core.hooksPath; add the hook to that folder by hand',
+      'missing folder: projects',
+      'loose file in projects/: projects/other.txt',
+    ])
+  })
+
   it('keeps a git hook line that names one of the project repositories by its folder name alone', () => {
     expect(findingsFor('example-project', ['example-repo'], lines.slice(3)).map((f) => f.text)).toEqual([
       'no commit-msg hook in example-repo (run `ncc check --fix`)',
