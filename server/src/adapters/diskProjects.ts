@@ -32,6 +32,7 @@ import type {
   RepositoryDriftRuns,
   RepositoryDriftStore,
 } from '../services/projects.ts'
+import type { Logger } from '../logger.ts'
 import type { ArchitectureStore, KeptDiagram } from '../services/architecture.ts'
 import type { CiStore, KeptCi } from '../services/repositoryCi.ts'
 import { unquote } from './diskInbox.ts'
@@ -44,6 +45,24 @@ const codeOf = (thrown: unknown) =>
   thrown instanceof Error && 'code' in thrown && typeof thrown.code === 'string' ? thrown.code : 'unknown'
 
 type Scalars = Record<string, string | null>
+
+/**
+ * A value with its YAML comment cut off: a "#" after a space or a tab, outside quotes, starts a comment, as in YAML
+ * ("- id: the-bridge # d-080" is "the-bridge"). A "#" in a quoted value or inside a word stays.
+ */
+function withoutComment(value: string): string {
+  let quote: "'" | '"' | null = null
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i]
+    if (quote === '"' && c === '\\') i++
+    else if (quote === "'" && c === "'" && value[i + 1] === "'") i++
+    else if (quote !== null && c === quote) quote = null
+    else if (quote === null && (c === "'" || c === '"') && value.slice(0, i).trim() === '') quote = c
+    else if (quote === null && c === '#' && (i === 0 || value[i - 1] === ' ' || value[i - 1] === '\t'))
+      return value.slice(0, i).trim()
+  }
+  return value.trim()
+}
 
 /**
  * The top-level scalar keys of a `project.yaml` and the maps of its `repositories` and `linear` lists ("- key:
@@ -59,7 +78,7 @@ export function readProjectYaml(text: string): { scalars: Scalars; repositories:
     if (line.trim() === '' || line.trimStart().startsWith('#')) continue
     const top = /^([a-z_]+):(?: (.*))?$/.exec(line)
     if (top?.[1] !== undefined) {
-      const value = (top[2] ?? '').trim()
+      const value = withoutComment(top[2] ?? '')
       list =
         value !== '' ? undefined : top[1] === 'repositories' ? repositories : top[1] === 'linear' ? linear : undefined
       item = undefined
@@ -69,12 +88,12 @@ export function readProjectYaml(text: string): { scalars: Scalars; repositories:
     if (list === undefined) continue
     const start = /^\s*- ([a-z_]+):(?: (.*))?$/.exec(line)
     if (start?.[1] !== undefined) {
-      item = { [start[1]]: unquote((start[2] ?? '').trim()) }
+      item = { [start[1]]: unquote(withoutComment(start[2] ?? '')) }
       list.push(item)
       continue
     }
     const key = /^\s+([a-z_]+):(?: (.*))?$/.exec(line)
-    if (key?.[1] !== undefined && item !== undefined) item[key[1]] = unquote((key[2] ?? '').trim())
+    if (key?.[1] !== undefined && item !== undefined) item[key[1]] = unquote(withoutComment(key[2] ?? ''))
   }
   return { scalars, repositories, linear }
 }
@@ -89,18 +108,23 @@ export function githubOf(url: string | null | undefined): ProjectRepository['git
   return { owner: found[1], name: found[2] }
 }
 
-function recordOf(slug: ProjectSlug, text: string): ProjectRecord {
+/** A repository row of `project.yaml` the reader leaves out: its 1-based place in the list and why. */
+type SkippedRow = { readonly row: number; readonly reason: 'bad-id' | 'duplicate' }
+
+function recordOf(slug: ProjectSlug, text: string): { record: ProjectRecord; skipped: SkippedRow[]; listed: number } {
   const { scalars, repositories, linear } = readProjectYaml(text)
   const team = linear.map((t) => t.team).find((t) => typeof t === 'string' && /^[A-Z]+$/.test(t))
   const name = scalars.name?.trim()
   const icon = ProjectIcon.safeParse(scalars.icon)
   const repos: ProjectRepository[] = []
-  for (const r of repositories) {
+  const skipped: SkippedRow[] = []
+  for (const [i, r] of repositories.entries()) {
     const id = RepositoryId.safeParse(r.id)
-    if (!id.success || repos.some((x) => x.id === id.data)) continue
-    repos.push({ id: id.data, role: (r.role ?? '').slice(0, maxProjectSummary), github: githubOf(r.url) })
+    if (!id.success) skipped.push({ row: i + 1, reason: 'bad-id' })
+    else if (repos.some((x) => x.id === id.data)) skipped.push({ row: i + 1, reason: 'duplicate' })
+    else repos.push({ id: id.data, role: (r.role ?? '').slice(0, maxProjectSummary), github: githubOf(r.url) })
   }
-  return {
+  const record: ProjectRecord = {
     slug,
     name: (name === undefined || name === '' ? slug : name).slice(0, maxProjectTitle),
     purpose: (scalars.purpose ?? '').trim().slice(0, maxProjectSummary),
@@ -108,9 +132,15 @@ function recordOf(slug: ProjectSlug, text: string): ProjectRecord {
     repositories: repos,
     ...(typeof team === 'string' ? { linearTeam: team } : {}),
   }
+  return { record, skipped, listed: repositories.length }
 }
 
-export function createBrainProjects(brainDir: string): BrainProjects {
+/**
+ * The brain's projects. Each repository row the reader leaves out is a warning in the log, and a record that lists
+ * rows but keeps none is the fault `EBADDATA`, so a broken `project.yaml` never reads as a project with no
+ * repositories (NCC-211).
+ */
+export function createBrainProjects(brainDir: string, log?: Pick<Logger, 'warn'>): BrainProjects {
   /** The real `projects` folder, or null when the brain has none. */
   const root = async (): Promise<Result<string | null, ProjectFault>> => {
     try {
@@ -136,7 +166,11 @@ export function createBrainProjects(brainDir: string): BrainProjects {
           if (!entry.isDirectory() || !slug.success) continue
           const folder = join(projects.value, entry.name)
           const text = await readInside(folder, join(folder, 'project.yaml'), maxProjectFileBytes)
-          if (text !== null) found.push(recordOf(slug.data, text))
+          if (text === null) continue
+          const { record, skipped, listed } = recordOf(slug.data, text)
+          for (const s of skipped) log?.warn('project row skipped', { slug: slug.data, row: s.row, reason: s.reason })
+          if (listed > 0 && record.repositories.length === 0) return err({ reason: 'failed', code: 'EBADDATA' })
+          found.push(record)
         }
       } catch (thrown) {
         return err({ reason: 'failed', code: codeOf(thrown) })

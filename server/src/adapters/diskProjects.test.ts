@@ -2,7 +2,8 @@ import { mkdir, mkdtemp, readdir, rm, stat, symlink, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ok } from '@bridge/shared'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Logger } from '../logger.ts'
 import {
   createBrainProjects,
   createDiskArchitectureStore,
@@ -71,6 +72,29 @@ describe('readProjectYaml', () => {
   it('reads an empty repositories list', () => {
     expect(readProjectYaml('name: X\nrepositories: []\n').repositories).toEqual([])
   })
+
+  it('cuts a YAML comment after a value, and keeps a "#" in quotes or inside a word (NCC-211)', () => {
+    const read = readProjectYaml(
+      [
+        'name: X # the name',
+        'repositories: # the code',
+        '  - id: the-bridge # d-080, d-092',
+        "    role: 'web # and server' # quoted",
+        '    url: https://github.com/example-owner/the-bridge#readme',
+        '  - id: "lib" # a double-quoted id',
+        '    role: issue#12 stays',
+        '  - id: owner-repo # a row with an escaped quote',
+        "    role: 'Owner''s #1 project' # the role",
+        '',
+      ].join('\n'),
+    )
+    expect(read.scalars.name).toBe('X')
+    expect(read.repositories).toEqual([
+      { id: 'the-bridge', role: 'web # and server', url: 'https://github.com/example-owner/the-bridge#readme' },
+      { id: 'lib', role: 'issue#12 stays' },
+      { id: 'owner-repo', role: "Owner's #1 project" },
+    ])
+  })
 })
 
 describe('githubOf', () => {
@@ -120,6 +144,30 @@ describe('createBrainProjects', () => {
       },
       { slug: 'no-name', name: 'no-name', purpose: '', icon: null, repositories: [] },
     ])
+  })
+
+  it('warns for each repository row it leaves out, with the slug and the row number', async () => {
+    const brain = await brainWith({
+      'projects/example-project/project.yaml':
+        'name: Example\nrepositories:\n  - id: example-repo\n  - id: Bad Id\n  - id: example-repo\n',
+    })
+    const warn = vi.fn<Pick<Logger, 'warn'>['warn']>()
+    const listed = await createBrainProjects(brain, { warn }).list()
+    expect(listed.ok && listed.value.map((p) => p.repositories.map((r) => r.id))).toEqual([['example-repo']])
+    expect(warn.mock.calls).toEqual([
+      ['project row skipped', { slug: 'example-project', row: 2, reason: 'bad-id' }],
+      ['project row skipped', { slug: 'example-project', row: 3, reason: 'duplicate' }],
+    ])
+  })
+
+  it('is EBADDATA when a record lists repository rows but keeps none, never a project with no repositories', async () => {
+    const brain = await brainWith({
+      'projects/example-project/project.yaml': 'name: Example\nrepositories:\n  - id: Bad Id\n',
+    })
+    expect(await createBrainProjects(brain).list()).toEqual({
+      ok: false,
+      error: { reason: 'failed', code: 'EBADDATA' },
+    })
   })
 
   it('gives no projects for a brain with no projects folder', async () => {

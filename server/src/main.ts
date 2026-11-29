@@ -101,7 +101,7 @@ const artifacts = createArtifacts({
 })
 // The Inbox reads the brain's attention requests only, and keeps the owner's marks beside the database (R20). A
 // chat item names its pane's tagged project when the brain's project folders have it (d-120).
-const brainProjects = createBrainProjects(config.value.brainDir)
+const brainProjects = createBrainProjects(config.value.brainDir, log)
 const inbox = createInbox({
   agents,
   brain: createBrainRequests(config.value.brainDir),
