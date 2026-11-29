@@ -306,3 +306,11 @@ export const IdeaPageTablet: Story = {
     await expectIdea(canvas)
   },
 }
+
+export const IdeaPagePhone: Story = {
+  name: 'M09: The page of the idea "Speech to text in the-bridge" on the phone',
+  args: { data: projectsStates.ideaPagePhone.data, ui: projectsStates.ideaPagePhone.ui, viewport: 'phone' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
