@@ -14,7 +14,8 @@ below is proven by the area's test unless it names another.
   workspace or chat ID holds its machine ID before a `/`
   (`mac-mini/w17`), so IDs stay unique across machines. An item that
   could name a path or a link (artifact, inbox item, toolkit item or
-  file) is named by a hashed ID, so its URL holds no path or link.
+  file) is named by a hashed ID. Only `GET /api/files/raw` takes a path
+  (`FileRawQuery`).
 - A live event wraps its data in the event envelope: source, sequence
   number, type and data. Each source has its own sequence numbers.
 - A live event says what changed, not the new list: a client reads again
