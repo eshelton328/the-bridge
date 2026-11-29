@@ -311,7 +311,16 @@ export function WorkspacesPage() {
   const once = (key: string, run: () => Promise<ComposerAnswer>): Promise<ComposerAnswer> => {
     const pending = pendingRef.current
     if (pending.has(key)) return Promise.resolve(false)
-    const running = run().finally(() => {
+    let started: Promise<ComposerAnswer>
+    try {
+      started = run()
+    } catch (error) {
+      // A throw before the request must not leave the box empty with nothing sent (NCC-213): `false` puts the text
+      // back and turns Send on again.
+      report(error, 'handler')
+      return Promise.resolve(false)
+    }
+    const running = started.finally(() => {
       pending.delete(key)
     })
     pending.set(key, running)

@@ -274,6 +274,9 @@ user-facing lines are in its test.
   shows one line by kind, with Retry for a 5xx, no answer or a 429; a Stop
   on a chat that does not work is quiet
   (`blocks/useComposerActions.ts`, `app/WorkspacesLiveSend.test.tsx`).
+  A throw in the page's send before its request reports the error and
+  answers `false`, so the text goes back and Send works again (NCC-213,
+  `app/WorkspacesSendKeepsFocus.test.tsx`).
 - 409 `inputNotEmpty` keeps the draft, no Retry, no report, and offers
   "Clear the terminal input" (R28): a confirm (`blocks/ClearInputDialog.tsx`),
   then `POST /api/chats/:chat/input/clear` to the chat bound at send time,
