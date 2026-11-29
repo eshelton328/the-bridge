@@ -117,14 +117,22 @@ export const realRunner: CommandRunner = {
         resolve(undefined)
         return
       }
-      const child = spawn(command.file, [...command.args], {
-        cwd: command.cwd,
-        env: { ...command.env },
-        shell: false,
-        detached: true,
-        stdio: ['ignore', out, out],
-      })
-      closeSync(out)
+      let child: ReturnType<typeof spawn>
+      try {
+        child = spawn(command.file, [...command.args], {
+          cwd: command.cwd,
+          env: { ...command.env },
+          shell: false,
+          detached: true,
+          stdio: ['ignore', out, out],
+        })
+      } catch {
+        resolve(undefined)
+        return
+      } finally {
+        // The child has its own copy of the log, so the helper's descriptor closes also when spawn throws.
+        closeSync(out)
+      }
       child.once('error', () => {
         resolve(undefined)
       })

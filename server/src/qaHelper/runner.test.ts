@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -88,6 +88,13 @@ describe('realRunner', () => {
     const fifo = join(mkdtempSync(join(tmpdir(), 'qa-log-')), 'fifo.log')
     execFileSync('mkfifo', ['-m', '600', fifo])
     expect(await realRunner.start({ file: node, args: ['-e', ''], env: {} }, fifo)).toBeUndefined()
+  })
+
+  it('gives undefined when spawn throws, and closes the log', async () => {
+    const log = join(mkdtempSync(join(tmpdir(), 'qa-log-')), 'start.log')
+    const open = readdirSync('/dev/fd').length
+    expect(await realRunner.start({ file: node, args: ['bad\0arg'], env: {} }, log)).toBeUndefined()
+    expect(readdirSync('/dev/fd').length).toBe(open)
   })
 
   it('starts a process group that writes to its log, and ends it with a signal to the group', async () => {
