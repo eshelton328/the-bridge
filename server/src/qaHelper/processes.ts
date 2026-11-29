@@ -52,7 +52,9 @@ export async function stopProcess(
   const started = await startedAt(runner, mark.pid)
   if (started === 'gone' || started === 'failed') return started
   if (started.started !== mark.started) return 'reused'
-  const members = [mark, ...((await groupOf(runner, mark.pid)) ?? [])]
+  const group = await groupOf(runner, mark.pid)
+  if (group === undefined) return 'failed'
+  const members = [mark, ...group]
   runner.signal(mark.pid, 'SIGTERM')
   await wait(termWaitMs)
   const left = await groupOf(runner, mark.pid)

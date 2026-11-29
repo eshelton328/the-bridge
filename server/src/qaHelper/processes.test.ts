@@ -39,8 +39,9 @@ describe('stopProcess', () => {
     ['another ps exit', { code: 2, stdout: 'ps: illegal option' }, 'failed'],
     ['a ps exit 1 with output', { code: 1, stdout: 'ps: error' }, 'failed'],
     ['a ps reply with no time', { code: 0, stdout: '\n' }, 'failed'],
-  ])('sends no signal for %s', async (_, leader, result) => {
-    const runner = psGives(leader)
+    ['a fault of the group read before the SIGTERM', mark.started, 'failed', { code: null, stdout: '' }],
+  ])('sends no signal for %s', async (_, leader, result, group: string | Ran = '') => {
+    const runner = psGives(leader, group)
     expect(await stopProcess(runner, mark, noWait)).toBe(result)
     expect(runner.signals).toEqual([])
   })
