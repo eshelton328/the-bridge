@@ -21,6 +21,8 @@ export {
   RegenerateRequest,
   RegenerateResponse,
   StackGroup,
+  SystemFacts,
+  SystemFactsPart,
   systemScope,
 } from './architecture.ts'
 export {

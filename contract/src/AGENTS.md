@@ -201,7 +201,10 @@ below is proven by the area's test unless it names another.
   memory: false after a restart) and `failed` (the last failed run's time
   and `ArchitectureFailure` code of letters, digits and "-", in memory,
   cleared only by a good run). A regenerate while another scope runs is
-  409 `architecture-busy`.
+  409 `architecture-busy`. A System part may have a `where` line for its
+  Parts row. `SystemFacts` is the brain's strict `facts/system.json`
+  (NCC-210): the machine's name, the parts no repository shows, notes by
+  part ID and arrows, each capped.
 - QA (`qa.ts`): an issue is named by its Linear key (`QaIssueId`, such as
   `NCC-12`), so a path word such as `stop` is never one, and a draft by a
   16-hex `QaDraftId`. An item's launch URL is https on a tailnet host

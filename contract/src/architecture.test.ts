@@ -5,6 +5,7 @@ import {
   ArchitectureScope,
   ArchitectureScopeState,
   RegenerateRequest,
+  SystemFacts,
   maxArchitectureScopes,
   systemScope,
 } from './architecture.ts'
@@ -51,6 +52,24 @@ describe('the Architecture contract', () => {
     for (const bad of ['/Users/x', '../up', 'a/../b', 'a//b', 'a\\b', `a${String.fromCharCode(10)}b`])
       expect(ArchitectureModel.safeParse(named(bad)).success).toBe(false)
     expect(RepositoryPath.safeParse('tokens/build.ts').success).toBe(true)
+  })
+
+  it('gives a System part a where line, and takes System facts as a strict file', () => {
+    const withWhere = (where: string) => model({ parts: [part('server', { where }), part('web', { boundary: 'mac' })] })
+    expect(ArchitectureModel.safeParse(withWhere('the-bridge · server/')).success).toBe(true)
+    expect(ArchitectureModel.safeParse(withWhere('')).success).toBe(false)
+    const facts = {
+      machine: 'Mac',
+      parts: [{ id: 'proxy', name: 'Tailscale Serve', kind: 'service', line: 'Proxy', where: 'serves', inside: true }],
+      notes: { 'system.herdr': 'runs the chats' },
+      arrows: [{ from: 'proxy', to: 'the-bridge/web', label: 'serves' }],
+    }
+    expect(SystemFacts.safeParse(facts).success).toBe(true)
+    expect(SystemFacts.safeParse({ ...facts, extra: 1 }).success).toBe(false)
+    const [proxy] = facts.parts
+    expect(SystemFacts.safeParse({ ...facts, parts: [{ ...proxy, id: 'Proxy/1' }] }).success).toBe(false)
+    expect(SystemFacts.safeParse({ ...facts, parts: [{ ...proxy, kind: 'phone' }] }).success).toBe(false)
+    expect(SystemFacts.safeParse({ ...facts, parts: [proxy, { ...proxy, name: 'Another' }] }).success).toBe(false)
   })
 
   it('caps each text and list', () => {
