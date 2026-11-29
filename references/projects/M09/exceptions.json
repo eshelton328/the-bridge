@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {
+      "rule": "hiddenOverflow",
+      "selector": "div > div.backdrop > div.backdrop > div.app-shell__root > main.app-shell__detail",
+      "reason": "The page scrolls on the phone. The line under Make a feature and Park (NCC-199, NCC-200; brain fadac23) makes the page about 35 px taller than the 1400 px frame, so the end of the Links panel sits under the frame's bottom edge, as the scrolling pane shows it."
+    }
+  ]
+}

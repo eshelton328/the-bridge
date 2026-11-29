@@ -95,6 +95,8 @@ export const ProjectPageWords = z.object({
     sources: z.record(IdeaSource.shape.kind, z.string()),
     sourceDay: z.string(),
     tags: z.string(),
+    /** Why a control the frames draw is off: the app cannot run it yet (NCC-199, NCC-200, NCC-201). */
+    notBuilt: z.object({ actions: z.string(), link: z.string() }),
   }),
   noIdeas: z.string(),
   ideaKinds: z.record(z.enum(['idea', 'proposal', 'audit']), z.string()),

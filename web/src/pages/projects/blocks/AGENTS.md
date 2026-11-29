@@ -44,13 +44,15 @@ moves to `web/src/blocks/`.
   `IdeaQuestions` draws it. `IdeaActions` is the action
   card (d-135, D09): Chat about this idea (primary, across the card, off
   while `chat.busy`; a press does nothing without `onChat`, as on
-  fixtures), then Make a feature and Park, which do nothing until
-  increment four, over a `role="status"` line for a miss.
+  fixtures), then Make a feature and Park, off with a line that names
+  their issues (NCC-199, NCC-200), over a `role="status"` line for a
+  miss. A control the app cannot run yet is off with its reason and issue
+  on the page, never a button that does nothing (brain fadac23).
   `IdeaQuestions` is a `Panel` with the list's items and their count.
   `IdeaLinks` is the Links `Panel`: a compact `ListRow` for each linked
-  record with its kind's 16 px icon; an idea's row opens its page, and a
-  decision's or a feature's row does nothing, as the app has no page for
-  them. Each takes only the words it draws. The frames' table (D08, T08,
+  record with its kind's 16 px icon; an idea's row opens its page. A
+  decision's or a feature's row is no button and has no chevron, and its
+  meta line says the app has no page for it yet (NCC-201). Each takes only the words it draws. The frames' table (D08, T08,
   T08b, M08) is a later issue's.
 - `RepositoriesList` is the Repositories tab: a `RepositoryCard` per
   repository (d-135), each after the first under a `border.default` rule 32 under

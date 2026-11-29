@@ -55,6 +55,10 @@ export const menuOpen = {
         },
         sourceDay: '{source} on {day}',
         tags: 'Tags',
+        notBuilt: {
+          actions: 'Make a feature (NCC-199) and Park (NCC-200) are not built yet.',
+          link: 'no page yet (NCC-201)',
+        },
       },
       noIdeas: 'No ideas yet',
       ideaKinds: { idea: 'Idea', proposal: 'Proposal', audit: 'Audit' },

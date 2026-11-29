@@ -1,51 +1,29 @@
 {
   "frameId": "T09",
-  "inputs": "0b343e8ba90470c1289efc37354b3cc62cc892664e932a52badf4a4f4fc736dc",
+  "inputs": "2ecda1ad6950611020aff065bc70e3cce2b086c2395b0bd6f8a2162733cb3693",
   "library": "1.0.0-beta.140",
-  "recordSha256": "27c5757378dfe57084613b20416e8ca9873fe080677f8a2a00f22e13234b4a84",
+  "recordSha256": "d36ffe1fb11559c664a08bd536fa88cd1cf368640e32026d3f7e650c7780308d",
   "record": {
     "verdict": "differences",
-    "viewport": "tablet 744 x 1300, Dark",
+    "viewport": "744x1300 tablet, Dark",
     "inputs": {
       "layout": "side-by-side",
       "reference": "reports/fidelity/projects/T09.sideBySide.png",
       "render": "reports/fidelity/projects/T09.sideBySide.png",
       "reference_side": "left"
     },
-    "summary": "Apart from the accepted deviations, the render matches the reference in content and layout. The only differences are small horizontal offsets: the Park action, the item text in the record's lists, and the record's paragraphs and headings.",
+    "summary": "Apart from the accepted deviations, one small difference remains: in the main text panel the list item text starts about 2 px right of the reference, not further left as the accepted deviation says, so the gap between each bullet and its text is wider.",
     "findings": [
       {
         "id": "F1",
         "priority": "P3",
         "kind": "alignment",
-        "region": "action panel, secondary row",
-        "reference_location": "right of the Make a feature button, about x 238-293, y 233 in the 1:1 crop",
-        "reference_shows": "the clock icon starts at about x 238 and the label \"Park\" at about x 259",
-        "render_location": "right of the Make a feature button, about x 241-296, y 232 in the 1:1 crop",
-        "render_shows": "the clock icon and the label \"Park\" sit about 3 px further right (label starts at about x 262)",
-        "accepted": null
-      },
-      {
-        "id": "F2",
-        "priority": "P3",
-        "kind": "alignment",
-        "region": "record text panel, lists under Requirements and The two engines to compare",
-        "reference_location": "bulleted items, bullets at about x 61, item text starting at about x 75 in the 1:1 crop",
-        "reference_shows": "item text such as \"No noticeable delay.\" starts about 14 px right of the bullet",
-        "render_location": "the same items, bullets at about x 61, item text starting at about x 77 in the 1:1 crop",
-        "render_shows": "the bullets are where the reference has them and the item text starts about 2 px further right. Accepted deviation A2 says the bullets and text move 5 to 8 px further left. That shift shows only in the Open questions list.",
-        "accepted": null
-      },
-      {
-        "id": "F3",
-        "priority": "P3",
-        "kind": "alignment",
-        "region": "record text panel, paragraphs and section headings",
-        "reference_location": "left text edge of the panel, about x 59 in the 1:1 crop",
-        "reference_shows": "\"Dictation in the composer ...\", \"Requirements from [the owner's name]\" and \"A lab prototype ...\" all start at about x 59",
-        "render_location": "left text edge of the panel, about x 57 in the 1:1 crop",
-        "render_shows": "the paragraphs and headings start about 2 px further left, at about x 57",
-        "accepted": null
+        "region": "text panel lists (Requirements from the owner, The two engines to compare)",
+        "reference_location": "text panel, bullet lists under the headings, bullets at about x=62, item text from about x=75 (1:1 crop)",
+        "reference_shows": "bullets at about x=62 and item text such as \"No noticeable delay.\" starting at about x=75, a gap of about 13 px",
+        "render_location": "text panel, same lists, bullets at about x=59, item text from about x=77 (1:1 crop)",
+        "render_shows": "bullets about 3 px further left but item text about 2 px further right than the reference, a gap of about 17 px between bullet and text. The accepted deviation says the item text sits 5 to 12 px further left. In the Open questions panel the bullets and text do sit further left, as described.",
+        "accepted": "A2"
       }
     ],
     "accepted_deviations": [
@@ -54,14 +32,14 @@
         "as_given": "Owner's name: the text says \"the owner\" where the reference has a person's name (\"Requirements from the owner\", \"while the owner speaks\").",
         "status": "as-described",
         "finding": null,
-        "note": "The render shows \"the owner\" in the heading, the first paragraph and the first list item."
+        "note": "Also in the first paragraph: \"as the owner speaks\"."
       },
       {
         "id": "A2",
-        "as_given": "Record text: the paragraphs and list items are a muted grey where the reference has white text, and the body text is about 14 px where the reference has about 15 px, so some lines break at other words; the section headings (\"Requirements from ...\", \"The two engines to compare\", \"Test plan\") are smaller with less space above them; the quote is upright (not italic) with a grey bar, sits about 7 px closer to the paragraph above it, and its text starts about 5 px closer to its bar; list items sit further apart. The Open questions list has the same wider item spacing. The smaller headings with less space make the text panel shorter than the reference's; the wider item spacing makes the Open questions panel taller. In lists, a wrapped item starts its second line at the panel's text edge under the bullet (no hanging indent), and the bullets and item text sit about 5 to 8 px further left.",
-        "status": "as-described",
-        "finding": null,
-        "note": "Grey text, smaller body and headings, the upright quote, the wider item spacing and the panel heights match the description. The bullets and text move about 4 px further left only in Open questions. In the record's lists the bullets stay in place, and F2 covers the item text there. No list item wraps, so the missing hanging indent does not show."
+        "as_given": "Record text: the paragraphs and list items are a muted grey where the reference has white text, and the body text is about 14 px where the reference has about 15 px, so some lines break at other words; the section headings (\"Requirements from ...\", \"The two engines to compare\", \"Test plan\") are smaller and a lighter weight (medium where the reference has semibold), with less space above them; the quote is upright (not italic) with a grey bar, sits about 7 px closer to the paragraph above it, and its text starts about 5 px closer to its bar; list items sit further apart. The Open questions list uses the same text view, so its items have the same muted grey, the same smaller text and the same wider item spacing. The smaller headings with less space make the text panel shorter than the reference's; the wider item spacing makes the Open questions panel taller. In lists, a wrapped item starts its second line at the panel's text edge under the bullet (no hanging indent), and the bullets and item text sit about 5 to 12 px further left.",
+        "status": "worse-than-described",
+        "finding": "F1",
+        "note": "Everything else matches the description. No list item wraps on this frame, so the no-hanging-indent part cannot be seen."
       },
       {
         "id": "A3",
@@ -82,19 +60,30 @@
         "as_given": "Title: the title is larger (28 px where the reference has about 24 px).",
         "status": "as-described",
         "finding": null,
-        "note": "The title still fits on one line."
+        "note": ""
       },
       {
         "id": "A6",
         "as_given": "Tab bar: the bottom bar shows Home, Inbox, Workspaces, Projects, Artifacts and More, where the reference has Inbox, Workspaces, Projects and More.",
         "status": "as-described",
         "finding": null,
-        "note": "Projects is the selected tab in both."
+        "note": ""
+      },
+      {
+        "id": "A7",
+        "as_given": "Make a feature and Park: both buttons are off (dimmed), and a line under them reads \"Make a feature (NCC-199) and Park (NCC-200) are not built yet.\", which the reference does not have, so the action card is taller by that line and the panels under it sit lower. The app cannot run these two actions yet, and a control it cannot run is shown off with its reason.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A8",
+        "as_given": "Decision rows: the two decision rows in the Links panel have no chevron, and their meta line reads \"Decision · no page yet (NCC-201)\" where the reference has \"Decision\" and a chevron. The app has no decision page yet.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
       }
     ],
-    "limits": [
-      "Positions were measured by eye from the 1:1 crops, so the 2 to 3 px offsets in F1 to F3 can be off by about 1 px.",
-      "I did not check differences under about 1 px or slight tone differences in the starry background."
-    ]
+    "limits": ["The positions of the background stars were not compared one by one; they are treated as decoration."]
   }
 }

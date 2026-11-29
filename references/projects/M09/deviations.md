@@ -27,19 +27,30 @@ What differs from the frame after the fidelity loop
   the same grey and size, further apart, and its panel is taller.
 - **Lists.** In the text and the Open questions panel a wrapped list item
   starts its second line under the bullet, where the frame lines it up with
-  the item's text; the bullets and the Open questions items sit about 5 to 12 px
-  further left; the quote sits about 7 px closer to the paragraph, with its
-  text about 5 px closer to its bar; and the text is 14 px where the frame
-  has about 15, so some lines break at other words (`LIBRARY_GAPS.md`, Reading
-  Markdown).
+  the item's text. On the phone the library's list indent puts the text
+  panel's bullets at about the frame's x and their item text about 4 px
+  further right, and the Open questions bullets about 4 px further left
+  with their text at about the frame's x. The quote sits about 7 px closer
+  to the paragraph, with its text about 5 px closer to its bar; and the
+  text is 14 px where the frame has about 15, so some lines break at other
+  words (`LIBRARY_GAPS.md`, Reading Markdown).
 - **Links.** The link rows are compact `ListRow` rows, 64 px apart where
   the frame's are about 58 (`LIBRARY_GAPS.md`, Link row with a meta
   line), so the Links panel is taller.
-- **Decision rows.** A decision's row shows its chevron as the frame draws
-  it, but a press does nothing: the app has no decision page yet (an open
-  item of f-008 increment one). Only an idea's row opens a page.
-- **Make a feature and Park** show as the frame draws them and do nothing:
-  both are increment four (d-133).
+- **Decision rows.** A decision's row has no chevron and is no button,
+  and its meta line reads "Decision · no page yet (NCC-201)" where the
+  frame has "Decision" and a chevron: the app has no decision page yet (an
+  open item of f-008 increment one), and a control the app cannot run is
+  off with its reason on the page (brain fadac23). Only an idea's row
+  opens a page.
+- **Make a feature and Park** are off (dimmed), with the line "Make a
+  feature (NCC-199) and Park (NCC-200) are not built yet." under them,
+  which the frame does not draw, so the action card is taller by that
+  line: making a feature is increment four (d-133), and Park needs a
+  server route (brain fadac23).
+- **Bottom.** That line makes the page about 35 px taller than the frame,
+  so the end of the Links panel is under the frame's bottom edge; the page
+  scrolls (`exceptions.json`, hiddenOverflow).
 - **Top.** The back row starts about 4 px higher than the frame's: the
   page starts 24 down, as a project's page does, where the frame has 28,
   which no spacing token has (`LIBRARY_GAPS.md`, Spacing 28 and 36).
