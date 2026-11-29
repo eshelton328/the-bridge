@@ -37,6 +37,7 @@ import { createLogger, dailyFiles, type LogSink, teeSinks } from './logger.ts'
 import { formatEntry, parseLine } from './logs.ts'
 import { handleProcessErrors } from './processErrors.ts'
 import { createSnapshotReader } from './adapters/snapshotReader.ts'
+import { createDiskSystemFacts } from './adapters/diskSystemFacts.ts'
 import { createArchitecture } from './services/architecture.ts'
 import { createSnapshotRunner } from './services/architectureRunner.ts'
 import { createArtifacts } from './services/artifacts.ts'
@@ -138,8 +139,8 @@ const projects = createProjects({
   agents,
   snapshotLock,
 })
-// The Architecture tab keeps each scope's diagram beside the database; a run reads the repository's snapshot, and a
-// failed run's code goes to the log.
+// The Architecture tab keeps each scope's diagram beside the database; a run reads the repository's snapshot (and
+// @system each one, with the brain's facts/system.json), and a failed run's code goes to the log.
 const architecture = createArchitecture({
   brain: brainProjects,
   store: createDiskArchitectureStore(projectsRoot),
@@ -147,6 +148,8 @@ const architecture = createArchitecture({
     snapshots,
     lock: snapshotLock,
     reader: createSnapshotReader({ command: 'git', env: process.env }),
+    facts: createDiskSystemFacts(config.value.brainDir),
+    machineId: config.value.machine,
   }),
   log: (fault) => {
     log.warn('architecture run failed', { code: fault.code })

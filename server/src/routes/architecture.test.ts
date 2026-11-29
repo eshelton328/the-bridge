@@ -8,7 +8,7 @@ import {
   MachineId,
   RegenerateResponse,
 } from '@bridge/contract'
-import { ok, type Result } from '@bridge/shared'
+import { err, ok, type Result } from '@bridge/shared'
 import { describe, expect, it } from 'vitest'
 import { createFakeAgents } from '../adapters/fakeAgents.ts'
 import { createApp } from '../app.ts'
@@ -130,12 +130,14 @@ describe('/api/projects/:slug/architecture', () => {
     )
   })
 
-  it('answers a @system run of the snapshot runner, which fails until A2, with a failed run, never a 500', async () => {
+  it('answers a @system run of the snapshot runner that fails on bad facts with a failed run, never a 500', async () => {
     const sync = () => Promise.resolve(ok({ dir: '/snapshots/x', commit: 'c'.repeat(40) }))
     const runner = createSnapshotRunner({
       snapshots: { sync },
       lock: createSnapshotLock(),
       reader: { read: () => Promise.resolve(ok(model)) },
+      facts: { read: () => Promise.resolve(err({ reason: 'failed', code: 'bad-facts' })) },
+      machineId: 'mac-mini',
     })
     const { app, architecture, regenerate } = setup(runner)
     expect((await regenerate('%40system')).status).toBe(202)
@@ -143,7 +145,7 @@ describe('/api/projects/:slug/architecture', () => {
     const read = await app.request('/api/projects/example-project/architecture/%40system', { headers: local })
     expect(read.status).toBe(200)
     expect(ArchitectureScopeResponse.parse(await read.json())).toMatchObject({
-      state: { commit: null, generatedAt: null, running: false, failed: { code: 'not-built' } },
+      state: { commit: null, generatedAt: null, running: false, failed: { code: 'bad-facts' } },
       model: null,
     })
   })
