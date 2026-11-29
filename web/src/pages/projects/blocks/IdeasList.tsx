@@ -26,35 +26,17 @@ import { ideaText, type IdeaWords, pills, shares, sorted, tagChips } from './ide
 
 export { ideaMeta } from './ideaRows.ts'
 
-const column = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '16',
-  minW: '[0]',
-})
+const column = css({ display: 'flex', flexDirection: 'column', gap: '16', minW: '[0]' })
 const head = {
   desktop: css({ display: 'flex', alignItems: 'center', minH: 'control.md' }),
   touch: css({ display: 'flex', alignItems: 'center', minH: 'control.xl' }),
 }
 const line = css({ textStyle: 'small', color: 'fg.muted', px: '10', pt: '12' })
-const tagLine = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '6',
-  textStyle: 'monoSm',
-  color: 'fg.muted',
-})
+const tagLine = css({ display: 'inline-flex', alignItems: 'center', gap: '6', textStyle: 'monoSm', color: 'fg.muted' })
 const muted = css({ textStyle: 'small', color: 'fg.muted' })
 const pageSizes = [10, 25, 50] as const
 /** The view with no search or chip, the server's order (newest change first), page 1 and 10 rows. */
-const firstView: IdeasView = {
-  query: '',
-  tags: [],
-  sort: 'updated',
-  dir: 'desc',
-  page: 1,
-  pageSize: pageSizes[0],
-}
+const firstView: IdeasView = { query: '', tags: [], sort: 'updated', dir: 'desc', page: 1, pageSize: pageSizes[0] }
 
 /** An idea's state as its pill. */
 const statePill = (idea: IdeaRow, words: Pick<IdeaWords, 'ideaStates'>) => (
@@ -167,11 +149,7 @@ export function IdeasList({ ideas, words, layout, view = firstView, onViewChange
         <>
           <DataTableToolbar
             layout={layout}
-            search={{
-              label: tools.search,
-              value: query,
-              onValueChange: (next) => change({ query: next, page: 1 }),
-            }}
+            search={{ label: tools.search, value: query, onValueChange: (next) => change({ query: next, page: 1 }) }}
             chips={{
               label: tools.chips,
               items: chips,
