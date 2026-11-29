@@ -26,6 +26,11 @@ const muted = css({ textStyle: 'small', color: 'fg.muted', whiteSpace: 'nowrap' 
 const count = css({ display: 'inline-flex', alignItems: 'center', gap: '4', textStyle: 'small', color: 'fg.muted' })
 const detail = css({ textStyle: 'monoSm' })
 const srOnly = css({ srOnly: true })
+// M06 cuts each part of a long repository and ID line on one line ("component-library-1… · #3…"), where a card's
+// detail wraps: each part shrinks with its width and ends with an ellipsis.
+const cardDetail = css({ display: 'flex', minW: '[0]', whiteSpace: 'nowrap' })
+const cardPart = css({ truncate: true, minW: '[0]' })
+const cardDot = css({ flexShrink: '0', whiteSpace: 'pre' })
 // A long work title and its line wrap in the Work column, where the frames cut them (T06 deviations.md): a cut
 // text has no way to show the rest. A grid track of minmax(0, 1fr) keeps the title's full width out of the table's
 // column sizing, so the title wraps where the Work column ends.
@@ -132,7 +137,17 @@ function columns(words: QaWords, phase: QaPhase, wide: boolean, readAt: string |
 function card(words: QaWords) {
   return (row: QaItem): DataTableCard => ({
     title: row.title,
-    detail: row.repository === null ? workId(row) : `${row.repository} · ${workId(row)}`,
+    detail: (
+      <span className={cardDetail} data-figma="qa · card detail">
+        {row.repository === null ? null : (
+          <>
+            <span className={cardPart}>{row.repository}</span>
+            <span className={cardDot}> · </span>
+          </>
+        )}
+        <span className={cardPart}>{workId(row)}</span>
+      </span>
+    ),
     meta: (
       <>
         <StatusPill label={words.qaStatuses[row.status]} tone={statusTones[row.status]} />

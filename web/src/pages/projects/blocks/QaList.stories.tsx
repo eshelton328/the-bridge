@@ -157,13 +157,16 @@ export const LongTitle: Story = {
   },
 }
 
-/** The phone draws a card for each item: its title over the repository and the work's ID. */
+/** The phone draws a card for each item, with the repository and the work's ID in one line. */
 export const Phone: Story = {
   args: { layout: 'phone' },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole('table')).toBeNull()
+    // Each card's repository and work ID line, whose parts are cut on their own (M06).
     await expect(canvas.getByText('Sample work that waits for a check')).toBeVisible()
-    await expect(canvas.getByText('example-app · NCC-3')).toBeVisible()
+    const lines = [...canvasElement.querySelectorAll('[data-figma="qa · card detail"]')].map((e) => e.textContent)
+    await expect(lines).toContain('example-app · #12')
+    await expect(lines).toContain('example-app · NCC-3')
     // A screen reader hears what the card's number counts, as its icon is hidden.
     await expect(canvas.getByText('Comments').parentElement).toHaveTextContent('2 Comments')
   },

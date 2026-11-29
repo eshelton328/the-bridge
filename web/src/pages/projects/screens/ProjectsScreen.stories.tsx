@@ -304,3 +304,21 @@ export const QaTabTablet: Story = {
     await expectQa(canvas)
   },
 }
+
+export const QaTabTabletWide: Story = {
+  name: "T06b: NCC-1701's page on an iPad in landscape, on its QA tab",
+  args: { data: projectsStates.qaTabTabletWide.data, ui: projectsStates.qaTabTabletWide.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+  },
+}
+
+export const QaTabPhone: Story = {
+  name: "M06: NCC-1701's page on the phone, on its QA tab",
+  args: { data: projectsStates.qaTabPhone.data, ui: projectsStates.qaTabPhone.ui, viewport: 'phone' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+    // The purpose has commas; on M06 the background stars can fall on them in a render.
+    await expect(canvas.getByText(/thinking, learning, managing projects and directing AI agents, plus/)).toBeVisible()
+  },
+}

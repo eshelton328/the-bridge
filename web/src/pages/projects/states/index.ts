@@ -14,6 +14,8 @@ import { projectRepositoriesTabletWide } from './projectRepositoriesTabletWide.t
 import { projectRepositoriesPhone } from './projectRepositoriesPhone.ts'
 import { qaTab } from './qaTab.ts'
 import { qaTabTablet } from './qaTabTablet.ts'
+import { qaTabTabletWide } from './qaTabTabletWide.ts'
+import { qaTabPhone } from './qaTabPhone.ts'
 
 export const projectsStates = {
   menuOpen,
@@ -30,4 +32,6 @@ export const projectsStates = {
   projectRepositoriesPhone,
   qaTab,
   qaTabTablet,
+  qaTabTabletWide,
+  qaTabPhone,
 }

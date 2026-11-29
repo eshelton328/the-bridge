@@ -10,8 +10,13 @@ import type { ProjectQa } from '../types.ts'
 import { QaSection } from './QaSection.tsx'
 import type { QaWords } from './qaRow.ts'
 
-// D06 and T06 put each part 28 under the one above, which no spacing token has (LIBRARY_GAPS.md, Spacing 28).
-const page = css({ display: 'flex', flexDirection: 'column', gap: '24', pt: '16' })
+// D06 and T06 put each part 28 under the one above, which no spacing token has (LIBRARY_GAPS.md, Spacing 28);
+// M06 puts them 20 apart (Figma 259:75, 259:94, 259:243). D06 and T06 draw the search row 28 under the tabs
+// (256:94, 258:43), 16 more than the tab panel's own 12 gives; M06 draws it 20 under them (259:44), 8 more.
+const page = {
+  wide: css({ display: 'flex', flexDirection: 'column', gap: '24', pt: '16' }),
+  phone: css({ display: 'flex', flexDirection: 'column', gap: '20', pt: '8' }),
+}
 const line = css({ textStyle: 'small', color: 'fg.muted', px: '10', pt: '12' })
 const phases: readonly QaPhase[] = ['beforeMerge', 'afterMerge']
 
@@ -53,7 +58,7 @@ export function QaList({ qa, words, layout, onOpen }: QaListProps) {
   )
   const t = words.qaTools
   return (
-    <div className={page}>
+    <div className={layout === 'phone' ? page.phone : page.wide}>
       <DataTableToolbar
         layout={layout}
         search={{ label: t.search, value: query, onValueChange: setQuery }}

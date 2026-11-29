@@ -90,8 +90,9 @@ moves to `web/src/blocks/`.
   row is a link to the served app's root in a new tab (R10); Launch and
   Stop, and Stop all in Before merge's head, are off until NCC-202, and a
   line under Before merge says why (brain fadac23), which they name with
-  `aria-describedby`. The phone frame's gaps and card line (M06) and T06b
-  are a later PR's (NCC-187).
+  `aria-describedby`. On the phone the sections sit 20 apart and the
+  search 20 under the tabs (M06), and a card's repository and work ID share
+  one line, each part cut on its own.
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
   ("Diagram scope") over a `Panel` with the scope's title and the
   library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack
