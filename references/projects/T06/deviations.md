@@ -18,7 +18,7 @@ What differs from the frame (`pnpm fidelity projects T06`, 2026-11-29, against t
 - **Part gap.** The search row, Before merge and After merge are 24 apart, where the frame has 28, which no spacing token has (`LIBRARY_GAPS.md`, Spacing 28 and 36).
 - **Issue IDs.** Before merge, the work's second line is the PR number, as the frame draws it; the issue IDs are in the state's data only.
 - **Row buttons.** Launch, Stop and Stop all are off on every row: the server has no launch or stop route yet (NCC-202). The frame draws them on. A line under Before merge says why they are off and names NCC-202 (brain fadac23); no frame draws it, so the table sits lower by the line and one 16 px gap. Open on an After merge row works: it opens the served app in a new tab (R10). The library's disabled secondary button (Launch) draws its label in `fg.muted` at full strength, where the frame dims its off Launch on the CI failing row (`LIBRARY_GAPS.md`, Disabled secondary button). A play test checks that every Launch is disabled.
-- **Title width.** A long work title is cut at the Work column's padding, about 20 px later than the frame's: T06 cuts it at a 190 px box (258:129), which no size token has (`LIBRARY_GAPS.md`, QA work title 190).
+- **Title wrap.** A long work title and its repository line wrap in the Work column. T06 cuts the title at a 190 px box (258:129). A cut text has no way to show the rest, so the Codex review of #678 and `check:text-sizes` reject it.
 - **Tabs.** The tab row shows Overview, Repositories, Architecture, QA and Ideas, where the frame has no Ideas tab: Ideas is a shipped tab of the page (d-133), after QA.
 - **Quick chat** shows as the frame draws it; no frame draws its
   composer, so it is the library Dialog on every size, and in a state

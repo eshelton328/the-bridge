@@ -26,13 +26,10 @@ const muted = css({ textStyle: 'small', color: 'fg.muted', whiteSpace: 'nowrap' 
 const count = css({ display: 'inline-flex', alignItems: 'center', gap: '4', textStyle: 'small', color: 'fg.muted' })
 const detail = css({ textStyle: 'monoSm' })
 const srOnly = css({ srOnly: true })
-// The frames cut a long work title at the column's end on one line. A grid track of minmax(0, 1fr) keeps the
-// title's full width out of the table's column sizing, so the title truncates where the Work column ends.
-const work = css({
-  display: 'grid',
-  gridTemplateColumns: '[minmax(0, 1fr)]',
-  '& [data-slot=title], & [data-slot=detail]': { truncate: true },
-})
+// A long work title and its line wrap in the Work column, where the frames cut them (T06 deviations.md): a cut
+// text has no way to show the rest. A grid track of minmax(0, 1fr) keeps the title's full width out of the table's
+// column sizing, so the title wraps where the Work column ends.
+const work = css({ display: 'grid', gridTemplateColumns: '[minmax(0, 1fr)]' })
 
 // Each column's part of the table width in percent, as the frames draw each table (file yJaVpShE9RVoQwUeUBnMQ4):
 // Before merge D06 256:159 and T06 258:106, After merge D06 256:343 and T06 258:247. A tablet hides the columns

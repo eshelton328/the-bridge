@@ -143,6 +143,20 @@ export const FilterPage: Story = {
   },
 }
 
+const longTitle =
+  'A sample work title that is much too long for the Work column of a table on a tablet, so it needs two lines'
+
+/** A long title and its line wrap in the Work column, so all of their text shows. */
+export const LongTitle: Story = {
+  args: { layout: 'tablet', qa: { rows: [row('NCC-9', longTitle, {})], readAt: '2026-11-27T12:00:00.000Z' } },
+  play: async ({ canvas }) => {
+    for (const el of [canvas.getByText(longTitle), canvas.getByText('example-app · #12')]) {
+      await expect(el).toBeVisible()
+      await expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth)
+    }
+  },
+}
+
 /** The phone draws a card for each item: its title over the repository and the work's ID. */
 export const Phone: Story = {
   args: { layout: 'phone' },
