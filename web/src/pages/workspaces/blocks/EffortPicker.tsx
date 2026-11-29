@@ -14,7 +14,7 @@ import type { ChatEffort, KeyEffort, ModelAlias } from '@bridge/contract'
 import { Inline, ModelChip } from '@eshelton328/component-library-1701'
 import { type ReactNode, useRef, useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
-import { modelChoices, modelFamilies } from './modelFamilies.ts'
+import { modelChoices, modelFamilies } from '../../../lib/modelLabel.ts'
 import { ModelConfirm } from './ModelConfirm.tsx'
 
 /** What an effort pick gives: `true` once the chat's screen shows the level, else the line to show. */
