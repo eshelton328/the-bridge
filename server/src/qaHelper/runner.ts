@@ -3,7 +3,7 @@
 // the helper's own environment, so a token reaches only the command that is given it, and never an argument.
 // Output is kept only for a command whose stdout the helper parses (gh, ps); a started process writes to its own
 // log file. Tests pass `stubRunner` and never start a launch.
-import { execFile, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { closeSync, openSync } from 'node:fs'
 
 export type Command = {
@@ -17,7 +17,7 @@ export type Command = {
 type Ran = { readonly code: number | null; readonly stdout: string }
 
 export type CommandRunner = {
-  /** Runs `command` to its end, or ends it after `timeoutMs`. */
+  /** Runs `command` to its end, or ends its whole process group after `timeoutMs` and gives code null. */
   run(command: Command, timeoutMs: number): Promise<Ran>
   /** Starts `command` as the leader of a new process group, its output appended to `log`; undefined when no PID came. */
   start(command: Command, log: string): Promise<number | undefined>
@@ -27,18 +27,46 @@ export type CommandRunner = {
 
 const maxOutput = 1024 * 1024
 
+/** Sends `signal` to the process group that `pid` leads; false when no such group is left. */
+function killGroup(pid: number, signal: NodeJS.Signals): boolean {
+  try {
+    process.kill(-pid, signal)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export const realRunner: CommandRunner = {
   run: (command, timeoutMs) =>
     new Promise((resolve) => {
-      execFile(
-        command.file,
-        [...command.args],
-        { cwd: command.cwd, env: { ...command.env }, shell: false, timeout: timeoutMs, maxBuffer: maxOutput },
-        (error, stdout) => {
-          const code = error === null ? 0 : typeof error.code === 'number' ? error.code : null
-          resolve({ code, stdout })
-        },
-      )
+      const child = spawn(command.file, [...command.args], {
+        cwd: command.cwd,
+        env: { ...command.env },
+        shell: false,
+        detached: true,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+      let stdout = ''
+      let timedOut = false
+      child.stdout.setEncoding('utf8')
+      child.stdout.on('data', (chunk: string) => {
+        if (stdout.length < maxOutput) stdout += chunk
+      })
+      // At the time limit the whole group ends with SIGKILL, so a command that ignores SIGTERM, or a worker that it
+      // started, cannot outlive it; a command that ran out of time is a failure (null), whatever it exits with.
+      const timer = setTimeout(() => {
+        timedOut = true
+        if (child.pid !== undefined) killGroup(child.pid, 'SIGKILL')
+      }, timeoutMs)
+      child.once('error', () => {
+        clearTimeout(timer)
+        resolve({ code: null, stdout: '' })
+      })
+      child.once('close', (code) => {
+        clearTimeout(timer)
+        resolve({ code: timedOut ? null : code, stdout: stdout.slice(0, maxOutput) })
+      })
     }),
   start: (command, log) =>
     new Promise((resolve) => {
@@ -59,14 +87,7 @@ export const realRunner: CommandRunner = {
         resolve(child.pid)
       })
     }),
-  signal: (pid, signal) => {
-    try {
-      process.kill(-pid, signal)
-      return true
-    } catch {
-      return false
-    }
-  },
+  signal: killGroup,
 }
 
 type StubRunner = CommandRunner & {

@@ -42,6 +42,20 @@ describe('realRunner', () => {
     expect(slow.code).toBeNull()
   })
 
+  it('ends a command that ignores SIGTERM at its time limit, with the workers that it started', async () => {
+    const script = [
+      "process.on('SIGTERM', () => {})",
+      "const worker = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'])",
+      'process.stdout.write(String(worker.pid))',
+      'setTimeout(() => process.exit(0), 60_000)',
+    ].join(';')
+    const ran = await realRunner.run({ file: node, args: ['-e', script], env: {} }, 500)
+    expect(ran.code).toBeNull()
+    const worker = Number(ran.stdout)
+    expect(worker).toBeGreaterThan(0)
+    await expect.poll(() => alive(worker)).toBe(false)
+  }, 10_000)
+
   it('starts a process group that writes to its log, and ends it with a signal to the group', async () => {
     const log = join(mkdtempSync(join(tmpdir(), 'qa-helper-')), 'launch.log')
     const script = 'console.log("up"); setInterval(() => {}, 1000)'
