@@ -158,6 +158,12 @@ below is proven by the area's test unless it names another.
   `ideas/<name>.md` with one plain name, or null): the server makes it
   from the folder entry's name, never from the record's text, and it
   never goes in a URL, a log or an error body.
+- An idea detail also gives the record's `created` time and its
+  `source` kind (`IdeaSource`: `chat`, `capture`, `inbox` or `other`,
+  never its text), each null when the record has none, and `links`: the
+  idea, decision and feature records its body links to (`IdeaLink`: a
+  kind, a title, and an idea's ID or a `d-NNN` or `f-NNN` ref, no path),
+  at most `maxIdeaLinks`.
 - A repository gives its GitHub owner and name, or null off GitHub; a PR
   or release link is an https github.com link only. An idea with no
   `tags`, `kind` or `state` has no tags, kind `idea` and state `open`.
