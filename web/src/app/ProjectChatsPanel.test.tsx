@@ -85,7 +85,7 @@ const panel = () => page.getByRole('region', { name: 'Chats' })
 const titles = () =>
   [
     ...document.querySelectorAll(
-      'section[aria-label="Chats"] tbody tr > :first-child, section[aria-label="Chats"] .list-row__title',
+      'section[aria-label="Chats"] tbody tr > :first-child, section[aria-label="Chats"] .data-table__cardTitle',
     ),
   ].map((el) => (el instanceof HTMLElement ? el.innerText : el.textContent))
 const box = (name: string) =>
@@ -113,6 +113,14 @@ describe("A project's Chats panel (R7)", () => {
     await expect.poll(titles).toEqual(['Sample working chat'])
     // The row's open button lies over the row with no box of its own, so the click lands on it at the title.
     await userEvent.click(panel().getByText('Sample working chat', { exact: true }), { force: true })
+    await expect.poll(() => went).toContain(`/workspaces?chat=${encodeURIComponent('test-box/c1')}`)
+  })
+
+  it('opens a chat from a tap on its status pill at 390 px', async () => {
+    withServer()
+    const { went } = await openAlpha(390, 844)
+    await expect.poll(titles).toEqual(['Sample chat that needs you', 'Sample working chat', 'Sample done chat'])
+    await userEvent.click(panel().getByText('Working', { exact: true }))
     await expect.poll(() => went).toContain(`/workspaces?chat=${encodeURIComponent('test-box/c1')}`)
   })
 

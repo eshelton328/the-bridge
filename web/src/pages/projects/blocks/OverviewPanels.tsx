@@ -19,7 +19,6 @@ import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectOverview, ProjectPageWords, ProjectsUi } from '../types.ts'
 import { ContextDrift } from './ContextDrift.tsx'
-import { ChatsPanel } from './ChatsPanel.tsx'
 import { ChatsTable } from './ChatsTable.tsx'
 import { pullTones } from './pullTones.ts'
 import { useWideCards } from './useWideCards.ts'
@@ -143,9 +142,7 @@ export function OverviewPanels(props: OverviewPanelsProps) {
         </>,
       )}
       {overview.drift === undefined ? null : <ContextDrift drift={overview.drift} layout={layout} onRun={onRunDrift} />}
-      {overview.chats === undefined ? null : layout === 'phone' ? (
-        <ChatsPanel chats={overview.chats} words={words.chats} layout={layout} onChatOpen={onChatOpen} />
-      ) : (
+      {overview.chats === undefined ? null : (
         <ChatsTable chats={overview.chats} words={words.chats} layout={layout} onChatOpen={onChatOpen} />
       )}
     </div>

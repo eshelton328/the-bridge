@@ -104,18 +104,16 @@ moves to `web/src/blocks/`.
   meta and the count and a chevron at the end, whose press opens its
   findings as nested rows (`useState`). A group that loads is a loading
   row in a `SkeletonGroup`.
-- `ChatsTable` is the Overview's Chats table on the desktop and a tablet (R7;
-  D01, T01, T01b): `PageHeader` with the "Tags come from herdr ncc-tags" line,
+- `ChatsTable` is the Overview's Chats table (R7; D01, T01, T01b, M01): `PageHeader` with the "Tags come from herdr ncc-tags" line,
   a `DataTableToolbar` (search by title or workspace, chips of the chats' area
   tags) and a `DataTable` in a `section` `Panel`: Chat (`KindMark`, named
   by the agent, and title), Model (not on a tablet), Context (`ContextMeter`,
   amber from 75, d-100), Tags and a `StatusPill`, with the pager (10, 25 or
-  50 rows). A tablet as wide as `shell.detailWide` takes the desktop's
+  50 rows; no picker on the phone). On the phone each chat is a card (model
+  and meter, then the tags) with its pill as the row action, whose tap opens
+  the chat. A tablet as wide as `shell.detailWide` takes the desktop's
   toolbar and columns. It keeps the search, chips and page in `useState`; a
   press on a row calls `onChatOpen`. A read that missed shows its line and no
   count. It spans both desktop columns.
-- `ChatsPanel` is the phone's Chats list until M01's cards: compact `ListRow`
-  rows (title, workspace, tags and a `StatusPill`) under a search and chips,
-  with the `Pager`. `ChatsTable` shares its `areas` and `tones`.
 - Each card carries `data-figma="project card · <name>"`, which the live
   tests read for the order.

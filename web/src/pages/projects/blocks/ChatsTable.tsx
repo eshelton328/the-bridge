@@ -1,5 +1,4 @@
-// The Overview's Chats table on the desktop and a tablet (f-008 R7, NCC-130 AC3; D01, T01, T01b; blocks/AGENTS.md).
-// The phone keeps `ChatsPanel`'s list. Props only.
+// The Overview's Chats table (f-008 R7, NCC-130 AC3; D01, T01, T01b, M01; blocks/AGENTS.md). Props only.
 import {
   ContextMeter,
   type DataTableColumn,
@@ -9,16 +8,17 @@ import {
   PageHeader,
   Panel,
   StatusPill,
+  TagIcon,
 } from '@eshelton328/component-library-1701'
 import { useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
+import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectOverview, ProjectPageWords } from '../types.ts'
-import { areas, type ChatsPanelProps, tones } from './ChatsPanel.tsx'
 import { useWideCards } from './useWideCards.ts'
 
 const columnBase = { display: 'flex', flexDirection: 'column', gap: '16', minW: '[0]', gridColumn: '[1 / -1]' } as const
 // D01 draws the heading 28 under the panel above, as Context drift's: the grid's 20 and 8 more.
-const column = { desktop: css({ ...columnBase, mt: '8' }), tablet: css(columnBase) }
+const column = { desktop: css({ ...columnBase, mt: '8' }), tablet: css(columnBase), phone: css(columnBase) }
 const note = css({ textStyle: 'small', color: 'fg.muted' })
 // The chat's name as D01, T01 and T01b draw it (`bodySm`, 15 px at the Default text size).
 const chatCell = css({ display: 'inline-flex', alignItems: 'center', gap: '8', minW: '[0]', textStyle: 'bodySm' })
@@ -27,11 +27,32 @@ const model = css({ textStyle: 'mono', color: 'fg.muted' })
 const head = {
   desktop: css({ display: 'flex', alignItems: 'center', minH: 'control.md', '& > *': { flex: '1' } }),
   tablet: css({ display: 'flex', alignItems: 'center', minH: 'control.xl', '& > *': { flex: '1' } }),
+  phone: css({ display: 'flex', alignItems: 'center', minH: 'control.xl', '& > *': { flex: '1' } }),
 }
 const mono = css({ textStyle: 'monoSm', color: 'fg.muted' })
+// M01 draws a card's model line in `monoSm`, a step under DataTableCard's `mono`.
+const line = css({ display: 'flex', alignItems: 'center', gap: '6', textStyle: 'monoSm' })
+// The card's action slot lies over the card's open button, so a tap on the pill opens the chat here; a keyboard takes
+// the open button. Each pill keeps its own width at the end.
+const end = css({ display: 'flex', justifyContent: 'flex-end', cursor: 'pointer' })
+// A card's tag line: the 12 px tag icon 4 before the tags, in `monoSm`, the icon in the middle of the first line.
+const tagLine = css({ display: 'flex', alignItems: 'flex-start', gap: '4', textStyle: 'monoSm' })
+const tagIcon = css({ display: 'flex', alignItems: 'center', h: '[1lh]' })
 const pageSizes = [10, 25, 50] as const
 
-type Row = NonNullable<ProjectOverview['chats']>['rows'][number]
+type Rows = NonNullable<ProjectOverview['chats']>['rows']
+type Row = Rows[number]
+
+// The Workspaces sidebar's tones by status (liveWorkspaces.ts): an unknown chat has the idle tone.
+const tones = { working: 'working', needsYou: 'needsYou', idle: 'idle', done: 'done', unknown: 'idle' } as const
+
+/** Each area tag of `rows` with its number of chats, by name. */
+function areas(rows: Rows) {
+  const counts = new Map<string, number>()
+  for (const tag of rows.flatMap((r) => r.tags ?? []).filter((t) => t.startsWith('area/')))
+    counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  return [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([value, count]) => ({ value, label: value, count }))
+}
 
 // d-100: a context of 75 or more is drawn in amber, as the Workspaces page draws it.
 const meter = (r: Row) => (r.context === undefined ? null : <ContextMeter value={r.context} high={r.context >= 75} />)
@@ -67,18 +88,29 @@ function columns(words: ProjectPageWords['chats']): DataTableColumn<Row>[] {
       id: 'status',
       header: words.columns.status,
       align: 'end',
-      cell: (r) => <StatusPill label={words.statuses[r.status]} tone={tones[r.status]} dot />,
+      cell: (r) => pill(words, r),
     },
   ]
 }
 
-export function ChatsTable({ chats, words, layout, onChatOpen }: ChatsPanelProps & { layout: 'desktop' | 'tablet' }) {
+const pill = (words: ProjectPageWords['chats'], r: Row) => (
+  <StatusPill label={words.statuses[r.status]} tone={tones[r.status]} dot />
+)
+
+export type ChatsTableProps = {
+  chats: NonNullable<ProjectOverview['chats']>
+  words: ProjectPageWords['chats']
+  layout: Viewport
+  onChatOpen?: ((id: string) => void) | undefined
+}
+
+export function ChatsTable({ chats, words, layout, onChatOpen }: ChatsTableProps) {
   const [ref, wide] = useWideCards()
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState<number>(pageSizes[0])
-  const shape = wide ? 'desktop' : layout
+  const shape = layout === 'tablet' && wide ? 'desktop' : layout
   const text = query.trim().toLowerCase()
   const chips = areas(chats.rows)
   // A refresh can drop an area's last chat and so its chip: a pick with no chip filters nothing.
@@ -141,6 +173,38 @@ export function ChatsTable({ chats, words, layout, onChatOpen }: ChatsPanelProps
                   onChatOpen(r.id)
                 }
           }
+          rowAction={
+            shape === 'phone'
+              ? (r) => (
+                  <span
+                    className={end}
+                    onClick={() => {
+                      onChatOpen?.(r.id)
+                    }}
+                  >
+                    {pill(words, r)}
+                  </span>
+                )
+              : undefined
+          }
+          actionLabel={words.columns.status}
+          card={(r) => ({
+            title: r.title,
+            detail: (
+              <span className={line}>
+                {r.model}
+                {meter(r)}
+              </span>
+            ),
+            meta: (
+              <span className={tagLine}>
+                <span className={tagIcon}>
+                  <TagIcon size="12" />
+                </span>
+                <span>{r.tags?.join(' ·\u{a0}')}</span>
+              </span>
+            ),
+          })}
           status={status}
           statusText={statusText}
           pager={{

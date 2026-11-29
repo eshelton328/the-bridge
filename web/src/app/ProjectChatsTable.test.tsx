@@ -118,6 +118,18 @@ describe("A project's Chats table (R7)", () => {
     await expect.element(panel().getByRole('img', { name: 'Claude' }).first()).toBeInTheDocument()
   })
 
+  it('draws a card for each chat at 390 px and its pager works', async () => {
+    withServer()
+    await openAlpha(390, 844)
+    await expect.element(panel().getByText('Sample chat 1', { exact: true })).toBeVisible()
+    expect(document.querySelector('section[aria-label="Chats"] table')).toBeNull()
+    await userEvent.click(panel().getByRole('button', { name: 'Next page' }))
+    await expect.element(panel().getByText('11–18 of 18')).toBeVisible()
+    // The chips row scrolls sideways on the phone (M01's exceptions.json); a tap still filters and goes to page 1.
+    await userEvent.click(panel().getByRole('button', { name: /area\/library/ }))
+    await expect.element(panel().getByText('1–6 of 6')).toBeVisible()
+  })
+
   it('shows no count when the chats were not read', async () => {
     withServer(() => errorAnswer({ kind: 'internal', message: 'Internal error', requestId: 'r-500' }, 500))
     await openAlpha()
