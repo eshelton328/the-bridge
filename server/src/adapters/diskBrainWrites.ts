@@ -19,9 +19,14 @@ import { maxIdeaBytes, readInside } from './projectIdeas.ts'
 const runTimeoutMs = 30_000
 /** The commit message of a new project: fixed, so no name the owner typed goes into it. */
 export const createMessage = 'docs(projects): add a project from the Projects app'
-/** The commit message of Park or Reopen: the project's slug as its scope, never the idea's title. */
-const ideaStateMessage = (slug: ProjectSlug, state: IdeaStateRequest['state']) =>
-  `chore(${slug}): ${state === 'parked' ? 'park' : 'reopen'} an idea`
+/** The longest header the brain's commit-msg hook takes. */
+const maxHeader = 72
+/** The commit message of Park or Reopen: the slug as its scope when the header fits, else `projects`; never the title. */
+export function ideaStateMessage(slug: ProjectSlug, state: IdeaStateRequest['state']): string {
+  const subject = `${state === 'parked' ? 'park' : 'reopen'} an idea`
+  const header = `chore(${slug}): ${subject}`
+  return header.length <= maxHeader ? header : `chore(projects): ${subject}`
+}
 /** The files in the git folder that show another git command in progress. */
 const busyMarks = ['index.lock', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply']
 const InitReply = z.object({ ok: z.literal(true), created: z.boolean() })

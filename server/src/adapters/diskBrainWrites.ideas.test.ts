@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { IdeaId, ProjectSlug } from '@bridge/contract'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createDiskBrainWrites } from './diskBrainWrites.ts'
+import { createDiskBrainWrites, ideaStateMessage } from './diskBrainWrites.ts'
 import { stubBrain } from './stubBrainWrites.ts'
 
 const pinnedHook = join(dirname(fileURLToPath(import.meta.url)), 'brainCommitMsg.sh')
@@ -140,6 +140,13 @@ describe('setIdeaState', () => {
     await writeFile(join(brain, '.git', 'index.lock'), '')
     expect(await set('parked')).toEqual({ ok: false, error: { reason: 'busy' } })
     expect(await readFile(record, 'utf8')).toBe(idea('open'))
+  })
+
+  it('names the project in the header only while the header fits the hook', () => {
+    expect(ideaStateMessage(slug, 'open')).toBe('chore(new-app): reopen an idea')
+    const long = ProjectSlug.parse(`a${'-b'.repeat(25)}`)
+    expect(ideaStateMessage(long, 'parked')).toBe(`chore(${long}): park an idea`)
+    expect(ideaStateMessage(long, 'open')).toBe('chore(projects): reopen an idea')
   })
 
   it('puts the record back when the commit fails', async () => {
