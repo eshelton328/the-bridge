@@ -9,7 +9,7 @@ import { lstat, mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile 
 import { join } from 'node:path'
 import { err, ok, type Result } from '@bridge/shared'
 import { z } from 'zod'
-import type { IdeaStateRequest, ProjectSlug } from '@bridge/contract'
+import { IdeaState, type IdeaStateRequest, type ProjectSlug } from '@bridge/contract'
 import type { BrainWriteFault, BrainWrites } from '../services/brainWrites.ts'
 import { projectShim } from '../services/brainWrites.ts'
 import { splitRecord } from './diskInbox.ts'
@@ -227,7 +227,7 @@ export function createDiskBrainWrites(options: DiskBrainWritesOptions): BrainWri
         if (real.value !== folder) return failed('symlink')
         const entries = await attempt(() => readdir(folder, { withFileTypes: true }))
         if (!entries.ok) return entries
-        const matches: { name: string; text: string }[] = []
+        const matches: { name: string; text: string; state: unknown }[] = []
         for (const entry of entries.value) {
           if (!entry.isFile() || !entry.name.endsWith('.md')) continue
           const read = await attempt(() => readInside(folder, join(folder, entry.name), maxIdeaBytes))
@@ -240,7 +240,7 @@ export function createDiskBrainWrites(options: DiskBrainWritesOptions): BrainWri
             continue
           }
           if (front?.front.type === 'idea' && front.front.id === id)
-            matches.push({ name: entry.name, text: read.value })
+            matches.push({ name: entry.name, text: read.value, state: front.front.state })
         }
         // Two records with one ID: the write never picks one.
         if (matches.length > 1) return failed('EBADDATA')
@@ -248,6 +248,10 @@ export function createDiskBrainWrites(options: DiskBrainWritesOptions): BrainWri
         if (match === undefined) return ok('notFound')
         const edit = withIdeaState(match.text, state, at)
         if (!edit.ok) return failed(edit.code)
+        // The page shows the state the reads' parser gives (a missing or unknown one is open); a line the edit reads
+        // otherwise, such as `state: parked # note`, would answer from another state than the page shows.
+        const shown = IdeaState.safeParse(match.state)
+        if ((shown.success ? shown.data : 'open') !== edit.before) return failed('EBADDATA')
         if (edit.before === state) return ok('same')
         if (state === 'open' && edit.before !== 'parked') return ok('notParked')
         const path = `projects/${slug}/ideas/${match.name}`

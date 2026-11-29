@@ -149,6 +149,19 @@ describe('setIdeaState', () => {
     expect(ideaStateMessage(long, 'open')).toBe('chore(projects): reopen an idea')
   })
 
+  it('refuses a state line that the reads and the edit read otherwise, and writes nothing', async () => {
+    await writeFile(record, idea(String.raw`"park\x65d"`))
+    commit('docs: note the state')
+    const head = git('rev-parse', 'HEAD')
+    for (const state of ['open', 'parked'] as const)
+      expect(await set(state)).toEqual({
+        ok: false,
+        error: { reason: 'failed', code: 'EBADDATA' },
+      })
+    expect(await readFile(record, 'utf8')).toBe(idea(String.raw`"park\x65d"`))
+    expect(git('rev-parse', 'HEAD')).toBe(head)
+  })
+
   it("keeps another chat's edit made after the status check, with no commit", async () => {
     const bin = join(dir, 'bin')
     await mkdir(bin)
