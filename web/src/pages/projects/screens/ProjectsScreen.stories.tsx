@@ -170,3 +170,19 @@ export const IdeaPage: Story = {
     await expectIdea(canvas)
   },
 }
+
+export const IdeaPageTabletWide: Story = {
+  name: 'T09b: The page of the idea "Speech to text in the-bridge" on an iPad in landscape',
+  args: { data: projectsStates.ideaPageTabletWide.data, ui: projectsStates.ideaPageTabletWide.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
+
+export const IdeaPageTablet: Story = {
+  name: 'T09: The page of the idea "Speech to text in the-bridge" on an iPad in portrait',
+  args: { data: projectsStates.ideaPageTablet.data, ui: projectsStates.ideaPageTablet.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
