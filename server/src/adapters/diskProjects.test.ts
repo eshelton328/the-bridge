@@ -149,7 +149,9 @@ describe('createDiskCiStore', () => {
       runs: { green: 3, finished: 4 },
       runMinutes: 8,
       merge: { count: 2, medianHours: 1.5, p90Hours: 3 },
-      jobs: [{ name: 'lint', medianMinutes: 2 }],
+      jobs: [
+        { name: 'lint', medianMinutes: 2, url: 'https://github.com/example-owner/example-repo/actions/runs/7/job/9' },
+      ],
       jobRuns: 3,
     },
     readAt: '2026-11-27T10:00:00.000Z',
@@ -176,6 +178,17 @@ describe('createDiskCiStore', () => {
     expect(await store.load(repo)).toBeNull()
     await writeFile(join(dir, 'ci', name ?? ''), JSON.stringify({ ci: null, readAt: 'yesterday' }))
     expect(await store.load(repo)).toBeNull()
+  })
+
+  it('reads an answer kept before jobs had a GitHub page as no answer, so the next read gives the pages', async () => {
+    const store = createDiskCiStore(dir)
+    await store.save(repo, kept)
+    const [name] = await readdir(join(dir, 'ci'))
+    const old = { ...kept, ci: { ...kept.ci, jobs: [{ name: 'lint', medianMinutes: 2 }] } }
+    await writeFile(join(dir, 'ci', name ?? ''), JSON.stringify(old))
+    expect(await store.load(repo)).toBeNull()
+    expect(await store.save(repo, kept)).toEqual(ok(undefined))
+    expect(await store.load(repo)).toEqual(kept)
   })
 
   it('prunes the answers of the repositories it is not told to keep, and only its own files', async () => {

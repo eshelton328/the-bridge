@@ -68,9 +68,32 @@ const Jobs = z.object({
       conclusion: z.string().nullable(),
       started_at: z.iso.datetime({ offset: true }),
       completed_at: z.iso.datetime({ offset: true }).nullable(),
+      html_url: z.string().nullable().optional(),
     }),
   ),
 })
+
+/**
+ * A job's GitHub page as GitHub gave it, only when it is `https://github.com/<owner>/<name>/actions/runs/<run>/job/<id>`
+ * of the repository and run read, with nothing more; any other value is null, so the page never opens another link.
+ */
+function jobUrlOf(repository: { owner: string; name: string }, run: number, value: string | null | undefined) {
+  if (value === null || value === undefined || !URL.canParse(value)) return null
+  const url = new URL(value)
+  const parts = url.pathname.split('/')
+  const plain = url.protocol === 'https:' && url.host === 'github.com' && url.username === '' && url.password === ''
+  const exact =
+    parts.length === 8 &&
+    parts[0] === '' &&
+    parts[1] === repository.owner &&
+    parts[2] === repository.name &&
+    parts[3] === 'actions' &&
+    parts[4] === 'runs' &&
+    parts[5] === String(run) &&
+    parts[6] === 'job' &&
+    /^[1-9][0-9]*$/.test(parts[7] ?? '')
+  return plain && exact && url.search === '' && url.hash === '' && url.href === value ? value : null
+}
 
 /** The first page of one GET list, then the rest that its `total_count` names at once, at most `maxPages` in all. */
 async function pages<T extends { readonly total_count: number }, I>(
@@ -175,6 +198,7 @@ export function createGhCi(options: GhOptions): CiSource {
         read.value.map((j) => ({
           name: j.name,
           conclusion: j.conclusion,
+          url: jobUrlOf({ owner, name }, run, j.html_url),
           minutes:
             j.completed_at === null
               ? null

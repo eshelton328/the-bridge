@@ -20,8 +20,13 @@ export type WorkflowRun = {
   readonly updatedAt: string
 }
 export type MergedPull = { readonly createdAt: string; readonly mergedAt: string }
-/** A job's minutes are null while it has not ended, never 0. */
-export type JobRun = { readonly name: string; readonly conclusion: string | null; readonly minutes: number | null }
+/** A job's minutes are null while it has not ended, never 0; its `url` is its GitHub page, null when not known. */
+export type JobRun = {
+  readonly name: string
+  readonly conclusion: string | null
+  readonly minutes: number | null
+  readonly url: string | null
+}
 
 type Repository = { readonly owner: string; readonly name: string }
 
@@ -143,9 +148,13 @@ export function ciOf(
   const green = runs.filter((r) => r.green)
   const hours = merged.filter((p) => p.mergedAt >= since).map((p) => minutes(p.createdAt, p.mergedAt) / 60)
   const byName = new Map<string, number[]>()
+  // The runs come newest first, so a job's first link is from its newest green run that gave one.
+  const urls = new Map<string, string>()
   for (const job of jobs.flat())
-    if (job.conclusion === 'success' && job.minutes !== null)
+    if (job.conclusion === 'success' && job.minutes !== null) {
       byName.set(job.name, [...(byName.get(job.name) ?? []), job.minutes])
+      if (job.url !== null && !urls.has(job.name)) urls.set(job.name, job.url)
+    }
   return {
     since,
     runs: { green: green.length, finished: runs.filter((r) => r.finished).length },
@@ -155,7 +164,11 @@ export function ciOf(
     ),
     merge: { count: hours.length, medianHours: rank(hours, 0.5), p90Hours: rank(hours, 0.9) },
     jobs: [...byName.entries()]
-      .map(([name, all]) => ({ name: name.slice(0, 200), medianMinutes: rank(all, 0.5) ?? 0 }))
+      .map(([name, all]) => ({
+        name: name.slice(0, 200),
+        medianMinutes: rank(all, 0.5) ?? 0,
+        url: urls.get(name) ?? null,
+      }))
       .sort((a, b) => b.medianMinutes - a.medianMinutes || a.name.localeCompare(b.name))
       .slice(0, maxCiJobs),
     jobRuns: jobs.length,
