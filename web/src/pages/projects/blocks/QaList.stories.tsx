@@ -164,7 +164,9 @@ export const Phone: Story = {
     await expect(canvas.queryByRole('table')).toBeNull()
     // Each card's repository and work ID line, whose parts are cut on their own (M06).
     await expect(canvas.getByText('Sample work that waits for a check')).toBeVisible()
-    const lines = [...canvasElement.querySelectorAll('[data-figma="qa · card detail"]')].map((e) => e.textContent)
+    const details = [...canvasElement.querySelectorAll('[data-figma="qa · card detail"]')]
+    for (const d of details) await expect(d).toBeVisible()
+    const lines = details.map((e) => e.textContent)
     await expect(lines).toContain('example-app · #12')
     await expect(lines).toContain('example-app · NCC-3')
     // A screen reader hears what the card's number counts, as its icon is hidden.

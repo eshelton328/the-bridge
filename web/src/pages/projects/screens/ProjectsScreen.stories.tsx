@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, within } from 'storybook/test'
+import { expect, spyOn, within } from 'storybook/test'
 import { token } from '../../../../styled-system/tokens/index.js'
 import { frameSizeOf, frameSizes } from '../../../lib/screenMap.ts'
 import type { Viewport } from '../../../lib/screenState.ts'
@@ -313,11 +313,24 @@ export const QaTabTabletWide: Story = {
   },
 }
 
+const scrollSpy: { current?: ReturnType<typeof spyOn> } = {}
+
 export const QaTabPhone: Story = {
   name: "M06: NCC-1701's page on the phone, on its QA tab",
   args: { data: projectsStates.qaTabPhone.data, ui: projectsStates.qaTabPhone.ui, viewport: 'phone' },
+  // The tab row scrolls QA into view on its own; scrollIntoView would also scroll the page (Codex review of #680).
+  beforeEach: () => {
+    scrollSpy.current = spyOn(Element.prototype, 'scrollIntoView')
+    return () => {
+      scrollSpy.current?.mockRestore()
+    }
+  },
   play: async ({ canvas }) => {
     await expectQa(canvas)
+    await expect(scrollSpy.current).not.toHaveBeenCalled()
+    const row = canvas.getByRole('tablist').getBoundingClientRect()
+    const qa = canvas.getByRole('tab', { name: 'QA' }).getBoundingClientRect()
+    await expect(qa.right).toBeLessThanOrEqual(row.right + 1)
     // The purpose has commas; on M06 the background stars can fall on them in a render.
     await expect(canvas.getByText(/thinking, learning, managing projects and directing AI agents, plus/)).toBeVisible()
   },

@@ -71,14 +71,19 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onArchitecture,
     onRunRepositoryDrift,
   } = props
-  // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end.
+  // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end. Only the tab
+  // row scrolls, never the page, so a turn of the device keeps the reader's place.
   const tabsRef = useRef<HTMLDivElement>(null)
   const selected = ui.tab ?? 'overview'
   useEffect(() => {
     if (layout !== 'phone') return
-    tabsRef.current
-      ?.querySelector('[role="tab"][aria-selected="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    const list = tabsRef.current?.querySelector('[role="tablist"]')
+    const tab = list?.querySelector('[role="tab"][aria-selected="true"]')
+    if (!(list instanceof HTMLElement) || !(tab instanceof HTMLElement)) return
+    const row = list.getBoundingClientRect()
+    const box = tab.getBoundingClientRect()
+    if (box.right > row.right) list.scrollLeft += box.right - row.right
+    else if (box.left < row.left) list.scrollLeft -= row.left - box.left
   }, [layout, selected])
   const words = data.page
   // The panels are the Overview tab's content, so its tab controls them; the tabs' 12 gap and the panels' own
