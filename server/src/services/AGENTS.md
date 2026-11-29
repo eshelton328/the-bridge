@@ -158,7 +158,19 @@ unless it names another test.
   pruning follows only a successful list read; a log keeps the code only.
 - `architectureRunner.ts` syncs and reads a repository scope's snapshot
   under its lock with a `SnapshotReader`; a repository off GitHub fails
-  `no-github`, and `@system` fails `not-built`.
+  `no-github`. `@system` reads the facts first (a fault ends the run
+  before any sync), then each GitHub repository's model, one lock at a
+  time; its commit is the first repository's, and a project with none on
+  GitHub fails `no-github`.
+- `systemDiagram.ts` joins the System container view: each Web app or
+  Server package is a container in the machine's boundary, a repository
+  with neither one package part, which keeps its packages' arrows to
+  outer parts, and an outer service stays outside. A container's ID keeps
+  the package's whole folder ("apps/web"), each character the contract
+  refuses made a "-", unique with "-2". A facts arrow or note that names
+  no part is `bad-facts`, never dropped; the repositories together over
+  the part or arrow cap are `too-large`; texts and the boundary label are
+  cut at the text cap, the machine ID kept.
 - `systemFacts.ts` is the read-only port of a project's System facts
   (`facts/system.json`): null with no file, `bad-facts` for a file the
   schema refuses, so a run fails in view and never draws an empty
