@@ -1,7 +1,8 @@
 // The front matter edit of Park and Reopen (f-008 increment four, R17): it sets an idea record's top-level `state`
 // and `updated` lines and keeps every other byte, the file's line ends (CRLF too) and the quotes of `updated`. A
 // missing line goes in just before the closing `---`. A file that does not start with `---` at byte 0, has no
-// closing `---`, or has two top-level `state:` or `updated:` lines is EBADDATA, so the caller writes nothing.
+// closing `---`, has two top-level `state:` or `updated:` lines, or gives either one a block or multi-line value
+// (`state: |-`, or an indented line under it) is EBADDATA, so the caller writes nothing.
 import { IdeaState, type IdeaStateRequest } from '@bridge/contract'
 
 export type StateEdit =
@@ -34,6 +35,12 @@ export function withIdeaState(text: string, state: IdeaStateRequest['state'], up
   if (states.length > 1 || updates.length > 1) return bad
   const [stateAt] = states
   const [updatedAt] = updates
+  // A value on more than its own line: one-line edits would leave a part of it, which the reads join to the new value.
+  for (const line of [stateAt, updatedAt]) {
+    if (line === undefined) continue
+    const value = valueOf(lines[line] ?? '')
+    if (value === '' || /^[|>]/.test(value) || /^\s/.test(lines[line + 1] ?? '')) return bad
+  }
   const old = IdeaState.safeParse(stateAt === undefined ? '' : valueOf(lines[stateAt] ?? ''))
   const quote = updatedAt === undefined ? "'" : (/^updated:\s*(['"])/.exec(lines[updatedAt] ?? '')?.[1] ?? '')
   const next = [...lines]

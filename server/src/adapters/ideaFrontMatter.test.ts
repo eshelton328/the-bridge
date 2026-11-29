@@ -48,4 +48,12 @@ describe('withIdeaState', () => {
     expect(withIdeaState(record(['state: open', 'state: parked']), 'parked', at)).toEqual(refused)
     expect(withIdeaState(record(["updated: '1'", "updated: '2'"]), 'parked', at)).toEqual(refused)
   })
+
+  it('refuses a state or updated value on more than its own line', () => {
+    const refused = { ok: false, code: 'EBADDATA' }
+    expect(withIdeaState(record(['state: |-', '  open']), 'parked', at)).toEqual(refused)
+    expect(withIdeaState(record(['state: >-', '  parked']), 'open', at)).toEqual(refused)
+    expect(withIdeaState(record(['state: open', '  more']), 'parked', at)).toEqual(refused)
+    expect(withIdeaState(record(['updated:', "  '2026-11-01T00:00:00Z'"]), 'parked', at)).toEqual(refused)
+  })
 })
