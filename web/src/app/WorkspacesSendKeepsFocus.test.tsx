@@ -63,6 +63,50 @@ const layout = JSON.stringify({
 })
 const user = (id: string, text: string): TranscriptEntry => ({ type: 'user', id, text, cut: false })
 
+/**
+ * Each POST the app sent, for a failure message only (NCC-213): its route, the ms from `sentFrom`, the body's keys and
+ * text length (never the text), and the fake's answer status and error kind.
+ */
+type SentPost = { route: string; ms: number; keys: string[]; textLength: number | null; status: number; kind?: string }
+let sentPosts: SentPost[] = []
+let sentFrom = 0
+
+/** Reads the shape of a POST body: its keys and the length of its `text`. */
+function bodyShape(body: BodyInit | null | undefined): Pick<SentPost, 'keys' | 'textLength'> {
+  if (typeof body !== 'string') return { keys: [typeof body], textLength: null }
+  try {
+    const parsed: unknown = JSON.parse(body)
+    if (typeof parsed !== 'object' || parsed === null) return { keys: [typeof parsed], textLength: null }
+    const text: unknown = Reflect.get(parsed, 'text')
+    return { keys: Object.keys(parsed), textLength: typeof text === 'string' ? text.length : null }
+  } catch {
+    return { keys: ['not JSON'], textLength: null }
+  }
+}
+
+/** Notes `answer` to a POST of `path` sent at `at` in `sentPosts`, with the error kind of a non-204 answer. */
+function notePost(path: string, init: RequestInit | undefined, answer: Response, at: number) {
+  const post: SentPost = {
+    route: path.split('/').at(-1) ?? path,
+    ms: Math.round(at - sentFrom),
+    ...bodyShape(init?.body),
+    status: answer.status,
+  }
+  sentPosts.push(post)
+  if (answer.status !== 204)
+    void answer
+      .clone()
+      .json()
+      .then((body: unknown) => {
+        const error: unknown = typeof body === 'object' && body !== null ? Reflect.get(body, 'error') : undefined
+        const kind: unknown = typeof error === 'object' && error !== null ? Reflect.get(error, 'kind') : undefined
+        post.kind = typeof kind === 'string' ? kind : 'no kind'
+      })
+      .catch(() => {
+        post.kind = 'no JSON body'
+      })
+}
+
 /** The stubbed server: the workspace, its layout, the event stream and the fake's chat routes. */
 function withChat(): FakeTranscriptServer {
   const fake = fakeTranscriptServer()
@@ -73,6 +117,12 @@ function withChat(): FakeTranscriptServer {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
       const path = new URL(url, window.location.origin).pathname
       const answer = fake.handle(path, init)
+      if (answer !== undefined && init?.method === 'POST') {
+        const at = performance.now()
+        void Promise.resolve(answer).then((res) => {
+          notePost(path, init, res, at)
+        })
+      }
       if (answer !== undefined) return Promise.resolve(answer)
       if (path === '/api/workspaces')
         return Promise.resolve(
@@ -118,6 +168,8 @@ answerLateServerReads()
 afterEach(async () => {
   await view?.unmount()
   view = undefined
+  sentPosts = []
+  sentFrom = 0
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   resetRetries()
@@ -172,6 +224,14 @@ function composerState(typedIn: Element): string {
     send: send instanceof HTMLButtonElement ? (send.disabled ? 'disabled' : 'enabled') : 'none',
   })
 }
+
+/** Whether the chat shows a send miss's line ("Not sent — …"), for a failure message only. */
+const missLine = () =>
+  chatRegion()
+    .getByText(/^Not sent/)
+    .query() === null
+    ? 'none'
+    : 'shown'
 
 /** A touch at the middle of `element`, as iOS sends one: `type` on `element`, with the touch at that point. */
 function touch(type: 'touchstart' | 'touchend', element: Element, at: Element = element): TouchEvent {
@@ -271,13 +331,14 @@ describe('a press on Send keeps the focus in the message box, so the phone keybo
     // NCC-213: the composer's state at the Enter and after the wait, for the failure message only.
     const typedIn = area()
     const atEnter = composerState(typedIn)
+    sentFrom = performance.now()
     await userEvent.keyboard('{Enter}')
     await expect
       .poll(() => fake.prompts)
       .toEqual([{ chat: plan, text: 'ship it' }])
       .catch((error: unknown) => {
         throw new Error(
-          `no send after Enter; at the Enter ${atEnter}; now ${composerState(typedIn)}; posts ${JSON.stringify(fake.posts)}`,
+          `no send after Enter; at the Enter ${atEnter}; at the catch ${composerState(typedIn)}, ${String(Math.round(performance.now() - sentFrom))} ms, miss line ${missLine()}; posts ${JSON.stringify(fake.posts)}; answered ${JSON.stringify(sentPosts)}; prompts ${JSON.stringify(fake.prompts.map((p) => ({ chat: p.chat, textLength: p.text.length })))}`,
           { cause: error },
         )
       })
