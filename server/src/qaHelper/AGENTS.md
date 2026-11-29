@@ -22,6 +22,11 @@ the launch steps, then the socket.
 - `processes.ts`: a stop signals a process group only when the PID's
   start time is the one recorded at the start (R18), so a reused PID is
   never killed (`processes.test.ts`).
+- `prCheck.ts`: the helper's own R15 check before a launch. It reads the
+  PRs of the head commit with a read-only `gh api` call, with only PATH
+  and HOME, and takes only the one open PR of the owner from the base
+  repository at that head; a fork, another author, a moved head or a gh
+  fault is a refusal.
 
 ## Rules
 
