@@ -197,6 +197,7 @@ async function missOf(
     case 'linear-unavailable':
     case 'project-not-ready':
     case 'brain-busy':
+    case 'idea-not-parked':
     case 'workspace-not-ready':
       // Only an upload, an Inbox or a QA action gets these kinds, never a send, a stop, a clear or a command.
       return unexpected(fault, action, error.kind, res.status)

@@ -110,6 +110,8 @@ export const ErrorKind = z.discriminatedUnion('kind', [
   }),
   /** Another git command runs in the brain, or its index is locked (503); try again. */
   z.object({ kind: z.literal('brain-busy'), ...common }),
+  /** Reopen of an idea that is not Parked (409): only a parked idea opens again, so In design or Decided stays. */
+  z.object({ kind: z.literal('idea-not-parked'), ...common }),
   /** The Inbox item cannot take this action here (409): a brain item changes in the brain, not in the app. */
   z.object({ kind: z.literal('inbox-read-only'), ...common }),
   /**
@@ -152,6 +154,7 @@ export const errorStatus = {
   'storage-full': 507,
   'project-not-ready': 409,
   'brain-busy': 503,
+  'idea-not-parked': 409,
   'inbox-read-only': 409,
   'qa-not-ready': 409,
   'architecture-busy': 409,

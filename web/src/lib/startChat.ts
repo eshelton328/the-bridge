@@ -105,6 +105,7 @@ async function answerOf(res: Response, fault: Fault): Promise<StartAnswer> {
     case 'linear-unavailable':
     case 'project-not-ready':
     case 'brain-busy':
+    case 'idea-not-parked':
     case 'workspace-not-ready':
       // The page sends only a body the contract takes, and a start takes no file: the server's refusal is a bug.
       return unexpected(fault, error.kind, res.status)

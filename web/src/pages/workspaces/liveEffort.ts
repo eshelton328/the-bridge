@@ -82,6 +82,7 @@ async function missOf(res: Response): Promise<EffortAnswer> {
     case 'linear-unavailable':
     case 'project-not-ready':
     case 'brain-busy':
+    case 'idea-not-parked':
     case 'workspace-not-ready':
       return failed(error.kind, res.status)
   }

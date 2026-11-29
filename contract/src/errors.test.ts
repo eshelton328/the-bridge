@@ -20,6 +20,12 @@ describe('error bodies', () => {
     expect(errorStatus['chat-not-ready']).toBe(409)
     expect(errorStatus['project-not-ready']).toBe(409)
     expect(errorStatus['brain-busy']).toBe(503)
+    expect(errorStatus['idea-not-parked']).toBe(409)
+  })
+
+  it('reads an idea-not-parked body with no state', () => {
+    const body = { error: { kind: 'idea-not-parked', message: 'm', requestId: 'r' } }
+    expect(ErrorBody.parse(body)).toEqual(body)
   })
 
   it("reads a chat-not-ready body only with the chat's state", () => {
