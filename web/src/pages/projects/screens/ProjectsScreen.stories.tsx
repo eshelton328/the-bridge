@@ -149,3 +149,24 @@ export const ProjectOverviewPhone: Story = {
     await expectProject(canvas)
   },
 }
+
+/** What every idea page state shows: the head, the text, the action card, the questions and the links. */
+async function expectIdea(canvas: Canvas) {
+  await expect(canvas.getByRole('heading', { name: 'Speech to text in the-bridge', level: 2 })).toBeVisible()
+  await expect(canvas.getByText('from your chat on 23 Nov')).toBeVisible()
+  await expect(canvas.getByText('area/the-bridge')).toBeVisible()
+  await expect(canvas.getByRole('heading', { name: 'Requirements from the owner' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: 'Chat about this idea' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: 'Make a feature' })).toBeVisible()
+  await expect(canvas.getByRole('region', { name: 'Open questions' })).toHaveTextContent('Where the word list')
+  await expect(canvas.getByText('Rapid prototype lab')).toBeVisible()
+  await expect(canvas.getByText('d-112 Push and machine load')).toBeVisible()
+}
+
+export const IdeaPage: Story = {
+  name: 'D09: The page of the idea "Speech to text in the-bridge" on the desktop',
+  args: { data: projectsStates.ideaPage.data, ui: projectsStates.ideaPage.ui, viewport: 'desktop' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
