@@ -5,8 +5,12 @@
 // `web/storybook-static/preview-stats.json` (`--stats-json`), and every
 // repository file that a frame's story file or Storybook's config reach in
 // it must be an input of that PNG frame.
-import { posix } from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, posix } from 'node:path'
 import { z } from 'zod'
+import { frameKind, parsePngRef } from './references.ts'
+import { reviewInputs } from './reviewSeal.ts'
+import { stateForFrame } from './storyServer.ts'
 
 const stats = z.object({
   modules: z.array(
@@ -111,4 +115,37 @@ export function graphProblem(graph: readonly string[], inputs: readonly string[]
   const have = new Set(inputs)
   const missing = graph.filter((p) => !have.has(p))
   return missing.length > 0 ? `Storybook loads files the seal does not hash: ${missing.join(', ')}` : undefined
+}
+
+/**
+ * The graph problem of each built PNG frame under `root`/references. A frame that no state file lists is not built:
+ * Storybook has no story of it and its seal has no story root, so it is skipped, as `checkReviews` skips it.
+ */
+export function frameGraphProblems(
+  edges: ReadonlyMap<string, ReadonlySet<string>>,
+  root: string,
+  known: ReadonlySet<string>,
+): { checked: number; failed: { frame: string; problem: string }[] } {
+  const refs = join(root, 'references')
+  const failed: { frame: string; problem: string }[] = []
+  let checked = 0
+  for (const page of readdirSync(refs, { withFileTypes: true }).filter((d) => d.isDirectory()))
+    for (const frame of readdirSync(join(refs, page.name), { withFileTypes: true })) {
+      const dir = join(refs, page.name, frame.name)
+      if (!frame.isDirectory() || frameKind(dir) !== 'png') continue
+      const ref = parsePngRef(
+        JSON.parse(readFileSync(join(dir, 'reference.json'), 'utf8')),
+        join(dir, 'reference.json'),
+      )
+      if (stateForFrame(page.name, ref.code, join(root, 'web', 'src', 'pages')) === undefined) continue
+      checked += 1
+      const inputs = reviewInputs(root, page.name, frame.name)
+      const problem = graphProblem(
+        storyGraphFiles(edges, inputs.story, root, known),
+        inputs.files.map((f) => f.path),
+        inputs.story,
+      )
+      if (problem !== undefined) failed.push({ frame: `${page.name}/${frame.name}`, problem })
+    }
+  return { checked, failed }
 }

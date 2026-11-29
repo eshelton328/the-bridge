@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { z } from 'zod'
 import { join } from 'node:path'
 import {
   canonicalJson,
@@ -21,6 +22,7 @@ import {
   sealedReviewText,
   sealReview,
 } from './reviewSeal.ts'
+import { frameGraphProblems, storyEdges } from './sealGraph.ts'
 import { referencesDir, repoRoot } from './references.ts'
 
 const record = (findings: { priority: string }[] = []) => ({
@@ -187,6 +189,30 @@ void test('the export match finds a typed story and fails closed on a re-export 
     "export { DesktopDark } from './Other.stories.tsx'\n",
   )
   assert.throws(() => reviewInputs(again.root, 'settings', 'D01'), /0 story files .* export DesktopDark/)
+})
+
+void test('the seal-graph check skips a PNG frame that no state lists (NCC-218)', (t) => {
+  const s = scratch(t)
+  const ref = join(s.root, 'references', 'settings', 'D01', 'reference.json')
+  const unbuilt = JSON.stringify({
+    ...z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(ref, 'utf8'))),
+    frameId: 'D03',
+    code: 'D3',
+  })
+  cpSync(join(s.root, 'references', 'settings', 'D01'), join(s.root, 'references', 'settings', 'D03'), {
+    recursive: true,
+  })
+  s.write('references/settings/D03/reference.json', unbuilt)
+  const inputs = reviewInputs(s.root, 'settings', 'D01').files.map((f) => f.path)
+  const known = new Set(inputs)
+  const stories = './src/pages/settings/screens/SettingsScreen.stories.tsx'
+  const edges = storyEdges({
+    modules: [
+      { id: stories, reasons: [{ moduleName: '/virtual:/stories.js' }] },
+      { id: './src/blocks/Frame.tsx', reasons: [{ moduleName: stories }] },
+    ],
+  })
+  assert.deepEqual(frameGraphProblems(edges, s.root, known), { checked: 1, failed: [] })
 })
 
 void test('a seal refuses a frame whose story no file or two files export (NCC-218)', (t) => {

@@ -145,7 +145,7 @@ export function resolveImport(from: string, spec: string, known: ReadonlySet<str
  * story root (NCC-218). Throws when no file or more than one exports it, so a
  * seal never roots in the wrong file.
  */
-export function frameStoryFile(root: string, page: string, state: string, known: ReadonlySet<string>): string {
+function frameStoryFile(root: string, page: string, state: string, known: ReadonlySet<string>): string {
   const exportName = state.charAt(0).toUpperCase() + state.slice(1)
   const exported = new RegExp(`^export const ${exportName}\\b`, 'm')
   const folder = `web/src/pages/${page}/screens/`
