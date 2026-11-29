@@ -30,14 +30,18 @@ export type RepositoryPanelsProps = {
   wide: boolean
   /** Run check of the row's Context drift panel was pressed. */
   onRunDrift?: ((repo: string) => void) | undefined
+  /** Opens a link in a new tab: an Open PR row's PR. */
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
-export function RepositoryPanels({ row, words, layout, wide, onRunDrift }: RepositoryPanelsProps) {
+export function RepositoryPanels({ row, words, layout, wide, onRunDrift, onLinkOpen }: RepositoryPanelsProps) {
   const { pulls, jobs, driftCheck } = row
   if (pulls === undefined && jobs === undefined && driftCheck === undefined) return null
   return (
     <div className={layout === 'desktop' ? grid.desktop : wide ? grid.wide : grid.touch} data-figma="repository panels">
-      {pulls === undefined ? null : <RepositoryPullsPanel pulls={pulls} words={words.repoPanels} layout={layout} />}
+      {pulls === undefined ? null : (
+        <RepositoryPullsPanel pulls={pulls} words={words.repoPanels} layout={layout} onLinkOpen={onLinkOpen} />
+      )}
       {jobs === undefined ? null : (
         <RepositoryJobsPanel
           jobs={jobs}

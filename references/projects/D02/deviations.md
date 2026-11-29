@@ -86,3 +86,6 @@ layout values below come from that node's Figma record, not the picture.
 - **Rail.** The rail is the app's shared one in the default order (d-105,
   d-119), with Artifacts and Toolkit, where the frame draws an older rail
   with Inbox, Workspaces, Projects and More, as in D01.
+- **Open PR rows open.** On the live page an Open PR row opens the PR on
+  GitHub in a new tab (NCC-208). The frame draws no chevron or link mark on
+  the row, so the row shows only the list row's press state.

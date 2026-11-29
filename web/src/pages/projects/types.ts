@@ -193,6 +193,8 @@ export type ProjectTab = z.infer<typeof ProjectTab>
 
 /** An Inbox panel row (R5): the item's kind tile, title, project and age ("5d"). */
 const InboxRow = z.object({
+  /** On the live page: the Inbox item's ID, so a press opens it on the Inbox page. */
+  id: z.string().optional(),
   kind: z.enum(['approval', 'question', 'review', 'action']),
   title: z.string(),
   meta: z.string(),
@@ -203,9 +205,10 @@ const PullRow = z.object({
   title: z.string(),
   meta: z.string(),
   status: z.enum(['draft', 'ciFailed', 'ciRunning', 'inReview']),
-  /** On the live page: its repository and number, for that repository's Open PRs panel (d-135). */
+  /** On the live page: its repository, number and page, for that repository's Open PRs panel (d-135). */
   repository: z.string().optional(),
   number: z.number().int().positive().optional(),
+  url: z.string().optional(),
 })
 /**
  * A chat of the Chats panel (R7): a herdr chat tagged with the project, its workspace's label, its status and its
@@ -269,11 +272,12 @@ export type IdeaRow = z.infer<typeof IdeaRow>
 export const ProjectIdeas = z.object({ rows: z.array(IdeaRow), notRead: z.string().optional() })
 export type ProjectIdeas = z.infer<typeof ProjectIdeas>
 
-/** An open PR of a repository card's Open PRs panel (d-135): its title, number and pill. */
+/** An open PR of a repository card's Open PRs panel (d-135): its title, number, pill and, live, its page. */
 const RepositoryPull = z.object({
   title: z.string(),
   number: z.number().int().positive(),
   status: z.enum(['draft', 'ciFailed', 'ciRunning', 'inReview']),
+  url: z.string().optional(),
 })
 
 /** A CI job's bar (R6): its name and its median minutes in the newest green runs. */

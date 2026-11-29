@@ -295,6 +295,10 @@ export function ProjectPage() {
       onRunRepositoryDrift={state.data.live === undefined ? undefined : (repo) => void runRepositoryDrift(repo)}
       onRegenerate={state.data.live === undefined ? undefined : () => void regenerate()}
       onChatOpen={(chat) => void navigate({ to: '/workspaces', search: { chat } })}
+      onInboxOpen={(item) => void navigate({ to: '/inbox', search: { item } })}
+      onLinkOpen={(url) => {
+        window.open(url, '_blank', 'noopener,noreferrer')
+      }}
       onIdeaOpen={(idea) => {
         changeUi({ ideaChat: undefined })
         void navigate({ search: view('ideas', idea) })
