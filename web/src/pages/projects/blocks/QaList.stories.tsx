@@ -1,13 +1,13 @@
 import type { QaItem } from '@bridge/contract'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect } from 'storybook/test'
+import { expect, within } from 'storybook/test'
 import { QaList } from './QaList.tsx'
 
 const words = {
   qaGroups: { beforeMerge: 'Before merge', afterMerge: 'After merge' },
   noQa: 'Nothing waits for your check',
   qaStatuses: {
-    waiting: 'Waiting',
+    waiting: 'Waiting for you',
     changesRequested: 'Changes requested',
     ciFailing: 'CI failing',
     approved: 'Approved',
@@ -19,35 +19,46 @@ const words = {
     failed: 'Failed',
     servedApp: 'Served app',
   },
-}
-const item = {
-  comments: 0,
-  askedAt: '2026-11-27T10:00:00.000Z',
-  launch: { url: null, blocked: null },
-} as const
-const rows: QaItem[] = [
-  {
-    ...item,
-    issue: 'NCC-7',
-    title: 'Sample work that waits for a check',
-    phase: 'beforeMerge',
-    repository: 'example-app',
-    pr: 12,
-    status: 'waiting',
-    worktree: 'stopped',
-    issueUrl: 'https://linear.app/example/issue/NCC-7',
+  qaTools: {
+    heads: {
+      work: 'Work',
+      repository: 'Repository',
+      status: 'Status',
+      worktree: 'Worktree',
+      comments: 'Comments',
+    },
   },
-  {
-    ...item,
-    issue: 'NCC-3',
-    title: 'Sample work on the served app',
+}
+const item = { comments: 0, launch: { url: null, blocked: null } } as const
+const row = (issue: string, title: string, rest: Partial<QaItem>): QaItem => ({
+  ...item,
+  issue,
+  title,
+  phase: 'beforeMerge',
+  repository: 'example-app',
+  pr: 12,
+  status: 'waiting',
+  worktree: 'stopped',
+  askedAt: '2026-11-27T10:00:00.000Z',
+  issueUrl: `https://linear.app/example/issue/${issue}`,
+  ...rest,
+})
+const rows: QaItem[] = [
+  row('NCC-7', 'Sample work that waits for a check', {}),
+  row('NCC-8', 'Another sample in a second repository', {
+    repository: 'example-lib',
+    pr: 4,
+    status: 'ciFailing',
+    askedAt: '2026-11-27T11:30:00.000Z',
+    launch: { url: null, blocked: 'ciFailing' },
+  }),
+  row('NCC-3', 'Sample work on the served app', {
     phase: 'afterMerge',
-    repository: null,
     pr: null,
     status: 'changesRequested',
     worktree: 'servedApp',
-    issueUrl: 'https://linear.app/example/issue/NCC-3',
-  },
+    comments: 2,
+  }),
 ]
 
 const meta = {
@@ -59,32 +70,44 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** Two tables in the server's order; a tablet hides Repository and Comments and names the repository in the work. */
 export const Groups: Story = {
   play: async ({ canvas }) => {
-    const before = canvas.getByRole('list', { name: 'Before merge' })
-    await expect(before).toHaveTextContent('Sample work that waits for a check')
-    await expect(canvas.getByText('NCC-7 · example-app#12')).toBeVisible()
-    await expect(canvas.getByText('Waiting · Stopped')).toBeVisible()
-    await expect(canvas.getByRole('list', { name: 'After merge' })).toHaveTextContent('Sample work on the served app')
-    await expect(canvas.getByText('Changes requested · Served app')).toBeVisible()
+    const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    const titles = before.getAllByRole('row').slice(1)
+    await expect(titles).toHaveLength(2)
+    await expect(titles[0]).toHaveTextContent('Sample work that waits for a check')
+    await expect(before.getByRole('columnheader', { name: 'Repository' })).toBeVisible()
+    await expect(within(canvas.getByRole('region', { name: 'After merge' })).getByText('NCC-3')).toBeVisible()
   },
 }
 
-/** The phone puts the status and the worktree after the meta, as the Repositories tab puts its counts. */
+export const Tablet: Story = {
+  args: { layout: 'tablet' },
+  play: async ({ canvas }) => {
+    const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    await expect(before.queryByRole('columnheader', { name: 'Repository' })).toBeNull()
+    await expect(before.queryByRole('columnheader', { name: 'Comments' })).toBeNull()
+    await expect(before.getByText('example-app · #12')).toBeVisible()
+  },
+}
+
+/** The phone draws a card for each item: its title over the repository and the work's ID. */
 export const Phone: Story = {
   args: { layout: 'phone' },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('NCC-7 · example-app#12 · Waiting · Stopped')).toBeVisible()
-    await expect(canvas.getByText('NCC-3 · Changes requested · Served app')).toBeVisible()
+    await expect(canvas.queryByRole('table')).toBeNull()
+    await expect(canvas.getByText('Sample work that waits for a check')).toBeVisible()
+    await expect(canvas.getByText('example-app · NCC-3')).toBeVisible()
   },
 }
 
 /** A group with no item is not drawn. */
 export const OneGroup: Story = {
-  args: { qa: { rows: rows.slice(1) } },
+  args: { qa: { rows: rows.filter((r) => r.phase === 'afterMerge') } },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole('list', { name: 'Before merge' })).toBeNull()
-    await expect(canvas.getByRole('list', { name: 'After merge' })).toBeVisible()
+    await expect(canvas.queryByRole('region', { name: 'Before merge' })).toBeNull()
+    await expect(canvas.getByRole('region', { name: 'After merge' })).toBeVisible()
   },
 }
 

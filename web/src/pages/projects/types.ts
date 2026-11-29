@@ -181,6 +181,10 @@ export const ProjectPageWords = z.object({
     /** The line of the scope's last run when it failed (`{code}`, `{date}`); only a good run clears it. */
     failed: z.string(),
   }),
+  /** The QA tables (R4; D06, T06b, T06, M06): the column heads. */
+  qaTools: z.object({
+    heads: z.record(z.enum(['work', 'repository', 'status', 'worktree', 'comments']), z.string()),
+  }),
 })
 export type ProjectPageWords = z.infer<typeof ProjectPageWords>
 

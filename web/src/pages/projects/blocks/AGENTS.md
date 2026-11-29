@@ -73,11 +73,15 @@ moves to `web/src/blocks/`.
   sits 8 over the rows, the rows 2 apart, and the CI jobs line 10 under the
   bars, as D02 and T02 draw them (`RepositoryPanel`'s `gap`); the phone
   keeps 4 and 0.
-- `QaList` is the QA tab: an h3 and a list for each group with items
-  (Before merge, then After merge) of compact `ListRow` rows (issue ID and
-  `<repository>#<pr>` in the meta, the status and worktree at the end, or
-  after the meta on the phone). The frames' tables, search, chips and pager
-  are later PRs'.
+- `QaList` is the QA tab: a `QaSection` for each group with items
+  (Before merge, then After merge), in the server's order: `PageHeader`
+  with the count over a `Panel` with `QaTable`. `QaTable` is the library
+  `DataTable`: Work (the title over the PR number or issue ID),
+  Repository, Status (`StatusPill`, `qaRow.ts` tones), Worktree
+  (`QaWorktreeMark`) and Comments; a tablet hides Repository and Comments,
+  and the phone draws a card for each row (title, repository and ID, status
+  and worktree, comments). Search, the chips, sort, the pager, Asked, the row
+  buttons and the frames' widths are later PRs' (NCC-187).
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
   ("Diagram scope") over a `Panel` with the scope's title and the
   library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack

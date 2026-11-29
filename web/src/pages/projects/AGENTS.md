@@ -111,11 +111,11 @@ for its Repositories tab), read with
     `projects.changed`, and when the feed's stream opens again, the loader
     reads them again (`app/ProjectRepositoriesLive.test.tsx`, 1440, 1024
     and 390 px with the fake).
-  - The QA tab (plain on every size) is `?tab=qa`; only then does the
+  - The QA tab is `?tab=qa`; only then does the
     loader read `GET /api/projects/:slug/qa`, and no chats: the items that
-    wait for the owner's check in two groups, Before merge and After merge,
-    each with its title, issue ID, `<repository>#<pr>`, status and
-    worktree. A miss shows one line ("QA items not read — the server
+    wait for the owner's check in two tables (cards on the phone), Before
+    merge and After merge (`blocks/QaList.tsx`): each item's title, issue
+    ID or PR number, repository, status, worktree and comments. A miss shows one line ("QA items not read — the server
     answered 503" when the server has no Linear key)
     (`app/ProjectQaLive.test.tsx`, 1440, 1024 and 390 px with the fake).
   - The Architecture tab (R9, R10, R14, R15; plain on every size) is
