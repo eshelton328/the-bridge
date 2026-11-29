@@ -141,6 +141,7 @@ export const menuOpen = {
         stack: 'Stack',
         stackSource: 'From package.json',
         running: 'Making the diagram',
+        failed: 'Last run failed — {code}, {date}',
       },
     },
     projects: [

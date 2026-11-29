@@ -178,6 +178,8 @@ export const ProjectPageWords = z.object({
     stack: z.string(),
     stackSource: z.string(),
     running: z.string(),
+    /** The line of the scope's last run when it failed (`{code}`, `{date}`); only a good run clears it. */
+    failed: z.string(),
   }),
 })
 export type ProjectPageWords = z.infer<typeof ProjectPageWords>
@@ -385,6 +387,8 @@ export const ProjectArchitecture = z.object({
   notRead: z.string().optional(),
   /** The line of a Regenerate that missed, such as "Not regenerated — the server answered 409". */
   notRegenerated: z.string().optional(),
+  /** The line of the scope's last run when it failed, such as "Last run failed — not-built, 2026-11-28". */
+  failed: z.string().optional(),
 })
 export type ProjectArchitecture = z.infer<typeof ProjectArchitecture>
 

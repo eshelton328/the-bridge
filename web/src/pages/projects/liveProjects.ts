@@ -495,6 +495,14 @@ export async function withLiveArchitecture(
     caption: captionOf(read.state, view, words),
     running: read.state.running,
     model: read.model,
+    // A run the server took (202) can still fail, as every System run does until it is built; only a good run clears it.
+    ...(read.state.failed === null
+      ? {}
+      : {
+          failed: words.failed
+            .replace('{code}', read.state.failed.code)
+            .replace('{date}', read.state.failed.at.slice(0, 10)),
+        }),
   }
   return { ...state, data: { ...state.data, architecture } }
 }

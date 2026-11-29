@@ -15,7 +15,7 @@ import { alphaScopes, liveFeed, open, withServer } from './architectureLiveHelpe
 // A live project's Regenerate on the Architecture tab (f-008 increment two, R12) with the contract-checked fakes
 // only: a press posts the shown scope's regenerate, and the button stays off while the run goes, with its line. On
 // `architecture.changed` the tab reads again and shows the new diagram. A busy server (409) shows its line with no
-// report; another miss shows its line and reports it.
+// report; another miss shows its line and reports it. A run the server took that fails shows the line of its fault.
 document.documentElement.classList.add('dark')
 document.documentElement.dataset.pandaTheme = 'viewscreen'
 
@@ -65,6 +65,27 @@ describe("A project's Regenerate (increment two, R12)", () => {
       expect(getReports()).toEqual([])
     })
   }
+
+  it('shows the line of a run that the server took and that failed, with the kept diagram', async () => {
+    const projects = withServer()
+    await open('/projects/alpha?tab=architecture&scope=example-app')
+    await expect.poll(() => liveFeed().streams()).toBe(1)
+    await userEvent.click(regenerate())
+    await expect.element(regenerate()).toBeDisabled()
+    await expect.poll(() => projects.calls('regenerate').length).toBe(1)
+    await expect.element(page.getByRole('status').getByText('Making the diagram')).toBeVisible()
+    projects.setArchitecture(
+      'alpha',
+      alphaScopes.map((s) =>
+        s.scope === 'example-app' ? { ...s, failed: { at: '2026-11-28T12:00:00.000Z', code: 'not-built' } } : s,
+      ),
+    )
+    liveFeed().emit('architecture.changed', { slug: 'alpha', scope: 'example-app' })
+    await expect.element(page.getByRole('status').getByText('Last run failed — not-built, 2026-11-28')).toBeVisible()
+    await expect.element(page.getByText('Component view from main at aaaaaaa, 2026-11-28')).toBeVisible()
+    await expect.element(regenerate()).toBeEnabled()
+    expect(getReports()).toEqual([])
+  })
 
   it('shows the line of a busy server (409) with no report, and keeps Regenerate on', async () => {
     const projects = withServer()

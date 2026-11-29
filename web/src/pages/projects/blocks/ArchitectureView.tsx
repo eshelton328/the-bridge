@@ -98,6 +98,11 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange, o
               {architecture.notRegenerated}
             </p>
           )}
+          {architecture.failed === undefined || architecture.running ? null : (
+            <p role="status" className={line}>
+              {architecture.failed}
+            </p>
+          )}
           {architecture.running ? (
             <p role="status" className={line}>
               {arch.running}

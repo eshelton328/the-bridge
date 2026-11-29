@@ -84,7 +84,7 @@ moves to `web/src/blocks/`.
   `Panel` of `Badge` groups beside it on the desktop, under it on a
   tablet or phone. With `onRegenerate` the panel's actions hold the
   secondary Regenerate with its `RefreshIcon` (off while `running`), and a
-  `role="status"` line shows a miss. The Parts panel is a later PR's.
+  `role="status"` line shows a miss or the scope's last failed run. The Parts panel is a later PR's.
 - `ContextDrift` is the Context drift panel (R9): `PageHeader` with the
   secondary Run check and its `RefreshIcon` (off while `busy`) over a
   `Panel` with the check's time and scope and a compact `ListRow` for each
