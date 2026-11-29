@@ -53,6 +53,8 @@ export const menuOpen = {
       ideaTools: {
         search: 'Search ideas',
         chips: 'Filter by tag',
+        newIdea: 'New idea',
+        newIdeaLater: 'Comes with increment four (NCC-215)',
         sort: 'Sort by',
         sorts: { updated: 'Updated', title: 'Idea', kind: 'Kind', state: 'State' },
         noMatch: 'No idea matches',

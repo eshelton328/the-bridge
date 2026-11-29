@@ -32,7 +32,9 @@ moves to `web/src/blocks/`.
   the meta, the day of the change at the end), with the library `Pager`
   (10, 25 or 50 rows). The page keeps the search, chips, sort and page as
   `ui.ideasView` (`view`, `onViewChange`), so Back to Ideas returns to
-  them; a search, a chip or a sort goes back to page 1. A `role="status"` line, always in the
+  them; a search, a chip or a sort goes back to page 1. New idea shows
+  off (secondary) in the heading, as the frames draw it; a focusable
+  wrapper with a tooltip gives the reason, increment four (NCC-215). A `role="status"` line, always in the
   page, says when no idea matches, so a screen reader hears it. A row opens its idea.
   `IdeaView` is an idea's page: `BackRow` (Back to Ideas), the title as an
   `h2`, and the record's text with `MarkdownText`, less its first `# `

@@ -72,6 +72,9 @@ export const ProjectPageWords = z.object({
   ideaTools: z.object({
     search: z.string(),
     chips: z.string(),
+    /** New idea, off until increment four, and the reason its tooltip gives. */
+    newIdea: z.string(),
+    newIdeaLater: z.string(),
     sort: z.string(),
     sorts: z.record(IdeaSort, z.string()),
     noMatch: z.string(),

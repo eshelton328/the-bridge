@@ -18,6 +18,8 @@ const words = {
   ideaTools: {
     search: 'Search ideas',
     chips: 'Filter by tag',
+    newIdea: 'New idea',
+    newIdeaLater: 'Comes with increment four (NCC-215)',
     sort: 'Sort by',
     sorts: { updated: 'Updated', title: 'Idea', kind: 'Kind', state: 'State' },
     noMatch: 'No idea matches',
@@ -65,6 +67,9 @@ export const Rows: Story = {
     // The heading with the count beside it, and the day of the change at the row's end (D08 262:2).
     await expect(canvas.getByRole('heading', { name: 'Ideas', level: 2 }).parentElement).toHaveTextContent('Ideas1')
     await expect(canvas.getByText('Today')).toBeVisible()
+    // New idea is drawn as the frames have it, but off; its wrapper names the reason (NCC-215).
+    await expect(canvas.getByRole('button', { name: 'New idea' })).toBeDisabled()
+    await expect(canvas.getByLabelText(/^New idea: Comes with increment four \(NCC-215\)/)).toHaveAttribute('tabindex', '0')
     await userEvent.click(canvas.getByText('Sample idea about speech'))
     await expect(args.onOpen).toHaveBeenCalledWith('sample-1')
   },

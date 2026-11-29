@@ -4,7 +4,16 @@
 // pager shows 10 of them at a time (NCC-132 AC1); a search, a chip or a sort goes back to page 1. The page keeps
 // the view (`view`), so Back to Ideas returns to it; a status line says when no idea matches. The frames' table is
 // the next PR's. Props only.
-import { DataTableToolbar, ListRow, PageHeader, Pager, SelectField } from '@eshelton328/component-library-1701'
+import {
+  Button,
+  DataTableToolbar,
+  ListRow,
+  PageHeader,
+  Pager,
+  PlusIcon,
+  SelectField,
+  Tooltip,
+} from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { IdeaSort, type IdeasView, type ProjectIdeas } from '../types.ts'
@@ -56,7 +65,17 @@ export function IdeasList({ ideas, words, layout, view = firstView, onViewChange
   return (
     <section className={column} aria-label={words.ideas}>
       <div className={layout === 'desktop' ? head.desktop : head.touch}>
-        <PageHeader title={words.ideas} count={read ? ideas.rows.length : undefined} level={2} size="pane" />
+        <PageHeader title={words.ideas} count={read ? ideas.rows.length : undefined} level={2} size="pane">
+          {/* The frames draw New idea; it is off until increment four, and the focusable wrapper gives the reason. */}
+          <Tooltip content={tools.newIdeaLater}>
+            <span tabIndex={0} aria-label={`${tools.newIdea}: ${tools.newIdeaLater}`}>
+              <Button variant="secondary" size={layout === 'desktop' ? 'md' : 'lg'} disabled>
+                <PlusIcon />
+                {tools.newIdea}
+              </Button>
+            </span>
+          </Tooltip>
+        </PageHeader>
       </div>
       {!read ? (
         <p role="status" className={line}>
