@@ -7,6 +7,7 @@
 // an open idea's page shows in place of the tabs (R11).
 // The Overview's other panels are later issues'. Props only.
 import { BulbIcon, FolderIcon, GridIcon, ItemTabs, LinksIcon, PlayIcon } from '@eshelton328/component-library-1701'
+import { useEffect, useRef } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { ArchitectureView } from '../blocks/ArchitectureView.tsx'
@@ -70,6 +71,15 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onArchitecture,
     onRunRepositoryDrift,
   } = props
+  // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end.
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const selected = ui.tab ?? 'overview'
+  useEffect(() => {
+    if (layout !== 'phone') return
+    tabsRef.current
+      ?.querySelector('[role="tab"][aria-selected="true"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [layout, selected])
   const words = data.page
   // The panels are the Overview tab's content, so its tab controls them; the tabs' 12 gap and the panels' own
   // top (12, or 6 on a phone) keep them 24 (18) under the tabs.
@@ -126,7 +136,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
   return (
     <div className={page[layout]}>
       <ProjectHeader project={project} words={words} layout={layout} onBack={onBack} onQuickChat={onQuickChat} />
-      <div className={layout === 'phone' ? tabs.phone : tabs.wide} data-figma="project tabs">
+      <div className={layout === 'phone' ? tabs.phone : tabs.wide} data-figma="project tabs" ref={tabsRef}>
         <ItemTabs
           label={words.tabs}
           tone="accent"
