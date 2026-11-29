@@ -11,8 +11,8 @@ import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import preview from '../../../../.storybook/preview.ts'
 import { afterRendering } from '../../../lib/rendering.ts'
-import * as stories from '../screens/ProjectsScreen.stories.tsx'
-import { useWideCards, wideCardsFrom } from './useWideCards.ts'
+import { useWideCards, wideCardsFrom } from '../blocks/useWideCards.ts'
+import * as stories from './ProjectsScreen.stories.tsx'
 
 const { ProjectRepositoriesTabletWide } = composeStories(stories, preview)
 
@@ -25,12 +25,19 @@ function unmount() {
 afterEach(unmount)
 
 /**
- * Mounts `node` in a host `width` wide and resolves `read(el)` in the first ResizeObserver note on the first
+ * Mounts `node` in a host `width` wide (scaled by `scale`, as the design canvas scales a board) and resolves `read(el)` in the first ResizeObserver note on the first
  * element that matches `selector`: the state that the first paint of that element draws.
  */
-function atFirstPaint<T>(node: ReactNode, selector: string, read: (el: Element) => T, width?: string): Promise<T> {
+function atFirstPaint<T>(
+  node: ReactNode,
+  selector: string,
+  read: (el: Element) => T,
+  width?: string,
+  scale?: number,
+): Promise<T> {
   const host = document.createElement('div')
   if (width !== undefined) host.style.width = width
+  if (scale !== undefined) host.style.transform = `scale(${String(scale)})`
   document.body.append(host)
   return new Promise<T>((resolve) => {
     const added = new MutationObserver(() => {
