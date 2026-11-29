@@ -32,7 +32,7 @@ export type IdeasListProps = {
 }
 
 /** The row's meta: its kind, state and tags, as one line. */
-export const ideaMeta = (idea: IdeaRow, words: Pick<IdeaWords, 'ideaKinds' | 'ideaStates'>) =>
+const ideaMeta = (idea: IdeaRow, words: Pick<IdeaWords, 'ideaKinds' | 'ideaStates'>) =>
   [words.ideaKinds[idea.kind], words.ideaStates[idea.state], ...idea.tags].join(' · ')
 
 /** `rows` in the order of `sort`; Updated is the server's order (newest change first), and a tie keeps it. */

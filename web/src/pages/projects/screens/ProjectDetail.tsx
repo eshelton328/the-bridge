@@ -120,7 +120,15 @@ export function ProjectDetail(props: ProjectDetailProps) {
   if (ui.idea !== undefined && data.idea !== undefined)
     return (
       <div className={page[layout]}>
-        <IdeaView idea={data.idea} words={words} chat={ui.ideaChat} onBack={onIdeaBack} onChat={onIdeaChat} />
+        <IdeaView
+          idea={data.idea}
+          words={words}
+          layout={layout}
+          chat={ui.ideaChat}
+          onBack={onIdeaBack}
+          onChat={onIdeaChat}
+          onIdeaOpen={onIdeaOpen}
+        />
       </div>
     )
   return (

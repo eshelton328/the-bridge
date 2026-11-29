@@ -32,9 +32,14 @@ moves to `web/src/blocks/`.
   (`view`, `onViewChange`), so Back to Ideas returns to them; a search or
   a sort goes back to page 1. A `role="status"` line, always in the
   page, says when no idea matches, so a screen reader hears it. A row opens its idea.
-  `IdeaView` is an idea's page: `BackRow` (Back to Ideas), the title as an
-  `h2`, and the record's text with `MarkdownText`, less its first `# `
-  heading; the loader takes its "## Open questions" list out of the text
+  `IdeaView` is an idea's page (d-135, D09, T09b, T09, M09): `IdeaHeader`
+  (`BackRow` Back to Ideas, the title as an `h2`, then the state's
+  `StatusPill`, the `TagsLine` and the kind with its source, on its own
+  line on the phone), and the record's text with `MarkdownText` in a
+  `Panel`, less its first `# ` heading. One grid with named areas lays it
+  out: the text beside the action card, the questions and the links on the
+  desktop and an iPad in landscape (`_landscape`), one column from the
+  action card on an iPad in portrait and the phone; the loader takes its "## Open questions" list out of the text
   (`../ideaBody.ts`; a section with more than a list stays in it) and
   `IdeaQuestions` draws it. `IdeaActions` is the action
   card (d-135, D09): Chat about this idea (primary, across the card, off
@@ -42,8 +47,11 @@ moves to `web/src/blocks/`.
   fixtures), then Make a feature and Park, which do nothing until
   increment four, over a `role="status"` line for a miss.
   `IdeaQuestions` is a `Panel` with the list's items and their count.
-  Each takes only the words it draws. The frames' table (D08, T08, T08b,
-  M08) is a later issue's; the idea page's layout by size is next.
+  `IdeaLinks` is the Links `Panel`: a compact `ListRow` for each linked
+  record with its kind's 16 px icon; an idea's row opens its page, and a
+  decision's or a feature's row does nothing, as the app has no page for
+  them. Each takes only the words it draws. The frames' table (D08, T08,
+  T08b, M08) is a later issue's.
 - `RepositoriesList` is the Repositories tab: a `RepositoryCard` per
   repository (d-135), each after the first under a `border.default` rule 32 under
   the card before and 24 over its head (the frames have 28 and 28, no
