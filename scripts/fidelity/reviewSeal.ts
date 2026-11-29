@@ -138,14 +138,39 @@ export function resolveImport(from: string, spec: string, known: ReadonlySet<str
 }
 
 /**
+ * The one story file of `page` that renders `state`, as the fidelity tools
+ * pick it (`storyForState`): a `*.stories.tsx` file in the page's
+ * `screens/` folder that exports the story named after the state. Storybook
+ * loads only that story file for the frame's render, so it is the frame's one
+ * story root (NCC-218). Throws when no file or more than one exports it, so a
+ * seal never roots in the wrong file.
+ */
+function frameStoryFile(root: string, page: string, state: string, known: ReadonlySet<string>): string {
+  const exportName = state.charAt(0).toUpperCase() + state.slice(1)
+  const exported = new RegExp(`^export const ${exportName}\\b`, 'm')
+  const folder = `web/src/pages/${page}/screens/`
+  const files = [...known]
+    .filter((p) => p.startsWith(folder) && p.endsWith('.stories.tsx'))
+    .filter((p) => exported.test(readFileSync(join(root, p), 'utf8')))
+  const [file, ...more] = files
+  if (file === undefined || more.length > 0)
+    throw new Error(`${String(files.length)} story files in ${folder} export ${exportName}; the seal needs exactly one`)
+  return file
+}
+
+/**
  * The inputs of a PNG frame's review in `root`: the frame's reference
  * files (not the sealed record itself); the state file that lists the
- * frame, the page's stories, Storybook's own config (its preview draws
+ * frame, the story file that renders it (`frameStoryFile`), Storybook's own config (its preview draws
  * every story), the build configs (Panda, Vite, PostCSS) and the lockfile, and every repository file they import, transitively
  * (web/src, shared, contract; not generated or ignored files); and the
  * library version.
  */
-export function reviewInputs(root: string, page: string, frameId: string): { files: InputFile[]; library: string } {
+export function reviewInputs(
+  root: string,
+  page: string,
+  frameId: string,
+): { files: InputFile[]; library: string; story: string } {
   const listed = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
     cwd: root,
     encoding: 'utf8',
@@ -157,11 +182,13 @@ export function reviewInputs(root: string, page: string, frameId: string): { fil
   const pageFolder = `web/src/pages/${page}/`
   const ref = parsePngRef(JSON.parse(readFileSync(join(root, frameFolder, 'reference.json'), 'utf8')), frameFolder)
   const state = stateForFrame(page, ref.code, join(root, 'web', 'src', 'pages'))
+  if (state === undefined) throw new Error(`no state file of ${page} lists ${ref.code}`)
+  const story = frameStoryFile(root, page, state, known)
   const roots = [...known].filter(
     (p) =>
       (p.startsWith(frameFolder) && p !== own) ||
-      p === `${pageFolder}states/${state ?? ''}.ts` ||
-      (p.startsWith(pageFolder) && p.endsWith('.stories.tsx')) ||
+      p === `${pageFolder}states/${state}.ts` ||
+      p === story ||
       /^web\/\.storybook\/[^/]+\.tsx?$/.test(p) ||
       // Panda's config decides the generated CSS (styled-system/, not hashed) that every story draws with;
       // Vite's and PostCSS's configs build it, and the lockfile pins every package a story loads (fonts included).
@@ -184,7 +211,7 @@ export function reviewInputs(root: string, page: string, frameId: string): { fil
     }
   }
   const files = [...seen].map((path) => ({ path, sha256: sha256(readFileSync(join(root, path))) }))
-  return { files, library: libraryVersion(readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8')) }
+  return { files, library: libraryVersion(readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8')), story }
 }
 
 /**

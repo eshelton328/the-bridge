@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { z } from 'zod'
 import { join } from 'node:path'
 import {
   canonicalJson,
@@ -21,6 +22,7 @@ import {
   sealedReviewText,
   sealReview,
 } from './reviewSeal.ts'
+import { frameGraphProblems, storyEdges } from './sealGraph.ts'
 import { referencesDir, repoRoot } from './references.ts'
 
 const record = (findings: { priority: string }[] = []) => ({
@@ -144,6 +146,82 @@ void test('a change to a file no input imports keeps the record current', (t) =>
   s.seal(record())
   s.write('web/src/blocks/Unused.tsx', 'export const Unused = 2\n')
   assert.equal(s.result()[0]?.ok, true)
+})
+
+void test('a change to another story file of the page keeps the record current (NCC-218)', (t) => {
+  for (const other of [
+    'web/src/pages/settings/blocks/Panel.stories.tsx',
+    'web/src/pages/settings/screens/SettingsScreens.stories.tsx',
+  ]) {
+    const s = scratch(t)
+    s.write(other, "import { rail } from '../../../app/rail.ts'\nexport const Other = { render: rail }\n")
+    s.seal(record())
+    s.write(other, 'export const Other = { args: {} }\n')
+    assert.equal(s.result()[0]?.ok, true, other)
+    assert.ok(!reviewInputs(s.root, 'settings', 'D01').files.some((f) => f.path === other), other)
+  }
+})
+
+void test("the frame's own story file and what it imports stay inputs (NCC-218)", (t) => {
+  const s = scratch(t)
+  s.seal(record())
+  assert.equal(
+    reviewInputs(s.root, 'settings', 'D01').story,
+    'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
+  )
+  s.write('web/src/blocks/Frame.tsx', 'export const Frame = 3\n')
+  assert.equal(s.result()[0]?.problem, 'stale')
+})
+
+void test('the export match finds a typed story and fails closed on a re-export (NCC-218)', (t) => {
+  const typed = scratch(t)
+  typed.write(
+    'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
+    "import { Frame } from '../../../blocks/Frame.tsx'\nexport const DesktopDark: StoryObj = { render: Frame }\n",
+  )
+  assert.equal(
+    reviewInputs(typed.root, 'settings', 'D01').story,
+    'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
+  )
+  const again = scratch(t)
+  again.write(
+    'web/src/pages/settings/screens/SettingsScreen.stories.tsx',
+    "export { DesktopDark } from './Other.stories.tsx'\n",
+  )
+  assert.throws(() => reviewInputs(again.root, 'settings', 'D01'), /0 story files .* export DesktopDark/)
+})
+
+void test('the seal-graph check skips a PNG frame that no state lists (NCC-218)', (t) => {
+  const s = scratch(t)
+  const ref = join(s.root, 'references', 'settings', 'D01', 'reference.json')
+  const unbuilt = JSON.stringify({
+    ...z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(ref, 'utf8'))),
+    frameId: 'D03',
+    code: 'D3',
+  })
+  cpSync(join(s.root, 'references', 'settings', 'D01'), join(s.root, 'references', 'settings', 'D03'), {
+    recursive: true,
+  })
+  s.write('references/settings/D03/reference.json', unbuilt)
+  const inputs = reviewInputs(s.root, 'settings', 'D01').files.map((f) => f.path)
+  const known = new Set(inputs)
+  const stories = './src/pages/settings/screens/SettingsScreen.stories.tsx'
+  const edges = storyEdges({
+    modules: [
+      { id: stories, reasons: [{ moduleName: '/virtual:/stories.js' }] },
+      { id: './src/blocks/Frame.tsx', reasons: [{ moduleName: stories }] },
+    ],
+  })
+  assert.deepEqual(frameGraphProblems(edges, s.root, known), { checked: 1, failed: [] })
+})
+
+void test('a seal refuses a frame whose story no file or two files export (NCC-218)', (t) => {
+  const two = scratch(t)
+  two.write('web/src/pages/settings/screens/SettingsCopy.stories.tsx', 'export const DesktopDark = { args: {} }\n')
+  assert.throws(() => reviewInputs(two.root, 'settings', 'D01'), /2 story files .* export DesktopDark/)
+  const none = scratch(t)
+  none.write('web/src/pages/settings/screens/SettingsScreen.stories.tsx', 'export const Other = { args: {} }\n')
+  assert.throws(() => reviewInputs(none.root, 'settings', 'D01'), /0 story files .* export DesktopDark/)
 })
 
 void test('importSpecifiers and resolveImport follow every import form to a repository file', () => {

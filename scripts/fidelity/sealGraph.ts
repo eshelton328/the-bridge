@@ -3,10 +3,14 @@
 // statement names. This check holds that walk to the module graph that
 // Storybook's own build loads: `pnpm build-storybook` writes
 // `web/storybook-static/preview-stats.json` (`--stats-json`), and every
-// repository file that a page's stories or Storybook's config reach in it
-// must be an input of each PNG frame of that page.
-import { posix } from 'node:path'
+// repository file that a frame's story file or Storybook's config reach in
+// it must be an input of that PNG frame.
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, posix } from 'node:path'
 import { z } from 'zod'
+import { frameKind, parsePngRef } from './references.ts'
+import { reviewInputs } from './reviewSeal.ts'
+import { stateForFrame } from './storyServer.ts'
 
 const stats = z.object({
   modules: z.array(
@@ -82,17 +86,16 @@ export function unmappedPaths(
   ].sort()
 }
 
-/** The repository files that `page`'s stories and Storybook's config reach in the module graph. */
+/** The repository files that the story file `story` and Storybook's config reach in the module graph. */
 export function storyGraphFiles(
   edges: ReadonlyMap<string, ReadonlySet<string>>,
-  page: string,
+  story: string,
   root: string,
   known: ReadonlySet<string>,
 ): string[] {
   const ids = new Set<string>([...edges.keys(), ...[...edges.values()].flatMap((s) => [...s])])
   const isRoot = (path: string | undefined) =>
-    path !== undefined &&
-    ((path.startsWith(`web/src/pages/${page}/`) && path.endsWith('.stories.tsx')) || path.startsWith('web/.storybook/'))
+    path !== undefined && (path === story || path.startsWith('web/.storybook/'))
   const queue = [...ids].filter((id) => isRoot(repoPath(id, root, known)))
   const seen = new Set<string>()
   for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
@@ -104,13 +107,45 @@ export function storyGraphFiles(
 }
 
 /**
- * Why a frame's inputs miss its stories' graph, or undefined when they cover it. A page with no story in the graph
- * fails too, so a build without the page cannot pass by having nothing to compare.
+ * Why a frame's inputs miss its story file's graph, or undefined when they cover it. A graph without the story file
+ * fails too, so a build without the frame's story cannot pass by having nothing to compare.
  */
-export function graphProblem(graph: readonly string[], inputs: readonly string[], page: string): string | undefined {
-  if (!graph.some((p) => p.startsWith(`web/src/pages/${page}/`)))
-    return `the Storybook graph has no story of ${page}: build Storybook with --stats-json first`
+export function graphProblem(graph: readonly string[], inputs: readonly string[], story: string): string | undefined {
+  if (!graph.includes(story)) return `the Storybook graph has no ${story}: build Storybook with --stats-json first`
   const have = new Set(inputs)
   const missing = graph.filter((p) => !have.has(p))
   return missing.length > 0 ? `Storybook loads files the seal does not hash: ${missing.join(', ')}` : undefined
+}
+
+/**
+ * The graph problem of each built PNG frame under `root`/references. A frame that no state file lists is not built:
+ * Storybook has no story of it and its seal has no story root, so it is skipped, as `checkReviews` skips it.
+ */
+export function frameGraphProblems(
+  edges: ReadonlyMap<string, ReadonlySet<string>>,
+  root: string,
+  known: ReadonlySet<string>,
+): { checked: number; failed: { frame: string; problem: string }[] } {
+  const refs = join(root, 'references')
+  const failed: { frame: string; problem: string }[] = []
+  let checked = 0
+  for (const page of readdirSync(refs, { withFileTypes: true }).filter((d) => d.isDirectory()))
+    for (const frame of readdirSync(join(refs, page.name), { withFileTypes: true })) {
+      const dir = join(refs, page.name, frame.name)
+      if (!frame.isDirectory() || frameKind(dir) !== 'png') continue
+      const ref = parsePngRef(
+        JSON.parse(readFileSync(join(dir, 'reference.json'), 'utf8')),
+        join(dir, 'reference.json'),
+      )
+      if (stateForFrame(page.name, ref.code, join(root, 'web', 'src', 'pages')) === undefined) continue
+      checked += 1
+      const inputs = reviewInputs(root, page.name, frame.name)
+      const problem = graphProblem(
+        storyGraphFiles(edges, inputs.story, root, known),
+        inputs.files.map((f) => f.path),
+        inputs.story,
+      )
+      if (problem !== undefined) failed.push({ frame: `${page.name}/${frame.name}`, problem })
+    }
+  return { checked, failed }
 }

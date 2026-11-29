@@ -4,11 +4,10 @@
 // review seal does not hash (sealGraph.ts). Prints one JSON line; exits 1
 // on a problem.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { frameKind, repoRoot } from './references.ts'
-import { reviewInputs } from './reviewSeal.ts'
-import { graphProblem, storyEdges, storyGraphFiles, unhashedPaths, unmappedPaths } from './sealGraph.ts'
+import { repoRoot } from './references.ts'
+import { frameGraphProblems, storyEdges, unhashedPaths, unmappedPaths } from './sealGraph.ts'
 
 const statsFile = join(repoRoot, 'web', 'storybook-static', 'preview-stats.json')
 if (!existsSync(statsFile)) {
@@ -35,23 +34,8 @@ if (unhashed.length > 0)
     frame: '*',
     problem: `Storybook loads repository paths that are no known file: ${unhashed.join(', ')}`,
   })
-const refs = join(repoRoot, 'references')
-let checked = 0
-for (const page of readdirSync(refs, { withFileTypes: true }).filter((d) => d.isDirectory())) {
-  const frames = readdirSync(join(refs, page.name), { withFileTypes: true }).filter(
-    (d) => d.isDirectory() && frameKind(join(refs, page.name, d.name)) === 'png',
-  )
-  if (frames.length === 0) continue
-  const graph = storyGraphFiles(edges, page.name, repoRoot, known)
-  for (const frame of frames) {
-    checked += 1
-    const problem = graphProblem(
-      graph,
-      reviewInputs(repoRoot, page.name, frame.name).files.map((f) => f.path),
-      page.name,
-    )
-    if (problem !== undefined) failed.push({ frame: `${page.name}/${frame.name}`, problem })
-  }
-}
+const frames = frameGraphProblems(edges, repoRoot, known)
+failed.push(...frames.failed)
+const checked = frames.checked
 console.log(JSON.stringify({ ok: failed.length === 0, checked, failed }))
 process.exit(failed.length ? 1 : 0)
