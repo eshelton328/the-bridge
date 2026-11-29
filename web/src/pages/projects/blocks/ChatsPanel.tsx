@@ -27,13 +27,13 @@ const tools = css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap
 const line = css({ textStyle: 'small', color: 'fg.muted', px: '10' })
 
 // The Workspaces sidebar's tones by status (liveWorkspaces.ts): an unknown chat has the idle tone.
-const tones = { working: 'working', needsYou: 'needsYou', idle: 'idle', done: 'done', unknown: 'idle' } as const
+export const tones = { working: 'working', needsYou: 'needsYou', idle: 'idle', done: 'done', unknown: 'idle' } as const
 const pageSizes = [10, 25, 50] as const
 
 type Rows = NonNullable<ProjectOverview['chats']>['rows']
 
 /** Each area tag of `rows` with its number of chats, by name. */
-function areas(rows: Rows) {
+export function areas(rows: Rows) {
   const counts = new Map<string, number>()
   for (const tag of rows.flatMap((r) => r.tags ?? []).filter((t) => t.startsWith('area/')))
     counts.set(tag, (counts.get(tag) ?? 0) + 1)

@@ -10,6 +10,7 @@ import { overviewRows } from './projectOverview.ts'
 export const projectOverviewPhone = {
   title: "NCC-1701's page on the phone, on its Overview tab",
   frames: [{ id: 'M01', node: 'ov-M01.dc.html', viewport: 'phone' }],
-  data: { ...menuOpen.data, railBadge: 0, overview: overviewRows },
+  // M01's Chats cards come in a later PR (NCC-198), so this state draws no Chats panel yet.
+  data: { ...menuOpen.data, railBadge: 0, overview: { ...overviewRows, chats: undefined } },
   ui: { open: 'ncc-1701' },
 } satisfies ScreenState<ProjectsData, ProjectsUi>

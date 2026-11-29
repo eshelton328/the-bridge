@@ -71,6 +71,34 @@ export const overviewRows = {
       },
     ],
   },
+  // D01's Chats table: page 1 word for word; page 2 (the frame draws none) keeps its area counts.
+  chats: {
+    rows: (
+      [
+        ['Toolkit harness rules and skills', 89, 'toolkit', 'builder', 'idle'],
+        ['AppShell ScrollFrame keyboard handoff', 15, 'library', 'builder', 'done'],
+        ['bridge-artifacts', 44, 'bridge', 'builder', 'done'],
+        ['bridge-coord', 68, 'bridge', 'coordinator', 'done'],
+        ['bridge-explainer', 11, 'bridge', 'audit', 'done'],
+        ['bridge-header-lab', 90, 'bridge', 'builder', 'done'],
+        ['bridge-inbox', 76, 'bridge', 'builder', 'done'],
+        ['bridge-loading', 83, 'bridge', 'builder', 'done'],
+        ['bridge-richtext', 80, 'bridge', 'builder', 'done'],
+        ['bridge-settings', 47, 'bridge', 'builder', 'done'],
+        ['bridge-shell', 52, 'bridge', 'builder', 'done'],
+        ['bridge-toolkit', 38, 'bridge', 'builder', 'done'],
+        ['bridge-workbench', 61, 'bridge', 'builder', 'done'],
+        ['bridge-workspaces', 29, 'bridge', 'builder', 'done'],
+        ['library-datatable', 72, 'library', 'builder', 'done'],
+        ['library-tokens', 24, 'library', 'builder', 'done'],
+        ['harness-hooks', 33, 'harness', 'builder', 'done'],
+        ['harness-memory', 18, 'harness', 'builder', 'done'],
+      ] as const
+    ).map(([title, context, area, role, status]) => ({
+      ...{ id: `ncc-1701/${title}`, title, workspace: 'ncc-1701', status, kind: 'claude' as const },
+      ...{ model: 'Opus 5.5', context, tags: [`area/${area}`, `role/${role}`] },
+    })),
+  },
 }
 
 export const projectOverview = {

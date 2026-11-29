@@ -16,9 +16,28 @@ Since d-135 the reference is Figma node 178:2 of page "Project overview" (73:2),
 
 ## Deviations
 
-- **Panels.** The Overview tab shows the Inbox, Queue and Context drift
-  panels (R5, R6, R9) and no Chats panel: that is NCC-130's next PR (Chats,
-  with its pager; `LIBRARY_GAPS.md`).
+- **Chats.** Page 1 of the Chats table shows the frame's ten chats word
+  for word, with their model, context, tags and status. The frame draws no
+  page 2, so its eight chats are sample data that keep the frame's area
+  counts (bridge 12, library 3, toolkit 1, harness 2). The area chips are in
+  tag name order (bridge, harness, library, toolkit), where the frame has
+  bridge, library, toolkit, harness: the page sorts the chips by name.
+- **Table controls.** The pager's buttons and its Rows picker are 28 high
+  and the search field 32, where the frame has 36 and 35: at 1133 px the
+  table takes `DataTable`'s desktop layout to keep the Model column, and
+  that layout sets the control size with the columns (`LIBRARY_GAPS.md`,
+  Table layout by width).
+- **Table columns.** The Model, Context and Tags columns start 4 to 9 px
+  left of the frame's: the columns take one set of shares of the table's
+  width (Chat 40, Model 11, Context 14 per cent) on the desktop and at
+  1133 px, and D01's columns sit where its frame draws them.
+- **Table rows.** The Chats rows are 39 px apart where the frame's are 38,
+  so the ten rows are about 10 px taller: the library's desktop
+  `DataTable` row takes its height from its cell padding and has no
+  38 px size (`LIBRARY_GAPS.md`, Table row 38).
+- **Panel gap.** Context drift and Chats each start 24 under the panel
+  above, where the frame has 28, which no spacing token has
+  (`LIBRARY_GAPS.md`, Spacing 28 and 36).
 - **Context drift.** The panel groups the findings as the frame does
   (d-135): a row for each GitHub repository, with its `agents-md`
   check's kinds counted ("13 too long · 2 old links · 2 not needed"), its
@@ -40,15 +59,9 @@ Since d-135 the reference is Figma node 178:2 of page "Project overview" (73:2),
 - **To review.** The group shows as the frame draws it, closed with 17. On
   the live page it is empty until backend-coord decides how a chat's
   Inbox item names its project.
-- **Columns.** The Inbox panel is over the Queue panel, where the frame
-  draws them side by side: at 1133 px the page has the tablet layout
-  (`ViewportFrame`), which has one column, as T10b's card grid follows the
-  tablet layout too. No token gives a panel's least width.
-- **Panel headings.** "Inbox" and "Queue" are `PageHeader` at its pane
+- **Panel headings.** "Inbox", "Queue" and "Chats" are `PageHeader` at its pane
   size (15 px, the count in mono), where the frame has an 18/24 heading
   and a 13 px count: no text style is 18 px (`LIBRARY_GAPS.md`).
-- **Panel gap.** One panel over the other, they are 24 apart where the
-  frame has 28, which no spacing token has (`LIBRARY_GAPS.md`).
 - **Tabs.** The tab row shows Overview, Repositories, Architecture, QA and
   Ideas, where the frame shows Overview, Repositories, Architecture and QA:
   only the tabs of shipped increments show (d-133). Repositories and

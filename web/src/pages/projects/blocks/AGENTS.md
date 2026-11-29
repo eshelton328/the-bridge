@@ -21,8 +21,9 @@ moves to `web/src/blocks/`.
 - `OverviewPanels` is the Overview's Inbox and Queue panels: `PageHeader`
   at its pane size over a `Panel` of `GroupHeader` groups ("Needs you" and
   "In progress" open, "To review" closed), with compact `ListRow` rows and
-  a `StatusPill` for each PR. Two columns of one height on the desktop,
-  one on a tablet or phone. Each Inbox row's `KindTile` takes its kind's
+  a `StatusPill` for each PR. Two columns of one height on the desktop
+  and on a tablet as wide as `shell.detailWide` (T01b, `useWideCards`),
+  one on a tablet in portrait or a phone. Each Inbox row's `KindTile` takes its kind's
   word (`words.kinds`) as its `title`, so assistive tech names the kind.
   `ProjectDetail` passes the block as the Overview tab's `content`, so the
   tab's `aria-controls` panel holds it.
@@ -103,12 +104,18 @@ moves to `web/src/blocks/`.
   meta and the count and a chevron at the end, whose press opens its
   findings as nested rows (`useState`). A group that loads is a loading
   row in a `SkeletonGroup`.
-- `ChatsPanel` is the Overview's Chats panel (R7): a `SearchField` (title
-  or workspace) and `FilterChips` of the chats' area tags over compact
-  `ListRow` rows (title, workspace and tags, a `StatusPill` toned as the
-  Workspaces sidebar does) in a `Panel`, with the library `Pager` (10, 25
-  or 50 rows; no picker on the phone). It keeps the search, chips and page
-  in `useState`; a press calls `onChatOpen`. A read that missed shows its
-  line and no count. It spans both desktop columns.
+- `ChatsTable` is the Overview's Chats table on the desktop and a tablet (R7;
+  D01, T01, T01b): `PageHeader` with the "Tags come from herdr ncc-tags" line,
+  a `DataTableToolbar` (search by title or workspace, chips of the chats' area
+  tags) and a `DataTable` in a `section` `Panel`: Chat (`KindMark`, named
+  by the agent, and title), Model (not on a tablet), Context (`ContextMeter`,
+  amber from 75, d-100), Tags and a `StatusPill`, with the pager (10, 25 or
+  50 rows). A tablet as wide as `shell.detailWide` takes the desktop's
+  toolbar and columns. It keeps the search, chips and page in `useState`; a
+  press on a row calls `onChatOpen`. A read that missed shows its line and no
+  count. It spans both desktop columns.
+- `ChatsPanel` is the phone's Chats list until M01's cards: compact `ListRow`
+  rows (title, workspace, tags and a `StatusPill`) under a search and chips,
+  with the `Pager`. `ChatsTable` shares its `areas` and `tones`.
 - Each card carries `data-figma="project card · <name>"`, which the live
   tests read for the order.

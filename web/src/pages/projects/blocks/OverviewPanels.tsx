@@ -2,8 +2,9 @@
 // heading with its count over a Panel of groups. Inbox: the project's items,
 // "Needs you" open and "To review" closed. Queue: its open PRs as "In
 // progress", each with its pill, and the line of repositories not read. Side
-// by side and as tall as each other on the desktop; one over the other on a
-// tablet or phone. Props only.
+// by side and as tall as each other on the desktop and on a tablet as wide as
+// `shell.detailWide` (T01b, `useWideCards`); one over the other on a tablet in
+// portrait or a phone. Props only.
 import {
   GroupHeader,
   KindTile,
@@ -19,7 +20,9 @@ import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectOverview, ProjectPageWords, ProjectsUi } from '../types.ts'
 import { ContextDrift } from './ContextDrift.tsx'
 import { ChatsPanel } from './ChatsPanel.tsx'
+import { ChatsTable } from './ChatsTable.tsx'
 import { pullTones } from './pullTones.ts'
+import { useWideCards } from './useWideCards.ts'
 
 // The frames' heading row is 32 high (44 on touch) with the title in its middle, 16 over the panel.
 // On the phone the tab list's 2 px padding, the tabs' 12 gap and a 6 top start the heading row 20 under
@@ -29,6 +32,14 @@ const grid = {
   tablet: css({ display: 'grid', gap: '24', pt: '12' }),
   phone: css({ display: 'grid', gap: '24', pt: '6' }),
 } as const satisfies Record<Viewport, string>
+// A wide tablet (T01b): the desktop's two columns, with the tablet's 24 between the rows.
+const wideGrid = css({
+  display: 'grid',
+  gridTemplateColumns: '[repeat(2, minmax(0, 1fr))]',
+  columnGap: '20',
+  rowGap: '24',
+  pt: '12',
+})
 const head = {
   desktop: css({ display: 'flex', alignItems: 'center', minH: 'control.md' }),
   touch: css({ display: 'flex', alignItems: 'center', minH: 'control.xl' }),
@@ -59,6 +70,7 @@ export type OverviewPanelsProps = {
 export function OverviewPanels(props: OverviewPanelsProps) {
   const { overview, words, layout, groupsOpen, onGroupOpen, onRunDrift, onChatOpen } = props
   const { inbox, queue } = overview
+  const [ref, wide] = useWideCards()
   const padding = layout === 'phone' ? 'phoneSides' : undefined
   const open = (group: Group) => groupsOpen[group] ?? group !== 'toReview'
   const group = (name: Group, count: number, rows: ReactNode) => (
@@ -95,7 +107,7 @@ export function OverviewPanels(props: OverviewPanelsProps) {
     </section>
   )
   return (
-    <div className={grid[layout]} data-figma="overview panels">
+    <div ref={ref} className={layout === 'tablet' && wide ? wideGrid : grid[layout]} data-figma="overview panels">
       {section(
         words.panels.inbox,
         inbox.needsYou.length + inbox.toReview.length,
@@ -131,8 +143,10 @@ export function OverviewPanels(props: OverviewPanelsProps) {
         </>,
       )}
       {overview.drift === undefined ? null : <ContextDrift drift={overview.drift} layout={layout} onRun={onRunDrift} />}
-      {overview.chats === undefined ? null : (
+      {overview.chats === undefined ? null : layout === 'phone' ? (
         <ChatsPanel chats={overview.chats} words={words.chats} layout={layout} onChatOpen={onChatOpen} />
+      ) : (
+        <ChatsTable chats={overview.chats} words={words.chats} layout={layout} onChatOpen={onChatOpen} />
       )}
     </div>
   )

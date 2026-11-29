@@ -318,14 +318,16 @@ export async function readProjectChats(slug: string, signal?: AbortSignal): Prom
   }
   const { chats } = ProjectChatsResponse.parse(readJson(answer.value))
   return {
-    rows: chats
-      .filter((c) => c.kind !== 'shell')
-      .map((c) => ({
-        ...{ id: c.id, title: c.title, workspace: c.workspace.label, status: c.status },
-        ...(c.model === null ? {} : { model: modelLabel(c.model) }),
-        ...(c.contextUsed === null ? {} : { context: Math.round(c.contextUsed * 100) }),
-        tags: c.tags.filter((t) => t.key !== 'project').map((t) => `${t.key}/${t.value}`),
-      })),
+    rows: chats.flatMap((c) =>
+      c.kind === 'shell'
+        ? []
+        : {
+            ...{ id: c.id, title: c.title, workspace: c.workspace.label, status: c.status, kind: c.kind },
+            ...(c.model === null ? {} : { model: modelLabel(c.model) }),
+            ...(c.contextUsed === null ? {} : { context: Math.round(c.contextUsed * 100) }),
+            tags: c.tags.filter((t) => t.key !== 'project').map((t) => `${t.key}/${t.value}`),
+          },
+    ),
   }
 }
 

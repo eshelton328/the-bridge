@@ -16,9 +16,16 @@ Since d-135 the reference is Figma node 177:2 of page "Project overview" (73:2),
 
 ## Deviations
 
-- **Panels.** The Overview tab shows the Inbox, Queue and Context drift
-  panels (R5, R6, R9) and no Chats panel: that is NCC-130's next PR (Chats,
-  with its pager; `LIBRARY_GAPS.md`).
+- **Chats.** Page 1 of the Chats table shows the frame's ten chats word
+  for word, with their model, context, tags and status. The frame draws no
+  page 2, so its eight chats are sample data that keep the frame's area
+  counts (bridge 12, library 3, toolkit 1, harness 2). The area chips are in
+  tag name order (bridge, harness, library, toolkit), where the frame has
+  bridge, library, toolkit, harness: the page sorts the chips by name.
+- **Table rows.** The Chats rows are 39 px apart where the frame's are 38,
+  so the ten rows are about 10 px taller: the library's desktop
+  `DataTable` row takes its height from its cell padding and has no
+  38 px size (`LIBRARY_GAPS.md`, Table row 38).
 - **Context drift.** The panel groups the findings as the frame does
   (d-135): a row for each GitHub repository, with its `agents-md`
   check's kinds counted ("13 too long · 2 old links · 2 not needed"), its
@@ -39,7 +46,7 @@ Since d-135 the reference is Figma node 177:2 of page "Project overview" (73:2),
 - **To review.** The group shows as the frame draws it, closed with 17. On
   the live page it is empty until backend-coord decides how a chat's
   Inbox item names its project.
-- **Panel headings.** "Inbox" and "Queue" are `PageHeader` at its pane
+- **Panel headings.** "Inbox", "Queue" and "Chats" are `PageHeader` at its pane
   size (15 px, the count in mono), where the frame has an 18/24 heading
   and a 13 px count: no text style is 18 px (`LIBRARY_GAPS.md`).
 - **Tabs.** The tab row shows Overview, Repositories, Architecture, QA and
