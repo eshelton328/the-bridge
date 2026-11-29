@@ -320,6 +320,8 @@ jobs:
       - run: pnpm build
       - run: pnpm build:canvas
       - run: pnpm build-storybook
+      # Storybook's module graph (--stats-json) against each PNG frame's review seal inputs.
+      - run: pnpm check:seal-graph
 
   # Secrets and private values in the commits of this PR (gitleaks 8.30.1,
   # rules in .gitleaks.toml), as in the library. Personal values come from

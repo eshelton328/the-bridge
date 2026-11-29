@@ -12,6 +12,7 @@ import {
   checkReviews,
   checkSeal,
   importSpecifiers,
+  typeOnlySpecifiers,
   inputsDigest,
   resolveImport,
   reviewInputs,
@@ -159,6 +160,55 @@ void test('importSpecifiers and resolveImport follow every import form to a repo
   assert.equal(resolveImport('web/src/x/y.tsx', '@bridge/contract', known), 'contract/src/index.ts')
   assert.equal(resolveImport('web/src/x/y.tsx', 'react', known), undefined)
   assert.equal(resolveImport('web/src/x/y.tsx', '../../styled-system/css/index.js', known), undefined)
+})
+
+void test('typeOnlySpecifiers names a specifier only whole type-only statements import', () => {
+  const source = [
+    "import type { A } from './a.ts'",
+    "import type {\n  B,\n  C,\n} from './b.ts'",
+    "export type { D } from './d.ts'",
+    "import type E from './e.ts'",
+    "import type * as F from './f.ts'",
+    "import { type G, g } from './g.ts'",
+    "import type { H } from './h.ts'",
+    "import { h } from './h.ts'",
+    "import type { I } from './i.ts'",
+    "const i = import('./i.ts')",
+  ].join('\n')
+  assert.deepEqual([...typeOnlySpecifiers(source)].sort(), ['./a.ts', './b.ts', './d.ts', './e.ts', './f.ts'])
+})
+
+void test('a server file that only a type-only statement names is not an input; a value or inline-type import is', (t) => {
+  const s = scratch(t)
+  s.write('web/src/app/rail.ts', "import { api } from '../lib/api.ts'\nexport const rail = api\n")
+  s.write(
+    'web/src/lib/api.ts',
+    "import type { Page } from './page.ts'\nimport { hc } from '@bridge/server/client'\nexport const api: Page = hc\n",
+  )
+  s.write('web/src/lib/page.ts', 'export type Page = number\n')
+  s.write('server/src/client.ts', "import type { AppType } from './app.ts'\nexport const hc: AppType = 1\n")
+  s.write('server/src/app.ts', "import { db } from './db.ts'\nexport type AppType = number\nexport const app = db\n")
+  s.write('server/src/db.ts', 'export const db = 1\n')
+  const paths = () => reviewInputs(s.root, 'settings', 'D01').files.map((f) => f.path)
+  // client.ts stays an input (a value import names it); a type-only web file too, as only server files are skipped.
+  assert.ok(paths().includes('server/src/client.ts'))
+  assert.ok(paths().includes('web/src/lib/page.ts'))
+  assert.ok(!paths().includes('server/src/app.ts'))
+  assert.ok(!paths().includes('server/src/db.ts'))
+  s.seal(record())
+  s.write('server/src/app.ts', "import { db } from './db.ts'\nexport type AppType = string\nexport const app = db\n")
+  assert.equal(s.result()[0]?.ok, true)
+  // An inline-type import is a value import: app.ts and what it imports are inputs again.
+  s.write('server/src/client.ts', "import { type AppType } from './app.ts'\nexport const hc: AppType = 1\n")
+  assert.ok(paths().includes('server/src/app.ts'))
+  assert.ok(paths().includes('server/src/db.ts'))
+  // A planted runtime import from server/src is an input, and a change to it makes the record stale.
+  s.write(
+    'server/src/client.ts',
+    "import type { AppType } from './app.ts'\nimport { app } from './app.ts'\nexport const hc: AppType = app\n",
+  )
+  assert.ok(paths().includes('server/src/app.ts'))
+  assert.equal(s.result()[0]?.ok, false)
 })
 
 void test('resolveImport follows each workspace subpath to its file and throws on an unknown one', () => {
