@@ -11,19 +11,16 @@ import { token } from '../../../../styled-system/tokens/index.js'
 export const wideCardsFrom = Number.parseFloat(token('sizes.shell.detailWide'))
 
 /**
- * The width of `el`'s content box, the box a ResizeObserver's `contentRect` gives: the border box less its borders
- * and padding, unrounded (`clientWidth` rounds to a whole pixel).
+ * The width of `el`'s content box, the box a ResizeObserver's `contentRect` gives: its computed CSS width, less its
+ * borders and padding under `border-box`. Unrounded (`clientWidth` rounds to a whole pixel), and with no transform
+ * (`getBoundingClientRect()` scales it, as the design canvas scales its boards).
  */
 function contentWidth(el: HTMLElement): number {
   const style = getComputedStyle(el)
   const px = (value: string) => Number.parseFloat(value) || 0
-  return (
-    el.getBoundingClientRect().width -
-    px(style.borderLeftWidth) -
-    px(style.borderRightWidth) -
-    px(style.paddingLeft) -
-    px(style.paddingRight)
-  )
+  const width = px(style.width)
+  if (style.boxSizing !== 'border-box') return width
+  return width - px(style.borderLeftWidth) - px(style.borderRightWidth) - px(style.paddingLeft) - px(style.paddingRight)
 }
 
 /**

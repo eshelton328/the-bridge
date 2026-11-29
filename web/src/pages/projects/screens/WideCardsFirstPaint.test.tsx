@@ -87,3 +87,11 @@ it('takes the same side of shell.detailWide at the first paint and after the obs
     unmount()
   }
 })
+
+it('reads the list width before a transform, so a board the design canvas scales to 50% keeps the wide row', async () => {
+  const px = `${String(wideCardsFrom + 45)}px`
+  const atPaint = await atFirstPaint(<Probe />, 'section', (el) => el.getAttribute('data-wide'), px, 0.5)
+  expect(atPaint).toBe('true')
+  await afterRendering()
+  expect(mounted?.host.querySelector('section')?.getAttribute('data-wide')).toBe('true')
+})
