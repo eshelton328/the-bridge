@@ -1,0 +1,88 @@
+{
+  "frameId": "T09b",
+  "inputs": "1ce355cc32ecd006db85def1cdfe7a0ab4d65c029a61d9ebae0299bc995253e0",
+  "library": "1.0.0-beta.140",
+  "recordSha256": "f1046ef7e9905f33c603f0968c886d5fb6b673998741f851d941c351a69ddb6a",
+  "record": {
+    "verdict": "differences",
+    "viewport": "tablet 1133 x 1100, Dark",
+    "inputs": {
+      "layout": "side-by-side",
+      "reference": "reports/fidelity/projects/T09b.sideBySide.png",
+      "render": "reports/fidelity/projects/T09b.sideBySide.png",
+      "reference_side": "left"
+    },
+    "summary": "Apart from the accepted deviations, the render matches the reference except for two small offsets: the text panel's body text starts about 2 px further left, and the Park button's icon and label sit about 3 px further right.",
+    "findings": [
+      {
+        "id": "F1",
+        "priority": "P3",
+        "kind": "alignment",
+        "region": "main text panel",
+        "reference_location": "left edge of the text panel's first paragraph and the quote bar, at about x=59 (text) and x=60 (bar)",
+        "reference_shows": "the paragraph \"Dictation in the composer of the-bridge ...\" starting at about x=59, with the quote bar at about x=60",
+        "render_location": "the same paragraph and quote bar in the render's text panel",
+        "render_shows": "the paragraph starting at about x=57 and the quote bar at about x=57, so the text sits about 2 px closer to the panel's left border",
+        "accepted": null
+      },
+      {
+        "id": "F2",
+        "priority": "P3",
+        "kind": "alignment",
+        "region": "actions panel",
+        "reference_location": "right of \"Make a feature\", the clock icon at about x=910 and \"Park\" at about x=925, y=233",
+        "reference_shows": "a clock icon and the label \"Park\"",
+        "render_location": "the same row in the render, the icon at about x=913 and \"Park\" at about x=928",
+        "render_shows": "the same icon and label about 3 px further right",
+        "accepted": null
+      }
+    ],
+    "accepted_deviations": [
+      {
+        "id": "A1",
+        "as_given": "Owner's name: the text says \"the owner\" where the reference has a person's name (\"Requirements from the owner\", \"while the owner speaks\").",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A2",
+        "as_given": "Record text: the paragraphs and list items are a muted grey where the reference has white text, and the body text is about 14 px where the reference has about 15 px, so some lines break at other words; the section headings (\"Requirements from ...\", \"The two engines to compare\", \"Test plan\") are smaller with less space above them; the quote is upright (not italic) with a grey bar, sits about 7 px closer to the paragraph above it, and its text starts about 5 px closer to its bar; list items sit further apart. The Open questions list has the same wider item spacing. The smaller headings with less space make the text panel shorter than the reference's; the wider item spacing makes the Open questions panel taller. In lists, a wrapped item starts its second line at the panel's text edge under the bullet (no hanging indent), and the bullets and item text sit about 5 to 8 px further left.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Text panel ends at about y=569 (reference about y=619); the Open questions panel ends at about y=449 (reference about y=441); \"Haiku.\" wraps to the panel's text edge."
+      },
+      {
+        "id": "A3",
+        "as_given": "Link rows: the rows in the Links panel are about 6 px further apart than the reference's, so the Links panel is taller.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Row pitch about 64 px against about 58 px."
+      },
+      {
+        "id": "A4",
+        "as_given": "Top: the back row sits about 4 px higher.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A5",
+        "as_given": "Title: the title is larger (28 px where the reference has about 24 px).",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A6",
+        "as_given": "Tab bar: the bottom bar shows Home, Inbox, Workspaces, Projects, Artifacts and More, where the reference has Inbox, Workspaces, Projects and More.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      }
+    ],
+    "limits": [
+      "Section heading weight could not be measured reliably: at the smaller accepted size, the render's headings may look slightly lighter than the reference's semibold, but I could not confirm a change in weight from the pixels."
+    ]
+  }
+}

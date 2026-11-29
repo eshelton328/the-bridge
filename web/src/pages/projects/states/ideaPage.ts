@@ -54,7 +54,7 @@ A lab prototype in a local worktree, lab-dictation, with a microphone button and
 } satisfies IdeaPage
 
 /** The idea's page on NCC-1701's Ideas tab, with no menu open. */
-const ideaPageUi = { open: 'ncc-1701', tab: 'ideas', idea: speechIdea.row.id } satisfies ProjectsUi
+export const ideaPageUi = { open: 'ncc-1701', tab: 'ideas', idea: speechIdea.row.id } satisfies ProjectsUi
 
 export const ideaPage = {
   title: 'The page of the idea "Speech to text in the-bridge" on the desktop',
