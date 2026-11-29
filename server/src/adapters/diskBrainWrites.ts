@@ -249,7 +249,7 @@ export function createDiskBrainWrites(options: DiskBrainWritesOptions): BrainWri
         const edit = withIdeaState(match.text, state, at)
         if (!edit.ok) return failed(edit.code)
         // The page shows the state the reads' parser gives (a missing or unknown one is open); a line the edit reads
-        // otherwise, such as `state: parked # note`, would answer from another state than the page shows.
+        // otherwise, such as `state: "park\x65d"` (the reads decode the escape), would answer from another state.
         const shown = IdeaState.safeParse(match.state)
         if ((shown.success ? shown.data : 'open') !== edit.before) return failed('EBADDATA')
         if (edit.before === state) return ok('same')
