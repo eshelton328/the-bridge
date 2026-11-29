@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { stopProcess, termWaitMs } from './processes.ts'
 import { type Command, stubRunner } from './runner.ts'
 
+type Ran = { code: number | null; stdout: string }
+
 const mark = { pid: 4242, started: 'Sun Nov 29 12:00:01 2026' }
 const worker = { pid: 4250, started: 'Sun Nov 29 12:00:02 2026' }
 const noWait = () => Promise.resolve()
@@ -15,10 +17,14 @@ const listOf = (pgid: number, ...processes: { pid: number; started: string }[]) 
  * A stub whose `ps -p` gives the leader's start time `leader` (undefined: no such process), and whose `ps -A` gives
  * each list of `groups` in turn.
  */
-function psGives(leader: string | undefined, ...groups: string[]) {
+function psGives(leader: string | undefined | Ran, ...groups: (string | Ran)[]) {
   return stubRunner((command: Command) => {
-    if (command.args[0] === '-A') return { code: 0, stdout: `${groups.shift() ?? ''}\n` }
-    return leader === undefined ? { code: 1, stdout: '' } : { code: 0, stdout: `${leader}\n` }
+    if (command.args[0] === '-A') {
+      const group = groups.shift() ?? ''
+      return typeof group === 'string' ? { code: 0, stdout: `${group}\n` } : group
+    }
+    if (leader === undefined) return { code: 1, stdout: '' }
+    return typeof leader === 'string' ? { code: 0, stdout: `${leader}\n` } : leader
   })
 }
 
@@ -33,6 +39,23 @@ describe('stopProcess', () => {
     const runner = psGives(undefined)
     expect(await stopProcess(runner, mark, noWait)).toBe('gone')
     expect(runner.signals).toEqual([])
+  })
+
+  it.each([
+    ['a time limit', { code: null, stdout: '' }],
+    ['another exit', { code: 2, stdout: 'ps: illegal option' }],
+    ['an exit 1 with output', { code: 1, stdout: 'ps: error' }],
+    ['a reply with no time', { code: 0, stdout: '\n' }],
+  ])('gives failed, never gone, for a ps fault: %s', async (_, ran) => {
+    const runner = psGives(ran)
+    expect(await stopProcess(runner, mark, noWait)).toBe('failed')
+    expect(runner.signals).toEqual([])
+  })
+
+  it('gives failed when ps fails after the SIGTERM', async () => {
+    const runner = psGives(mark.started, listOf(4242, mark), { code: null, stdout: '' })
+    expect(await stopProcess(runner, mark, noWait)).toBe('failed')
+    expect(runner.signals).toEqual([{ pid: 4242, signal: 'SIGTERM' }])
   })
 
   it('sends SIGTERM to the group, and SIGKILL after the wait while the leader still runs', async () => {

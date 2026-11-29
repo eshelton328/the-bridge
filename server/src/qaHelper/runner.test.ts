@@ -97,7 +97,7 @@ describe('realRunner', () => {
     if (pid === undefined) throw new Error('no pid')
     await expect.poll(() => readFileSync(log, 'utf8')).toBe('up\n')
     const mark = await markOf(realRunner, pid)
-    expect(mark?.started).toBe(await startedAt(realRunner, pid))
+    expect(await startedAt(realRunner, pid)).toEqual({ started: mark?.started })
     expect(realRunner.signal(pid, 'SIGKILL')).toBe(true)
     await expect.poll(() => alive(pid)).toBe(false)
     expect(realRunner.signal(pid, 'SIGKILL')).toBe(false)

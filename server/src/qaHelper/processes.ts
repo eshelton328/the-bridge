@@ -10,23 +10,28 @@ export const termWaitMs = 5000
 
 const psEnv = { PATH: '/bin:/usr/bin', LC_ALL: 'C' }
 
-/** The start time of `pid` as `ps` gives it, or undefined when no such process runs. */
-export async function startedAt(runner: CommandRunner, pid: number): Promise<string | undefined> {
+/**
+ * The start time of `pid` as `ps` gives it; `gone` only for an exit 1 with no output, which is how `ps -p` says
+ * that no such process runs. Any other result (a time limit, another exit, a reply with no time) is `failed`, so a
+ * fault of `ps` never reads as an ended process.
+ */
+export async function startedAt(runner: CommandRunner, pid: number): Promise<{ started: string } | 'gone' | 'failed'> {
   const ran = await runner.run({ file: 'ps', args: ['-o', 'lstart=', '-p', String(pid)], env: psEnv }, 5000)
   const started = ran.stdout.trim()
-  return ran.code === 0 && started !== '' ? started : undefined
+  if (ran.code === 1 && started === '') return 'gone'
+  return ran.code === 0 && started !== '' ? { started } : 'failed'
 }
 
 /** The mark of a process that the helper just started. */
 export async function markOf(runner: CommandRunner, pid: number): Promise<ProcessMark | undefined> {
   const started = await startedAt(runner, pid)
-  return started === undefined ? undefined : { pid, started }
+  return started === 'gone' || started === 'failed' ? undefined : { pid, started: started.started }
 }
 
-/** The processes of the group `pgid`, each with its start time; empty when `ps` fails. */
-async function groupOf(runner: CommandRunner, pgid: number): Promise<ProcessMark[]> {
+/** The processes of the group `pgid`, each with its start time; undefined when `ps` fails. */
+async function groupOf(runner: CommandRunner, pgid: number): Promise<ProcessMark[] | undefined> {
   const ran = await runner.run({ file: 'ps', args: ['-A', '-o', 'pid=,pgid=,lstart='], env: psEnv }, 5000)
-  if (ran.code !== 0) return []
+  if (ran.code !== 0) return undefined
   return ran.stdout.split('\n').flatMap((line) => {
     const [, pid, group, started] = /^\s*(\d+)\s+(\d+)\s+(\S.*?)\s*$/.exec(line) ?? []
     return pid !== undefined && started !== undefined && Number(group) === pgid ? [{ pid: Number(pid), started }] : []
@@ -37,20 +42,21 @@ async function groupOf(runner: CommandRunner, pgid: number): Promise<ProcessMark
  * Stops the group that `mark` leads: SIGTERM, then SIGKILL after `termWaitMs` if the leader or a process that was in
  * the group at the SIGTERM still runs with the same start time. A live member keeps the group ID from reuse, so the
  * SIGKILL reaches only this group. `gone` when the leader had already ended, `reused` when another process has the
- * PID now; neither sends a signal.
+ * PID now; neither sends a signal. `failed` when `ps` failed, so the caller keeps the record and can stop again.
  */
 export async function stopProcess(
   runner: CommandRunner,
   mark: ProcessMark,
   wait: (ms: number) => Promise<void>,
-): Promise<'stopped' | 'gone' | 'reused'> {
+): Promise<'stopped' | 'gone' | 'reused' | 'failed'> {
   const started = await startedAt(runner, mark.pid)
-  if (started === undefined) return 'gone'
-  if (started !== mark.started) return 'reused'
-  const members = [mark, ...(await groupOf(runner, mark.pid))]
+  if (started === 'gone' || started === 'failed') return started
+  if (started.started !== mark.started) return 'reused'
+  const members = [mark, ...((await groupOf(runner, mark.pid)) ?? [])]
   runner.signal(mark.pid, 'SIGTERM')
   await wait(termWaitMs)
   const left = await groupOf(runner, mark.pid)
+  if (left === undefined) return 'failed'
   if (left.some((p) => members.some((m) => m.pid === p.pid && m.started === p.started))) {
     runner.signal(mark.pid, 'SIGKILL')
   }
