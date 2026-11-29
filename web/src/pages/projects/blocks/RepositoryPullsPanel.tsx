@@ -1,8 +1,10 @@
 // A repository card's Open PRs panel (d-135): its open PRs with their count,
 // each a compact `ListRow` (title, "#535" and a `StatusPill` toned as the
 // frames tone it: Passing green, Failing danger, Draft idle); the line with no PR, or
-// of PRs not read. As the Queue's rows, a row opens nothing. Props only.
-import { ListRow, Stack, StatusPill } from '@eshelton328/component-library-1701'
+// of PRs not read. As the Queue's rows, a row opens nothing. Over 10 PRs, the library
+// `Pager` shows 10 at a time (the frames draw 2 and no pager). Props only.
+import { ListRow, Pager, Stack, StatusPill } from '@eshelton328/component-library-1701'
+import { useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectPageWords, RepositoryRow } from '../types.ts'
@@ -21,7 +23,13 @@ export type RepositoryPullsPanelProps = {
   layout: Viewport
 }
 
+// The first of the library's own [10, 25, 50] (its Pager range reads "1–10 of 18"), as the Chats and Ideas panels start.
+const pageSize = 10
+
 export function RepositoryPullsPanel({ pulls, words, layout }: RepositoryPullsPanelProps) {
+  const [page, setPage] = useState(1)
+  const pages = Math.max(1, Math.ceil(pulls.rows.length / pageSize))
+  const at = Math.min(page, pages)
   const lineClass = layout === 'phone' ? line.phone : line.wide
   const notRead = pulls.notRead === true
   return (
@@ -33,7 +41,7 @@ export function RepositoryPullsPanel({ pulls, words, layout }: RepositoryPullsPa
     >
       {pulls.rows.length === 0 ? null : (
         <Stack gap="0">
-          {pulls.rows.map((p) => (
+          {pulls.rows.slice((at - 1) * pageSize, at * pageSize).map((p) => (
             <ListRow
               key={p.number}
               density="compact"
@@ -45,6 +53,9 @@ export function RepositoryPullsPanel({ pulls, words, layout }: RepositoryPullsPa
           ))}
         </Stack>
       )}
+      {pulls.rows.length > pageSize ? (
+        <Pager page={at} pageSize={pageSize} total={pulls.rows.length} onPageChange={setPage} size={layout} />
+      ) : null}
       {notRead ? (
         <p role="status" className={lineClass}>
           {words.pullsNotRead}

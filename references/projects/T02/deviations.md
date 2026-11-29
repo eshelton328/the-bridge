@@ -91,3 +91,7 @@ layout values below come from that node's Figma record, not the picture.
 - **Tab bar.** The tab bar is the app's shared one in the default order
   (d-105, d-119), with Home and Artifacts, where the frame draws an older bar
   with Inbox, Workspaces, Projects and More, as in T01.
+- **Open PRs pager.** With more than 10 open PRs, the panel shows 10 at a
+  time over the library `Pager`; the frame draws 2 PRs and no pager, so this
+  state draws none (NCC-205). 10 is the first of the `[10, 25, 50]` sizes
+  that the Chats and Ideas panels use.
