@@ -23,11 +23,11 @@ user-facing lines are in its test.
   action or step, kind and status. Never put user text in a report or a
   log: no prompt, instruction, name, file name, question, answer, dialog
   text, label, session or chat ID unless a rule below allows it.
-- A change shows only from the next list or layout read, never before, so
-  a miss leaves the old state. The list edits (rename, order, close,
-  create, move, fork) run one at a time.
-- A miss shows one line by kind (with Dismiss for list edits); Retry only
-  where a rule says (usually a 5xx, a 429 or no answer).
+- A new name or order shows only from the list read, never before, so a
+  miss leaves the old one. The list edits (rename, order, close, create,
+  move, fork) run one at a time.
+- A miss shows one line by kind (with Dismiss for list edits). Retry
+  shows only where a rule below names it.
 
 ## Live data
 
@@ -147,8 +147,9 @@ user-facing lines are in its test.
   restarted; none by 150 s is reported. One question per chat at a time;
   over `maxSideQuestion` is not sent; a miss puts the question back. While
   `waiting`, Stop posts `.../stop` and keeps the text so far; a missed
-  stop is quiet. The chat never sees the question or answer. report()
-  gets an ask's 5xx and, once per answer, a read's error, a lost or
+  stop is quiet. An ask's miss shows one line by kind, with Retry for
+  `sideBusy`, a 5xx, a 429 or no answer. The chat never sees the question
+  or answer. report() gets only an ask's 5xx and, once per answer, a read's error, a lost or
   unexpected answer, never a chat ID. No paperclip or own-pane action.
   The draft is keyed `side:<pane>`. The sheet docks on the keyboard while
   its box has focus and closes only on ×, a grabber swipe, Escape and
@@ -172,7 +173,8 @@ user-facing lines are in its test.
   line is in view, one read at a time, up to the 500 cap, keeping the
   reader's place (`earlierSlot`). A page goes in only when scrolling rests
   150 ms (`usePinnedEnd` `idle`); a resting finger holds it until 150 ms
-  after lift, at most 3 s (`blocks/PinnedEndIdle.test.tsx`). A read again
+  after lift, at most 3 s (`blocks/PinnedEndIdle.test.tsx`). A miss shows
+  "Earlier entries not loaded — <kind>" with Retry. A read again
   takes as many entries as the view holds; a 409 reads the newest page
   (`WorkspacesEntryRenders.test.tsx`).
 - `UserEntry.files` draw a chip per name (`blocks/SentFileChip.tsx`,
@@ -256,22 +258,28 @@ user-facing lines are in its test.
   twice; else at a transcript read from 10 s after the 204. A miss puts the
   text back before newer text (`DraftBook.restore`)
   (`app/WorkspacesPendingSend.test.tsx`).
-- Each send carries a new `sendId`. Until answered, it is kept in
+- Each Send, a Retry and the send after a clear carries a new `sendId`
+  (the server refuses an ID it has seen with 409 duplicateSend). Until
+  answered, it is kept in
   sessionStorage (`draftStorage.ts`; never a file's bytes). On load
   `keptSends.ts` reads its result: `pending` again 1.5 s later, at most 5
   times; `sent` forgets it; `notSent`, `notSubmitted`, `unknown`, a 404, 5
   pendings or an age over 10 min (no read) put the text back with a line.
   A send whose request got no answer is marked `restored`; a later `sent`
-  withdraws the text (`DraftBook.withdraw`). An edited draft or a new send
-  forgets it. The page never resends by itself, and the read reports
+  withdraws the text (`DraftBook.withdraw`). A restored send whose text
+  the owner changed or cleared, or whose chat sends again, is forgotten. The page never resends by itself, and the read reports
   nothing (`app/WorkspacesSendReload.test.tsx`).
 - Stop shows only while the chat works. One send and one stop in flight;
-  text over `maxPromptChars` is not sent; a Stop on an idle chat is quiet
+  text over `maxPromptChars` is not sent; a miss puts the text back and
+  shows one line by kind, with Retry for a 5xx, no answer or a 429; a Stop
+  on a chat that does not work is quiet
   (`blocks/useComposerActions.ts`, `app/WorkspacesLiveSend.test.tsx`).
 - 409 `inputNotEmpty` keeps the draft, no Retry, no report, and offers
   "Clear the terminal input" (R28): a confirm (`blocks/ClearInputDialog.tsx`),
   then `POST /api/chats/:chat/input/clear` to the chat bound at send time,
-  one per chat; a 204 resends the draft (`app/WorkspacesClearInput.test.tsx`).
+  one per chat; a 204 resends the draft, and a miss keeps the draft with a
+  line, with Retry (no second question) for a 5xx or no answer
+  (`app/WorkspacesClearInput.test.tsx`).
   409 `notSubmitted` has Retry, no report. 409 `inputUnreadable` (send,
   command or clear) sent nothing: no Retry, no clear offer, no report;
   draft and chips stay (`app/WorkspacesInputUnreadable.test.tsx`).
@@ -283,7 +291,9 @@ user-facing lines are in its test.
   (`blocks/chatDialog.ts`): at once, every 3 s while shown, one read at a
   time (`liveDialogs.ts`), parsed with the contract; a refused reply is
   `bad-reply` and draws no new card. An answer posts `{ id, n }` once with
-  `n` as given; 409 `dialogChanged` waits for the next read. A dialog with
+  `n` as given; 409 `dialogChanged` waits for the next read, another 409
+  state has no Retry, and any other miss has Retry for no answer, a 5xx or
+  a 429. A dialog with
   no sure options is read-only (`app/WorkspacesTerminalDialog.test.tsx`).
 
 ## Attachments
@@ -317,8 +327,8 @@ user-facing lines are in its test.
   scroller (`app/WorkspacesComposerCollapsed.test.tsx`,
   `app/WorkspacesComposerCollapsedScroll.test.tsx`).
 - Chat width (`settingsStore` `chatWidth`): Wide and Narrow centre one
-  `shell.threadWide` or `shell.thread` column in desktop panes and the
-  tablet chat; Full, the default, keeps the Figma frames; the phone, the
+  `shell.threadWide` or `shell.thread` column in a desktop pane, the
+  desktop's single chat and the tablet's chat; Full, the default, keeps the Figma frames; the phone, the
   sheet and side chats keep their width (`app/ChatWidthRoute.test.tsx`).
 - A stacked pane is never lower than its header and composer
   (`blocks/paneFloors.ts`, measured, as no token gives that height).
@@ -339,8 +349,10 @@ user-facing lines are in its test.
   - Model asks first (`blocks/ModelConfirm.tsx`); only Restart posts
     `{ model, confirm }` with the same chat ID. Chat ID, view, draft and
     kept sends stay. While it runs the composer and menu are off (the
-    server answers 409 `restarting`); `starting` waits for a list read
-    showing the new family; no read loop. An answered restart rereads the
+    server answers 409 `restarting`); `starting` waits until a list read
+    after `workspaces.changed` shows the chat idle, done or needing the
+    owner (no read loop), or ends at once when a list read during the
+    request lists the new family and that status. An answered restart rereads the
     transcript, and the chat stays on its pane until listed again
     (`keptOnPane`). A 502 `failed` shows `claude --resume <session>` with
     Copy (`blocks/ModelRestartFailed.tsx`) and retries nothing; `sameModel`
@@ -366,8 +378,9 @@ user-facing lines are in its test.
 Only a chat in a herdr tab the page read (`data.liveTabs`) has them; the
 phone and tablet have no split, ratio or move to tab.
 
-- Focus, zoom, swap and close. Zoom and Swap with… are hidden for a tab's
-  only pane; while herdr zooms only the focused pane draws (`shownView`).
+- Focus, zoom, swap and close. The desktop workbench's pane menu adds
+  Zoom pane or Unzoom pane and Swap with… (the other chats of the pane's
+  tab), both hidden for a tab's only pane; while herdr zooms only the focused pane draws (`shownView`).
   Close pane… confirms and sends the chat's ID as `confirm`
   (`blocks/CloseChatDialog.tsx`).
 - A focus moves the owner's real terminal focus, so it goes only for a tap
@@ -385,7 +398,8 @@ phone and tablet have no split, ratio or move to tab.
   shell pane is not focused. A handle drag (`blocks/useRatioDrag.ts`)
   sends one ratio at pointer up, or 400 ms after the last key or
   double-click; `blocks/splitRatio.ts` clamps it to 0.1 to 0.9, and a
-  handle with no herdr split returns to the server's sizes
+  handle with no herdr split returns to the server's sizes. A split's or
+  ratio's 404 reads the layout again quietly
   (`app/WorkspacesLayoutSplit.test.tsx`).
 - Move to tab… (`blocks/MoveChatDialog.tsx`) lists the workspace's other
   tabs, a zoomed one off (409 zoomedTab), and posts `{ tab, direction,

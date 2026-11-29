@@ -79,8 +79,8 @@ for the home, D01, T01, T01b, M01 for a project's page), read with
     `workspaces.changed`, only while the merged `ui.tab` is Overview, one
     read at a time (`useWorkspacesChanges`). A `chat.status` changes only
     that chat's pill, with no read (`useChatStatus`); `inbox.changed` reads
-    no chats (`app/ProjectChatsPanel.test.tsx`). A tag change shows only
-    after a page open (NCC-139). Search, the area chips and the 10-row pager
+    no chats (`app/ProjectChatsPanel.test.tsx`). Known limit, tracked
+    in NCC-139: a tag change shows only after a page open. Search, the area chips and the 10-row pager
     work on the rows read; a read that missed shows no count
     (`app/ProjectChatsTable.test.tsx`).
   - The Repositories tab is `?tab=repositories`; only then does the loader

@@ -20,14 +20,15 @@ proves it.
 - Tests here use a fake socket, never a real herdr.
 - A herdr reply the contract cannot hold is `badReply`, never a throw; a
   status herdr adds later is the chat's `unknown`, logged once.
-- A herdr error keeps only its code, never its message (it can quote a
-  prompt). Nothing logs transcript, prompt or box text.
-- A program runs with an argument list, never a shell, with a time limit
-  and only the environment variables its file names.
-- A file store writes 0600 files in a 0700 folder beside the database,
-  each replaced in one rename; a fault gives its errno code only; a file
-  the schema rejects is `EBADDATA`, never an empty store, so no save
-  writes over it.
+- Nothing logs transcript text.
+- `diskArtifacts.ts` (`library.json`), `diskPush.ts` (`vapid.json`,
+  `subscriptions.json`) and `diskProjects.ts` (`pins.json`, `drift.json`)
+  keep 0600 files in a 0700 folder beside the database, each replaced in
+  one rename. A fault of `diskArtifacts.ts` or `diskPush.ts` gives its
+  errno code only. A `library.json` the schema rejects is `EBADDATA`,
+  never an empty library, so no save writes over it
+  (`diskArtifacts.test.ts`); a bad pins or drift file is `EBADDATA`
+  (`diskProjects.test.ts`).
 
 ## herdr list and events
 
@@ -91,7 +92,8 @@ proves it.
   root (not home) and the turned-on plugins. The files are only read.
 - `contextUsed`, `effort` and `modelId` come from the session file and
   Claude Code's settings (`sessionFile.ts`, `claudeSettings.ts`, which
-  only reads); a model with no known window gets `null`, and a Codex chat
+  only reads); the session read goes back at most 16 MB from the end; a
+  model with no known window gets `null`, and a Codex chat
   and a shell get `null` for effort and model (`sessionFile.test.ts`,
   `claudeSettings.test.ts`).
 
@@ -100,6 +102,8 @@ proves it.
 - A prompt or a stop goes only to its own chat's pane. A shell, a
   `blocked` chat and, for a stop, a chat that does not work get nothing.
   A pane gets no second Escape within 2 s (it opens the rewind menu).
+  A herdr error on an input keeps only its code, never its message, which
+  could quote the prompt.
 - A prompt never joins other text: a box with text is `inputNotEmpty`,
   a screen with no box found is `inputUnreadable`, and nothing is sent
   (`claudeInput.ts`, `agentPortContract.ts`).
@@ -122,8 +126,9 @@ proves it.
   answer is sent only when the screen's ID and option still match, else
   `dialogChanged`.
 - A command (`/compact` with one line, or `/clear`) goes to an idle Claude
-  chat only, with the prompt's box checks: else `working`, or
-  `noCommands` for Codex, with nothing typed.
+  chat only, with the prompt's box checks; a chat that is not idle or done
+  (working, or a state herdr does not name) gets `working` and a Codex
+  chat `noCommands`, with nothing typed.
 - An input clear empties a Claude chat's box and reads it again
   (`cleared` or `inputNotEmpty`); the text is never returned or logged.
 - An effort change goes to an idle Claude chat with an empty box only, as
@@ -134,7 +139,8 @@ proves it.
   command line as an argument list: the program must be `claude` and each
   token a listed flag; it refuses any other token, a permission-skipping
   flag and `bypassPermissions`. It restarts only an idle or done Claude
-  chat with an empty box, reads arguments and folder from
+  chat with an empty box (a chat that is not idle or done gets
+  `working`), reads arguments and folder from
   `pane.process_info` (never the environment), refuses another folder
   (`folderChanged`) and resumes the same session. Once the old chat has
   ended, a failure is `failed` with the session and nothing starts again.
@@ -162,7 +168,8 @@ proves it.
   close. It refuses another pane count than the owner saw
   (`panesChanged`), `holdsServer` for a pane whose name, label or title
   is guarded (`bridge-coord`, from `main.ts`) or whose process is the
-  server or above it (`processAncestors.ts`; a failed walk refuses too),
+  server or above it (`processAncestors.ts`, which runs `ps` with an argument list; a
+  failed walk refuses too),
   and, after a second read, another pane set or a chat that waits or
   works.
 
@@ -171,8 +178,9 @@ proves it.
 - A new chat's folder must be inside the chat root (`BRIDGE_CHAT_ROOT`)
   as real paths, so a link or ".." cannot leave it (`folderNotAllowed`,
   nothing made); a name in use is `nameTaken`.
-- `agent.start` gets only `-n <name>` and `--model <alias>` (a fork also
-  `--resume <session> --fork-session`), never a permission-skipping flag.
+- A new chat's `agent.start` gets an argument list of `-n <name>` and
+  `--model <alias>` only, never a flag that skips a permission; a fork
+  adds only `--resume <session> --fork-session`.
   A blocked start is `needsYou`: the adapter sends no key and answers no
   prompt of it, such as the folder trust question.
 - A project start (NCC-129) needs the real folder
@@ -185,12 +193,15 @@ proves it.
   forked with no session persistence, the model `sonnet`, only the tools
   `Read,Grep,Glob`, an empty MCP config (`--strict-mcp-config`) and
   `--restricted` (no owner hooks, allow rules or plugins), in the chat's
-  folder. Its environment holds only `PATH`, `HOME`, `USER`, the locale,
+  folder with an argument list, never a shell. Its environment holds only `PATH`, `HOME`, `USER`, the locale,
   `TMPDIR`, the proxy and CA variables and `CLAUDE_CONFIG_DIR`: no
   `HERDR_` variable and no token. A run past 120 s is `failed`. A Code
   Mode session cannot resume with these tools (d-123), so it gets the
-  chat's record on stdin, fenced and marked as data. A failed run logs
-  exit, signal and stderr's tail, never the question. The contract suite
+  chat's record on stdin before the question: its newest whole entries in
+  at most 64 KB, in a fence of tildes longer than any in the record,
+  marked as the chat's record and as data. The question goes on stdin. A
+  failed run logs the exit, the signal and the last 4 KB of stderr, never
+  the question. An abort sends SIGTERM, then SIGKILL after 5 s. The contract suite
   has no start or fork (they need a real Claude).
 
 ## Artifacts, Inbox, uploads, push and files
@@ -206,17 +217,22 @@ proves it.
   files of at most 256 KiB whose real path stays in the folder, never a
   symlink; the body goes only to a detail. `origin_session` (a UUID, with
   `origin_machine` when present) gives the origin chat (R49); a bad value
-  or no session gives none.
+  or no session gives none. The marks are `inbox.json`, 0600, as
+  `diskArtifacts.ts` keeps its file.
 - Uploads (`diskUploads.ts`, `uploadStoreContract.ts`,
-  `diskUploads.test.ts`) keep only a safe file name with its extension,
+  `diskUploads.test.ts`) keep each upload in a 0700 folder with 0600
+  files, keep only a safe file name with its extension, give a fault as
+  its errno code only,
   never run a file and read bytes only to join chunks. A HEIC photo gets
-  a JPEG copy (`sipsConvert.ts`). A chunk takes its place only at its
+  a JPEG copy (`sipsConvert.ts`: macOS `sips` with an argument list,
+  never a shell). A chunk takes its place only at its
   full length. Each start removes an unfinished upload after 24 hours and
   a complete one after 7 days, with no timer.
 - `diskPush.ts` keeps at most 10 subscriptions (`diskPush.test.ts`).
   `webPushSender.ts`'s VAPID contact is `BRIDGE_PUSH_SUBJECT`, else the
   public repository's URL, never a personal address, as each push service
-  reads it (`webPushSender.test.ts`).
+  reads it; the TTL is 1 hour, and 404 and 410 are `gone`
+  (`webPushSender.test.ts`).
 - `diskFiles.ts` serves the brain root only: a tracked file (or a tracked
   symlink's tracked target) whose real path stays in the root, opened with
   no follow and no block, only when it is a regular file, up to the cap; git
@@ -234,24 +250,31 @@ proves it.
   (another mode is `EMODE`) and goes only in the Authorization header;
   text is cut to contract limits before the schema reads it, and each
   fault is a code only. An issue with more than 100 comments is
-  `badReply` `comments`, as its newest ask could be past them
-  (`linearGraphql.ts`, `linearPortContract.ts`).
+  `badReply` `comments`, as its newest ask could be past them. A read
+  follows at most 5 pages, else `too-many` (`linearGraphql.ts`, `linearPortContract.ts`).
 - `projectIdeas.ts` reads plain idea files in the real folder only.
 - gh calls are read-only (`ghPulls.ts`, `ghRepos.ts`, `ghCi.ts`). A
   release link off github.com is no release; a search page marked
-  `incomplete_results` is the fault `incomplete`. A check line's absolute
-  path outside the chat root and home is "<path>" (`projectDrift.ts`).
+  `incomplete_results` is the fault `incomplete`. `ghPulls.ts` (`gh pr
+  list`) and `projectDrift.ts` (`ncc check`) each run with an argument
+  list, a time limit and only the variables it needs; a failed run is its
+  code only. Each path of a check line is made relative to the root or
+  starts with "~", and any other absolute path is "<path>" with its
+  `projects/…` part kept (`ghPulls.test.ts`, `projectDrift.test.ts`).
 - `gitSnapshots.ts` (`gitSnapshots.test.ts`) runs git with no hooks, no
   submodules, `core.symlinks=false`, no file or ext protocol, no global or
-  system config, gh as the only credential helper, a 120 s limit and only
+  system config, gh as the only credential helper, an argument list, a
+  120 s limit and only
   PATH, HOME, LANG and GIT_TERMINAL_PROMPT=0; it never follows a
   symlink in place of a snapshot, and refuses with no call an ID or name
   that could leave its folder.
-- `snapshotReader.ts` (`snapshotReader.test.ts`) lists at most 20,000
-  paths (`too-many-files`) and reads only tracked regular files (100644
-  or 100755) and `package.json` files outside `node_modules`, each after
-  an lstat and a realpath check in the snapshot, 1 MB each and 64 MB in
-  all (`too-large`). The rules run in a worker with memory limits and a
+- `snapshotReader.ts` (`snapshotReader.test.ts`) lists the tracked files
+  with `git ls-files -z --stage`: an argument list, no global or system
+  config, no fsmonitor, a time limit and at most 20,000 paths
+  (`too-many-files`). It opens only the `package.json` files outside
+  `node_modules` that are regular files (100644 or 100755), each after an
+  lstat and a realpath check in the snapshot, 1 MB each and 64 MB in all
+  (`too-large`). The rules run in a worker with memory limits and a
   60 s limit (`architectureWorker.ts`) that gets only the bytes, the
   paths and the project's other repository IDs, and runs no git, child
   process or fs.
@@ -259,9 +282,11 @@ proves it.
   `agents-md` check as `python3 -I`, 60 s, only PATH, HOME and LANG; an
   unknown kind is `unknown-kind`
   and an unreadable line `EBADDATA`, never a dropped line.
-- `diskWorktrees.ts` follows no symlink and refuses a folder whose real
+- `diskWorktrees.ts` goes at most 8 levels down (a folder still unread
+  past that is `too-deep`), follows no symlink and refuses a folder whose real
   path leaves the chat root (`diskWorktrees.test.ts`).
-- `diskBrainWrites.ts` runs the project-setup `init` as `python -I`, 30 s,
+- `diskBrainWrites.ts` runs the project-setup `init` as `python -I` with
+  an argument list, 30 s,
   only PATH, HOME, LANG and TMPDIR, and commits only the paths it wrote; a
   busy git is
   `busy` before any write, and a failed commit undoes the write

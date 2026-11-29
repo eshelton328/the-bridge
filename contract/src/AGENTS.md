@@ -14,7 +14,7 @@ below is proven by the area's test unless it names another.
   workspace or chat ID holds its machine ID before a `/`
   (`mac-mini/w17`), so IDs stay unique across machines. An item that
   could name a path or a link (artifact, inbox item, toolkit item or
-  file) is named by a hashed ID, so no path or link goes in a URL.
+  file) is named by a hashed ID, so its URL holds no path or link.
 - A live event wraps its data in the event envelope: source, sequence
   number, type and data. Each source has its own sequence numbers.
 - A live event says what changed, not the new list: a client reads again
@@ -49,7 +49,8 @@ below is proven by the area's test unless it names another.
   the page listed. An order names each workspace or chat once. A move to
   another workspace answers with the old and new pane ID and
   `sourceClosed`; the page follows the chat ID. A fork takes only an
-  optional name, direction and `createId`. A workspace that cannot take a
+  optional name, direction and `createId`, never a session or a flag. A
+  workspace that cannot take a
   close or an order is 409 `workspace-not-ready`.
 
 ## Transcripts and chat input
@@ -195,8 +196,8 @@ below is proven by the area's test unless it names another.
 - QA (`qa.ts`): an issue is named by its Linear key (`QaIssueId`, such as
   `NCC-12`), so a path word such as `stop` is never one, and a draft by a
   16-hex `QaDraftId`. An item's launch URL is https on a tailnet host
-  only (a name under `tailnetSuffix`), never a path; only an after-merge
-  item is on the served app (`servedApp`). A comment's file is a
+  only (a name under `tailnetSuffix`), never a path. An after-merge item
+  is on the served app (`servedApp`), and no other item is. A comment's file is a
   `QaFileId` the page reads from the server, never a Linear link. A draft
   holds text or upload IDs and a review the answer only. A launch that
   cannot start is 409 `qa-not-ready` with its reason; a Linear fault is

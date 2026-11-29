@@ -23,12 +23,12 @@ route's statuses are in its file and proven by the test named below.
   400 `invalid-input`, and an unknown one, or one of another machine, is
   404 `not-found` (`app.test.ts`). An artifact or inbox ID that is not
   16 hex characters is 400.
-- A destructive request names its target in `confirm`: another ID is 400,
-  with no call to the port.
+- A chat close, a workspace close and a model restart name their target
+  in `confirm`: another ID is 400, with no call to the port.
 - Never into a log line or an `ErrorBody`: prompt and command text,
   transcript text, file names and bytes, side questions and answers,
   push endpoints and keys, artifact links and titles, inbox titles and
-  record text, Linear keys, titles and text, dialog text. A store fault
+  record text, dialog text. A store fault
   is 500 with its errno code in the log only. `ErrorBody` issues name the
   field and the rule.
 
@@ -88,8 +88,8 @@ route's statuses are in its file and proven by the test named below.
   the new shell's chat ID), `/move` and `/workspace`. 409 codes:
   `singlePane`, `otherTab`, `sameTab`, `zoomedTab`, `sameWorkspace`,
   `working` (works or state unknown), `needsYou`, `holdsServer`; a swap
-  with itself is 400. `/workspace` answers 200 with the pane before and
-  after (the same ID) and `sourceClosed`. The page reads the layout again
+  with itself is 400. `/workspace` answers 200 with the chat ID and the
+  pane before and after, and `sourceClosed`. The page reads the layout again
   on `layout.changed`.
 - `POST /:chat/effort` (`low` to `xhigh`; `max` is 400) sets the session's
   effort only: 409 as a command, or `effortNotConfirmed`.
@@ -103,8 +103,9 @@ route's statuses are in its file and proven by the test named below.
   runs every POST to that chat is 409 `restarting`, and a restart during
   another POST is 409 `working` (`restartGate`).
 - `POST /api/chats` (`StartChatRequest`): 201 with pane, chat and state,
-  or 200 with the first answer for a known `createId`; 409
-  `folderNotAllowed`, `nameTaken`, `duplicateCreate`. A project place
+  or 200 with the first answer for a known `createId`. A folder outside
+  the chat root is 409 `folderNotAllowed`, a name in use 409 `nameTaken`,
+  and a `createId` whose start runs or failed 409 `duplicateCreate`. A project place
   (NCC-129) is 404 for a slug not in the brain's list or with no code
   folder, 500 when the list does not read. `POST /:chat/fork` answers the
   same; a Codex chat or a shell is 409 `noSession`, a body with a session
@@ -155,8 +156,8 @@ route's statuses are in its file and proven by the test named below.
   `project=<slug>` (R7, d-120); herdr's fault there is 503 or 502 through
   `agentErrorJson`.
 - `qa.ts` (`qa.test.ts`): 503 `linear-unavailable` (also with no key),
-  502 `linear-bad-reply`, 500 for a key file fault; the log holds the
-  reason and code only.
+  502 `linear-bad-reply`, 500 for a key file fault. The log line holds
+  the reason and code only, never the Linear API key, a title or text.
 - `architecture.ts` (`architecture.test.ts`): a regenerate is 202
   `running`, or 409 `architecture-busy` while another scope runs; a scope
   that is not `@system` or a repository of that `project.yaml` is 404.

@@ -16,7 +16,8 @@ unless it names another test.
   (d-084); it does not throw.
 - No polling (d-112): a service reads a port when a request or a
   subscription asks.
-- A store or port fault is its code only in a log. The Artifacts, Inbox
+- A fault of the Artifacts store, the Inbox, an Architecture run or a
+  repository drift run is its code only in a log. The Artifacts, Inbox
   and Projects services make one store change at a time.
 
 ## Live events and transcripts
@@ -142,8 +143,9 @@ unless it names another test.
 - A repository's drift run syncs its snapshot and runs the `agents-md`
   check under one lock per snapshot (`snapshotLock.ts`, shared with the
   Architecture runner), so a sync never changes files a check reads; a
-  second run while one waits or runs gets its answer. Off GitHub, a sync
-  fault or a check fault is a `failed` run, never a fault.
+  second run of that snapshot while one waits or runs gets its answer.
+  Off GitHub, a sync fault or a check fault is a `failed` run with its
+  code for the log, never a fault.
 - `architecture.ts`: scopes are `@system` and each `project.yaml`
   repository. One run at a time over all projects: a regenerate of the
   running scope joins it, another scope is `busy`. A failed run's time
