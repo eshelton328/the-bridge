@@ -1,6 +1,6 @@
 // API tests of /api/projects (f-008), in process with the disk adapters on a
 // fixture brain, a stub `gh` and a stub `ncc` (no real GitHub or layout).
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -8,6 +8,7 @@ import {
   DriftResponse,
   ErrorBody,
   IdeaDetailResponse,
+  IdeaStateResponse,
   IdeasResponse,
   MachineId,
   PinProjectResponse,
@@ -33,6 +34,7 @@ import { createGhRepositoryFacts } from '../adapters/ghRepos.ts'
 import { createNccCheck } from '../adapters/projectDrift.ts'
 import { createApp } from '../app.ts'
 import { memoryLogger } from '../logger.ts'
+import type { BrainWrites } from '../services/brainWrites.ts'
 import { createProjects, type RepositoryCheck, type SnapshotSource } from '../services/projects.ts'
 import type { CiSource, CiStore, KeptCi } from '../services/repositoryCi.ts'
 
@@ -148,6 +150,7 @@ function server(
   ciStore?: CiStore,
   brainSource = createBrainProjects(brain),
   repositoryDrift?: { snapshots: SnapshotSource; check: RepositoryCheck },
+  writes?: Pick<BrainWrites, 'setIdeaState'>,
 ) {
   const logger = memoryLogger()
   const agents = createFakeAgents(MachineId.parse('test-mac'))
@@ -169,6 +172,7 @@ function server(
     ...(repositoryDrift === undefined
       ? {}
       : { repositoryDrift: { ...repositoryDrift, store: createDiskRepositoryDriftStore(data) } }),
+    ...(writes === undefined ? {} : { writes }),
     now: () => new Date('2026-11-22T09:00:00.000Z'),
   })
   const app = createApp({ agents, owner: 'owner@example.com', log: logger.log, projects })
@@ -497,6 +501,108 @@ describe('/api/projects', () => {
       expect(ErrorBody.parse(await bad.json()).error.kind).toBe('herdr-bad-reply')
       expect(logger.text()).not.toContain('marker-5150')
     })
+  })
+})
+
+describe('PUT /api/projects/:slug/ideas/:id/state (R17)', () => {
+  type Answer = Awaited<ReturnType<BrainWrites['setIdeaState']>>
+  const ideaPath = () => join(brain, 'projects/example-project/ideas/an-idea.md')
+  /** A write that answers `answer`; a `set` adds the state line to the fixture record, as the disk write does. */
+  const fakeWrites = (answer: Answer) => {
+    const calls: Parameters<BrainWrites['setIdeaState']>[0][] = []
+    const writes: Pick<BrainWrites, 'setIdeaState'> = {
+      async setIdeaState(change) {
+        calls.push(change)
+        if (answer.ok && answer.value === 'set') {
+          const text = await readFile(ideaPath(), 'utf8')
+          await writeFile(ideaPath(), text.replace('type: idea', `type: idea\nstate: ${change.state}`))
+        }
+        return answer
+      },
+    }
+    return { calls, writes }
+  }
+  const put = (
+    app: ReturnType<typeof server>['app'],
+    body: unknown,
+    path = `example-project/ideas/${ideaId}`,
+    headers: Record<string, string> = json,
+  ) => app.request(`/api/projects/${path}/state`, { method: 'PUT', headers, body: JSON.stringify(body) })
+  const withWrites = (answer: Answer) => {
+    const fake = fakeWrites(answer)
+    const made = server(undefined, undefined, undefined, undefined, fake.writes)
+    let changes = 0
+    made.projects.watch(() => {
+      changes += 1
+    })
+    return { ...made, calls: fake.calls, changes: () => changes }
+  }
+
+  it('parks the idea, gives its row and tells the watchers once', async () => {
+    const { app, calls, changes } = withWrites(ok('set'))
+    const res = await put(app, { state: 'parked' })
+    expect(res.status).toBe(200)
+    expect(IdeaStateResponse.parse(await res.json()).idea.state).toBe('parked')
+    expect(calls).toEqual([{ slug: 'example-project', id: ideaId, state: 'parked', at: '2026-11-22T09:00:00Z' }])
+    expect(changes()).toBe(1)
+  })
+
+  it('gives the row of an idea that has the state already, with no change event', async () => {
+    const { app, changes } = withWrites(ok('same'))
+    const res = await put(app, { state: 'open' })
+    expect(res.status).toBe(200)
+    expect(IdeaStateResponse.parse(await res.json()).idea.state).toBe('open')
+    expect(changes()).toBe(0)
+  })
+
+  it('answers 409 notParked, 503 brain-busy and 404 for an unknown idea', async () => {
+    const notParked = await put(withWrites(ok('notParked')).app, { state: 'open' })
+    expect(notParked.status).toBe(409)
+    expect(ErrorBody.parse(await notParked.json()).error).toMatchObject({
+      kind: 'project-not-ready',
+      state: 'notParked',
+    })
+    const busy = await put(withWrites(err({ reason: 'busy' })).app, { state: 'parked' })
+    expect(busy.status).toBe(503)
+    expect(ErrorBody.parse(await busy.json()).error.kind).toBe('brain-busy')
+    expect((await put(withWrites(ok('notFound')).app, { state: 'parked' })).status).toBe(404)
+  })
+
+  it('answers 404 for an unknown project or a bad ID and 400 for another state, with no write', async () => {
+    const { app, calls } = withWrites(ok('set'))
+    expect((await put(app, { state: 'parked' }, `no-such-project/ideas/${ideaId}`)).status).toBe(404)
+    expect((await put(app, { state: 'parked' }, 'example-project/ideas/not-an-id')).status).toBe(404)
+    expect((await put(app, { state: 'decided' })).status).toBe(400)
+    expect(calls).toEqual([])
+  })
+
+  it('gives a write fault as 500 with its code in the log only, never the title or the path', async () => {
+    const { app, logger } = withWrites(err({ reason: 'failed', code: 'EBADDATA' }))
+    const res = await put(app, { state: 'parked' })
+    expect(res.status).toBe(500)
+    const sent = JSON.stringify(await res.json()) + logger.text()
+    expect(sent).toContain('EBADDATA')
+    for (const secret of ['An example idea', 'an-idea.md', brain]) expect(sent).not.toContain(secret)
+  })
+
+  it("refuses a login that is not the owner's with 403, before any write", async () => {
+    const { app, calls } = withWrites(ok('set'))
+    const tailnet = {
+      Host: 'mac.tailnet.example',
+      'X-Forwarded-For': '203.0.113.2',
+      'Content-Type': 'application/json',
+    }
+    const res = await put(app, { state: 'parked' }, undefined, {
+      ...tailnet,
+      'Tailscale-User-Login': 'someone@example.com',
+    })
+    expect(res.status).toBe(403)
+    expect(calls).toEqual([])
+    const owner = await put(app, { state: 'parked' }, undefined, {
+      ...tailnet,
+      'Tailscale-User-Login': 'owner@example.com',
+    })
+    expect(owner.status).toBe(200)
   })
 })
 

@@ -1,5 +1,5 @@
-// /api/projects (f-008, increments one and two): the Projects home, a project's page,
-// its pin, its idea records, its context drift, its tagged chats, its repositories and their CI numbers. A URL names a project by
+// /api/projects (f-008, increments one, two and four): the Projects home, a project's page,
+// its pin, its idea records and their Park and Reopen (R17), its context drift, its tagged chats, its repositories and their CI numbers. A URL names a project by
 // its slug and an idea by its record ID; a param the contract does not take
 // is 404, as no project or idea has it. A fault logs its errno code only,
 // never a title, a record's text or a path.
@@ -7,6 +7,8 @@ import {
   DriftResponse,
   IdeaDetailResponse,
   IdeaId,
+  IdeaStateRequest,
+  IdeaStateResponse,
   IdeasResponse,
   PinProjectRequest,
   PinProjectResponse,
@@ -23,14 +25,19 @@ import {
 import { type Context, Hono } from 'hono'
 import { type AppEnv, agentErrorJson, errorJson, internalMessage } from '../errors.ts'
 import type { Logger } from '../logger.ts'
-import type { ProjectFault, Projects } from '../services/projects.ts'
+import type { IdeaStateFault, Projects } from '../services/projects.ts'
 import { jsonBody, jsonOnly, smallJson } from './jsonBody.ts'
 
 export function projectsRoutes(projects: Projects, log: Logger) {
-  const failed = (c: Context<AppEnv>, error: ProjectFault) => {
+  const failed = (c: Context<AppEnv>, error: { readonly code: string }) => {
     log.error('projects read failed', { requestId: c.get('requestId'), code: error.code })
     return errorJson(c, 'internal', { message: internalMessage })
   }
+  // A write fault gives its code only, never the record's title or path.
+  const writeFailed = (c: Context<AppEnv>, error: IdeaStateFault) =>
+    error.reason === 'busy'
+      ? errorJson(c, 'brain-busy', { message: 'another git command runs in the brain; try again' })
+      : failed(c, error)
   const noProject = (c: Context<AppEnv>) =>
     errorJson(c, 'not-found', { path: c.req.path, message: 'no project has this name' })
   const noIdea = (c: Context<AppEnv>) =>
@@ -88,6 +95,18 @@ export function projectsRoutes(projects: Projects, log: Logger) {
       if (!idea.ok) return failed(c, idea.error)
       if (idea.value === 'notFound') return noIdea(c)
       return c.json(IdeaDetailResponse.parse(idea.value), 200)
+    })
+    .put('/:slug/ideas/:id/state', smallJson, jsonOnly, jsonBody(IdeaStateRequest), async (c) => {
+      const slug = slugOf(c)
+      if (!slug.success) return noProject(c)
+      const id = IdeaId.safeParse(c.req.param('id'))
+      if (!id.success) return noIdea(c)
+      const set = await projects.setIdeaState(slug.data, id.data, c.req.valid('json').state)
+      if (!set.ok) return writeFailed(c, set.error)
+      if (set.value === 'notFound') return noIdea(c)
+      if (set.value === 'notParked')
+        return errorJson(c, 'project-not-ready', { state: 'notParked', message: 'the idea is not Parked' })
+      return c.json(IdeaStateResponse.parse(set.value), 200)
     })
     .get('/:slug/repositories', async (c) => {
       const slug = slugOf(c)

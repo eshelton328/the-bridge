@@ -8,6 +8,7 @@ import { serve } from '@hono/node-server'
 import { createClaudeArtifactFinder } from './adapters/claudeArtifacts.ts'
 import { claudeSideRunner, claudeVersion } from './adapters/claudeSide.ts'
 import { createDiskArtifactStore } from './adapters/diskArtifacts.ts'
+import { createDiskBrainWrites } from './adapters/diskBrainWrites.ts'
 import { createDiskFiles } from './adapters/diskFiles.ts'
 import { createBrainRequests, createDiskInboxMarks, watchBrainInbox } from './adapters/diskInbox.ts'
 import { createDiskPushStore } from './adapters/diskPush.ts'
@@ -136,6 +137,14 @@ const projects = createProjects({
   },
   worktrees: createDiskWorktrees(config.value.chatRoot),
   agents,
+  // Park and Reopen commit an idea record in the brain, with no push, as the project create does.
+  writes: createDiskBrainWrites({
+    brainDir: config.value.brainDir,
+    chatRoot: config.value.chatRoot,
+    python: 'python3',
+    helper: join(config.value.brainDir, 'toolkit', 'skills', 'project-setup', 'scripts', 'project_setup.py'),
+    env: process.env,
+  }),
   snapshotLock,
 })
 // The Architecture tab keeps each scope's diagram beside the database; a run reads the repository's snapshot, and a

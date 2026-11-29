@@ -121,6 +121,9 @@ unless it names another test.
   (`projectsPulls.test.ts`). A run that throws is failed; a failed
   background run keeps the old answer, so while gh fails a merged PR
   still shows.
+- Park and Reopen (R17) write through `BrainWrites.setIdeaState` with
+  `updated` to the second, then read the idea's row; a state that changed
+  calls the `watch` listeners, so clients get `projects.changed`.
 - A drift run keeps only the project's lines (`findingsFor`); one check
   runs at a time; a failed check is a `failed` run
   (`projectDrift.test.ts`, `../routes/projects.test.ts`).

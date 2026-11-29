@@ -15,6 +15,8 @@ import type {
   IdeaId,
   IdeaLink,
   IdeaSource,
+  IdeaStateRequest,
+  IdeaStateResponse,
   IdeasResponse,
   ProjectChatsResponse,
   ProjectDetailResponse,
@@ -38,6 +40,7 @@ import type {
 import { ciWindowDays, maxDriftFindings } from '@bridge/contract'
 import { err, ok, type Result } from '@bridge/shared'
 import type { AgentPort, AgentPortError } from './agentPort.ts'
+import type { BrainWrites } from './brainWrites.ts'
 import { createSnapshotLock, type SnapshotLock, snapshotKey } from './snapshotLock.ts'
 import {
   type CiSource,
@@ -51,6 +54,9 @@ import {
 } from './repositoryCi.ts'
 
 export type ProjectFault = { readonly reason: 'failed'; readonly code: string }
+
+/** `busy`: another git command runs in the brain; the owner tries again. */
+export type IdeaStateFault = ProjectFault | { readonly reason: 'busy' }
 
 /** A project folder of the brain, as its `project.yaml` gives it. */
 export type ProjectRecord = {
@@ -174,6 +180,8 @@ type Deps = {
   }
   /** The chats and their tags; none (each chats read fails) where an app has no agents to give. */
   readonly agents?: Pick<AgentPort, 'listWorkspaces' | 'chatTags'>
+  /** The brain's idea state write (R17); with none, each Park and Reopen fails. */
+  readonly writes?: Pick<BrainWrites, 'setIdeaState'>
   /** The lock of each snapshot, shared with the Architecture runner; with none, the service has its own. */
   readonly snapshotLock?: SnapshotLock
   readonly now?: () => Date
@@ -221,7 +229,19 @@ export type Projects = {
   ): Promise<Result<RepositoryDriftOutcome | NotFound, ProjectFault>>
   /** A fault of the agents is the port's own, so the route answers it as the workspaces routes do. */
   chats(slug: ProjectSlug): Promise<Result<ProjectChatsResponse | NotFound, ProjectFault | AgentPortError>>
-  /** Calls `onChange` each time a run in the background finds other open PRs (NCC-156); the result stops it. */
+  /**
+   * Park or Reopen (R17): sets the idea record's state, then gives its row. `notParked` for a Reopen of an idea that
+   * is not Parked; `notFound` for an unknown project or idea. A state that changed calls the `watch` listeners.
+   */
+  setIdeaState(
+    slug: ProjectSlug,
+    id: IdeaId,
+    state: IdeaStateRequest['state'],
+  ): Promise<Result<IdeaStateResponse | NotFound | 'notParked', IdeaStateFault>>
+  /**
+   * Calls `onChange` each time a run in the background finds other open PRs (NCC-156), and after each idea state
+   * change; the result stops it.
+   */
   watch(onChange: () => void): () => void
 }
 
@@ -352,6 +372,7 @@ export function createProjects({
   ciStore,
   ciLog = () => undefined,
   repositoryDrift,
+  writes,
   snapshotLock = createSnapshotLock(),
   now = () => new Date(),
 }: Deps): Projects {
@@ -601,6 +622,23 @@ export function createProjects({
       return ok({ idea, body, file, created, source, links: [...(found.links ?? [])] })
     },
 
+    async setIdeaState(slug, id, state) {
+      const record = await recordOf(slug)
+      if (!record.ok) return record
+      if (record.value === 'notFound') return ok('notFound')
+      if (writes === undefined) return err({ reason: 'failed', code: 'no-writes' })
+      // The record's `updated` is to the second, as the brain writes it.
+      const at = `${now().toISOString().slice(0, 19)}Z`
+      const written = await writes.setIdeaState({ slug, id, state, at })
+      if (!written.ok) return written
+      if (written.value === 'notFound' || written.value === 'notParked') return ok(written.value)
+      if (written.value === 'set') changed()
+      const ideas = await brain.ideas(slug)
+      if (!ideas.ok) return ideas
+      const found = ideas.value.find((i) => i.idea.id === id)
+      return ok(found === undefined ? 'notFound' : { idea: found.idea })
+    },
+
     async drift(slug) {
       const record = await recordOf(slug)
       if (!record.ok) return record
@@ -756,6 +794,7 @@ export const noProjects: Projects = (() => {
     repositoryDrift: fault,
     runRepositoryDrift: fault,
     chats: fault,
+    setIdeaState: fault,
     watch,
   }
 })()
