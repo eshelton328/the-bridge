@@ -50,6 +50,7 @@ import {
 import { err, ok, type Result } from '@bridge/shared'
 import { report } from '../../errors/reporter.ts'
 import { api } from '../../lib/api.ts'
+import { modelLabel } from '../../lib/modelLabel.ts'
 import { InboxMissError, readInboxList } from '../../lib/inboxClient.ts'
 import type { ScreenState } from '../../lib/screenState.ts'
 import type {
@@ -278,6 +279,8 @@ export async function readProjectChats(slug: string, signal?: AbortSignal): Prom
       .filter((c) => c.kind !== 'shell')
       .map((c) => ({
         ...{ id: c.id, title: c.title, workspace: c.workspace.label, status: c.status },
+        ...(c.model === null ? {} : { model: modelLabel(c.model) }),
+        ...(c.contextUsed === null ? {} : { context: Math.round(c.contextUsed * 100) }),
         tags: c.tags.filter((t) => t.key !== 'project').map((t) => `${t.key}/${t.value}`),
       })),
   }

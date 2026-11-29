@@ -217,6 +217,10 @@ const ChatRow = z.object({
   workspace: z.string(),
   status: ChatStatus,
   tags: z.array(z.string()).optional(),
+  /** The model as the app writes it ("Opus 5.5"); none when herdr gives none. */
+  model: z.string().optional(),
+  /** The context used, 0 to 100; none when herdr gives none. */
+  context: z.number().min(0).max(100).optional(),
 })
 
 /** The Context drift panel (R9): when the check ran ("Checked 5m ago"), its findings or `empty`, and Run check. */

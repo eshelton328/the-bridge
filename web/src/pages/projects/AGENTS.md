@@ -83,7 +83,9 @@ for its Repositories tab), read with
     no chats (`app/ProjectChatsPanel.test.tsx`). Known limit, tracked
     in NCC-139: a tag change shows only after a page open. Search, the area chips and the 10-row pager
     work on the rows read; a read that missed shows no count
-    (`app/ProjectChatsTable.test.tsx`).
+    (`app/ProjectChatsTable.test.tsx`). Each row also keeps the chat's
+    model as `lib/modelLabel.ts` writes it and its context used in
+    percent, none where herdr gives none (`liveProjectChats.test.ts`).
   - The Repositories tab is `?tab=repositories`; only then does the loader
     read `GET /api/projects/:slug/repositories`: one card per repository
     (d-135) with its head (name, visibility, role, Architecture, View on

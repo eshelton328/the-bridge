@@ -60,8 +60,8 @@ import { type Frame, frames, reconnectGraceMs } from '../../lib/eventFrames.ts'
 import { reconnectBackoff } from '../../lib/reconnectBackoff.ts'
 import { queryClient } from '../../lib/queryClient.ts'
 import { countListRead } from './listReads.ts'
+import { modelLabel } from '../../lib/modelLabel.ts'
 import type { ScreenState } from '../../lib/screenState.ts'
-import { modelFamilies } from './blocks/modelFamilies.ts'
 import { maxPanes } from './blocks/workspaceLayout.ts'
 import { layoutOfTab, liveTabsOf } from './liveLayout.ts'
 import { liveNewChatForm } from './liveNewChatForm.ts'
@@ -88,23 +88,6 @@ import type {
 } from './types.ts'
 
 type WorkspacesScreenState = ScreenState<WorkspacesData, WorkspacesUi>
-
-const isFamily = (name: string): name is keyof typeof modelFamilies => Object.hasOwn(modelFamilies, name)
-
-/**
- * A model ID as the app writes it: "claude-opus-5-5" is "Opus 5.5", "gpt-5.5" is "GPT-5.5". A family alone, as the
- * list gives a chat restarted with a new model until its next turn (W10, backend #390), is the family: "sonnet" is
- * "Sonnet".
- */
-export function modelLabel(model: string): string {
-  if (isFamily(model)) return modelFamilies[model]
-  const claude = /^claude-([a-z]+)-(\d+)-(\d+)/.exec(model)
-  const family = claude?.[1]
-  if (claude && family !== undefined && isFamily(family))
-    return `${modelFamilies[family]} ${claude[2] ?? ''}.${claude[3] ?? ''}`
-  if (model.startsWith('gpt-')) return `GPT-${model.slice(4)}`
-  return model
-}
 
 const kindLabels = { claude: 'Claude Code', codex: 'Codex', shell: 'shell' } as const
 
