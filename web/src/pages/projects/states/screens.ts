@@ -30,4 +30,8 @@ export const projectsScreens = {
     landscape: true,
     tablet: 'projectRepositoriesTabletWide',
   },
+  idea: {
+    title: "An idea's page",
+    desktop: 'ideaPage',
+  },
 } as const satisfies ScreenMap<keyof typeof projectsStates>
