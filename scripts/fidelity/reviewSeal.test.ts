@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { z } from 'zod'
@@ -17,6 +18,9 @@ import {
   inputsDigest,
   resolveImport,
   reviewInputs,
+  resealLoadLimit,
+  resealRunProblem,
+  resealUnchanged,
   reviewRunProblem,
   sealedReviewGate,
   sealedReviewText,
@@ -213,6 +217,108 @@ void test('the seal-graph check skips a PNG frame that no state lists (NCC-218)'
     ],
   })
   assert.deepEqual(frameGraphProblems(edges, s.root, known), { checked: 1, failed: [] })
+})
+
+/** Seals `rec` with the render the reviewer read, as a passing --review run does, and gives a reseal of it. */
+function rendered(t: { after: (fn: () => void) => void }) {
+  const s = scratch(t)
+  const file = join(s.root, 'references', 'settings', 'D01', 'review.json')
+  const sealWith = (rec: unknown, render: Buffer) => {
+    const inputs = reviewInputs(s.root, 'settings', 'D01')
+    const sealed = sealReview('D01', inputsDigest(inputs.files, inputs.library), inputs.library, rec, render)
+    s.write('references/settings/D01/review.json', `${JSON.stringify(sealed, null, 2)}\n`)
+    return sealed
+  }
+  const reseal = (render: Buffer) => {
+    const inputs = reviewInputs(s.root, 'settings', 'D01')
+    const result = resealUnchanged(
+      JSON.parse(readFileSync(file, 'utf8')),
+      'D01',
+      inputsDigest(inputs.files, inputs.library),
+      inputs.library,
+      render,
+    )
+    if (result.ok && result.sealed !== undefined)
+      s.write('references/settings/D01/review.json', `${JSON.stringify(result.sealed, null, 2)}\n`)
+    return result
+  }
+  return { ...s, file, sealWith, reseal }
+}
+const pngA = Buffer.from('render A')
+// One byte differs, as NCC-177's second image of a frame does.
+const pngB = Buffer.from('render B')
+
+void test('a reseal is refused when the render differs in any byte, and the frame stays stale (NCC-218)', (t) => {
+  const s = rendered(t)
+  s.sealWith(record(), pngA)
+  s.write('web/src/blocks/Frame.tsx', 'export const Frame = 2\n')
+  const result = s.reseal(pngB)
+  assert.equal(result.ok, false)
+  assert.match(result.detail, /render differs/)
+  assert.equal(s.result()[0]?.problem, 'stale')
+})
+
+void test('a reseal moves the seal to the new inputs when the render is the same, and keeps the record (NCC-218)', (t) => {
+  const s = rendered(t)
+  const before = s.sealWith(record([{ priority: 'P3' }]), pngA)
+  s.write('web/src/blocks/Frame.tsx', 'export const Frame = 2\n')
+  assert.equal(s.result()[0]?.problem, 'stale')
+  const result = s.reseal(Buffer.from('render A'))
+  assert.equal(result.ok, true)
+  assert.equal(s.result()[0]?.ok, true)
+  const after = z
+    .object({ inputs: z.string(), record: z.unknown(), recordSha256: z.string(), renderSha256: z.string() })
+    .parse(JSON.parse(readFileSync(s.file, 'utf8')))
+  assert.notEqual(after.inputs, before.inputs)
+  assert.deepEqual(
+    [after.record, after.recordSha256, after.renderSha256],
+    [before.record, before.recordSha256, before.renderSha256],
+  )
+  // A current seal needs no reseal and is left as it is.
+  assert.deepEqual(s.reseal(pngA), { ok: true, sealed: undefined, detail: 'the seal is current' })
+})
+
+void test('an edited render hash fails as an edited record (NCC-218)', (t) => {
+  const s = rendered(t)
+  const sealed = s.sealWith(record(), pngA)
+  assert.equal(s.result()[0]?.ok, true)
+  s.write(
+    'references/settings/D01/review.json',
+    `${JSON.stringify({ ...sealed, renderSha256: createHash('sha256').update(pngB).digest('hex') }, null, 2)}\n`,
+  )
+  assert.equal(s.result()[0]?.problem, 'edited')
+  s.write('web/src/blocks/Frame.tsx', 'export const Frame = 2\n')
+  assert.match(s.reseal(pngB).detail, /^edited/)
+})
+
+void test('a seal of the format before has no reseal and keeps the path of today (NCC-218)', (t) => {
+  const s = rendered(t)
+  s.seal(record())
+  assert.equal(s.result()[0]?.ok, true)
+  s.write('web/src/blocks/Frame.tsx', 'export const Frame = 2\n')
+  const result = s.reseal(pngA)
+  assert.equal(result.ok, false)
+  assert.match(result.detail, /no render hash/)
+  assert.equal(s.result()[0]?.problem, 'stale')
+})
+
+void test('a reseal never moves a seal whose record fails the reviewer gate (NCC-218)', (t) => {
+  const s = rendered(t)
+  s.sealWith(record([{ priority: 'P2' }]), pngA)
+  s.write('web/src/blocks/Frame.tsx', 'export const Frame = 2\n')
+  assert.equal(s.reseal(pngA).ok, false)
+  assert.equal(s.result()[0]?.problem, 'stale')
+})
+
+void test('--reseal-unchanged refuses CI, --review, --sealed, --skip-build and a load of 12 or more (NCC-218)', () => {
+  const run = { ci: false, load: 11.9, skipBuild: false, review: false, sealed: false }
+  assert.equal(resealLoadLimit, 12)
+  assert.equal(resealRunProblem(run), undefined)
+  assert.match(resealRunProblem({ ...run, load: 12 }) ?? '', /load is 12\.0/)
+  assert.match(resealRunProblem({ ...run, ci: true }) ?? '', /never runs in CI/)
+  assert.match(resealRunProblem({ ...run, review: true }) ?? '', /neither --review nor --sealed/)
+  assert.match(resealRunProblem({ ...run, sealed: true }) ?? '', /neither --review nor --sealed/)
+  assert.match(resealRunProblem({ ...run, skipBuild: true }) ?? '', /without --skip-build/)
 })
 
 void test('a seal refuses a frame whose story no file or two files export (NCC-218)', (t) => {
