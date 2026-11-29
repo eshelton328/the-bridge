@@ -19,7 +19,8 @@ import {
 import { answerLateServerReads } from '../lib/lateServerReads.ts'
 import { placed } from '../lib/popoverPlaced.ts'
 import { queryClient } from '../lib/queryClient.ts'
-import { setViewport } from '../lib/rendering.ts'
+import { holdTimers } from '../lib/holdTimers.ts'
+import { renderedUntil, setViewport } from '../lib/rendering.ts'
 import { testRender } from '../lib/testRender.ts'
 import { resetAllStores } from '../state/resetStores.ts'
 import { markApp } from './appMarker.ts'
@@ -340,7 +341,18 @@ describe('Move to tab… (W2d)', () => {
     // A resize of the tab drawn goes to that tab, not to herdr's active one.
     const columns = page.getByRole('separator', { name: 'Resize columns' }).element()
     if (columns instanceof HTMLElement) columns.focus()
-    for (let i = 0; i < 3; i += 1) await userEvent.keyboard('{ArrowLeft}')
+    // The arrow keys end a resize after a 400 ms pause (useRatioDrag's keyPauseMs). With the page's clock held and
+    // the presses sent as DOM key events, which move no held clock, a slow runner cannot end it between two presses
+    // (NCC-220: a 428 ms press sent 0.48 after two). Then the clock moves past the pause.
+    const before = Number(columns.getAttribute('aria-valuenow'))
+    const release = holdTimers()
+    for (let i = 1; i <= 3; i += 1) {
+      columns.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }))
+      await renderedUntil(() => Number(columns.getAttribute('aria-valuenow')) === before - i)
+    }
+    expect(writesOf(fakes).filter((w) => w.action === 'ratio')).toEqual([])
+    await vi.advanceTimersByTimeAsync(400)
+    release()
     await expect.poll(() => writesOf(fakes).filter((w) => w.action === 'ratio')).toHaveLength(1)
     expect(writesOf(fakes).find((w) => w.action === 'ratio')).toMatchObject({
       chat: live,
