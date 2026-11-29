@@ -35,39 +35,19 @@ afterEach(async () => {
 })
 
 /** A QA item of the contract: its issue, title, group, repository, PR, status and worktree. */
-const item = (
-  issue: string,
-  title: string,
-  phase: string,
-  repository: string | null,
-  pr: number | null,
-  status: string,
-  worktree: string,
-) => ({
-  issue,
-  title,
-  phase,
-  repository,
-  pr,
-  status,
-  worktree,
-  comments: 2,
-  askedAt: '2026-11-27T10:00:00.000Z',
-  issueUrl: `https://linear.app/example/issue/${issue}`,
-  launch: { url: null, blocked: null },
+type Row = [string, string, string, string | null, number | null, string, string]
+const item = ([issue, title, phase, repository, pr, status, worktree]: Row) => ({
+  ...{ issue, title, phase, repository, pr, status, worktree, comments: 2, askedAt: '2026-11-27T10:00:00.000Z' },
+  ...{ issueUrl: `https://linear.app/example/issue/${issue}`, launch: { url: null, blocked: null } },
 })
 const items = [
-  item('NCC-7', 'Add the QA tab', 'beforeMerge', 'example-app', 607, 'waiting', 'stopped'),
-  item('NCC-3', 'Fix the composer glide', 'afterMerge', null, null, 'changesRequested', 'servedApp'),
+  item(['NCC-7', 'Add the QA tab', 'beforeMerge', 'example-app', 607, 'waiting', 'stopped']),
+  item(['NCC-3', 'Fix the composer glide', 'afterMerge', null, null, 'changesRequested', 'servedApp']),
 ]
 
-const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const comment = (n: number, text: string) => ({
-  id: id(n),
-  author: { kind: 'agent', name: 'Agent' },
-  at: '2026-11-27T10:00:00.000Z',
-  text,
-  attachments: [],
+  ...{ id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, author: { kind: 'agent', name: 'Agent' } },
+  ...{ at: '2026-11-27T10:00:00.000Z', text, attachments: [] },
 })
 /** NCC-7's page: two steps and two threads, the first with a reply. */
 const detail = {
@@ -120,6 +100,9 @@ async function open(path: string, width = 1440, height = 900) {
   return router
 }
 
+const linearDown = () =>
+  errorAnswer({ kind: 'linear-unavailable', message: 'Linear does not answer', requestId: 'r-503' }, 503)
+
 describe("A QA item's page (d-135)", () => {
   for (const [width, height] of [
     [1440, 900],
@@ -170,9 +153,7 @@ describe("A QA item's page (d-135)", () => {
 
   it('says the item was not read when Linear is not there (503)', async () => {
     const projects = withServer()
-    projects.answerNext('qaItem', () =>
-      errorAnswer({ kind: 'linear-unavailable', message: 'Linear does not answer', requestId: 'r-503' }, 503),
-    )
+    projects.answerNext('qaItem', linearDown)
     await open('/projects/alpha?tab=qa&qa=NCC-7')
     await expect.element(page.getByRole('status')).toHaveTextContent('QA item not read — the server answered 503')
     expect(getReports().map((r) => r.error.message)).toContain(
@@ -182,9 +163,7 @@ describe("A QA item's page (d-135)", () => {
 
   it('shows the miss on the QA tab when the address names another tab (Codex review of #646)', async () => {
     const projects = withServer()
-    projects.answerNext('qaItem', () =>
-      errorAnswer({ kind: 'linear-unavailable', message: 'Linear does not answer', requestId: 'r-503' }, 503),
-    )
+    projects.answerNext('qaItem', linearDown)
     await open('/projects/alpha?tab=repositories&qa=NCC-7')
     await expect.element(page.getByRole('tab', { name: 'QA', selected: true })).toBeVisible()
     await expect.element(page.getByRole('status')).toHaveTextContent('QA item not read — the server answered 503')
