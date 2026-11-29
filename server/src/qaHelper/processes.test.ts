@@ -28,67 +28,40 @@ function psGives(leader: string | undefined | Ran, ...groups: (string | Ran)[]) 
   })
 }
 
-describe('stopProcess', () => {
-  it('never signals a PID that another process took since', async () => {
-    const runner = psGives('Sun Nov 29 14:30:00 2026')
-    expect(await stopProcess(runner, mark, noWait)).toBe('reused')
-    expect(runner.signals).toEqual([])
-  })
+const term = { pid: 4242, signal: 'SIGTERM' }
+const kill = { pid: 4242, signal: 'SIGKILL' }
 
-  it('sends nothing when the process has ended', async () => {
-    const runner = psGives(undefined)
-    expect(await stopProcess(runner, mark, noWait)).toBe('gone')
+describe('stopProcess', () => {
+  it.each([
+    ['a PID that another process took since', 'Sun Nov 29 14:30:00 2026', 'reused'],
+    ['an ended process', undefined, 'gone'],
+    ['a ps time limit', { code: null, stdout: '' }, 'failed'],
+    ['another ps exit', { code: 2, stdout: 'ps: illegal option' }, 'failed'],
+    ['a ps exit 1 with output', { code: 1, stdout: 'ps: error' }, 'failed'],
+    ['a ps reply with no time', { code: 0, stdout: '\n' }, 'failed'],
+  ])('sends no signal for %s', async (_, leader, result) => {
+    const runner = psGives(leader)
+    expect(await stopProcess(runner, mark, noWait)).toBe(result)
     expect(runner.signals).toEqual([])
   })
 
   it.each([
-    ['a time limit', { code: null, stdout: '' }],
-    ['another exit', { code: 2, stdout: 'ps: illegal option' }],
-    ['an exit 1 with output', { code: 1, stdout: 'ps: error' }],
-    ['a reply with no time', { code: 0, stdout: '\n' }],
-  ])('gives failed, never gone, for a ps fault: %s', async (_, ran) => {
-    const runner = psGives(ran)
-    expect(await stopProcess(runner, mark, noWait)).toBe('failed')
-    expect(runner.signals).toEqual([])
-  })
-
-  it('gives failed when ps fails after the SIGTERM', async () => {
-    const runner = psGives(mark.started, listOf(4242, mark), { code: null, stdout: '' })
-    expect(await stopProcess(runner, mark, noWait)).toBe('failed')
-    expect(runner.signals).toEqual([{ pid: 4242, signal: 'SIGTERM' }])
-  })
-
-  it('sends SIGTERM to the group, and SIGKILL after the wait while the leader still runs', async () => {
-    const waits: number[] = []
-    const stays = psGives(mark.started, listOf(4242, mark, worker), listOf(4242, mark))
-    expect(await stopProcess(stays, mark, (ms) => Promise.resolve(void waits.push(ms)))).toBe('stopped')
-    expect(stays.signals).toEqual([
-      { pid: 4242, signal: 'SIGTERM' },
-      { pid: 4242, signal: 'SIGKILL' },
-    ])
-    expect(waits).toEqual([termWaitMs])
-  })
-
-  it('sends SIGKILL to the group when the leader ended on SIGTERM but a worker of the group still runs', async () => {
-    const runner = psGives(mark.started, listOf(4242, mark, worker), listOf(4242, worker))
-    expect(await stopProcess(runner, mark, noWait)).toBe('stopped')
-    expect(runner.signals).toEqual([
-      { pid: 4242, signal: 'SIGTERM' },
-      { pid: 4242, signal: 'SIGKILL' },
-    ])
-  })
-
-  it('sends no SIGKILL when the group ended, or when only new processes have its ID', async () => {
-    const ends = psGives(mark.started, listOf(4242, mark, worker), '')
-    expect(await stopProcess(ends, mark, noWait)).toBe('stopped')
-    expect(ends.signals).toEqual([{ pid: 4242, signal: 'SIGTERM' }])
-    const reused = psGives(
-      mark.started,
-      listOf(4242, mark),
+    ['the leader still runs', listOf(4242, mark), 'stopped', [term, kill]],
+    ['the leader ended but a worker of the group still runs', listOf(4242, worker), 'stopped', [term, kill]],
+    ['the group ended', '', 'stopped', [term]],
+    [
+      'only a new process has the group ID',
       listOf(4242, { pid: 4242, started: 'Sun Nov 29 12:00:09 2026' }),
-    )
-    await stopProcess(reused, mark, noWait)
-    expect(reused.signals).toEqual([{ pid: 4242, signal: 'SIGTERM' }])
+      'stopped',
+      [term],
+    ],
+    ['ps fails after the SIGTERM', { code: null, stdout: '' }, 'failed', [term]],
+  ])('after SIGTERM and the wait, when %s', async (_, after, result, signals) => {
+    const waits: number[] = []
+    const runner = psGives(mark.started, listOf(4242, mark, worker), after)
+    expect(await stopProcess(runner, mark, (ms) => Promise.resolve(void waits.push(ms)))).toBe(result)
+    expect(runner.signals).toEqual(signals)
+    expect(waits).toEqual([termWaitMs])
   })
 
   it('reads the start times with ps and an argument list only', async () => {
