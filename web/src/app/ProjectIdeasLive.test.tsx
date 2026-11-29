@@ -94,7 +94,10 @@ async function open(path: string, width = 1440, height = 900) {
   return router
 }
 
-const ideaList = () => page.getByRole('list', { name: 'Ideas' })
+// The Ideas tab's section: the toolbar, then a table (desktop, tablet) or cards (phone) of the page's ideas.
+const ideaList = () => page.getByRole('region', { name: 'Ideas' })
+/** The rows of the desktop table, less its head row. */
+const tableRows = () => page.getByRole('table', { name: 'Ideas' }).getByRole('row').elements().slice(1)
 
 describe("A project's Ideas tab (R10)", () => {
   for (const [width, height] of [
@@ -108,10 +111,14 @@ describe("A project's Ideas tab (R10)", () => {
       await userEvent.click(page.getByRole('tab', { name: 'Ideas' }))
       await expect.element(ideaList().getByText('Sample idea about speech')).toBeVisible()
       await expect.element(ideaList().getByText('Sample proposal about tags')).toBeVisible()
-      await expect.element(ideaList().getByText('Idea · In design · voice')).toBeVisible()
+      // The summary under the title (D08 262:2), and the state's pill; on the phone the card's meta line.
+      await expect.element(ideaList().getByText('Talk to a chat from the phone.')).toBeVisible()
+      await expect.element(ideaList().getByText('In design')).toBeVisible()
       expect(router.state.location.search).toEqual({ tab: 'ideas' })
       expect(projects.calls('ideas').map((r) => r.path)).toEqual(['/api/projects/alpha/ideas'])
-      await userEvent.click(ideaList().getByText('Sample idea about speech'))
+      // A click on the row (the card on the phone) lands on its opener's cover.
+      const opens = width === 390 ? ideaList().getByRole('listitem') : ideaList().getByRole('row')
+      await userEvent.click(opens.filter({ hasText: 'Sample idea about speech' }))
       await expect.element(page.getByRole('heading', { name: 'Sample idea about speech', level: 2 })).toBeVisible()
       await expect.element(page.getByText('Which engine?')).toBeVisible()
       expect(router.state.location.search).toEqual({ tab: 'ideas', idea: speech })
@@ -170,21 +177,26 @@ describe("A project's Ideas tab (R10)", () => {
     withServer(many)
     await open('/projects/alpha?tab=ideas')
     await expect.element(page.getByText('1–10 of 16')).toBeVisible()
-    expect(ideaList().getByRole('listitem').elements()).toHaveLength(10)
+    expect(tableRows()).toHaveLength(10)
     await userEvent.click(page.getByRole('button', { name: 'Next page' }))
     await expect.element(page.getByText('11–16 of 16')).toBeVisible()
-    expect(ideaList().getByRole('listitem').elements()).toHaveLength(6)
+    expect(tableRows()).toHaveLength(6)
     await userEvent.fill(page.getByRole('searchbox', { name: 'Search ideas' }), 'number 1')
     await expect.element(page.getByText('1–8 of 8')).toBeVisible()
   })
 
-  it('filters by a tag chip, back on page 1 (AC1)', async () => {
+  it('sorts by a head and filters by a tag chip, back on page 1 (AC1)', async () => {
     withServer()
     await open('/projects/alpha?tab=ideas')
+    const titles = () => tableRows().map((r) => ideas.find((i) => r.textContent.includes(i.title))?.title)
     await expect.element(page.getByText('1–2 of 2')).toBeVisible()
+    expect(titles()).toEqual(['Sample idea about speech', 'Sample proposal about tags'])
+    // Updated starts newest first, the server's order; a press on Updated turns it.
+    await userEvent.click(page.getByRole('button', { name: /^Updated/ }))
+    await expect.poll(titles).toEqual(['Sample proposal about tags', 'Sample idea about speech'])
     await userEvent.click(page.getByRole('button', { name: /^voice/ }))
+    await expect.poll(titles).toEqual(['Sample idea about speech'])
     await expect.element(page.getByText('1–1 of 1')).toBeVisible()
-    expect(ideaList().getByText('Sample proposal about tags').elements()).toHaveLength(0)
   })
 
   it('keeps the search, sort and page when Back to Ideas returns from an idea', async () => {
@@ -193,7 +205,7 @@ describe("A project's Ideas tab (R10)", () => {
     const search = page.getByRole('searchbox', { name: 'Search ideas' })
     await userEvent.fill(search, 'tags')
     await expect.element(page.getByText('1–1 of 1')).toBeVisible()
-    await userEvent.click(ideaList().getByText('Sample proposal about tags'))
+    await userEvent.click(ideaList().getByRole('row', { name: /Sample proposal about tags/ }))
     await expect.element(page.getByRole('heading', { name: 'Sample proposal about tags', level: 2 })).toBeVisible()
     await userEvent.click(page.getByRole('button', { name: 'Back to Ideas' }))
     await expect.element(page.getByText('1–1 of 1')).toBeVisible()

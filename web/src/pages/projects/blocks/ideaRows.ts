@@ -1,9 +1,27 @@
-// The Ideas tab's data parts (D08 262:2, T08 264:2): the tag chips with their counts, the meta line, the sort and
-// the text a search matches. `IdeasList` draws the tab with them.
+// The Ideas table's data parts (D08 262:2, T08 264:2): the state pills, the column shares, the tag chips with their
+// counts, the sort and the text a search matches. `IdeasList` draws the table with them.
 import { IdeaRow, type IdeaSort, type ProjectPageWords } from '../types.ts'
 
 /** The words the list draws. */
 export type IdeaWords = Pick<ProjectPageWords, 'ideas' | 'noIdeas' | 'ideaKinds' | 'ideaStates' | 'ideaTools'>
+
+// Each state's pill as the frames draw it: a dot on all but Parked.
+export const pills = {
+  open: { tone: 'idle', dot: true },
+  'in-design': { tone: 'running', dot: true },
+  'needs-you': { tone: 'needsYou', dot: true },
+  decided: { tone: 'done', dot: true },
+  parked: { tone: 'idle', dot: false },
+} as const
+
+// The heads' parts of the header row (Figma D08 262:179, T08 264:126); Tags and Kind leave the tablet table.
+export const shares = {
+  title: { desktop: 45.8, tablet: 67.1 },
+  tags: { desktop: 25.4 },
+  kind: { desktop: 7.7 },
+  state: { desktop: 11.3, tablet: 17.7 },
+  updated: { desktop: 9.8, tablet: 15.2 },
+} as const
 
 /** Each tag of `rows` with its number of ideas, the most first, then by name. A tag twice on one idea counts once. */
 export function tagChips(rows: IdeaRow[]) {

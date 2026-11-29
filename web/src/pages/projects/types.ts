@@ -68,15 +68,15 @@ export const ProjectPageWords = z.object({
   noIdeas: z.string(),
   ideaKinds: z.record(z.enum(['idea', 'proposal', 'audit']), z.string()),
   ideaStates: z.record(z.enum(['open', 'in-design', 'needs-you', 'decided', 'parked']), z.string()),
-  /** The Ideas tab's tools (NCC-132 AC1): the search, the tag chips' name, the sort and each sort's name, and the line when no idea matches. */
+  /** The Ideas tab's table (NCC-132 AC1): the search, the tag chips' name, the heads (each sort's and Tags) and the line when no idea matches. */
   ideaTools: z.object({
     search: z.string(),
     chips: z.string(),
     /** New idea, off until increment four, and the reason its tooltip gives. */
     newIdea: z.string(),
     newIdeaLater: z.string(),
-    sort: z.string(),
     sorts: z.record(IdeaSort, z.string()),
+    tags: z.string(),
     noMatch: z.string(),
   }),
   /**

@@ -55,8 +55,8 @@ export const menuOpen = {
         chips: 'Filter by tag',
         newIdea: 'New idea',
         newIdeaLater: 'Comes with increment four (NCC-215)',
-        sort: 'Sort by',
         sorts: { updated: 'Updated', title: 'Idea', kind: 'Kind', state: 'State' },
+        tags: 'Tags',
         noMatch: 'No idea matches',
       },
       chats: {

@@ -63,13 +63,15 @@ for its Repositories tab), read with
     one per change (`app/ProjectOverviewPanels.test.tsx`). On
     `projects.changed` the page runs its loader again, so new PRs show with
     no reload.
-  - The Ideas tab and an idea's page (R10, R11; plain on every size) are in
+  - The Ideas tab (the D08, T08 and M08 table) and an idea's page (R10,
+    R11; the page plain on every size) are in
     the address, `?tab=ideas` and `?idea=<id>`, so a reload and Back keep
     them. Only then does the loader read `GET /api/projects/:slug/ideas` or
     `.../ideas/:id`, and no chats; the Overview reads no ideas. An unknown
     idea is not found; a miss shows one line ("Ideas not read — the server
-    answered 500"). Search, sort and the 10-row pager work on the rows read
-    (`app/ProjectIdeasLive.test.tsx`, 1440, 1024 and 390 px with the fake).
+    answered 500"). Search, the tag chips, the head sort and the 10-row
+    pager work on the rows read (`app/ProjectIdeasLive.test.tsx`, 1440,
+    1024 and 390 px with the fake).
   - The same read fills the Context drift panel (R9) from
     `GET /api/projects/:slug/drift`. Run check's POST answers when the
     check ends (at most 60 s), so it waits 75 s; the server keeps no busy
