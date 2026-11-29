@@ -81,3 +81,6 @@ the layout values below come from that node's Figma record, not the picture.
 - **Open PR rows open.** On the live page an Open PR row opens the PR on
   GitHub in a new tab (NCC-208). The frame draws no chevron or link mark on
   the row, so the row shows only the list row's press state.
+- **CI job rows open nothing yet.** A press on a CI job row does nothing.
+  The library chart has no row press and the server gives no run link;
+  NCC-212 adds both.
