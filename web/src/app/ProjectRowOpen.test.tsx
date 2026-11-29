@@ -105,6 +105,18 @@ describe("A live project's rows open their target (NCC-208)", () => {
       await expect.poll(() => router.state.location.search).toEqual({})
     })
 
+    it(`opens the item over a kept Inbox search that hides it at ${String(width)} px`, async () => {
+      withServer()
+      const router = await open('/inbox', width, height)
+      const searchbox = page.getByRole('searchbox', { name: 'Search the inbox' })
+      await userEvent.fill(searchbox, 'no row has these words')
+      await router.navigate({ to: '/projects/$slug', params: { slug: 'alpha' } })
+      const row = page.getByRole('region', { name: 'Inbox' }).getByRole('button', { name: /Sample request of Alpha/ })
+      await userEvent.click(row)
+      await expect.poll(() => router.state.location.pathname).toBe('/inbox')
+      await expect.element(page.getByRole('heading', { level: 1 }).last()).toHaveTextContent('Sample request of Alpha')
+    })
+
     it(`opens an Open PR row's PR on GitHub in a new tab at ${String(width)} px`, async () => {
       withServer()
       const opened = vi.spyOn(window, 'open').mockReturnValue(null)
