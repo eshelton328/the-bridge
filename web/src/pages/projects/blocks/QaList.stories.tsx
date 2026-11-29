@@ -99,6 +99,8 @@ export const Phone: Story = {
     await expect(canvas.queryByRole('table')).toBeNull()
     await expect(canvas.getByText('Sample work that waits for a check')).toBeVisible()
     await expect(canvas.getByText('example-app · NCC-3')).toBeVisible()
+    // A screen reader hears what the card's number counts, as its icon is hidden.
+    await expect(canvas.getByText('Comments').parentElement).toHaveTextContent('2 Comments')
   },
 }
 

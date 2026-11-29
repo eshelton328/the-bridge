@@ -20,6 +20,7 @@ const mono = css({ textStyle: 'mono', color: 'fg.muted', whiteSpace: 'nowrap' })
 const muted = css({ textStyle: 'small', color: 'fg.muted', whiteSpace: 'nowrap' })
 const count = css({ display: 'inline-flex', alignItems: 'center', gap: '4', textStyle: 'small', color: 'fg.muted' })
 const detail = css({ textStyle: 'monoSm' })
+const srOnly = css({ srOnly: true })
 
 /** The table's columns: the desktop's five, of which a tablet hides Repository and Comments. */
 function columns(words: QaWords, wide: boolean): DataTableColumn<QaItem>[] {
@@ -84,11 +85,13 @@ function card(words: QaWords) {
         <QaWorktreeMark worktree={row.worktree} label={words.qaWorktrees[row.worktree]} />
       </>
     ),
+    // The icon is hidden from assistive tech, so the card says what the number counts.
     foot:
       row.comments === 0 ? undefined : (
         <span className={count}>
           <ChatIcon size="12" />
           {row.comments}
+          <span className={srOnly}>{` ${words.qaTools.heads.comments}`}</span>
         </span>
       ),
   })
