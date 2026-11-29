@@ -223,6 +223,20 @@ const ChatRow = z.object({
   context: z.number().min(0).max(100).optional(),
 })
 
+/**
+ * One group of the Context drift panel (D01): the folder layout's findings. `meta` is the one finding, "N problems"
+ * or the line in place of them; `count` the findings.
+ */
+export const ContextDriftGroup = z.object({
+  key: z.string(),
+  title: z.string(),
+  meta: z.string(),
+  count: z.number().int().nonnegative(),
+  /** Each finding's line, shown when the group is open. */
+  findings: z.array(z.string()),
+})
+export type ContextDriftGroup = z.infer<typeof ContextDriftGroup>
+
 /** The Context drift panel (R9): when the check ran ("Checked 5m ago"), its findings or `empty`, and Run check. */
 export const ProjectDrift = z.object({
   title: z.string(),
@@ -238,6 +252,8 @@ export const ProjectDrift = z.object({
   busy: z.boolean().optional(),
   /** The line of a read or a run that missed, such as "Drift not read — the server answered 500". */
   notRead: z.string().optional(),
+  /** The findings by group (D01): the folder layout's; with groups the panel shows them in place of `findings`. */
+  groups: z.array(ContextDriftGroup).optional(),
 })
 export type ProjectDrift = z.infer<typeof ProjectDrift>
 

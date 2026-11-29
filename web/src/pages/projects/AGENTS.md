@@ -74,7 +74,9 @@ for its Repositories tab), read with
     `GET /api/projects/:slug/drift`. Run check's POST answers when the
     check ends (at most 60 s), so it waits 75 s; the server keeps no busy
     state, so `ProjectPage.tsx` keeps Run check off until the answer. A miss
-    shows one line and keeps the last check (`app/ProjectDrift.test.tsx`).
+    shows one line and keeps the last check (`app/ProjectDrift.test.tsx`). The live
+    panel shows the findings as the folder layout's group (D01, d-135;
+    `driftGroups.ts`): its line, its count and a chevron that opens them.
   - The Chats panel (R7) reads `GET /api/projects/:slug/chats` with the
     page, and again on each open of the feed's stream and each burst of
     `workspaces.changed`, only while the merged `ui.tab` is Overview, one

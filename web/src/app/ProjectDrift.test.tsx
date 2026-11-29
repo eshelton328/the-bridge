@@ -81,10 +81,30 @@ describe("A project's Context drift panel (R9)", () => {
     withServer(findings)
     await openAlpha()
     await expect.element(drift().getByText('Checked 5m ago')).toBeVisible()
-    expect(rows()).toEqual(['not a git clone: projects/alpha/notes.log', 'no commit-msg hook in alpha-web'])
+    // The findings are the folder layout's group (D01): its line and count, and a press opens them.
+    expect(rows()).toEqual(['Folder layout'])
+    await expect.element(drift().getByText('2 problems')).toBeVisible()
+    await expect.element(drift().getByText('2 findings')).toBeVisible()
+    await userEvent.click(drift().getByRole('button', { name: /^Folder layout/ }))
+    expect(rows()).toEqual([
+      'Folder layout',
+      'not a git clone: projects/alpha/notes.log',
+      'no commit-msg hook in alpha-web',
+    ])
     await expect.element(runButton()).toHaveTextContent('Run check')
     await expect.element(runButton()).toBeEnabled()
     expect(getReports()).toEqual([])
+  })
+
+  it("tells assistive tech whether the folder layout's group is open", async () => {
+    withServer(findings)
+    await openAlpha()
+    const group = drift().getByRole('button', { name: /^Folder layout/ })
+    await expect.element(group).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(group)
+    await expect.element(group).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(group)
+    await expect.element(group).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('says when no run, a clean run or a failed run found nothing', async () => {
@@ -125,7 +145,12 @@ describe("A project's Context drift panel (R9)", () => {
     resolve(Response.json({ last: { result: 'clean', checkedAt: new Date().toISOString(), findings: [] } }))
     await expect.element(drift().getByText('No drift found')).toBeVisible()
     await expect.element(drift().getByText('Checked just now')).toBeVisible()
-    expect(rows()).toEqual([])
+    expect(rows()).toEqual(['Folder layout'])
+    expect(
+      drift()
+        .getByText(/findings?$/)
+        .query(),
+    ).toBeNull()
     await expect.element(runButton()).toHaveTextContent('Run check')
     await expect.element(runButton()).toBeEnabled()
     await expect.element(drift()).toHaveAttribute('aria-busy', 'false')
@@ -146,7 +171,7 @@ describe("A project's Context drift panel (R9)", () => {
     server.answerNext('runDrift', internal)
     await userEvent.click(runButton())
     await expect.element(drift().getByRole('status')).toHaveTextContent('Check not run — the server answered 500')
-    expect(rows()).toHaveLength(2)
+    await expect.element(drift().getByText('2 problems')).toBeVisible()
     await expect.element(runButton()).toBeEnabled()
   })
 
