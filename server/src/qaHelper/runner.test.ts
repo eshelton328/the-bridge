@@ -1,6 +1,3 @@
-import { mkdtempSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { realRunner, stubRunner } from './runner.ts'
@@ -56,34 +53,26 @@ describe('realRunner', () => {
     await expect.poll(() => alive(worker)).toBe(false)
   }, 10_000)
 
-  it('starts a process group that writes to its log, and ends it with a signal to the group', async () => {
-    const log = join(mkdtempSync(join(tmpdir(), 'qa-helper-')), 'launch.log')
-    const script = 'console.log("up"); setInterval(() => {}, 1000)'
-    const pid = await realRunner.start({ file: node, args: ['-e', script], env: {} }, log)
-    if (pid === undefined) throw new Error('no pid')
-    await expect.poll(() => readFileSync(log, 'utf8')).toBe('up\n')
-    expect(realRunner.signal(pid, 'SIGKILL')).toBe(true)
-    await expect.poll(() => alive(pid)).toBe(false)
-    expect(realRunner.signal(pid, 'SIGKILL')).toBe(false)
-  })
-
-  it('gives undefined for a program that is not there', async () => {
-    const log = join(mkdtempSync(join(tmpdir(), 'qa-helper-')), 'launch.log')
-    expect(await realRunner.start({ file: '/no/such/program', args: [], env: {} }, log)).toBeUndefined()
-  })
+  it('ends at the time limit when a worker that left the group still holds stdout', async () => {
+    const script = [
+      "process.on('SIGTERM', () => {})",
+      "const worker = require('node:child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20_000)'], { detached: true, stdio: ['ignore', 'inherit', 'ignore'] })",
+      'process.stdout.write(String(worker.pid))',
+      'setTimeout(() => process.exit(0), 60_000)',
+    ].join(';')
+    const ran = await realRunner.run({ file: node, args: ['-e', script], env: {} }, 500)
+    expect(ran.code).toBeNull()
+    process.kill(Number(ran.stdout), 'SIGKILL')
+  }, 10_000)
 })
 
 describe('stubRunner', () => {
   it('records each command and signal, gives the answers it was given, and runs nothing', async () => {
-    const runner = stubRunner(
-      (command) => ({ code: command.args[0] === 'fail' ? 1 : 0, stdout: 'out' }),
-      () => 31_337,
-    )
+    const runner = stubRunner((command) => ({ code: command.args[0] === 'fail' ? 1 : 0, stdout: 'out' }))
     const command = { file: '/no/such/program', args: ['fail'], env: { TOKEN: 'x' } }
     expect(await runner.run(command, 1000)).toEqual({ code: 1, stdout: 'out' })
-    expect(await runner.start(command, '/no/such/log')).toBe(31_337)
     expect(runner.signal(31_337, 'SIGTERM')).toBe(true)
-    expect(runner.calls).toEqual([command, command])
+    expect(runner.calls).toEqual([command])
     expect(runner.signals).toEqual([{ pid: 31_337, signal: 'SIGTERM' }])
   })
 })
