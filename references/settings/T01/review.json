@@ -1,8 +1,10 @@
 {
   "frameId": "T01",
-  "inputs": "72dbd4536e757f579f6363942e5c89a2003f7f7accc3aa880dbfa54a3ff3cee5",
+  "inputs": "ba9f0bcda5d708eb774d533698d22c2bbb07a0c4d48347190425775a80ac9310",
   "library": "1.0.0-beta.143",
-  "recordSha256": "720c012b11a891808c3daccddce4259cce2cb22dc458b478ca6461926da1c160",
+  "recordSha256": "dfdeb026f3d063f83fd6ccca95fb6823a714af62a8b55abb757268a07fa78b61",
+  "renderSha256": "bf5495f414bf56f51da01a1f189ca234cbda00b516d190ffda8fb1ff34903b29",
+  "referenceSha256": "7719ba9a5d0f140b382acd904a341eedb84c636655669c6c417004e55e81a467",
   "record": {
     "verdict": "match",
     "viewport": "iPad portrait 820 x 1180, Dark",

@@ -54,6 +54,8 @@ export const ArchitecturePart = z
     typeLine: Text,
     /** The boundary that holds the part, by its ID. */
     boundary: PartId.optional(),
+    /** The Parts list's second line: where the part is or what it does ("the-bridge · web/"); System parts only. */
+    where: Text.optional(),
   })
   .refine((p) => (p.shape === 'folder' || p.shape === 'file' ? RepositoryPath.safeParse(p.name).success : true), {
     message: 'a folder or file part is named by its path in its repository',
@@ -132,6 +134,34 @@ export const ArchitectureScopeState = z
     message: 'a diagram has a commit and a time, or neither',
   })
 export type ArchitectureScopeState = z.infer<typeof ArchitectureScopeState>
+
+/** A part of the System diagram that no repository shows, such as the device or the proxy, by an ID of its own. */
+export const SystemFactsPart = z.strictObject({
+  id: z.string().regex(/^[a-z][a-z0-9-]{0,39}$/),
+  name: Text,
+  kind: PartShape,
+  line: Text,
+  where: Text,
+  /** Inside the machine's boundary. */
+  inside: z.boolean(),
+})
+export type SystemFactsPart = z.infer<typeof SystemFactsPart>
+
+/**
+ * The brain's `projects/<slug>/facts/system.json` (NCC-210): the machine's name, the System diagram's parts that no
+ * repository shows, the Parts line of a part a repository shows (`notes`, by its ID, such as "system.herdr"), and the
+ * arrows that join them. An arrow names a part by its ID here, by a repository's part ID, or a repository's
+ * container as "<repository>/<folder>" ("the-bridge/web"). Design data, never code: the server reads it at each run.
+ */
+export const SystemFacts = z
+  .strictObject({
+    machine: Text,
+    parts: z.array(SystemFactsPart).max(20),
+    notes: z.record(PartId, Text),
+    arrows: z.array(ArchitectureArrow).max(40),
+  })
+  .refine((f) => new Set(f.parts.map((p) => p.id)).size === f.parts.length, { message: 'two parts have one ID' })
+export type SystemFacts = z.infer<typeof SystemFacts>
 
 /** The response of `GET /api/projects/:slug/architecture`: `@system`, then each repository in `project.yaml` order. */
 export const ArchitectureResponse = z.strictObject({

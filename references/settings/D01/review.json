@@ -1,8 +1,10 @@
 {
   "frameId": "D01",
-  "inputs": "960cc0efc3f4b8168f31d33db4386bb82ee39efadf250482e37e9ccd20025464",
+  "inputs": "e29e36366e6b75975ece7f23995ec24153a99c633388e6e35e7d5882c60c5a3c",
   "library": "1.0.0-beta.143",
-  "recordSha256": "1e766cd0318b777996244ba5af36733d97011ab0c8e9e57148e2e6352154d726",
+  "recordSha256": "566ed55bef7b657160cb93b8093dd7c1b3b1b890f7ea7cc29d64c8509976a285",
+  "renderSha256": "2f556f657ec84b13c94af90d012a2cedbffd7a940899584655f91160ca65d3c1",
+  "referenceSha256": "508a1bc77320f5ab032ed996922c2b5f7910c56b495073b60cf0c379aaee9cd8",
   "record": {
     "verdict": "match",
     "viewport": "desktop 1512x982, Dark",

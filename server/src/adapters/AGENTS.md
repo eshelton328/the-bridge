@@ -263,6 +263,11 @@ proves it.
   of the same project, read as a record of that `type` with a title and
   a real path inside the folder; any other link is left out
   (`projectIdeas.test.ts`).
+- `diskSystemFacts.ts` reads `<brain>/projects/<slug>/facts/system.json`
+  only as a plain file of at most 64 KiB whose real path stays in the
+  project folder; a symlink out or a dangling one, bad JSON, a larger file
+  or a file the schema refuses (two parts with one ID too) is
+  `bad-facts`, and no file is null (`systemFactsContract.ts`).
 - gh calls are read-only (`ghPulls.ts`, `ghRepos.ts`, `ghCi.ts`). A
   release link off github.com is no release; a search page marked
   `incomplete_results` is the fault `incomplete`. `ghPulls.ts` (`gh pr

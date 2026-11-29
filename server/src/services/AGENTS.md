@@ -159,6 +159,10 @@ unless it names another test.
 - `architectureRunner.ts` syncs and reads a repository scope's snapshot
   under its lock with a `SnapshotReader`; a repository off GitHub fails
   `no-github`, and `@system` fails `not-built`.
+- `systemFacts.ts` is the read-only port of a project's System facts
+  (`facts/system.json`): null with no file, `bad-facts` for a file the
+  schema refuses, so a run fails in view and never draws an empty
+  diagram.
 - `architectureRules.ts` makes a repository's first diagram from its
   `package.json` files and tracked paths, as data: keys read with
   `Object.hasOwn` and `Object.entries` only, no `__proto__`; parts and

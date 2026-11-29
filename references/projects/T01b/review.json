@@ -1,8 +1,10 @@
 {
   "frameId": "T01b",
-  "inputs": "d03acbe764a9d6d977f3f96c0ec985df096e866fda73bfd07889b56b5259aaa0",
+  "inputs": "5cb417caf5edb14611640889b2143a01dda3947bf0c228e403298443ab68aabc",
   "library": "1.0.0-beta.143",
-  "recordSha256": "d95b548a8f17421b5c4390a06d90bdf5b37e1247988e95c5eaddd54c7b26073e",
+  "recordSha256": "6789c1ec478e7fca107ec4fbc05927c88c386169778e23f96278a63273c2b4b1",
+  "renderSha256": "cbe746a25b0de89a6d031422c28fc40b8bfa2a63bf05ac474ea273b26023eff2",
+  "referenceSha256": "55872d118a3f787de9e5f11216177412197fde8d91c19ee48cfb74b953ae2376",
   "record": {
     "verdict": "match",
     "viewport": "1133 CSS px wide iPad mini landscape, dark mode",

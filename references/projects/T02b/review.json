@@ -1,8 +1,10 @@
 {
   "frameId": "T02b",
-  "inputs": "9c10997ad9e403842a92a0bcfea1c851d5e9c3edfbd020916cbddc36fd84f595",
+  "inputs": "d0cb63a1bb21d871fc380c777f35548719998d87de82eb406ba14a1ee1d4d763",
   "library": "1.0.0-beta.143",
-  "recordSha256": "e321a1692fc9d79f6f6ca2e1ecefaecd6825316262619479c02d75d935281ae5",
+  "recordSha256": "cb7e42e9a4f24e28f753a6200ce0e34780b6548682864f2c829b0c3fd94574ce",
+  "renderSha256": "f9e87def5cb4afbb03c203f988f6f30be7c4c8e25bd2ebec90941edbd7c84c27",
+  "referenceSha256": "81bf4bf8db64221d5d1e6d087e1d01aab9fec6b9739d791d858b7ad1913734d8",
   "record": {
     "verdict": "differences",
     "viewport": "iPad landscape 1133 wide",
