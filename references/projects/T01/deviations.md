@@ -67,3 +67,6 @@ Since d-135 the reference is Figma node 179:2 of page "Project overview" (73:2),
 - **Tab bar.** The tab bar is the app's shared one in the default order
   (d-105): Home, Inbox, Workspaces, Projects, Artifacts and More. The
   frame draws Inbox, Workspaces, Projects and More.
+- **Inbox rows open.** On the live page an Inbox row opens its item on
+  the Inbox page (NCC-208). The frame draws no chevron or link mark on the
+  row, so the row shows only the list row's press state.

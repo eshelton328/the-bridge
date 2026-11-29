@@ -59,6 +59,9 @@ in `references/inbox/`.
   Mark done and Dismiss go to the server; a brain item is read-only and
   shows none of them. A miss shows one short line, and report() gets only
   the step, kind and status (`InboxMissError`).
+- `?item=<id>` opens that row as a press does, then leaves the address
+  (replace), so Back and a reload show the list: a project's Overview
+  Inbox row goes there (NCC-208, `app/ProjectRowOpen.test.tsx`).
 - A brain item's text draws inline code as a badge and a fenced block
   as the library's MarkdownCodeBlock with Copy, which goes through the
   page's `copyText` (`onCopyCode`), as the chat's code does

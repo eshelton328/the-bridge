@@ -37,9 +37,12 @@ export type RepositoriesListProps = {
   onArchitecture?: ((repo: string) => void) | undefined
   /** Run check of a repository's Context drift panel. */
   onRunDrift?: ((repo: string) => void) | undefined
+  /** Opens a link in a new tab: an Open PR row's PR. */
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
-export function RepositoriesList({ repositories, words, layout, onArchitecture, onRunDrift }: RepositoriesListProps) {
+export function RepositoriesList(props: RepositoriesListProps) {
+  const { repositories, words, layout, onArchitecture, onRunDrift, onLinkOpen } = props
   const [listRef, wideList] = useWideCards()
   const wide = layout === 'desktop' || (layout === 'tablet' && wideList)
   if (repositories.notRead !== undefined)
@@ -60,6 +63,7 @@ export function RepositoriesList({ repositories, words, layout, onArchitecture, 
             wide={wide}
             onArchitecture={onArchitecture}
             onRunDrift={onRunDrift}
+            onLinkOpen={onLinkOpen}
           />
         </li>
       ))}

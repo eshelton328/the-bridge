@@ -65,3 +65,6 @@ Since d-135 the reference is Figma node 177:2 of page "Project overview" (73:2),
   The page never changes the shared rail (`pages/projects/AGENTS.md`).
 - **Sides.** The page has 40 px sides, as the home has, where the frame
   has 36, so the header and the tabs are 4 px right of the frame's.
+- **Inbox rows open.** On the live page an Inbox row opens its item on
+  the Inbox page (NCC-208). The frame draws no chevron or link mark on the
+  row, so the row shows only the list row's press state.

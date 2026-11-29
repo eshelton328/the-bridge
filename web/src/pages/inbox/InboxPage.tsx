@@ -68,6 +68,12 @@ export function InboxPage() {
   useEffect(() => {
     showState(search.state)
   }, [showState, search.state])
+  // `?item=` opens that row as a press would, then leaves the address, so Back and a reload show the list.
+  useEffect(() => {
+    if (search.item === undefined) return
+    setUi(search.state, { rowOpen: search.item })
+    void navigate({ search: (prev) => ({ ...prev, item: undefined }), replace: true })
+  }, [search.item, search.state, setUi, navigate])
   const router = useRouter()
   const live = readsLive({ state: search.state, source: search.source }, inboxSources)
   // The live list loads again on each `inbox.changed`, through the app's one stream (lib/inboxFeed.ts).

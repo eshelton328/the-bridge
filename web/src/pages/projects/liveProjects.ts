@@ -188,6 +188,7 @@ export async function readProjectInbox(slug: string, signal?: AbortSignal): Prom
   }
   const now = new Date()
   const row = (i: (typeof answer.value.items)[number]) => ({
+    id: i.id,
     kind: i.kind,
     title: i.title,
     meta: slug,
@@ -294,6 +295,7 @@ const pullRow = (p: ProjectPull) => ({
   status: p.status,
   repository: p.repository,
   number: p.number,
+  url: p.url,
 })
 
 /** `state` with the server's projects in place of the sample ones, or with none and the miss's line. */
@@ -424,7 +426,9 @@ export async function withLiveRepositories(
   const queue = state.data.overview?.queue
   const pullsOf = (repo: string, unread: readonly string[]) => ({
     rows: (queue?.inProgress ?? []).flatMap((p) =>
-      p.repository === repo && p.number !== undefined ? [{ title: p.title, number: p.number, status: p.status }] : [],
+      p.repository === repo && p.number !== undefined
+        ? [{ title: p.title, number: p.number, status: p.status, url: p.url }]
+        : [],
     ),
     ...(unread.includes('pulls') || (queue?.unreadRepositories ?? []).includes(repo) ? { notRead: true } : {}),
   })

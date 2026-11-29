@@ -50,6 +50,10 @@ export type ProjectDetailProps = {
   onArchitecture?: ((repo: string) => void) | undefined
   /** Run check of a repository card's Context drift panel (R7). */
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
+  /** An Overview Inbox row was pressed: open that item on the Inbox page. */
+  onInboxOpen?: ((id: string) => void) | undefined
+  /** Opens a link in a new tab: an Open PR row's PR. */
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
 export function ProjectDetail(props: ProjectDetailProps) {
@@ -69,6 +73,8 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onIdeaChat,
     onArchitecture,
     onRunRepositoryDrift,
+    onInboxOpen,
+    onLinkOpen,
   } = props
   const words = data.page
   // The panels are the Overview tab's content, so its tab controls them; the tabs' 12 gap and the panels' own
@@ -83,6 +89,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
         onGroupOpen={(group, open) => onUiChange?.({ groupsOpen: { ...ui.groupsOpen, [group]: open } })}
         onRunDrift={onRunDrift}
         onChatOpen={onChatOpen}
+        onInboxOpen={onInboxOpen}
       />
     ) : null
   const repositories =
@@ -93,6 +100,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
         layout={layout}
         onArchitecture={onArchitecture}
         onRunDrift={onRunRepositoryDrift}
+        onLinkOpen={onLinkOpen}
       />
     )
   const architecture =

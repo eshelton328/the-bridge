@@ -54,6 +54,10 @@ export type ProjectsScreenProps = {
   onArchitecture?: ((repo: string) => void) | undefined
   /** Run check of a repository card's Context drift panel (R7). Without it Run check does nothing. */
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
+  /** An Overview Inbox row was pressed: open that item on the Inbox page. */
+  onInboxOpen?: ((id: string) => void) | undefined
+  /** Opens a link in a new tab: an Open PR row's PR. */
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
 export function ProjectsScreen({
@@ -77,6 +81,8 @@ export function ProjectsScreen({
   onIdeaChat,
   onArchitecture,
   onRunRepositoryDrift,
+  onInboxOpen,
+  onLinkOpen,
 }: ProjectsScreenProps) {
   // The project page of `ui.open` (R4); the home when it names no card.
   const open = data.projects.find((p) => p.slug === ui.open)
@@ -156,6 +162,8 @@ export function ProjectsScreen({
                     onIdeaChat={onIdeaChat}
                     onArchitecture={onArchitecture}
                     onRunRepositoryDrift={onRunRepositoryDrift}
+                    onInboxOpen={onInboxOpen}
+                    onLinkOpen={onLinkOpen}
                     onQuickChat={() => {
                       onUiChange?.({ quickChat: {} })
                     }}
