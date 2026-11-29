@@ -24,7 +24,7 @@ import {
 } from './inboxStore.ts'
 import { inboxSources } from './loadInboxState.ts'
 import { InboxScreen } from './screens/InboxScreen.tsx'
-import { withNewBoxes } from './screens/listView.ts'
+import { allChecks, withNewBoxes } from './screens/listView.ts'
 import { navRoute } from '../../lib/navRoutes.ts'
 import { useSettingsRichText, useVisibleNavPages } from '../../state/settingsStore.ts'
 import { MarkdownFeaturesContext } from '../../blocks/markdownFeatures.ts'
@@ -68,12 +68,16 @@ export function InboxPage() {
   useEffect(() => {
     showState(search.state)
   }, [showState, search.state])
-  // `?item=` opens that row as a press would, then leaves the address, so Back and a reload show the list.
+  // `?item=` opens that row as a press would, then leaves the address, so Back and a reload show the list. The screen
+  // opens only a row the list shows, so it also clears a kept search, the filter boxes and the chip.
+  const filterMenu = state.data.filterMenu
   useEffect(() => {
     if (search.item === undefined) return
-    setUi(search.state, { rowOpen: search.item })
-    void navigate({ search: (prev) => ({ ...prev, item: undefined }), replace: true })
-  }, [search.item, search.state, setUi, navigate])
+    const all = allChecks(filterMenu)
+    setQuery(search.state, '')
+    setUi(search.state, { rowOpen: search.item, filters: all, filterChecks: all, filterSeen: all })
+    void navigate({ search: (prev) => ({ ...prev, item: undefined, filter: undefined }), replace: true })
+  }, [search.item, search.state, filterMenu, setQuery, setUi, navigate])
   const router = useRouter()
   const live = readsLive({ state: search.state, source: search.source }, inboxSources)
   // The live list loads again on each `inbox.changed`, through the app's one stream (lib/inboxFeed.ts).
