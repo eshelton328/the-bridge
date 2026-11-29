@@ -157,6 +157,22 @@ async function openAndType(size: readonly [number, number], text: string) {
   await expect.element(box()).toHaveFocus()
 }
 
+/**
+ * The composer as the Enter case sees it (NCC-213): whether `typedIn` is still the box's textarea (a remount
+ * replaces it), has the focus, is disabled, and the box's length and the Send button's state.
+ */
+function composerState(typedIn: Element): string {
+  const now = area()
+  const send = sendButton().query()
+  return JSON.stringify({
+    sameBox: now === typedIn,
+    focus: document.activeElement === now ? 'box' : (document.activeElement?.tagName ?? 'none'),
+    disabled: now instanceof HTMLTextAreaElement ? now.disabled : null,
+    length: now instanceof HTMLTextAreaElement ? now.value.length : null,
+    send: send instanceof HTMLButtonElement ? (send.disabled ? 'disabled' : 'enabled') : 'none',
+  })
+}
+
 /** A touch at the middle of `element`, as iOS sends one: `type` on `element`, with the touch at that point. */
 function touch(type: 'touchstart' | 'touchend', element: Element, at: Element = element): TouchEvent {
   const rect = at.getBoundingClientRect()
@@ -252,8 +268,19 @@ describe('a press on Send keeps the focus in the message box, so the phone keybo
   it('still sends with Enter in the box and keeps the focus there, on the desktop', async () => {
     const fake = withChat()
     await openAndType(desktop, 'ship it')
+    // NCC-213: the composer's state at the Enter and after the wait, for the failure message only.
+    const typedIn = area()
+    const atEnter = composerState(typedIn)
     await userEvent.keyboard('{Enter}')
-    await expect.poll(() => fake.prompts).toEqual([{ chat: plan, text: 'ship it' }])
+    await expect
+      .poll(() => fake.prompts)
+      .toEqual([{ chat: plan, text: 'ship it' }])
+      .catch((error: unknown) => {
+        throw new Error(
+          `no send after Enter; at the Enter ${atEnter}; now ${composerState(typedIn)}; posts ${JSON.stringify(fake.posts)}`,
+          { cause: error },
+        )
+      })
     await expect.element(box()).toHaveValue('')
     await expect.element(box()).toHaveFocus()
   })
