@@ -52,7 +52,9 @@ moves to `web/src/blocks/`.
   `Grid` 12 apart: five on the desktop and on a wide tablet, four on a
   tablet in portrait, two by two on the phone (no CI run time there). A
   tablet list as wide as `shell.detailWide` (an iPad in landscape, T02b)
-  is wide (`useWideCards`, by width, not orientation). A repository off GitHub has
+  is wide (`useWideCards`, by width, not orientation, read in render
+  through `useSyncExternalStore`, so the first paint draws the right row,
+  NCC-219). A repository off GitHub has
   no tiles, only its worktree count. `RepositoryPanels` draws the three
   panels under the tiles (three columns 20 apart on the desktop; on a
   wide tablet Open PRs beside CI jobs and Context drift across both; one
