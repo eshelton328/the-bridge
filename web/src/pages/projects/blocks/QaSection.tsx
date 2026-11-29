@@ -1,6 +1,6 @@
 // One QA group (R2 to R6; D06, T06, M06): its heading with the count over a Panel
 // with the table (the cards on the phone) and the pager. The sort (Asked, newest first, by default) and the page
-// are its own; a new sort goes back to page 1. Props only.
+// are its own; a new sort or filter goes back to page 1. Props only.
 import type { QaItem, QaPhase } from '@bridge/contract'
 import { type DataTableSort, PageHeader, Panel } from '@eshelton328/component-library-1701'
 import { useState } from 'react'
@@ -38,13 +38,20 @@ export type QaSectionProps = {
   words: QaWords
   layout: Viewport
   readAt?: string | undefined
+  /** The search and chips that filter `rows`; a change goes back to page 1. */
+  filter?: string | undefined
   /** A press on a row opens its QA item (bridge-inbox's page); none on the phone cards yet. */
   onOpen?: ((issue: string) => void) | undefined
 }
 
-export function QaSection({ phase, rows, words, layout, readAt, onOpen }: QaSectionProps) {
+export function QaSection({ phase, rows, words, layout, readAt, filter, onOpen }: QaSectionProps) {
   const [sort, setSort] = useState<DataTableSort>({ column: 'asked', dir: 'desc' })
   const [page, setPage] = useState(1)
+  const [filteredBy, setFilteredBy] = useState(filter)
+  if (filter !== filteredBy) {
+    setFilteredBy(filter)
+    setPage(1)
+  }
   const [pageSize, setPageSize] = useState<number>(pageSizes[0])
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
   const at = Math.min(page, pages)

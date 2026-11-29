@@ -45,7 +45,10 @@ export function QaList({ qa, words, layout, onOpen }: QaListProps) {
   const text = query.trim().toLowerCase()
   const shown = qa.rows.filter(
     (r) =>
-      (text === '' || `${r.title} ${r.issue} ${r.repository ?? ''}`.toLowerCase().includes(text)) &&
+      (text === '' ||
+        `${r.title} ${r.issue} ${r.pr === null ? '' : `#${String(r.pr)}`} ${r.repository ?? ''}`
+          .toLowerCase()
+          .includes(text)) &&
       (active.length === 0 || (r.repository !== null && active.includes(r.repository))),
   )
   const t = words.qaTools
@@ -71,6 +74,7 @@ export function QaList({ qa, words, layout, onOpen }: QaListProps) {
             words={words}
             layout={layout}
             readAt={qa.readAt}
+            filter={`${text}\n${active.join('\n')}`}
             onOpen={onOpen}
           />
         )

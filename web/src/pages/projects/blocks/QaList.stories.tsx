@@ -111,6 +111,31 @@ export const Filter: Story = {
   },
 }
 
+/** A search finds an item by the PR number that its row shows. */
+export const SearchPr: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search QA' }), '#4')
+    const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    await expect(before.getAllByRole('row')).toHaveLength(2)
+    await expect(before.getAllByRole('row')[1]).toHaveTextContent('Another sample in a second repository')
+  },
+}
+
+const many = Array.from({ length: 25 }, (_, i) =>
+  row(`NCC-${String(100 + i)}`, `Item ${String(i + 1)}`, { askedAt: new Date(Date.UTC(2026, 10, 1, i)).toISOString() }),
+)
+
+/** A new search goes back to page 1, so no match hides on an earlier page. */
+export const FilterPage: Story = {
+  args: { qa: { rows: many, readAt: '2026-11-27T12:00:00.000Z' } },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Next page' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Next page' }))
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search QA' }), 'item 1')
+    await expect(canvas.getAllByRole('row')).toHaveLength(11)
+  },
+}
+
 /** A press on a row opens its item. */
 export const Open: Story = {
   args: { onOpen: fn() },
