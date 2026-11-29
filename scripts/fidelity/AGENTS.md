@@ -39,6 +39,13 @@ rejects.
   Storybook and refuses `--skip-build`, so it never seals an old render. `pnpm check:reviews`
   (CI) fails a built PNG frame whose record is missing, stale or edited
   (`reviewSeal.ts`). Never write or edit a `review.json` by hand.
+- A `--review` seal also keeps `renderSha256`, the hash of the exact PNG
+  the reviewer read. `--reseal-unchanged` (never in CI, never at a
+  1-minute load of 12 or more, one frame at a time) moves a stale seal to
+  the current inputs only when the frame's new render is byte for byte
+  that PNG; it never writes `renderSha256`. A different render, an edited,
+  failing or other frame's record and a seal without `renderSha256` need a
+  new review (NCC-218).
 - The seal's inputs skip a `server/src` file that only a whole
   `import type` or `export type` statement names; an inline `type` import
   is a value import and stays. `pnpm check:seal-graph` (CI, after

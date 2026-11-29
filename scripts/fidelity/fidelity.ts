@@ -22,9 +22,12 @@
 // inputs (reviewSeal.ts); commit it, as `pnpm check:reviews` (CI) fails a
 // built PNG frame without a current one. --sealed (CI, which cannot run the
 // reviewer) takes that committed record as the reviewer's gate when its
-// inputs hash is current.
+// inputs hash is current. --reseal-unchanged (local only, NCC-218) moves a
+// stale seal to the current inputs when the new render is byte for byte the
+// PNG the reviewer read (resealUnchanged).
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { loadavg } from 'node:os'
 import { resolve } from 'node:path'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -56,8 +59,11 @@ import { comparePngs } from './pixelDiff.ts'
 import { parseReview, pngLabel, pngReviewGate } from './pngReview.ts'
 import {
   inputsDigest,
+  referenceDigest,
   reviewFileName,
   reviewInputs,
+  resealRunProblem,
+  resealUnchanged,
   reviewRunProblem,
   sealedReviewGate,
   sealedReviewText,
@@ -74,12 +80,13 @@ const { values, positionals } = parseArgs({
     checks: { type: 'string' },
     review: { type: 'string' },
     sealed: { type: 'boolean', default: false },
+    'reseal-unchanged': { type: 'boolean', default: false },
   },
 })
 const [page, ...requested] = positionals
 if (page === undefined || !existsSync(join(referencesDir, page))) {
   console.error(
-    'Usage: pnpm fidelity <page> [frameId…] [--skip-build] [--tolerance <px>] [--checks text,rules[,icons]] [--review <file> | --sealed]',
+    'Usage: pnpm fidelity <page> [frameId…] [--skip-build] [--tolerance <px>] [--checks text,rules[,icons]] [--review <file> | --sealed | --reseal-unchanged]',
   )
   console.error(`Pages with references: ${existsSync(referencesDir) ? readdirSync(referencesDir).join(', ') : 'none'}`)
   process.exit(2)
@@ -113,6 +120,22 @@ if (reviewProblem !== undefined) {
   process.exit(2)
 }
 const reviewFile = values.review === undefined ? undefined : resolve(values.review)
+// --reseal-unchanged (NCC-218) moves a stale seal to the current inputs only when the frame's new render is byte for
+// byte the PNG its reviewer read. It renders one frame at a time and checks the load before each one.
+const reseal = values['reseal-unchanged']
+const resealRun = () =>
+  resealRunProblem({
+    ci: (process.env.CI ?? '') !== '',
+    load: loadavg()[0] ?? 0,
+    skipBuild: values['skip-build'],
+    review: values.review !== undefined,
+    sealed: values.sealed,
+  })
+const resealProblem = reseal ? resealRun() : undefined
+if (resealProblem !== undefined) {
+  console.error(resealProblem)
+  process.exit(2)
+}
 
 if (!values['skip-build'] || !existsSync(join(storybookDir, 'index.json'))) {
   console.error('Building Storybook (pass --skip-build to reuse web/storybook-static)…')
@@ -142,7 +165,11 @@ try {
     // A PNG frame carries its label in the report and the summary, also when it stops with an error.
     const png = existsSync(join(frameDir(page, frameId), 'reference.json'))
     const label = png ? { label: pngLabel } : {}
+    // A Figma frame has no seal to move.
+    if (reseal && !png) continue
     try {
+      const loaded = reseal ? resealRun() : undefined
+      if (loaded !== undefined) throw new Error(loaded)
       summary.push(
         frameKind(frameDir(page, frameId)) === 'png'
           ? await runPngFrame(browser, server.origin, frameId)
@@ -266,8 +293,11 @@ async function runPngFrame(b: Browser, origin: string, frameId: string) {
   await shown.context.close()
 
   const rules = checkRules(flat, exceptions, measured)
-  // --sealed (CI) takes the committed record whose inputs hash is current; else the record given with --review.
-  const reviewGate = values.sealed ? sealedReviewGate(repoRoot, page, frameId) : pngReviewGate(review, sameRender)
+  const resealed = reseal ? resealFrame(frameId, readFileSync(renderPng), rules.ok && errors.length === 0) : undefined
+  // --sealed (CI) and --reseal-unchanged take the committed record whose inputs hash is current; else the record
+  // given with --review.
+  const reviewGate =
+    values.sealed || reseal ? sealedReviewGate(repoRoot, page, frameId) : pngReviewGate(review, sameRender)
   // checksForPng allows only the rule check, and the reviewer's gate always applies, so the gate is the frame's result.
   const ok = rules.ok && reviewGate.ok && errors.length === 0
   const gate = ok
@@ -275,7 +305,16 @@ async function runPngFrame(b: Browser, origin: string, frameId: string) {
   const sealed = ok && reviewFile !== undefined ? join(frameDir(page, frameId), reviewFileName) : undefined
   if (sealed !== undefined) {
     const inputs = reviewInputs(repoRoot, page, frameId)
-    const seal = sealReview(frameId, inputsDigest(inputs.files, inputs.library), inputs.library, reviewData)
+    // The reviewer read `reviewed`; the gate passed, so it is byte for byte this run's render.
+    const seal = sealReview(
+      frameId,
+      inputsDigest(inputs.files, inputs.library),
+      inputs.library,
+      reviewData,
+      reviewed === undefined
+        ? undefined
+        : { render: reviewed, reference: referenceDigest(inputs.files, page, frameId) },
+    )
     writeFileSync(sealed, sealedReviewText(repoRoot, seal))
   }
   const report = {
@@ -298,6 +337,7 @@ async function runPngFrame(b: Browser, origin: string, frameId: string) {
       ...reviewGate,
       file: values.sealed ? join(frameDir(page, frameId), reviewFileName) : (reviewFile ?? null),
       sealed: sealed ?? null,
+      reseal: resealed ?? null,
     },
     pixels,
     images: { reference: referencePng, render: renderPng, sideBySide, diff: diffPng },
@@ -305,6 +345,28 @@ async function runPngFrame(b: Browser, origin: string, frameId: string) {
   }
   writeFileSync(join(outDir, `${frameId}.json`), `${JSON.stringify(report, null, 2)}\n`)
   return { frameId, label: pngLabel, ok, gate, rules: rules.ok, review: reviewGate.ok }
+}
+
+/**
+ * --reseal-unchanged for one PNG frame: moves its committed seal to the current inputs when `render` is the PNG the
+ * reviewer read (`resealUnchanged`). A frame whose rule check failed or whose page threw is never resealed.
+ */
+function resealFrame(frameId: string, render: Buffer, clean: boolean): { ok: boolean; detail: string } {
+  if (page === undefined) throw new Error('no page')
+  if (!clean) return { ok: false, detail: 'the rule check failed or the page threw: not resealed' }
+  const file = join(frameDir(page, frameId), reviewFileName)
+  if (!existsSync(file)) return { ok: false, detail: `no ${reviewFileName}: review the frame` }
+  const inputs = reviewInputs(repoRoot, page, frameId)
+  const result = resealUnchanged(
+    JSON.parse(readFileSync(file, 'utf8')),
+    frameId,
+    inputsDigest(inputs.files, inputs.library),
+    inputs.library,
+    render,
+    referenceDigest(inputs.files, page, frameId),
+  )
+  if (result.ok && result.sealed !== undefined) writeFileSync(file, sealedReviewText(repoRoot, result.sealed))
+  return { ok: result.ok, detail: result.detail }
 }
 
 /**
