@@ -55,6 +55,7 @@ function withoutComment(value: string): string {
   for (let i = 0; i < value.length; i++) {
     const c = value[i]
     if (quote === '"' && c === '\\') i++
+    else if (quote === "'" && c === "'" && value[i + 1] === "'") i++
     else if (quote !== null && c === quote) quote = null
     else if (quote === null && (c === "'" || c === '"') && value.slice(0, i).trim() === '') quote = c
     else if (quote === null && c === '#' && (i === 0 || value[i - 1] === ' ' || value[i - 1] === '\t'))
