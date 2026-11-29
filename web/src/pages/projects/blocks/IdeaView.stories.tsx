@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
+import { css } from '../../../../styled-system/css/index.js'
 import { IdeaView } from './IdeaView.tsx'
 
 const words = {
@@ -156,5 +157,43 @@ export const Questions: Story = {
     await expect(canvas.getByRole('region', { name: 'Open questions' })).toHaveTextContent('Which engine?')
     // The panel's title is the one heading of that name: the text's own heading went with its list.
     await expect(canvas.getAllByRole('heading', { name: 'Open questions' })).toHaveLength(1)
+  },
+}
+// NCC-214: at 390 px a wide table in the record's text scrolls across in the
+// library Table's frame, and the page does not (the live record
+// "Speech to text in the-bridge" has a three-column table).
+const phoneWidth = css({ w: '[390px]' })
+const wideTable = [
+  '| Part | Local on the Mac | Cloud speech API |',
+  '| --- | --- | --- |',
+  "| Engine | An open model made for live use, or Whisper on short audio parts | A provider's live speech service |",
+  '| Delay to the first word | Unknown until measured; the Mac is close | Unknown until measured; depends on the internet |',
+].join('\n')
+
+export const WideTableOnPhone: Story = {
+  args: { layout: 'phone', idea: { ...meta.args.idea, body: `Two engines.\n\n${wideTable}\n` } },
+  decorators: [
+    (Story) => (
+      <div className={phoneWidth} data-testid="phone">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const phone = canvas.getByTestId('phone')
+    const table = canvas.getByRole('table')
+    let frame: HTMLElement | null = table.parentElement
+    while (
+      frame !== null &&
+      getComputedStyle(frame).overflowX !== 'auto' &&
+      getComputedStyle(frame).overflowX !== 'scroll'
+    )
+      frame = frame.parentElement
+    await expect(frame).not.toBeNull()
+    await expect(frame === null ? 0 : frame.scrollWidth - frame.clientWidth).toBeGreaterThan(0)
+    await expect(phone.scrollWidth).toBeLessThanOrEqual(phone.clientWidth)
+    await expect(
+      canvas.getByRole('cell', { name: 'Unknown until measured; depends on the internet' }),
+    ).toBeInTheDocument()
   },
 }
