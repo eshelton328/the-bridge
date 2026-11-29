@@ -181,7 +181,9 @@ below is proven by the area's test unless it names another.
   a path. An idea state body is `parked` or `open` only.
 - The Queue (`queue.ts`): a `QueueItemId` is 16 hex characters of a
   server-made sha256, an issue a `QaIssueId`, a priority an integer 0 to
-  4, and a PR is `local` exactly when it names no issue.
+  4, and a PR is `local` exactly when it names no issue. A PR's `owner`
+  is the live chat that works in its branch's worktree, by its chat ID
+  and title only, never a folder or a branch, or null.
 - Architecture (`architecture.ts`): a scope is `@system` (which no
   `RepositoryId` parses) or a repository's ID. A diagram is a strict
   model of parts (a shape, `ours`, a type line and an optional boundary),

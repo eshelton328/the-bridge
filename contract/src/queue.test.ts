@@ -21,13 +21,23 @@ describe('the Queue contract', () => {
   })
 
   it('makes a PR local only when it has no issue', () => {
-    const row = { kind: 'pull', id: '0123456789abcdef', pull, issue: 'NCC-42', priority: 2 }
+    const row = { kind: 'pull', id: '0123456789abcdef', pull, issue: 'NCC-42', priority: 2, owner: null }
     expect(QueuePull.safeParse(row).success).toBe(true)
     expect(QueuePull.safeParse({ ...row, kind: 'local', issue: null, priority: 0 }).success).toBe(true)
     expect(QueuePull.safeParse({ ...row, kind: 'local' }).success).toBe(false)
     expect(QueuePull.safeParse({ ...row, issue: null }).success).toBe(false)
     expect(QueuePull.safeParse({ ...row, issue: 'ncc-42' }).success).toBe(false)
     expect(QueuePull.safeParse({ ...row, issue: `NCC-${'1'.repeat(29)}` }).success).toBe(false)
+  })
+
+  it("names a PR's owner chat by its ID and title only, or null", () => {
+    const row = { kind: 'pull', id: '0123456789abcdef', pull, issue: 'NCC-42', priority: 2 }
+    const owner = { chat: 'mac-mini/c12', title: 'bridge-projects' }
+    expect(QueuePull.safeParse({ ...row, owner }).success).toBe(true)
+    expect(QueuePull.safeParse({ ...row, owner: null }).success).toBe(true)
+    expect(QueuePull.safeParse(row).success).toBe(false)
+    expect(QueuePull.safeParse({ ...row, owner: { ...owner, folder: 'projects/x' } }).success).toBe(false)
+    expect(QueuePull.safeParse({ ...row, owner: { ...owner, chat: 'c12' } }).success).toBe(false)
   })
 
   it('lists Up next projects with their issues and the Linear read state', () => {
