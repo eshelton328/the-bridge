@@ -101,7 +101,6 @@ async function answerOf(res: Response): Promise<ModelAnswer> {
     case 'linear-unavailable':
     case 'project-not-ready':
     case 'brain-busy':
-    case 'idea-not-parked':
     case 'workspace-not-ready':
       return unexpected(error.kind, res.status)
   }

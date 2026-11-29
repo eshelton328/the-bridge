@@ -213,7 +213,6 @@ async function missOf(action: WorkspaceEdit, res: Response): Promise<EditAnswer>
     case 'linear-unavailable':
     case 'project-not-ready':
     case 'brain-busy':
-    case 'idea-not-parked':
       return reported(action, error.kind, res.status)
   }
 }
@@ -371,7 +370,6 @@ async function createMissOf(res: Response): Promise<CreateAnswer> {
     case 'linear-unavailable':
     case 'project-not-ready':
     case 'brain-busy':
-    case 'idea-not-parked':
     case 'not-found':
     case 'storage-full':
     case 'too-large':
