@@ -35,11 +35,17 @@ What differs from the frame after the fidelity loop
 - **Links.** The link rows are compact `ListRow` rows, 64 px apart where
   the frame's are about 58 (`LIBRARY_GAPS.md`, Link row with a meta
   line), so the Links panel is taller.
-- **Decision rows.** A decision's row shows its chevron as the frame draws
-  it, but a press does nothing: the app has no decision page yet (an open
-  item of f-008 increment one). Only an idea's row opens a page.
-- **Make a feature and Park** show as the frame draws them and do nothing:
-  both are increment four (d-133).
+- **Decision rows.** A decision's row has no chevron and is no button,
+  and its meta line reads "Decision · no page yet (NCC-201)" where the
+  frame has "Decision" and a chevron: the app has no decision page yet (an
+  open item of f-008 increment one), and a control the app cannot run is
+  off with its reason on the page (brain fadac23). Only an idea's row
+  opens a page.
+- **Make a feature and Park** are off (dimmed), with the line "Make a
+  feature (NCC-199) and Park (NCC-200) are not built yet." under them,
+  which the frame does not draw, so the action card is taller by that
+  line: making a feature is increment four (d-133), and Park needs a
+  server route (brain fadac23).
 - **Title.** The title is `heading` (28 px), where the frame has about
   24 px, which no text style has (`LIBRARY_GAPS.md`, Idea page title 24).
 - **Layout.** At 1133 px the app draws the tablet layout with the text

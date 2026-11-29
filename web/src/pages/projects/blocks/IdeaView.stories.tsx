@@ -22,6 +22,10 @@ const words = {
     },
     sourceDay: '{source} on {day}',
     tags: 'Tags',
+    notBuilt: {
+      actions: 'Make a feature (NCC-199) and Park (NCC-200) are not built yet.',
+      link: 'no page yet (NCC-201)',
+    },
   },
   ideaKinds: { idea: 'Idea', proposal: 'Proposal', audit: 'Audit' },
   ideaStates: {

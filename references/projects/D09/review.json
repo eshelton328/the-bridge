@@ -1,18 +1,18 @@
 {
   "frameId": "D09",
-  "inputs": "a29167dfeede413348f7fcd88ccab19791c75c376009ba390f0ecb52ccb8fa58",
+  "inputs": "330c457b219650fb9c44b7fbe95212d5047779616ad73d092c0892fb1bbb9deb",
   "library": "1.0.0-beta.140",
-  "recordSha256": "68f6a67905480338862781e1dfcb23e05358be0d8d1dcd911afde37449842620",
+  "recordSha256": "795076b7ee95e41ce7320980c13d7b6a098a2da2d2ec3bb4792b3d8b9fb7e13f",
   "record": {
     "verdict": "match",
-    "viewport": "desktop 1512 x 800, Dark",
+    "viewport": "1512x800 desktop, Dark",
     "inputs": {
       "layout": "side-by-side",
       "reference": "reports/fidelity/projects/D09.sideBySide.png",
       "render": "reports/fidelity/projects/D09.sideBySide.png",
       "reference_side": "left"
     },
-    "summary": "Apart from the seven accepted deviations, the render matches the reference: the header, the text panel, the action card, the Open questions panel and the Links panel have the same content, order and states.",
+    "summary": "Apart from the nine accepted deviations, which the render shows as described, the render matches the reference.",
     "findings": [],
     "accepted_deviations": [
       {
@@ -20,21 +20,21 @@
         "as_given": "Owner's name: the text says \"the owner\" where the reference has a person's name (\"Requirements from the owner\", \"while the owner speaks\").",
         "status": "as-described",
         "finding": null,
-        "note": "The render says \"the owner\" in the first paragraph, in the heading and in the first list item."
+        "note": "The heading, the first list item and the first paragraph (\"live as the owner speaks\") say \"the owner\"."
       },
       {
         "id": "A2",
         "as_given": "Record text: the paragraphs and list items are a muted grey where the reference has white text, and the body text is about 14 px where the reference has about 15 px, so some lines break at other words; the section headings (\"Requirements from ...\", \"The two engines to compare\", \"Test plan\") are smaller and a lighter weight (medium where the reference has semibold), with less space above them; the quote is upright (not italic) with a grey bar, sits about 7 px closer to the paragraph above it, and its text starts about 5 px closer to its bar; list items sit further apart. The Open questions list uses the same text view, so its items have the same muted grey, the same smaller text and the same wider item spacing. The smaller headings with less space make the text panel shorter than the reference's; the wider item spacing makes the Open questions panel taller. In lists, a wrapped item starts its second line at the panel's text edge under the bullet (no hanging indent), and the bullets and item text sit about 5 to 12 px further left.",
         "status": "as-described",
         "finding": null,
-        "note": "Colour, size, line breaks, headings, quote and item spacing are as described. The text panel ends at about y=548 in the render and y=598 in the reference. The Open questions panel ends at about y=420 in the render and y=412 in the reference. No list item wraps, so the missing hanging indent cannot be seen. In Open questions the item text sits about 4 px further left (x~991 in the render, x~995 in the reference). In the main text panel the bullets and item text are not further left. Measured from the panel edge, they sit within about 2 px of the reference (item text at panel edge +45 px in the render, +43 px in the reference). That is under the 3 px threshold."
+        "note": "No text is cut. The first paragraph wraps after \"with the words\". The quote starts 30 px below the paragraph where the reference has 37 px. The text panel ends at y 549, where the reference panel ends at y 599. In Open questions, the bullets measure about 13 px further left (x 972, reference x 985). This is within measuring error of the 12 px limit."
       },
       {
         "id": "A3",
         "as_given": "Link rows: the rows in the Links panel are about 6 px further apart than the reference's, so the Links panel is taller.",
         "status": "as-described",
         "finding": null,
-        "note": "The rows are about 64 px apart in the render and 58 px in the reference. The Links panel also starts about 8 px lower because the Open questions panel above it is taller (A2)."
+        "note": "The row pitch is 64 px, where the reference has 58 px."
       },
       {
         "id": "A4",
@@ -48,26 +48,40 @@
         "as_given": "Top: the back row sits about 4 px higher.",
         "status": "as-described",
         "finding": null,
-        "note": "\"Back to Ideas\" is at about y=37 in the render and y=42 in the reference."
+        "note": "\"Back to Ideas\" is at about y 37, where the reference has about y 42. The meta row is at the same y 118 in both."
       },
       {
         "id": "A6",
         "as_given": "Rail: the left rail shows Inbox, Workspaces, Projects, Artifacts, Toolkit and More, where the reference has Inbox, Workspaces, Projects and More.",
         "status": "as-described",
         "finding": null,
-        "note": "Projects is shown as selected in both."
+        "note": "Projects is selected in both."
       },
       {
         "id": "A7",
         "as_given": "Sides: the page content is inset 4 px more on each side (40 px sides where the reference has 36).",
         "status": "as-described",
         "finding": null,
-        "note": "The left content edge is at x~104 in the render and x~100 in the reference. The right column ends at x~1471 in the render and x~1475 in the reference. The gap between the columns is about the same."
+        "note": "The text panel starts at x 104 (reference x 100). The right column ends at x 1471 (reference x 1475)."
+      },
+      {
+        "id": "A8",
+        "as_given": "Make a feature and Park: both buttons are off (dimmed), and a line under them reads \"Make a feature (NCC-199) and Park (NCC-200) are not built yet.\", which the reference does not have, so the action card is taller by that line and the panels under it sit lower. The app cannot run these two actions yet, and a control it cannot run is shown off with its reason.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A9",
+        "as_given": "Decision rows: the two decision rows in the Links panel have no chevron, and their meta line reads \"Decision · no page yet (NCC-201)\" where the reference has \"Decision\" and a chevron. The app has no decision page yet.",
+        "status": "as-described",
+        "finding": null,
+        "note": "The Rapid prototype lab row keeps its chevron, as in the reference."
       }
     ],
     "limits": [
-      "The decorative star field behind the content was not compared star by star.",
-      "Differences under about 2 px were not checked."
+      "The side-by-side image (3048x828) was shown to me scaled to 2576x700. For pixel measurements I used the 1:1 region crops (1512x800 each), so I could not check differences under about 2 px.",
+      "I did not open the pixel diff image."
     ]
   }
 }

@@ -1,10 +1,10 @@
 {
   "frameId": "M09",
-  "inputs": "6ba8dca9737509093ffe8fec76fc637fedd45dbb449c22d481b19ab2b5569709",
+  "inputs": "cdd9cb686a9e1ced4eacfa0d37ebf16f8a7a2ef9f266eb4c4556d942fca6ae0b",
   "library": "1.0.0-beta.140",
-  "recordSha256": "07fc52f4e5707cae8948c2e46efa7149ce7a010fff9b4c22dab48a7866e67c90",
+  "recordSha256": "c93db4f9d1629eb7e8433866c4c50771ff50f3ff349960c187bb8f0c6c0cf857",
   "record": {
-    "verdict": "match",
+    "verdict": "differences",
     "viewport": "phone 390 x 1400, Dark",
     "inputs": {
       "layout": "side-by-side",
@@ -12,48 +12,81 @@
       "render": "reports/fidelity/projects/M09.sideBySide.png",
       "reference_side": "left"
     },
-    "summary": "Apart from the five accepted deviations, the render matches the reference: header, action card, record text, Open questions, Links and tab bar have the same content, order, widths and states.",
-    "findings": [],
+    "summary": "Apart from the accepted deviations, which the render shows as described, the only difference is in the background star dots near the meta line: in the reference they are bright and larger, and in the render they are faint and small.",
+    "findings": [
+      {
+        "id": "F1",
+        "priority": "P3",
+        "kind": "colour",
+        "region": "page header background, around the meta line",
+        "reference_location": "1:1 reference crop, around \"Idea · from your chat on 23 Nov\", about (205,120), (215,140), (245,105) and (385,130)",
+        "reference_shows": "four bright white dots, about 4 to 5 px each; one sits on the \"3\" of \"23\"",
+        "render_location": "1:1 render crop, around \"Idea · from your chat on 23 Nov\", about y 100 to 120",
+        "render_shows": "only faint dots of 1 to 2 px that are hard to see; no bright dot on or near the text",
+        "accepted": null
+      }
+    ],
     "accepted_deviations": [
       {
         "id": "A1",
         "as_given": "Owner's name: the text says \"the owner\" where the reference has a person's name (\"Requirements from the owner\", \"while the owner speaks\").",
         "status": "as-described",
         "finding": null,
-        "note": "The render shows \"the owner\" in the first paragraph, the heading \"Requirements from the owner\" and the first list item. The longer words only change line breaks inside the panel, and nothing is cut."
+        "note": ""
       },
       {
         "id": "A2",
-        "as_given": "Record text: the paragraphs and list items are a muted grey where the reference has white text, and the body text is about 14 px where the reference has about 15 px, so some lines break at other words; the section headings (\"Requirements from ...\", \"The two engines to compare\", \"Test plan\") are smaller with less space above them; the quote is upright (not italic) with a grey bar, sits about 7 px closer to the paragraph above it, and its text starts about 5 px closer to its bar; list items sit further apart. The Open questions list has the same wider item spacing. The smaller headings with less space make the text panel shorter than the reference's; the wider item spacing make the Open questions panel taller. In lists, a wrapped item starts its second line at the panel's text edge under the bullet (no hanging indent), and the bullets and item text sit about 5 to 8 px further left.",
+        "as_given": "Record text: the paragraphs and list items are a muted grey where the reference has white text, and the body text is about 14 px where the reference has about 15 px, so some lines break at other words; the section headings (\"Requirements from ...\", \"The two engines to compare\", \"Test plan\") are smaller and a lighter weight (medium where the reference has semibold), with less space above them; the quote is upright (not italic) with a grey bar, sits about 7 px closer to the paragraph above it, and its text starts about 5 px closer to its bar; list items sit further apart. The Open questions list uses the same text view, so its items have the same muted grey, the same smaller text and the same wider item spacing. The smaller headings with less space make the text panel shorter than the reference's; the wider item spacing makes the Open questions panel taller. In lists, a wrapped item starts its second line at the panel's text edge under the bullet (no hanging indent). In the text panel's lists the bullets sit at about the reference's x and the first line of each item's text starts about 4 px further right; in the Open questions panel the bullets sit about 4 px further left and the item text starts at about the reference's x.",
         "status": "as-described",
         "finding": null,
-        "note": "All of these show as described: grey, smaller body text with other line breaks, smaller headings, an upright quote with a grey bar, wider item spacing, and wrapped items that do not hang. The text panel ends at about y 857, where the reference ends at about y 891. Bullets measure only about 2 px further left in the render (about x 37 against x 39), and the first line of each item starts at about the same x (about 53) in both. The described left shift therefore looks smaller than given, but it is not a difference beyond the description."
+        "note": "Nothing in either panel is cut, and the panels keep the reference's gaps between them."
       },
       {
         "id": "A3",
         "as_given": "Link rows: the rows in the Links panel are about 6 px further apart than the reference's, so the Links panel is taller.",
         "status": "as-described",
         "finding": null,
-        "note": "Row titles are about 64 px apart in the render and about 58 px apart in the reference. The panel is about 232 px tall in the render and about 216 px in the reference. Rows, icons, subtitles and chevrons match."
+        "note": ""
       },
       {
         "id": "A4",
         "as_given": "Top: the back row sits about 4 px higher.",
         "status": "as-described",
         "finding": null,
-        "note": "The back row, title, chips and action card all sit about 3 to 4 px higher together. Their sizes and widths match."
+        "note": ""
       },
       {
         "id": "A5",
         "as_given": "Tab bar: the bottom bar shows Home, Inbox, Workspaces, Projects and More, where the reference has Inbox, Workspaces, Projects and More.",
         "status": "as-described",
         "finding": null,
-        "note": "The render shows five evenly spaced tabs, with Projects selected in cyan, as in the reference."
+        "note": ""
+      },
+      {
+        "id": "A6",
+        "as_given": "Make a feature and Park: both buttons are off (dimmed), and a line under them reads \"Make a feature (NCC-199) and Park (NCC-200) are not built yet.\", which the reference does not have, so the action card is taller by that line and the panels under it sit lower. The app cannot run these two actions yet, and a control it cannot run is shown off with its reason.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A7",
+        "as_given": "Decision rows: the two decision rows in the Links panel have no chevron, and their meta line reads \"Decision · no page yet (NCC-201)\" where the reference has \"Decision\" and a chevron. The app has no decision page yet.",
+        "status": "as-described",
+        "finding": null,
+        "note": "The Rapid prototype lab row keeps its chevron."
+      },
+      {
+        "id": "A8",
+        "as_given": "Bottom: the page is about 35 px taller than the frame because of the line under Make a feature and Park, so the end of the Links panel (the last row's lower part and the panel's bottom edge) is under the frame's bottom edge, behind the tab bar; the page scrolls there.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Both lines of the last row (title and meta line) show above the tab bar. Only the panel's bottom edge is hidden."
       }
     ],
     "limits": [
-      "The animated starfield and glow behind the panels sit in other places in the two pictures (a glow at the top of the text panel in the reference, near the bottom of the text panel in the render). I treated them as a moving decorative background, not as a finding.",
-      "I could not confirm whether the quote text in the render is a slightly lighter grey than the reference's muted quote grey. Any tone difference there is at most slight."
+      "The background star dots may move or twinkle, so F1 can come from when each picture was taken and not from a real difference.",
+      "I took the 1 to 4 px offsets in the accepted deviations (bullet and text x, quote indent, back row) from the 1:1 crops by eye and did not measure them pixel by pixel."
     ]
   }
 }

@@ -1,9 +1,10 @@
 // The Links panel of an idea's page (d-135, D09): a compact row for each
 // brain record that the idea's text links to, with its kind's icon (a bulb
 // for an idea, scales for a decision, a hexagon for a feature), its title,
-// its kind and a chevron. An idea's row opens that idea's page; a decision's
-// or a feature's row does nothing, as the app has no page for them yet. With
-// no link it draws nothing. Props only.
+// its kind and a chevron. An idea's row opens that idea's page. The app has
+// no decision or feature page yet, so such a row is no button and has no
+// chevron, and its meta line says why (NCC-201). With no link it draws
+// nothing. Props only.
 import { BulbIcon, ChevronRightIcon, FeatureIcon, ListRow, Panel, RuleIcon } from '@eshelton328/component-library-1701'
 import type { IdeaLink, ProjectPageWords } from '../types.ts'
 
@@ -16,7 +17,9 @@ const icons = {
 
 export type IdeaLinksProps = {
   links: readonly IdeaLink[]
-  words: Pick<ProjectPageWords['ideaPage'], 'links' | 'linkKinds'>
+  words: Pick<ProjectPageWords['ideaPage'], 'links' | 'linkKinds'> & {
+    notBuilt: Pick<ProjectPageWords['ideaPage']['notBuilt'], 'link'>
+  }
   /** Opens a linked idea's page. */
   onOpen?: ((id: string) => void) | undefined
 }
@@ -27,14 +30,15 @@ export function IdeaLinks({ links, words, onOpen }: IdeaLinksProps) {
     <Panel title={words.links} meta={links.length}>
       {links.map((link) => {
         const id = link.ideaId
+        const opens = link.kind === 'idea'
         return (
           <ListRow
             key={`${link.kind}-${link.title}`}
             density="compact"
             title={link.title}
-            meta={words.linkKinds[link.kind]}
+            meta={opens ? words.linkKinds[link.kind] : `${words.linkKinds[link.kind]} · ${words.notBuilt.link}`}
             leading={icons[link.kind]}
-            trailing={<ChevronRightIcon />}
+            trailing={opens ? <ChevronRightIcon /> : undefined}
             onSelect={
               id === undefined || onOpen === undefined
                 ? undefined

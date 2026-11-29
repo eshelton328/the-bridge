@@ -157,10 +157,12 @@ async function expectIdea(canvas: Canvas) {
   await expect(canvas.getByText('area/the-bridge')).toBeVisible()
   await expect(canvas.getByRole('heading', { name: 'Requirements from the owner' })).toBeVisible()
   await expect(canvas.getByRole('button', { name: 'Chat about this idea' })).toBeVisible()
-  await expect(canvas.getByRole('button', { name: 'Make a feature' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: 'Make a feature' })).toBeDisabled()
+  await expect(canvas.getByText('Make a feature (NCC-199) and Park (NCC-200) are not built yet.')).toBeVisible()
   await expect(canvas.getByRole('region', { name: 'Open questions' })).toHaveTextContent('Where the word list')
   await expect(canvas.getByText('Rapid prototype lab')).toBeVisible()
   await expect(canvas.getByText('d-112 Push and machine load')).toBeVisible()
+  await expect(canvas.getAllByText('Decision · no page yet (NCC-201)')).toHaveLength(2)
 }
 
 export const IdeaPage: Story = {
