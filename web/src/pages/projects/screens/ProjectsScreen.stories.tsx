@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, within } from 'storybook/test'
+import { token } from '../../../../styled-system/tokens/index.js'
+import { frameSizeOf, frameSizes } from '../../../lib/screenMap.ts'
+import type { Viewport } from '../../../lib/screenState.ts'
+import { viewportForWidth } from '../../../lib/viewport.ts'
 import { projectsStates } from '../states/index.ts'
+import { projectsScreens } from '../states/screens.ts'
 import { ProjectsScreen } from './ProjectsScreen.tsx'
 
 // One story per state of the page (scripts/checkStates.ts). Each state is a
@@ -147,5 +152,120 @@ export const ProjectOverviewPhone: Story = {
   },
   play: async ({ canvas }) => {
     await expectProject(canvas)
+  },
+}
+
+export const ProjectRepositories: Story = {
+  name: "D02: NCC-1701's page on the desktop, on its Repositories tab",
+  args: {
+    data: projectsStates.projectRepositories.data,
+    ui: projectsStates.projectRepositories.ui,
+    viewport: 'desktop',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('tab', { name: 'Repositories' })).toHaveAttribute('aria-selected', 'true')
+    await expect(canvas.getByRole('heading', { level: 2, name: 'the-bridge' })).toBeVisible()
+    await expect(canvas.getByRole('heading', { level: 2, name: 'component-library-1701' })).toBeVisible()
+    // The stat tiles, with D02's numbers: the five of the desktop, CI run time too.
+    for (const text of ['75%', '70 of 93 runs', 'median · p90 4.9 h', '39 worktrees', '88%', '85 worktrees']) {
+      await expect(canvas.getByText(text)).toBeVisible()
+    }
+    await expect(canvas.getAllByText('CI run time')).toHaveLength(2)
+    await expect(canvas.getAllByRole('link', { name: 'View on GitHub' })).toHaveLength(2)
+    // The panels, with D02's words: Open PRs, CI jobs and Context drift on each card.
+    for (const text of [
+      "Open a chat's actions from the home list on a hold or its ⋯",
+      '#359',
+      'Failing',
+      'Draft',
+      '11 more jobs, each 3.2 min or less. Medians of the last 6 green runs.',
+      '3 more jobs, each 0.1 min or less. Medians of the last 10 green runs.',
+      'Checked in worktree lib-beta-133 · 9ddca96a.',
+      'web/src/pages/workspaces/AGENTS.md · server/src/adapters/AGENTS.md',
+      '13 findings',
+      '1 finding',
+    ]) {
+      await expect(canvas.getByText(text)).toBeVisible()
+    }
+    await expect(canvas.getAllByRole('button', { name: 'Run check' })).toHaveLength(2)
+  },
+}
+
+/** A Repositories frame on a tablet or phone: its device, its width and whether it draws the desktop's row of five tiles. */
+type RepositoryFrame = { device: Exclude<Viewport, 'desktop'>; width: number; wide: boolean }
+
+/**
+ * What a Repositories state on a tablet or phone shows at the canvas's width. Its story plays at Storybook's desktop
+ * width, where the screen draws D02's row, and at its frame size in ProjectsDevicePlays.test.tsx, where it draws its
+ * frame: T02b the desktop's row (five tiles, CI run time too, Open PRs beside CI jobs), T02 and M02 four tiles with a
+ * run's minutes in the CI jobs line. A list as wide as `shell.detailWide` takes the desktop's row (useWideCards).
+ */
+async function expectRepositoryPanels(canvas: Canvas, canvasElement: HTMLElement, frame: RepositoryFrame) {
+  await expect(canvas.getByRole('tab', { name: 'Repositories' })).toHaveAttribute('aria-selected', 'true')
+  const layout = viewportForWidth(canvasElement.clientWidth)
+  const listWidth = canvas.getByRole('list', { name: 'Repositories' }).clientWidth
+  const wide =
+    layout === 'desktop' || (layout === 'tablet' && listWidth >= Number.parseFloat(token('sizes.shell.detailWide')))
+  if (canvasElement.clientWidth === frame.width) {
+    await expect(layout).toBe(frame.device)
+    await expect(wide).toBe(frame.wide)
+  }
+  const phone = layout === 'phone'
+  // The CI run time tile of each card, in the desktop's row only.
+  for (const repo of ['the-bridge', 'component-library-1701']) {
+    const card = within(canvas.getByRole('region', { name: repo }))
+    await expect(card.queryAllByText('CI run time')).toHaveLength(wide ? 1 : 0)
+  }
+  await expect(canvas.getAllByRole('link', { name: phone ? 'GitHub' : 'View on GitHub' })).toHaveLength(2)
+  await expect(canvas.getByText('Move the component library to 1.0.0-beta.133')).toBeVisible()
+  await expect(
+    canvas.getByText(
+      wide
+        ? '11 more jobs, each 3.2 min or less. Medians of the last 6 green runs.'
+        : '11 more jobs, each 3.2 min or less. Medians of the last 6 green runs; a run takes 6.9 min.',
+    ),
+  ).toBeVisible()
+  await expect(canvas.getAllByText('Over the line limit')).toHaveLength(2)
+  await expect(canvas.queryAllByText('src/shell/AGENTS.md · src/parts/AGENTS.md')).toHaveLength(phone ? 0 : 1)
+}
+
+export const ProjectRepositoriesTablet: Story = {
+  name: "T02: NCC-1701's page on an iPad in portrait, on its Repositories tab",
+  args: {
+    data: projectsStates.projectRepositoriesTablet.data,
+    ui: projectsStates.projectRepositoriesTablet.ui,
+    viewport: 'tablet',
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expectRepositoryPanels(canvas, canvasElement, {
+      device: 'tablet',
+      width: frameSizes.tablet.width,
+      wide: false,
+    })
+  },
+}
+
+export const ProjectRepositoriesTabletWide: Story = {
+  name: "T02b: NCC-1701's page on an iPad in landscape, on its Repositories tab",
+  args: {
+    data: projectsStates.projectRepositoriesTabletWide.data,
+    ui: projectsStates.projectRepositoriesTabletWide.ui,
+    viewport: 'tablet',
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const { width } = frameSizeOf(projectsScreens.repositoriesWide, 'tablet')
+    await expectRepositoryPanels(canvas, canvasElement, { device: 'tablet', width, wide: true })
+  },
+}
+
+export const ProjectRepositoriesPhone: Story = {
+  name: "M02: NCC-1701's page on the phone, on its Repositories tab",
+  args: {
+    data: projectsStates.projectRepositoriesPhone.data,
+    ui: projectsStates.projectRepositoriesPhone.ui,
+    viewport: 'phone',
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expectRepositoryPanels(canvas, canvasElement, { device: 'phone', width: frameSizes.phone.width, wide: false })
   },
 }

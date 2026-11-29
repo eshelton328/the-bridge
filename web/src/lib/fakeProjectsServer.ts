@@ -11,7 +11,8 @@
 // answer, not read by default; `setCi` changes it; a repository the
 // project does not list is 404), `.../repositories/:repo/drift` (the test's
 // last drift run of the repository, none by default; `setRepositoryDrift`
-// changes it; 404 as the CI route), `GET /api/projects/:slug/qa` (the test's QA
+// changes it; 404 as the CI route; a POST is a clean run now on the last
+// run's commit, kept as the last), `GET /api/projects/:slug/qa` (the test's QA
 // items of the project, none by default), `GET /api/projects/:slug/architecture` and
 // `.../architecture/:scope` (the test's scopes and kept diagrams; by default
 // System alone with no diagram, as the server answers; an unknown scope is 404), `GET /api/projects/:slug/drift` (the test's last
@@ -55,6 +56,7 @@ export type ProjectsCall =
   | 'repositories'
   | 'ci'
   | 'repositoryDrift'
+  | 'runRepositoryDrift'
   | 'qa'
   | 'drift'
   | 'runDrift'
@@ -249,19 +251,21 @@ export function fakeProjectsServer(
                       ? 'ci'
                       : repoDriftPath !== null && method === 'GET'
                         ? 'repositoryDrift'
-                        : ideaPath !== null && method === 'GET'
-                          ? 'idea'
-                          : driftPath !== null && method === 'GET'
-                            ? 'drift'
-                            : driftPath !== null && method === 'POST'
-                              ? 'runDrift'
-                              : qaPath !== null && method === 'GET'
-                                ? 'qa'
-                                : archPath !== null && method === 'GET'
-                                  ? 'architecture'
-                                  : diagramPath !== null && method === 'GET'
-                                    ? 'diagram'
-                                    : undefined
+                        : repoDriftPath !== null && method === 'POST'
+                          ? 'runRepositoryDrift'
+                          : ideaPath !== null && method === 'GET'
+                            ? 'idea'
+                            : driftPath !== null && method === 'GET'
+                              ? 'drift'
+                              : driftPath !== null && method === 'POST'
+                                ? 'runDrift'
+                                : qaPath !== null && method === 'GET'
+                                  ? 'qa'
+                                  : archPath !== null && method === 'GET'
+                                    ? 'architecture'
+                                    : diagramPath !== null && method === 'GET'
+                                      ? 'diagram'
+                                      : undefined
       if (call === undefined) return undefined
       requests.push({ call, path, body: bodyOf(init) })
       const next = answers.get(call)
@@ -285,7 +289,7 @@ export function fakeProjectsServer(
           return errorAnswer({ kind: 'not-found', path, message: 'no project has this slug', requestId: 'r-404' }, 404)
         return json(sectionsOf.get(slug) ?? { repositories: [] })
       }
-      if (call === 'ci' || call === 'repositoryDrift') {
+      if (call === 'ci' || call === 'repositoryDrift' || call === 'runRepositoryDrift') {
         const found = ciPath ?? repoDriftPath
         const slug = decodeURIComponent(found?.[1] ?? '')
         const repo = decodeURIComponent(found?.[2] ?? '')
@@ -295,7 +299,14 @@ export function fakeProjectsServer(
             { kind: 'not-found', path, message: 'no project has a repository with this name', requestId: 'r-404' },
             404,
           )
-        if (call === 'repositoryDrift') return json(repoDriftOf.get(`${slug}/${repo}`) ?? { last: null })
+        if (call === 'runRepositoryDrift') {
+          const body = RunDriftRequest.safeParse(bodyOf(init))
+          if (new Headers(init?.headers).get('content-type') !== 'application/json' || !body.success) return invalid()
+          const commit = repoDriftOf.get(`${slug}/${repo}`)?.last?.commit ?? null
+          const run = { result: 'clean', checkedAt: new Date().toISOString(), commit, findings: [], total: 0 }
+          repoDriftOf.set(`${slug}/${repo}`, RepositoryDriftResponse.parse({ last: run }))
+        }
+        if (call !== 'ci') return json(repoDriftOf.get(`${slug}/${repo}`) ?? { last: null })
         return json(ciOf.get(`${slug}/${repo}`) ?? { ci: null, readAt: null, reading: false })
       }
       if (call === 'qa') {

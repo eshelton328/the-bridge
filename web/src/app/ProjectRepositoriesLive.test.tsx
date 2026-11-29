@@ -24,7 +24,9 @@ import { routeTree } from './routeTree.gen.ts'
 // contract-checked fakes only: the tab (`?tab=repositories`) draws a card for each repository, its name, visibility,
 // role, Architecture and View on GitHub, and the tiles of its kept CI numbers (R4, with "as of" when the read is older
 // than 10 minutes), open PRs and last drift check; it says which parts were not read, and the Overview reads none.
-// The tab reads the numbers again on each `projects.changed`.
+// The tab reads the numbers again on each `projects.changed`. Under the tiles each card draws its Open PRs (from the
+// project's read), CI jobs (the slowest six bars and the line of the others) and Context drift panels (the findings by
+// rule, no paths on the phone), and Run check posts the repository's check, busy until the answer (d-135 web PR 2).
 document.documentElement.classList.add('dark')
 document.documentElement.dataset.pandaTheme = 'viewscreen'
 
@@ -87,8 +89,17 @@ const appCi = (hours: number, green = 18) => ({
     runs: { green, finished: 20 },
     runMinutes: 6.5,
     merge: { count: 4, medianHours: 2, p90Hours: 5 },
-    jobs: [],
-    jobRuns: 0,
+    jobs: [
+      { name: 'lint', medianMinutes: 1.1 },
+      { name: 'test (1/2)', medianMinutes: 5.2 },
+      { name: 'test (2/2)', medianMinutes: 4.9 },
+      { name: 'build', medianMinutes: 2.4 },
+      { name: 'e2e', medianMinutes: 3.3 },
+      { name: 'typecheck', medianMinutes: 0.9 },
+      { name: 'secrets', medianMinutes: 0.2 },
+      { name: 'knip', medianMinutes: 0.4 },
+    ],
+    jobRuns: 5,
   },
   readAt: hoursAgo(hours),
   reading: false,
@@ -109,6 +120,34 @@ const driftRun = (total: number) => ({
   },
 })
 
+/** A drift run of three rules: two files over the line limit (one twice), an old pointer and a stray CLAUDE.md. */
+const mixedDrift = {
+  last: {
+    result: 'findings',
+    checkedAt: hoursAgo(2),
+    commit: 'b'.repeat(40),
+    findings: [
+      { kind: 'stray', path: 'notes/CLAUDE.md', detail: null },
+      { kind: 'over-budget', path: 'web/AGENTS.md', detail: '(70 > 60 lines)' },
+      { kind: 'old-pointer', path: 'server/AGENTS.md', detail: ': `web/AGENTS.md`' },
+      { kind: 'over-budget', path: 'server/AGENTS.md', detail: '(61 > 60 lines)' },
+      { kind: 'over-budget', path: 'web/AGENTS.md', detail: '(70 > 60 lines)' },
+    ],
+    total: 5,
+  },
+}
+
+/** An open PR of the project's read. */
+const pull = (repository: string, number: number, title: string, status: string) => ({
+  repository,
+  number,
+  title,
+  url: `https://github.com/example-owner/${repository}/pull/${String(number)}`,
+  branch: `b-${String(number)}`,
+  status,
+  updatedAt: hoursAgo(1),
+})
+
 /** The Architecture scope list: System and example-app, neither with a diagram yet. */
 const scope = (id: string, title: string) => ({
   scope: id,
@@ -127,16 +166,25 @@ let inbox = fakeInboxServer({ items: [] })
  * The fakes as the page's fetch: Alpha with three repositories and an empty Inbox; example-app's CI was read 3 hours
  * ago and example-lib's first CI read runs; example-app's last drift check found 17 problems, and example-lib has none.
  */
-function withServer() {
+function withServer(repositories: readonly unknown[] = sections) {
   const projects = fakeProjectsServer(
     [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
     {
-      repositories: { alpha: sections },
+      repositories: { alpha: repositories },
       ci: {
         'alpha/example-app': appCi(3),
         'alpha/example-lib': { ci: null, readAt: null, reading: true },
       },
       repositoryDrift: { 'alpha/example-app': driftRun(17) },
+      queues: {
+        alpha: {
+          inProgress: [
+            pull('example-app', 41, 'Keep the header on one line', 'inReview'),
+            pull('example-app', 40, 'Draw the empty state', 'draft'),
+          ],
+          unread: [],
+        },
+      },
       architecture: {
         alpha: { scopes: [scope('@system', 'How the system works'), scope('example-app', 'example-app')] },
       },
@@ -183,6 +231,20 @@ const card = (name: string) => repoList().getByRole('region', { name })
 /** The card's stat tiles, each its label, value and caption, as a screen reader reads the definition list. */
 const tilesOf = (name: string) =>
   [...card(name).element().querySelectorAll('dl')].map((dl) => [...dl.children].map((part) => part.textContent))
+
+/** A card's panel by its heading. */
+const panel = (name: string, title: string) => card(name).getByRole('group', { name: title })
+/** The panel's heading row as read: the title, its count and any action. */
+const headOf = (name: string, title: string) => panel(name, title).element().firstElementChild?.textContent
+/** The titles of the panel's rows. */
+const rowsOf = (name: string, title: string) =>
+  [...panel(name, title).element().querySelectorAll('.list-row__title')].map((el) => el.textContent)
+/** The text of each row of the panel, its title, meta and end. */
+const rowTextOf = (name: string, title: string) =>
+  [...panel(name, title).element().querySelectorAll('.list-row__root')].map((el) => el.textContent)
+/** The CI jobs panel's bars, each its label. */
+const barsOf = (name: string) =>
+  [...panel(name, 'CI jobs').element().querySelectorAll('li')].map((li) => li.firstElementChild?.textContent)
 
 describe("A project's Repositories tab (increment two)", () => {
   for (const [width, height] of [
@@ -243,6 +305,138 @@ describe("A project's Repositories tab (increment two)", () => {
       expect(getReports()).toEqual([])
     })
   }
+
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 1366],
+    [390, 844],
+  ] as const) {
+    it(`draws each repository's Open PRs, CI jobs and Context drift panels at ${String(width)} px`, async () => {
+      const projects = withServer()
+      projects.setRepositoryDrift('alpha', 'example-app', mixedDrift)
+      await open('/projects/alpha?tab=repositories', width, height)
+      await expect.element(panel('example-app', 'Open PRs').getByText('Keep the header on one line')).toBeVisible()
+      // Open PRs: the repository's PRs of the project's read, each its number and its pill.
+      expect(headOf('example-app', 'Open PRs')).toBe('Open PRs2')
+      expect(rowTextOf('example-app', 'Open PRs')).toEqual([
+        'Keep the header on one line#41Passing',
+        'Draw the empty state#40Draft',
+      ])
+      // example-lib's PRs were not read.
+      expect(rowsOf('example-lib', 'Open PRs')).toEqual([])
+      await expect.element(panel('example-lib', 'Open PRs').getByRole('status')).toHaveTextContent('PRs not read')
+      // CI jobs: every job counted, the slowest six drawn, the slowest first, then the line of the other two; where no
+      // CI run time tile shows, the line ends with a run's minutes.
+      expect(headOf('example-app', 'CI jobs')).toBe('CI jobs8')
+      expect(barsOf('example-app')).toEqual(['test (1/2)', 'test (2/2)', 'e2e', 'build', 'lint', 'typecheck'])
+      await expect.element(panel('example-app', 'CI jobs').getByText('5.2 min').first()).toBeVisible()
+      const run = width === 1440 ? '' : '; a run takes 6.5 min'
+      await expect
+        .element(
+          panel('example-app', 'CI jobs').getByText(
+            `2 more jobs, each 0.4 min or less. Medians of the last 5 green runs${run}.`,
+          ),
+        )
+        .toBeVisible()
+      await expect.element(panel('example-lib', 'CI jobs').getByText('Reading CI')).toBeVisible()
+      // Context drift: the check's time and short commit, then a row for each rule, the most findings first, then in
+      // the contract's order of the kinds.
+      expect(headOf('example-app', 'Context drift')).toBe('Context drift5Run check')
+      await expect.element(panel('example-app', 'Context drift').getByText('Checked 2h ago · bbbbbbb.')).toBeVisible()
+      const paths = (text: string) => (width === 390 ? '' : text)
+      expect(rowTextOf('example-app', 'Context drift')).toEqual([
+        `Over the line limit${paths('web/AGENTS.md · server/AGENTS.md')}3 findings`,
+        `A CLAUDE.md with no AGENTS.md${paths('notes/CLAUDE.md')}1 finding`,
+        `Old pointer, not a link${paths('server/AGENTS.md')}1 finding`,
+      ])
+      expect(tilesOf('example-app').at(-1)).toEqual(['Drift findings', '5', 'at the last check'])
+      await expect.element(panel('example-lib', 'Context drift').getByText('Not checked yet.')).toBeVisible()
+      // A repository off GitHub has no panels.
+      expect(card('local-notes').getByRole('group').elements()).toHaveLength(0)
+      expect(getReports()).toEqual([])
+    })
+  }
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    it(`posts a repository's Run check, busy until the answer, then shows its run at ${String(width)} px`, async () => {
+      const projects = withServer()
+      await open('/projects/alpha?tab=repositories', width, height)
+      const drift = panel('example-app', 'Context drift')
+      await expect.element(drift.getByText('17 findings')).toBeVisible()
+      let resolve: (r: Response) => void = () => undefined
+      const slow = new Promise<Response>((r) => (resolve = r))
+      projects.answerNext('runRepositoryDrift', () => slow)
+      await userEvent.click(drift.getByRole('button', { name: 'Run check' }))
+      await expect.element(drift.getByRole('button', { name: 'Checking…' })).toBeDisabled()
+      await expect.element(drift).toHaveAttribute('aria-busy', 'true')
+      await expect
+        .poll(() => projects.calls('runRepositoryDrift'))
+        .toEqual([{ call: 'runRepositoryDrift', path: '/api/projects/alpha/repositories/example-app/drift', body: {} }])
+      const run = {
+        result: 'clean',
+        checkedAt: new Date().toISOString(),
+        commit: 'c'.repeat(40),
+        findings: [],
+        total: 0,
+      }
+      resolve(new Response(JSON.stringify({ last: run }), { headers: { 'content-type': 'application/json' } }))
+      await expect.element(drift.getByText('No drift found.')).toBeVisible()
+      await expect.element(drift.getByText('Checked just now · ccccccc.')).toBeVisible()
+      expect(rowsOf('example-app', 'Context drift')).toEqual([])
+      await expect.element(drift.getByRole('button', { name: 'Run check' })).toBeEnabled()
+      expect(tilesOf('example-app').at(-1)).toEqual(['Drift findings', '0', 'at the last check'])
+      expect(getReports()).toEqual([])
+    })
+  }
+
+  it("keeps a repository's Run check busy across a projects.changed refresh, then shows its run", async () => {
+    const projects = withServer()
+    await open('/projects/alpha?tab=repositories')
+    const drift = panel('example-app', 'Context drift')
+    await expect.element(drift.getByText('17 findings')).toBeVisible()
+    await expect.poll(() => inbox.streams()).toBe(1)
+    let resolve: (r: Response) => void = () => undefined
+    const slow = new Promise<Response>((r) => (resolve = r))
+    projects.answerNext('runRepositoryDrift', () => slow)
+    await userEvent.click(drift.getByRole('button', { name: 'Run check' }))
+    await expect.element(drift.getByRole('button', { name: 'Checking…' })).toBeDisabled()
+    await expect.poll(() => projects.calls('runRepositoryDrift')).toHaveLength(1)
+    // The server's CI read ends while the check runs: the loader reads the cards again, with the last check before it.
+    projects.setCi('alpha', 'example-app', appCi(0, 19))
+    inbox.emit('projects.changed')
+    await expect.element(card('example-app').getByText('19 of 20 runs', { exact: true })).toBeVisible()
+    expect(projects.calls('repositoryDrift')).toHaveLength(4)
+    await expect.element(drift.getByRole('button', { name: 'Checking…' })).toBeDisabled()
+    await expect.element(drift).toHaveAttribute('aria-busy', 'true')
+    const run = { result: 'clean', checkedAt: new Date().toISOString(), commit: 'c'.repeat(40), findings: [], total: 0 }
+    resolve(new Response(JSON.stringify({ last: run }), { headers: { 'content-type': 'application/json' } }))
+    await expect.element(drift.getByText('No drift found.')).toBeVisible()
+    await expect.element(drift.getByText('Checked just now · ccccccc.')).toBeVisible()
+    await expect.element(drift.getByRole('button', { name: 'Run check' })).toBeEnabled()
+    expect(tilesOf('example-app').at(-1)).toEqual(['Drift findings', '0', 'at the last check'])
+    expect(tilesOf('example-app')[0]).toEqual(['CI pass rate', '95%', '19 of 20 runs'])
+    expect(getReports()).toEqual([])
+  })
+
+  it("says a Run check that misses and keeps the last check's groups", async () => {
+    const projects = withServer()
+    await open('/projects/alpha?tab=repositories')
+    const drift = panel('example-app', 'Context drift')
+    await expect.element(drift.getByText('17 findings')).toBeVisible()
+    projects.answerNext('runRepositoryDrift', () =>
+      errorAnswer({ kind: 'internal', message: 'Internal error', requestId: 'r-500' }, 500),
+    )
+    await userEvent.click(drift.getByRole('button', { name: 'Run check' }))
+    await expect.element(drift.getByRole('status')).toHaveTextContent('Check not run — the server answered 500')
+    await expect.element(drift.getByText('17 findings')).toBeVisible()
+    await expect.element(drift.getByRole('button', { name: 'Run check' })).toBeEnabled()
+    expect(getReports().map((r) => r.error.message)).toEqual([
+      'A projects request missed: runRepositoryDrift internal 500',
+    ])
+  })
 
   for (const [width, height] of [
     [1440, 900],
@@ -372,6 +566,72 @@ describe("A project's Repositories tab (increment two)", () => {
         expect([i, k, apart]).toEqual([i, k, true])
       }
     }
+  })
+
+  it("wraps a long release tag inside the phone card and keeps the head's parts inside the card (390 px)", async () => {
+    // A valid tag shape wider than the 358 px phone card at Small (the shorter 'v1.0.0-beta.133+build.2026-11-28.long-
+    // suffix-for-the-phone-card' is 349 px and fits).
+    const tag = 'v1.0.0-beta.133+build.2026-11-28.a-long-suffix-that-is-wider-than-the-phone-card'
+    const [first, ...rest] = sections
+    if (first === undefined) throw new Error('no repository in the sample')
+    withServer([
+      {
+        ...first,
+        release: {
+          tag,
+          url: `https://github.com/example-owner/example-app/releases/tag/${tag}`,
+          publishedAt: '2026-11-21T10:00:00.000Z',
+        },
+      },
+      ...rest,
+    ])
+    await open('/projects/alpha?tab=repositories', 390, 844)
+    const app = card('example-app')
+    const pill = app.getByText(tag, { exact: true })
+    await expect.element(pill).toBeVisible()
+    const edge = app.element().getBoundingClientRect()
+    // Each part's box, and the box of the pills' text itself, so a pill that shrinks but keeps its text on one line
+    // still fails.
+    const text = (el: Element) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getBoundingClientRect()
+    }
+    const pills = [...app.element().querySelectorAll('[data-figma="repository head"] .badge__root')]
+    expect(pills.map((el) => el.textContent)).toEqual(['Public', tag])
+    const parts = [
+      app.getByRole('heading', { name: 'example-app' }).element(),
+      app.getByText('The app', { exact: true }).element(),
+      app.getByRole('button', { name: 'Architecture' }).element(),
+      app.getByRole('link', { name: 'GitHub', exact: true }).element(),
+      ...pills,
+    ].map((el) => el.getBoundingClientRect())
+    for (const [i, box] of [...parts, ...pills.map(text)].entries()) {
+      expect([i, box.left >= edge.left - 0.5 && box.right <= edge.right + 0.5]).toEqual([i, true])
+    }
+    expect(getReports()).toEqual([])
+  })
+
+  it('keeps a short release tag on one line in its pill at 744 px', async () => {
+    // 50b81fd1 lets the head's pills shrink and wrap a long tag; a short tag that fits must lay out as before, one line
+    // high like the Public pill beside it (T02).
+    const tag = 'v1.0.0-beta.133'
+    const [first, ...rest] = sections
+    if (first === undefined) throw new Error('no repository in the sample')
+    withServer([{ ...first, release: { ...first.release, tag } }, ...rest])
+    await open('/projects/alpha?tab=repositories', 744, 1133)
+    const app = card('example-app')
+    await expect.element(app.getByText(tag, { exact: true })).toBeVisible()
+    const pills = [...app.element().querySelectorAll('[data-figma="repository head"] .badge__root')]
+    expect(pills.map((el) => el.textContent)).toEqual(['Public', tag])
+    const lines = pills.map((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return [el.getBoundingClientRect().height, range.getClientRects().length]
+    })
+    expect(lines).toEqual([lines[0], lines[0]])
+    expect(lines[0]?.[1]).toBe(1)
+    expect(getReports()).toEqual([])
   })
 
   it('says the repositories were not read when the read misses', async () => {

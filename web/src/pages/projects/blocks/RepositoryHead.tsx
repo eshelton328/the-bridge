@@ -5,10 +5,14 @@
 // sizes Quick chat. View on GitHub is a plain link that opens a new tab, drawn
 // with the library's `button` recipe as `Button` draws it (as Artifacts' Open
 // artifact), so the Home Screen app opens Safari. Off GitHub it is left out.
-// The buttons sit centred beside the name and role, 4 apart (D02). Props
-// only; the entry opens the Architecture tab.
+// The buttons sit centred beside the name and role, 12 apart (D02, T02; 8 on the phone, M02); on the
+// desktop and the tablet the name and role take the room the buttons leave,
+// so the name's pills wrap under the name and the buttons stay at the end
+// (T02); only when the buttons do not fit beside the name (a 430 px tablet
+// layout, the phone) do they wrap under the role.
+// Props only; the entry opens the Architecture tab.
 import { Badge, Button, ExternalLinkIcon, LinksIcon } from '@eshelton328/component-library-1701'
-import { css } from '../../../../styled-system/css/index.js'
+import { css, cx } from '../../../../styled-system/css/index.js'
 import { button } from '../../../../styled-system/recipes/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectPageWords, RepositoryRow } from '../types.ts'
@@ -20,11 +24,27 @@ const head = css({
   justifyContent: 'space-between',
   gap: '12',
 })
-const titled = css({ display: 'flex', flexDirection: 'column', gap: '4' })
-const nameRow = css({ display: 'flex', alignItems: 'center', gap: '8', flexWrap: 'wrap' })
+// minW 0 lets the name and role shrink to the card on the phone, where they do not grow, so a long name or pill wraps
+// inside the card.
+const titled = css({ display: 'flex', flexDirection: 'column', gap: '4', minW: '[0]' })
+const titledGrows = css({ flex: '1' })
+// The library `Badge` keeps its label on one line and never shrinks (`whiteSpace: nowrap`, `flexShrink: 0`) and takes no
+// class (LIBRARY_GAPS.md, Badge that wraps), so a long release tag such as
+// "v1.0.0-beta.133+build.2026-11-28.…" would run past a phone card. Here its pills may shrink and wrap the whole tag.
+const nameRow = css({
+  display: 'flex',
+  alignItems: 'center',
+  // A pill that wraps sits 4 under the name, near the frame's 5 (T02); no spacing token is 5.
+  columnGap: '8',
+  rowGap: '4',
+  flexWrap: 'wrap',
+  minW: '[0]',
+  '& .badge__root': { flexShrink: '1', minW: '[0]', whiteSpace: 'normal', overflowWrap: 'anywhere' },
+})
 const name = css({ textStyle: 'title', color: 'fg.default', overflowWrap: 'anywhere' })
 const role = css({ textStyle: 'small', color: 'fg.muted' })
-const actions = css({ display: 'flex', gap: '8', flexWrap: 'wrap' })
+const actions = css({ display: 'flex', gap: '12', flexWrap: 'wrap', flexShrink: '0' })
+const actionsPhone = css({ gap: '8' })
 
 /** The words the head draws. */
 type RepositoryHeadWords = Pick<ProjectPageWords, 'visibility' | 'unread' | 'architecture' | 'repository'>
@@ -45,7 +65,7 @@ export function RepositoryHead({ row, words, layout, nameId, onArchitecture }: R
   const github = row.github
   return (
     <div className={head} data-figma="repository head">
-      <div className={titled}>
+      <div className={layout === 'phone' ? titled : cx(titled, titledGrows)}>
         <div className={nameRow}>
           <h2 id={nameId} className={name}>
             {row.id}
@@ -57,7 +77,7 @@ export function RepositoryHead({ row, words, layout, nameId, onArchitecture }: R
         </div>
         <p className={role}>{[row.role, ...about].filter((part) => part !== '').join(' · ')}</p>
       </div>
-      <div className={actions}>
+      <div className={layout === 'phone' ? cx(actions, actionsPhone) : actions}>
         <Button variant="secondary" size={size} keepIconSize onClick={() => onArchitecture?.(row.id)}>
           <LinksIcon size="16" />
           {words.architecture}

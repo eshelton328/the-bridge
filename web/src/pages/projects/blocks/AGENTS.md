@@ -40,16 +40,39 @@ moves to `web/src/blocks/`.
   (D08, T08, T08b, M08, D09 and their tablet and phone frames) are a later
   issue's.
 - `RepositoriesList` is the Repositories tab: a `RepositoryCard` per
-  repository (d-135), each after the first under a `border.default` rule. `RepositoryHead` draws the name (`title`, an h2),
+  repository (d-135), each after the first under a `border.default` rule 32 under
+  the card before and 24 over its head (the frames have 28 and 28, no
+  token; on the phone 20 under the card, as M02, and the first card 20
+  under the tabs). `RepositoryHead` draws the name (`title`, an h2),
   the visibility as `Badge variant="pill" tone="idle"`, the role
   (`small`, muted) and Architecture and View on GitHub ("GitHub" on the
   phone), secondary, md on the desktop and lg elsewhere; View on GitHub is
   the `button` recipe on an `<a>` that opens a new tab, and is left out off
   GitHub. Under it the library `KpiTile`s of `repositoryStats.ts` sit in a
-  `Grid` 12 apart: five on the desktop, four on a tablet, two by two on
-  the phone (no CI run time off the desktop). A repository off GitHub has
-  no tiles, only its worktree count. The Open PRs list, the CI job bars
-  and the drift groups are a later PR's.
+  `Grid` 12 apart: five on the desktop and on a wide tablet, four on a
+  tablet in portrait, two by two on the phone (no CI run time there). A
+  tablet list as wide as `shell.detailWide` (an iPad in landscape, T02b)
+  is wide (`useWideCards`, by width, not orientation). A repository off GitHub has
+  no tiles, only its worktree count. `RepositoryPanels` draws the three
+  panels under the tiles (three columns 20 apart on the desktop; on a
+  wide tablet Open PRs beside CI jobs and Context drift across both; one
+  column on a tablet in portrait or a phone), each a `RepositoryPanel`: `PageHeader` at its pane
+  size with the count over a `Panel`, as `OverviewPanels` does.
+  `RepositoryPullsPanel` lists the open PRs as compact `ListRow`s ("#535"
+  and a `StatusPill` toned by `repositoryPullTones` in `pullTones.ts`:
+  Passing green (`done`), Failing `danger`, Draft `idle`); a row opens
+  nothing, as in the Queue. `RepositoryJobsPanel` is the library
+  `HorizontalBarChart` of the slowest jobs with the line of the others (and
+  a run's minutes where no CI run time tile shows: a tablet in portrait or
+  the phone).
+  `RepositoryDriftPanel` has Run check (off while `busy`), the check's
+  line and a row per rule (compact on the desktop, default elsewhere; its
+  paths in mono (`monoSm` on the desktop as D02 has them, `mono` 12/16 on a tablet as T02), a line breaking after a "/" inside a path, the count (`mono`, 12 on every frame) and a 24 px chevron centred on the row, which
+  opens nothing yet; on the phone no paths, the count under the title and
+  the chevron alone at the end). On the desktop and a tablet the drift line
+  sits 8 over the rows, the rows 2 apart, and the CI jobs line 10 under the
+  bars, as D02 and T02 draw them (`RepositoryPanel`'s `gap`); the phone
+  keeps 4 and 0.
 - `QaList` is the QA tab: an h3 and a list for each group with items
   (Before merge, then After merge) of compact `ListRow` rows (issue ID and
   `<repository>#<pr>` in the meta, the status and worktree at the end, or

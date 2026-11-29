@@ -19,6 +19,7 @@ import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectOverview, ProjectPageWords, ProjectsUi } from '../types.ts'
 import { ContextDrift } from './ContextDrift.tsx'
 import { ChatsPanel } from './ChatsPanel.tsx'
+import { pullTones } from './pullTones.ts'
 
 // The frames' heading row is 32 high (44 on touch) with the title in its middle, 16 over the panel.
 // On the phone the tab list's 2 px padding, the tabs' 12 gap and a 6 top start the heading row 20 under
@@ -41,8 +42,6 @@ const column = css({
   '& > :last-child': { flex: '1' },
 })
 const unreadLine = css({ textStyle: 'small', color: 'fg.muted', px: '10' })
-
-const tones = { draft: 'idle', ciFailed: 'danger', ciRunning: 'running', inReview: 'running' } as const
 
 type Group = 'needsYou' | 'toReview' | 'inProgress'
 
@@ -124,7 +123,7 @@ export function OverviewPanels(props: OverviewPanelsProps) {
                 padding={padding}
                 title={p.title}
                 meta={p.meta}
-                trailing={<StatusPill label={words.pulls[p.status]} tone={tones[p.status]} dot />}
+                trailing={<StatusPill label={words.pulls[p.status]} tone={pullTones[p.status]} dot />}
               />
             )),
           )}

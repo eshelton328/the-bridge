@@ -19,4 +19,15 @@ export const projectsScreens = {
     landscape: true,
     tablet: 'projectOverviewTabletWide',
   },
+  repositories: {
+    title: "A project's Repositories tab",
+    desktop: 'projectRepositories',
+    tablet: 'projectRepositoriesTablet',
+    phone: 'projectRepositoriesPhone',
+  },
+  repositoriesWide: {
+    title: "A project's Repositories tab on an iPad in landscape",
+    landscape: true,
+    tablet: 'projectRepositoriesTabletWide',
+  },
 } as const satisfies ScreenMap<keyof typeof projectsStates>
