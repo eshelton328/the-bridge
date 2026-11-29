@@ -78,8 +78,9 @@ for its Repositories tab), read with
     panel shows the findings as the folder layout's group (D01, d-135;
     `driftGroups.ts`): its line, its count and a chevron that opens them.
     Before it, each GitHub repository's group loads, then `useRepositoryDrift.ts`
-    reads its last `agents-md` check and puts it in place; Run check keeps the
-    groups, and a miss shows in its group (`app/ProjectDriftGroups.test.tsx`).
+    reads its last `agents-md` check and puts it in place; Run check also posts
+    each repository's check, and a miss shows in its group
+    (`app/ProjectDriftGroups.test.tsx`).
   - The Chats panel (R7) reads `GET /api/projects/:slug/chats` with the
     page, and again on each open of the feed's stream and each burst of
     `workspaces.changed`, only while the merged `ui.tab` is Overview, one

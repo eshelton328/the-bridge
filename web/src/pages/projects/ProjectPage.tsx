@@ -24,11 +24,10 @@ import {
 import { navRoute } from '../../lib/navRoutes.ts'
 import { MarkdownFeaturesContext } from '../../blocks/markdownFeatures.ts'
 import { useSettingsRichText, useVisibleNavPages } from '../../state/settingsStore.ts'
-import type { ProjectChats, ProjectInbox } from './liveProjects.ts'
+import type { DriftRunMiss, ProjectChats, ProjectInbox } from './liveProjects.ts'
 import { ideaPrompt } from './ideaChat.ts'
 import type { QuickChatAttempt } from './liveQuickChat.ts'
 import { ProjectsScreen } from './screens/ProjectsScreen.tsx'
-import { folderKey } from './driftGroups.ts'
 import type { IdeaPage, ProjectDrift, ProjectsUi, RepositoryDriftCheck, RepositoryRow } from './types.ts'
 import { useRepositoryDrift } from './useRepositoryDrift.ts'
 
@@ -38,15 +37,15 @@ type Changed = { of: string | undefined; ui: Partial<ProjectsUi> }
 
 type RepoDrift = Pick<RepositoryRow, 'drift' | 'driftCheck'>
 
-/** A Run check: busy until its answer, then its run or the miss's line, for the state `of` shown when it came. */
-type Ran<T, S> = 'busy' | ({ of: S } & ({ ok: true; value: T } | { ok: false; line: string }))
+/** A Run check: busy until its answer, then its run or its miss (a line), for the state `of` shown when it came. */
+type Ran<T, S, M = string> = 'busy' | ({ of: S } & ({ ok: true; value: T } | { ok: false; miss: M }))
 
 /** `shown` while `run` goes, from any loader read; then with its answer while `state` is the one it came to. */
-function withRun<V, T, S>(
+function withRun<V, T, S, M>(
   shown: V | undefined,
-  run: Ran<T, S> | undefined,
+  run: Ran<T, S, M> | undefined,
   state: S,
-  change: { busy: (shown: V) => V; answered: (shown: V, run: Exclude<Ran<T, S>, 'busy'>) => V },
+  change: { busy: (shown: V) => V; answered: (shown: V, run: Exclude<Ran<T, S, M>, 'busy'>) => V },
 ): V | undefined {
   if (shown === undefined || run === undefined) return shown
   if (run === 'busy') return change.busy(shown)
@@ -172,29 +171,32 @@ export function ProjectPage() {
   useEffect(() => {
     latestRef.current = state
   })
-  const [driftRuns, setDriftRuns] = useState<Record<string, Ran<ProjectDrift, typeof state>>>({})
+  const [driftRuns, setDriftRuns] = useState<Record<string, Ran<ProjectDrift, typeof state, DriftRunMiss>>>({})
   const [repoRuns, setRepoRuns] = useState<Record<string, Ran<RepoDrift, typeof state>>>({})
-  // Each repository group that loads is read (useRepositoryDrift); a Run check's answer keeps them, read or loading.
+  // Each repository group that loads is read (useRepositoryDrift); a Run check's answer has each repository's run.
   const readDrift = useRepositoryDrift(state.ui.open, state.data.overview?.drift)
   const shownDrift = withRun(readDrift, driftRuns[state.ui.open ?? ''], state, {
     busy: (d) => ({ ...d, busy: true, notRead: undefined }),
-    answered: (d, run) => {
-      if (!run.ok) return { ...d, busy: false, notRead: run.line }
-      const groups = run.value.groups?.map(
-        (g) => (g.loading === true ? d.groups?.find((r) => r.key === g.key) : g) ?? g,
-      )
-      return { ...run.value, groups }
-    },
+    // A layout miss keeps its last check, with each repository's run in its group.
+    answered: (d, run) =>
+      run.ok
+        ? run.value
+        : {
+            ...d,
+            busy: false,
+            notRead: run.miss.line,
+            groups: d.groups?.map((g) => run.miss.groups.find((r) => r.key === g.key) ?? g),
+          },
   })
   const runDrift = async () => {
     const slug = state.ui.open
     if (slug === undefined || shownDrift === undefined || shownDrift.busy === true) return
     setDriftRuns((r) => ({ ...r, [slug]: 'busy' }))
-    const kept = shownDrift.groups?.filter((g) => g.key !== folderKey) ?? []
-    const result = await import('./liveProjects.ts').then((live) => live.runDrift(slug, kept))
-    const answer: Ran<ProjectDrift, typeof state> = result.ok
+    const groups = shownDrift.groups ?? []
+    const result = await import('./liveProjects.ts').then((live) => live.runDrift(slug, groups))
+    const answer: Ran<ProjectDrift, typeof state, DriftRunMiss> = result.ok
       ? { of: latestRef.current, ok: true, value: result.value }
-      : { of: latestRef.current, ok: false, line: result.error }
+      : { of: latestRef.current, ok: false, miss: result.error }
     setDriftRuns((r) => ({ ...r, [slug]: answer }))
   }
   // Each repository's Drift findings tile and Context drift panel, with its Run check.
@@ -207,7 +209,7 @@ export function ProjectPage() {
       (r) =>
         withRun(r, repoRuns[`${state.ui.open ?? ''}/${r.id}`], state, {
           busy: (row) => check(row, { busy: true, notRead: undefined }),
-          answered: (row, run) => (run.ok ? { ...row, ...run.value } : check(row, { busy: false, notRead: run.line })),
+          answered: (row, run) => (run.ok ? { ...row, ...run.value } : check(row, { busy: false, notRead: run.miss })),
         }) ?? r,
     ),
   }
@@ -220,7 +222,7 @@ export function ProjectPage() {
     const result = await import('./liveProjects.ts').then((live) => live.runRepositoryDrift(slug, repo))
     const answer: Ran<RepoDrift, typeof state> = result.ok
       ? { of: latestRef.current, ok: true, value: result.value }
-      : { of: latestRef.current, ok: false, line: result.error }
+      : { of: latestRef.current, ok: false, miss: result.error }
     setRepoRuns((r) => ({ ...r, [key]: answer }))
   }
   // The Architecture tab after a Regenerate, for the loaded state it replaces: running until the loader reads the

@@ -1,117 +1,137 @@
 {
   "frameId": "T01b",
-  "inputs": "398b609da44d711f9fdd9fc8f8302e484e481e6b3bed7ca3a838cb95bdba9f9b",
+  "inputs": "6b64c74074a25d0cf36e4c3ed6f0e2c6469c779d094eae25d4c7f26347e8257b",
   "library": "1.0.0-beta.143",
-  "recordSha256": "6789c1ec478e7fca107ec4fbc05927c88c386169778e23f96278a63273c2b4b1",
-  "renderSha256": "cbe746a25b0de89a6d031422c28fc40b8bfa2a63bf05ac474ea273b26023eff2",
-  "referenceSha256": "55872d118a3f787de9e5f11216177412197fde8d91c19ee48cfb74b953ae2376",
+  "recordSha256": "ad21bfabd828c9472e6c6d66530169e2e5bdb292e8900b6a28b93803e1bc8dc0",
+  "renderSha256": "d2d24581310fa8c460140c9887565adfd1577726d9fafe29f9078b25ad044ff6",
+  "referenceSha256": "28b9ada9198abd531eaeb966f98575e01d8d1d09885492acf43985378d74be23",
   "record": {
-    "verdict": "match",
-    "viewport": "1133 CSS px wide iPad mini landscape, dark mode",
+    "verdict": "differences",
+    "viewport": "iPad mini landscape 1133 wide, dark mode",
     "inputs": {
-      "layout": "separate",
-      "reference": "references/projects/T01b/frame.png",
-      "render": "reports/fidelity/projects/T01b.render.png",
-      "reference_side": null
+      "layout": "side-by-side",
+      "reference": "reports/fidelity/projects/T01b.sideBySide.png",
+      "render": "reports/fidelity/projects/T01b.sideBySide.png",
+      "reference_side": "left"
     },
-    "summary": "Apart from the accepted deviations, the render matches the reference; no other difference shows.",
-    "findings": [],
+    "summary": "Apart from the accepted deviations, the only difference is that the findings counts in the Context drift rows are set slightly smaller in the render.",
+    "findings": [
+      {
+        "id": "F1",
+        "priority": "P3",
+        "kind": "typography",
+        "region": "Context drift panel, right side of each group row",
+        "reference_location": "right end of each drift row, left of the chevron (top crop: \"17 findings\" at x 959-1037, y 731; \"4 findings\" at x 966-1037; bottom crop: \"1 finding\" at x 974-1037)",
+        "reference_shows": "mono counts \"17 findings\", \"4 findings\", \"1 finding\" at about 12 px (\"17 findings\" is 78 px wide)",
+        "render_location": "right end of each drift row, left of the chevron (bottom crop: \"17 findings\" at x 968-1041, y 230; \"4 findings\" at x 975-1040; \"1 finding\" at x 981-1041)",
+        "render_shows": "the same counts about 1 px smaller (\"17 findings\" is 73 px wide, \"1 finding\" 60 px where the reference is 63)",
+        "accepted": null
+      }
+    ],
     "accepted_deviations": [
       {
         "id": "A1",
-        "as_given": "Panels. The Overview tab shows the Inbox, Queue and Context drift panels (R5, R6, R9) and no Chats panel: that is NCC-130's next PR (Chats, with its pager; LIBRARY_GAPS.md).",
+        "as_given": "Panels. The Overview tab shows the Inbox, Queue and Context drift panels (R5, R6, R9) and no Chats panel: that is NCC-130's next PR (Chats, with its pager).",
         "status": "as-described",
         "finding": null,
-        "note": "The Chats heading, search, filter chips, table and pager are absent, and the space below Context drift is empty down to the tab bar."
+        "note": "No Chats heading, search, tag chips, table or pager; the area below Context drift is empty background down to the tab bar."
       },
       {
         "id": "A2",
-        "as_given": "Context drift. ncc check gives one line of text for each finding, with no repository and no kind, so the panel has a row for each finding (3 here) where the frame groups 22 findings by repository with a count and a chevron. The line over the rows says when the check ran and what it reads (\"Checked 12m ago. Folder layout and hooks.\"), where the frame has a clock time and other checks (\"AGENTS.md length, links and folder layout\"), which wait for a later check. The heading is PageHeader at its pane size, as Inbox and Queue are.",
+        "as_given": "Context drift. The panel groups the findings as the frame does: a row for each GitHub repository with its check's kinds counted, its count and a chevron, then the folder layout's row. The line over the rows says when the check ran (\"Checked 12m ago. AGENTS.md length, links and folder layout.\"), where the frame has a clock time. The heading is PageHeader at its pane size, as Inbox and Queue are.",
         "status": "as-described",
         "finding": null,
-        "note": "There are three one-line rows with no counts or chevrons, the heading reads \"Context drift 3\", and the line above the rows reads \"Checked 12m ago. Folder layout and hooks.\". Run check is present."
+        "note": "Line reads \"Checked 12m ago. ...\"; the heading is smaller, like Inbox and Queue."
       },
       {
         "id": "A3",
-        "as_given": "Queue. \"In progress\" lists the open PRs with their pills, and no priority mark or owner chat on a row (\"the-bridge#535\" without \"· bridge-workbench\"): both come from Linear, which is out of scope. There is no \"Up next\" group, so the Queue counts its open PRs: 3 where the frame says 8, and \"In progress\" 3 where the frame says 4 over three rows.",
+        "as_given": "Drift rows. The group rows are 62 px apart where the frame's are 64, so the panel is shorter.",
         "status": "as-described",
         "finding": null,
-        "note": "The rows have no priority bars, so the titles start where the bars sit in the frame. There are no owner chats and no Up next group, and the counts read Queue 3 and IN PROGRESS 3."
+        "note": "Rows at about 62 px pitch; the panel ends a few px shorter below Folder layout."
       },
       {
         "id": "A4",
-        "as_given": "To review. The group shows as the frame draws it, closed with 17. On the live page it is empty until backend-coord decides how a chat's Inbox item names its project.",
+        "as_given": "Queue. \"In progress\" lists the open PRs with their pills, and no priority mark or owner chat on a row (\"the-bridge#535\" without \"· bridge-workbench\"). There is no \"Up next\" group, so the Queue counts 3 where the frame says 8, and \"In progress\" 3 where the frame says 4.",
         "status": "as-described",
         "finding": null,
-        "note": "\"TO REVIEW 17\" is closed, as in the frame."
+        "note": "No bar marks, no owner chat, no Up next row; counts read Queue 3 and IN PROGRESS 3."
       },
       {
         "id": "A5",
-        "as_given": "Columns. The Inbox panel is over the Queue panel, where the frame draws them side by side: at 1133 px the page has the tablet layout (ViewportFrame), which has one column, as T10b's card grid follows the tablet layout too. No token gives a panel's least width.",
-        "status": "as-described",
-        "finding": null,
-        "note": "Inbox and Queue are stacked, and each fills the content width."
-      },
-      {
-        "id": "A6",
-        "as_given": "Panel headings. \"Inbox\" and \"Queue\" are PageHeader at its pane size (15 px, the count in mono), where the frame has an 18/24 heading and a 13 px count: no text style is 18 px (LIBRARY_GAPS.md).",
+        "as_given": "To review. The group shows as the frame draws it, closed with 17.",
         "status": "as-described",
         "finding": null,
         "note": ""
       },
       {
-        "id": "A7",
-        "as_given": "Panel gap. One panel over the other, they are 24 apart where the frame has 28, which no spacing token has (LIBRARY_GAPS.md).",
+        "id": "A6",
+        "as_given": "Columns. The Inbox panel is over the Queue panel, where the frame draws them side by side: at 1133 px the page has the tablet layout, which has one column.",
         "status": "as-described",
         "finding": null,
-        "note": "Each gap from a panel's bottom to the next heading is about 4 px smaller than the frame's."
+        "note": "Both panels are full width; the age labels and pills sit at the right edge of the wider panels."
+      },
+      {
+        "id": "A7",
+        "as_given": "Panel headings. \"Inbox\" and \"Queue\" are PageHeader at its pane size (15 px, the count in mono), where the frame has an 18/24 heading and a 13 px count.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
       },
       {
         "id": "A8",
-        "as_given": "Tabs. The tab row shows Overview, Repositories, Architecture, QA and Ideas, where the frame shows Overview, Repositories, Architecture and QA: only the tabs of shipped increments show (d-133). Repositories and Architecture are increment two's live slices, QA increment three's and Ideas increment one's, so Ideas comes after QA.",
+        "as_given": "Panel gap. One panel over the other, they are 24 apart where the frame has 28.",
         "status": "as-described",
         "finding": null,
         "note": ""
       },
       {
         "id": "A9",
-        "as_given": "Row height. The Inbox rows are 56 px apart where the frame's are 58, so the Inbox panel is 6 px shorter and the closed \"To review\" row ends higher: the library's compact ListRow with a kind tile is 56 high (LIBRARY_GAPS.md, Compact list row 58).",
+        "as_given": "Tabs. The tab row shows Overview, Repositories, Architecture, QA and Ideas, where the frame shows Overview, Repositories, Architecture and QA; Ideas comes after QA.",
         "status": "as-described",
         "finding": null,
-        "note": "The rows are at about y 367/423/479 in the render and 370/428/486 in the reference."
+        "note": "Ideas tab with a lightbulb icon after QA."
       },
       {
         "id": "A10",
-        "as_given": "Quick chat shows as the frame draws it; no frame draws its composer, so it is the library Dialog on every size, and in a state it opens nothing.",
+        "as_given": "Row height. The Inbox rows are 56 px apart where the frame's are 58, so the Inbox panel is 6 px shorter and the closed \"To review\" row ends higher.",
         "status": "as-described",
         "finding": null,
-        "note": "The button matches the frame and nothing is open."
+        "note": ""
       },
       {
         "id": "A11",
-        "as_given": "Owner's name. NCC-1701's purpose starts \"The owner's personal workspace\", where the frame has the owner's name: the secret scan's personal-term rule keeps the name out of web/, so the purpose breaks its lines at other words. The live page shows the brain's own words.",
+        "as_given": "Quick chat shows as the frame draws it; no frame draws its composer.",
         "status": "as-described",
         "finding": null,
-        "note": "The purpose fits on one line in both pictures."
+        "note": ""
       },
       {
         "id": "A12",
-        "as_given": "Top. The back row with Quick chat, the picture, the name and the purpose sit 4 px higher than the frame's: the page starts 24 down, where the frame has 28, which no spacing token has. The tabs are where the frame draws them.",
+        "as_given": "Owner's name. NCC-1701's purpose starts \"The owner's personal workspace\", where the frame has the owner's name.",
         "status": "as-described",
         "finding": null,
-        "note": "The tabs sit at y about 192 in both pictures."
+        "note": "Purpose still fits on one line."
       },
       {
         "id": "A13",
-        "as_given": "Tab bar. At 1133 px the iPad in landscape is narrower than the desktop layout's 1232 (lib/viewport.ts), so it draws the tablet layout, as T10b does. The tab bar is the app's shared one in the default order (d-105): Home, Inbox, Workspaces, Projects, Artifacts and More. The frame draws Inbox, Workspaces, Projects and More.",
+        "as_given": "Top. The back row with Quick chat, the picture, the name and the purpose sit 4 px higher than the frame's. The tabs are where the frame draws them.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Quick chat top at y 24 against 28; tabs at y 192 in both."
+      },
+      {
+        "id": "A14",
+        "as_given": "Tab bar. At 1133 px the iPad in landscape draws the tablet layout; the tab bar is the app's shared one: Home, Inbox, Workspaces, Projects, Artifacts and More. The frame draws Inbox, Workspaces, Projects and More.",
         "status": "as-described",
         "finding": null,
         "note": ""
       }
     ],
     "limits": [
-      "No region crops were given. I compared the images at their full 1133 px width, but I could not confirm differences under about 2 px.",
-      "I did not use the optional pixel diff image."
+      "The side-by-side image is shown slightly scaled down; I measured with the 1:1 half crops.",
+      "I did not compare the decorative star dots in the background, because their positions differ between the two pictures.",
+      "I could not tell for sure whether the \"22\" count next to Context drift uses the same face as the reference."
     ]
   }
 }
