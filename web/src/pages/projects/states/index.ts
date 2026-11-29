@@ -11,6 +11,7 @@ import { projectOverviewPhone } from './projectOverviewPhone.ts'
 import { ideaPage } from './ideaPage.ts'
 import { ideaPageTabletWide } from './ideaPageTabletWide.ts'
 import { ideaPageTablet } from './ideaPageTablet.ts'
+import { ideaPagePhone } from './ideaPagePhone.ts'
 
 export const projectsStates = {
   menuOpen,
@@ -24,4 +25,5 @@ export const projectsStates = {
   ideaPage,
   ideaPageTabletWide,
   ideaPageTablet,
+  ideaPagePhone,
 }
