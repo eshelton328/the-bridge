@@ -144,13 +144,18 @@ export const menuOpen = {
         failed: 'Last run failed — {code}, {date}',
       },
       qaTools: {
+        search: 'Search QA',
+        chips: 'Repositories',
+        noMatch: 'No QA item matches',
         heads: {
           work: 'Work',
           repository: 'Repository',
           status: 'Status',
           worktree: 'Worktree',
           comments: 'Comments',
+          asked: 'Asked',
         },
+        ago: { minutes: 'min ago', hours: 'h ago', days: 'd ago' },
       },
     },
     projects: [

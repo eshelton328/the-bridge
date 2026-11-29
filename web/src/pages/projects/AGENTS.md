@@ -115,7 +115,9 @@ for its Repositories tab), read with
     loader read `GET /api/projects/:slug/qa`, and no chats: the items that
     wait for the owner's check in two tables (cards on the phone), Before
     merge and After merge (`blocks/QaList.tsx`): each item's title, issue
-    ID or PR number, repository, status, worktree and comments. A miss shows one line ("QA items not read — the server
+    ID or PR number, repository, status, worktree, comments and the age of
+    the ask, from the read's time (`readAt`). Search QA, the repository
+    chips, sort and a pager for each table work on the rows read. A miss shows one line ("QA items not read — the server
     answered 503" when the server has no Linear key)
     (`app/ProjectQaLive.test.tsx`, 1440, 1024 and 390 px with the fake).
   - The Architecture tab (R9, R10, R14, R15; plain on every size) is

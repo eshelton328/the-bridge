@@ -73,15 +73,19 @@ moves to `web/src/blocks/`.
   sits 8 over the rows, the rows 2 apart, and the CI jobs line 10 under the
   bars, as D02 and T02 draw them (`RepositoryPanel`'s `gap`); the phone
   keeps 4 and 0.
-- `QaList` is the QA tab: a `QaSection` for each group with items
-  (Before merge, then After merge), in the server's order: `PageHeader`
-  with the count over a `Panel` with `QaTable`. `QaTable` is the library
-  `DataTable`: Work (the title over the PR number or issue ID),
-  Repository, Status (`StatusPill`, `qaRow.ts` tones), Worktree
-  (`QaWorktreeMark`) and Comments; a tablet hides Repository and Comments,
-  and the phone draws a card for each row (title, repository and ID, status
-  and worktree, comments). Search, the chips, sort, the pager, Asked, the row
-  buttons and the frames' widths are later PRs' (NCC-187).
+- `QaList` is the QA tab: the library `DataTableToolbar` (Search QA and
+  a chip for each repository with its count, which filter both groups),
+  then a `QaSection` for each group with items (Before merge, then After
+  merge): `PageHeader` with the count over a `Panel` with `QaTable`.
+  `QaTable` is the library `DataTable`: Work (the title over the PR
+  number or issue ID), Repository, Status (`StatusPill`, `qaRow.ts`
+  tones), Worktree (`QaWorktreeMark`), Comments and Asked (the age from
+  the read's `readAt`); a tablet hides Repository, Comments and Asked, and
+  the phone draws a card for each row (title, repository and ID, status
+  and worktree, comments). Each section keeps its own sort (Asked, newest
+  first) and pager (10, 25 or 50 rows); a new sort goes back to page 1.
+  With `onOpen` a press on a row opens its item. The row buttons and the
+  frames' widths and gaps are later PRs' (NCC-187).
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
   ("Diagram scope") over a `Panel` with the scope's title and the
   library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack

@@ -1,6 +1,6 @@
 import type { QaItem } from '@bridge/contract'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, within } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { QaList } from './QaList.tsx'
 
 const words = {
@@ -20,13 +20,18 @@ const words = {
     servedApp: 'Served app',
   },
   qaTools: {
+    search: 'Search QA',
+    chips: 'Repositories',
+    noMatch: 'No QA item matches',
     heads: {
       work: 'Work',
       repository: 'Repository',
       status: 'Status',
       worktree: 'Worktree',
       comments: 'Comments',
+      asked: 'Asked',
     },
+    ago: { minutes: 'min ago', hours: 'h ago', days: 'd ago' },
   },
 }
 const item = { comments: 0, launch: { url: null, blocked: null } } as const
@@ -64,21 +69,57 @@ const rows: QaItem[] = [
 const meta = {
   title: 'Pages/Projects/Blocks/QaList',
   component: QaList,
-  args: { words, layout: 'desktop', qa: { rows } },
+  args: { words, layout: 'desktop', qa: { rows, readAt: '2026-11-27T12:00:00.000Z' } },
 } satisfies Meta<typeof QaList>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Two tables in the server's order; a tablet hides Repository and Comments and names the repository in the work. */
+/** Two tables, Asked newest first. */
 export const Groups: Story = {
   play: async ({ canvas }) => {
     const before = within(canvas.getByRole('region', { name: 'Before merge' }))
     const titles = before.getAllByRole('row').slice(1)
     await expect(titles).toHaveLength(2)
-    await expect(titles[0]).toHaveTextContent('Sample work that waits for a check')
+    await expect(titles[0]).toHaveTextContent('Another sample in a second repository')
+    await expect(titles[0]).toHaveTextContent('30 min ago')
     await expect(before.getByRole('columnheader', { name: 'Repository' })).toBeVisible()
     await expect(within(canvas.getByRole('region', { name: 'After merge' })).getByText('NCC-3')).toBeVisible()
+  },
+}
+
+/** A head sorts its column: Work puts the titles A to Z. */
+export const Sort: Story = {
+  play: async ({ canvas }) => {
+    const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    await userEvent.click(before.getByRole('button', { name: 'Work' }))
+    await expect(before.getByRole('columnheader', { name: 'Work' })).toHaveAttribute('aria-sort', 'ascending')
+    await expect(before.getAllByRole('row')[1]).toHaveTextContent('Another sample')
+    await userEvent.click(before.getByRole('button', { name: 'Status' }))
+    await expect(before.getAllByRole('row')[1]).toHaveTextContent('Sample work that waits')
+  },
+}
+
+/** The search and a repository chip filter both tables; no match says so. */
+export const Filter: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /^example-lib/ }))
+    await expect(canvas.queryByRole('region', { name: 'After merge' })).toBeNull()
+    await expect(canvas.getAllByRole('row')).toHaveLength(2)
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Search QA' }), 'nothing like this')
+    await expect(canvas.getByRole('status')).toHaveTextContent('No QA item matches')
+  },
+}
+
+/** A press on a row opens its item. */
+export const Open: Story = {
+  args: { onOpen: fn() },
+  play: async ({ canvas, args }) => {
+    const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    const first = before.getAllByRole('row')[2]
+    if (first === undefined) throw new Error('no second row')
+    await userEvent.click(within(first).getByRole('button', { name: /Sample work that waits for a check/ }))
+    await expect(args.onOpen).toHaveBeenCalledWith('NCC-7')
   },
 }
 
