@@ -164,8 +164,13 @@ unless it names another test.
   GitHub fails `no-github`.
 - `systemDiagram.ts` joins the System container view: each Web app or
   Server package is a container in the machine's boundary, a repository
-  with neither one package part, and an outer service stays outside. A
-  facts arrow or note that names no part is `bad-facts`, never dropped.
+  with neither one package part, which keeps its packages' arrows to
+  outer parts, and an outer service stays outside. A container's ID keeps
+  the package's whole folder ("apps/web"), each character the contract
+  refuses made a "-", unique with "-2". A facts arrow or note that names
+  no part is `bad-facts`, never dropped; the repositories together over
+  the part or arrow cap are `too-large`; texts and the boundary label are
+  cut at the text cap, the machine ID kept.
 - `systemFacts.ts` is the read-only port of a project's System facts
   (`facts/system.json`): null with no file, `bad-facts` for a file the
   schema refuses, so a run fails in view and never draws an empty
