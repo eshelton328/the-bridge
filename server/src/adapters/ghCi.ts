@@ -76,6 +76,8 @@ const Jobs = z.object({
 /**
  * A job's GitHub page as GitHub gave it, only when it is `https://github.com/<owner>/<name>/actions/runs/<run>/job/<id>`
  * of the repository and run read, with nothing more; any other value is null, so the page never opens another link.
+ * GitHub owner and repository names have no case, so a `project.yaml` in another case still matches; the link stays as
+ * GitHub gave it.
  */
 function jobUrlOf(repository: { owner: string; name: string }, run: number, value: string | null | undefined) {
   if (value === null || value === undefined || !URL.canParse(value)) return null
@@ -85,8 +87,8 @@ function jobUrlOf(repository: { owner: string; name: string }, run: number, valu
   const exact =
     parts.length === 8 &&
     parts[0] === '' &&
-    parts[1] === repository.owner &&
-    parts[2] === repository.name &&
+    parts[1]?.toLowerCase() === repository.owner.toLowerCase() &&
+    parts[2]?.toLowerCase() === repository.name.toLowerCase() &&
     parts[3] === 'actions' &&
     parts[4] === 'runs' &&
     parts[5] === String(run) &&

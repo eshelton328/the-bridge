@@ -133,6 +133,17 @@ describe('createGhCi', () => {
     expect(read.value.map((j) => j.url)).toEqual([own, ...others.map(() => null)])
   })
 
+  it("keeps a job's GitHub page when the repository's owner and name are in another case than GitHub's", async () => {
+    const gh = join(dir, 'gh')
+    const page = 'https://github.com/Example-Owner/Example-Repo/actions/runs/7/job/901'
+    const job = `{"name":"lint","conclusion":"success","started_at":"2026-11-21T10:00:00Z","completed_at":"2026-11-21T10:03:00Z","html_url":"${page}"}`
+    await writeFile(gh, `#!/bin/sh\necho '{"total_count":1,"jobs":[${job}]}'\n`)
+    await chmod(gh, 0o755)
+    const read = await createGhCi({ command: gh, env: process.env }).jobs(repo, 7)
+    if (!read.ok) throw new Error('jobs not read')
+    expect(read.value.map((j) => j.url)).toEqual([page])
+  })
+
   it('is the fault incomplete when GitHub gives part of a search', async () => {
     const gh = join(dir, 'gh')
     await writeFile(gh, `#!/bin/sh\necho '{"total_count":1,"incomplete_results":true,"items":[]}'\n`)
