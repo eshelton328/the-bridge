@@ -22,4 +22,5 @@ and stop with the kill by PID and start time, then the socket.
 - No shell, no `exec`, no command string: only `runner.ts`.
 - No secret, token or environment in a log line, an answer or a record.
 - A test starts no launch, no herdr session, no Serve entry and no real
-  gh call: use `stubRunner`. `runner.test.ts` starts only `node`.
+  gh call: use `stubRunner`. `runner.test.ts` starts only `node`, and tries to start
+  one program that does not exist.
