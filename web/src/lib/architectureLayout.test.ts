@@ -11,14 +11,14 @@ const part = (id: string, boundary?: string) => ({
   ...(boundary === undefined ? {} : { boundary }),
 })
 /** The model of `parts` with an arrow for each "from>to" in `arrows`. */
-const model = (parts: ReturnType<typeof part>[], arrows: string, boundaries: string[] = []) =>
+const model = (parts: ReturnType<typeof part>[], arrows: string, boundaries: string[] = [], labels: string[] = []) =>
   ArchitectureModel.parse({
     view: 'component',
     parts,
     boundaries: boundaries.map((id) => ({ id, label: `${id} repository`, kind: 'repository' })),
-    arrows: arrows.split(' ').map((a) => {
+    arrows: arrows.split(' ').map((a, i) => {
       const [from = '', to = ''] = a.split('>')
-      return { from, to, label: 'calls' }
+      return { from, to, label: labels[i] ?? 'calls' }
     }),
     stack: [],
   })
@@ -95,6 +95,21 @@ describe('layoutOf', () => {
         if (upright) expect([Math.min(p.y, q.y) > y + 6, Math.max(p.y, q.y) < y - 6]).toContain(true)
       }
     }
+  })
+
+  it('gives each distinct label of the arrows into one part its own slot in the drop, so no two overlap', () => {
+    const layout = layoutOf(
+      model([part('a'), part('b'), part('c'), part('d')], 'a>d b>d c>d', [], ['calls', 'reads', 'calls']),
+    )
+    const at = (id: string) => layout.arrows.find((a) => a.id === id)?.labelAt
+    const d = layout.parts.find((p) => p.id === 'd')
+    if (d === undefined) throw new Error('missing')
+    const drop = layoutSizes.row / 2
+    expect([at('a d'), at('b d'), at('c d')]).toEqual([
+      { x: d.x + d.width / 2 + layoutSizes.labelGap, y: d.y - drop + drop / 4 },
+      { x: d.x + d.width / 2 + layoutSizes.labelGap, y: d.y - drop + (3 * drop) / 4 },
+      { x: d.x + d.width / 2 + layoutSizes.labelGap, y: d.y - drop + drop / 4 },
+    ])
   })
 
   it('sets a part that only calls into a boundary above it', () => {
