@@ -83,7 +83,7 @@ describe('readProjectYaml', () => {
         '    url: https://github.com/example-owner/the-bridge#readme',
         '  - id: "lib" # a double-quoted id',
         '    role: issue#12 stays',
-        "  - id: owner-repo # a row with an escaped quote",
+        '  - id: owner-repo # a row with an escaped quote',
         "    role: 'Owner''s #1 project' # the role",
         '',
       ].join('\n'),
