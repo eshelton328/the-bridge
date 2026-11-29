@@ -83,6 +83,20 @@ export const Rows: Story = {
   },
 }
 
+const long = 'A summary much longer than the Idea column, so the table cuts it to one line with an ellipsis.'
+
+/** A cut summary: the row's button owns its tooltip, so the text has no tab stop and a press on it opens the idea. */
+export const LongSummary: Story = {
+  args: { ideas: { rows: [{ ...row, summary: long.repeat(3) }] } },
+  play: async ({ canvas, canvasElement }) => {
+    const text = canvas.getByText(long.repeat(3))
+    await expect(text).not.toHaveAttribute('tabindex')
+    const box = text.getBoundingClientRect()
+    const hit = canvasElement.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    await expect(canvas.getByRole('button', { name: /^Sample idea about speech/ }).contains(hit)).toBe(true)
+  },
+}
+
 export const Empty: Story = {
   args: { ideas: { rows: [] } },
   play: async ({ canvas }) => {

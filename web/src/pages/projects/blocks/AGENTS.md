@@ -28,7 +28,8 @@ moves to `web/src/blocks/`.
   with the count, `DataTableToolbar` (search over the title, summary,
   tags, kind and state words, and a chip per tag with its count, the most
   first) and the library `DataTable` in a `Panel variant="section"`: Idea
-  (the title over the summary, cut to one line), Tags, Kind, State (a
+  (the title over the summary, cut to one line by `IdeaSummary`, whose
+  tooltip the row's button owns, so a press on it opens the idea), Tags, Kind, State (a
   `StatusPill`) and Updated ("Today", "23 Nov"), with the Figma shares
   (`ideaRows.ts`), the sort on the heads (Updated newest first, the
   server's order), phone cards and the pager (10, 25 or 50 rows). Tags

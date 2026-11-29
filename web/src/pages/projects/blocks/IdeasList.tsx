@@ -17,11 +17,11 @@ import {
   StatusPill,
   TagIcon,
   Tooltip,
-  TruncatedText,
 } from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { type IdeaRow, IdeaSort, type IdeasView, type ProjectIdeas } from '../types.ts'
+import { IdeaSummary } from './IdeaSummary.tsx'
 import { ideaText, type IdeaWords, pills, shares, sorted, tagChips } from './ideaRows.ts'
 
 export { ideaMeta } from './ideaRows.ts'
@@ -44,8 +44,6 @@ const tagLine = css({
   textStyle: 'monoSm',
   color: 'fg.muted',
 })
-// No width of its own, so the one-line summary never widens the Idea column past its share.
-const cut = css({ display: 'block', w: '[0]', minW: '[100%]' })
 const muted = css({ textStyle: 'small', color: 'fg.muted' })
 const pageSizes = [10, 25, 50] as const
 /** The view with no search or chip, the server's order (newest change first), page 1 and 10 rows. */
@@ -68,18 +66,8 @@ const ideaColumns = (words: IdeaWords): DataTableColumn<IdeaRow>[] => [
   {
     id: 'title',
     header: words.ideaTools.sorts.title,
-    // The summary keeps to one line with an ellipsis, as D08 and T08 cut it; the tooltip shows it whole.
     cell: (i) => (
-      <DataTableTitle
-        title={i.title}
-        detail={
-          i.summary === '' ? undefined : (
-            <span className={cut}>
-              <TruncatedText>{i.summary}</TruncatedText>
-            </span>
-          )
-        }
-      />
+      <DataTableTitle title={i.title} detail={i.summary === '' ? undefined : <IdeaSummary text={i.summary} />} />
     ),
     sortable: true,
     share: shares.title,
