@@ -1,8 +1,10 @@
 {
   "frameId": "T10",
-  "inputs": "b9320e5beccb86160736eb8418f21401a7fc76868f9f6773bb1066bacb08e6be",
+  "inputs": "23ba743ee450227a6d3f5e9b48220df6e1179c143a2aa069768f93f1acc5a22f",
   "library": "1.0.0-beta.143",
-  "recordSha256": "9d9ea6b857615c3797ba88415e7fcc40ba02d98c775528b80dc2a1d25cbd588a",
+  "recordSha256": "e521399318a4490cd87ae08217fe65501c9863b0a65294b3ed0eba2aa9cdc3ae",
+  "renderSha256": "066f50bced98dbc61fe5c332d02dbab93b406662008a225926c7473190ff1018",
+  "referenceSha256": "4aba308173d77c2070fd13bdf1862a2a00cb412121ce9b9f213cc37c75ea9e7c",
   "record": {
     "verdict": "match",
     "viewport": "744 CSS px tablet (iPad portrait), projects/T10",

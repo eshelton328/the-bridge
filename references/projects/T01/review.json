@@ -1,8 +1,10 @@
 {
   "frameId": "T01",
-  "inputs": "5dbe57a0d7076812444793f5f26816ac01294b70f98d85485faf78f8f4cde3c5",
+  "inputs": "761b7192378c9d7a880ddf40151e1dc8a806f5f3b306a3a7e5d64ed0deaac1b9",
   "library": "1.0.0-beta.143",
-  "recordSha256": "f5699f92aca6ce88d828dae9a14d16cdc33ea184aa4d84226d8e8343703c7c64",
+  "recordSha256": "c686a3fd9bda38351e27bba8d0ed57b7194b2f84e884b58a6ecc805a635bdb31",
+  "renderSha256": "ab04f645b09f8b8187039e98bb3a6eef0b8a2ed37d56b80d1b3edfcebbc46111",
+  "referenceSha256": "d10c20f55960ad926f379f368fe25d3be5c883ceb29a8fe6fcd4018d82f52730",
   "record": {
     "verdict": "match",
     "viewport": "744 CSS px wide iPad mini portrait, dark mode",

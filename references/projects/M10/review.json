@@ -1,8 +1,10 @@
 {
   "frameId": "M10",
-  "inputs": "9beced0f6bb4f4a46acd7d5d4e4aecb38dc0b0f8babbfc44a8ecf44d1e07f39c",
+  "inputs": "42bf672520d5ac79d23dc2569e9ae85193dd43930c7d753df0b1482ba6cec885",
   "library": "1.0.0-beta.143",
-  "recordSha256": "3374b92580913c9df6da47494d35b9cad78659b4854eea73e901c5002246e54e",
+  "recordSha256": "0b7dfebc45526b680b9e4e63c791169118f3ff274bb9dbcf23d2d175387962a6",
+  "renderSha256": "28acc086e125d51466b27dfc5372f22334bed5ac9b3d67798c6b035417587b73",
+  "referenceSha256": "f0792354fe6e759122b125a5c06e15990e9810a6713353c28f405da97998ef07",
   "record": {
     "verdict": "match",
     "viewport": "390 CSS px wide phone",

@@ -1,8 +1,10 @@
 {
   "frameId": "D10",
-  "inputs": "b8584fc134d3f4d4ea0d3ae1df4bbf1d62d8318e01a4ec44a2414ed55c1944fd",
+  "inputs": "005c5b0d9dd8e06d15fdb126c015a36498925e510dc69a1dfd7ec27a56b0f9cc",
   "library": "1.0.0-beta.143",
-  "recordSha256": "ddf3ed4bacc90a84892743ce7c87224590d2d302d836d6d31b2501813c75d4b6",
+  "recordSha256": "7b0ede79f023acb746a8bf91f749e736e7b803d1a80a0edcc8f54dd6aa068511",
+  "renderSha256": "cf3632db41e6b2e5c374c2cac86d8da9e4474c1cf94a64ee46d9802aa8b339a4",
+  "referenceSha256": "aa64cf0459c676587ec0f7a2cb47bdbb00cc7213deff75d2fb6c879902f12765",
   "record": {
     "verdict": "differences",
     "viewport": "1512 CSS px wide desktop",

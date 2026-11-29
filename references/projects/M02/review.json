@@ -1,8 +1,10 @@
 {
   "frameId": "M02",
-  "inputs": "50270302bf298e8d0e281d74e4c99389348d736e4ddee8b0e5170f0cca295a98",
+  "inputs": "961c1296e79bc4ce2896e9d07eb7babea3e1a96a943c664ca92193622f78549b",
   "library": "1.0.0-beta.143",
-  "recordSha256": "dbc13556138cd31b99edf4da1c3a2f30230da663ead81f617f278094b731c9da",
+  "recordSha256": "b896cf39a159edd058d6ac1cff19d146d892fdf57cc7e795f16a7ab746d06e53",
+  "renderSha256": "82f79aebd394a93998e652158fb069e6e7affc6f2970b09e104af6cc217e70a0",
+  "referenceSha256": "2f0446e377336269f8ab80f54c89596bf758390810687aef867321bc17509d85",
   "record": {
     "verdict": "match",
     "viewport": "phone 390 wide",

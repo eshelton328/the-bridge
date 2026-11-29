@@ -1,8 +1,10 @@
 {
   "frameId": "M03",
-  "inputs": "1f34ec5173a43c718e07eaede932d24194c0d0fe2564b52e86ab93286ba119ce",
+  "inputs": "72bfb1624576201204493e32716f13908bb514a13333fc6be0487a673a260703",
   "library": "1.0.0-beta.143",
-  "recordSha256": "02d454654ccd1bff1bd87931bb0dff51a28656ef433787b1c7d21de9958c842e",
+  "recordSha256": "c35953beaf9d005421b07f20d9b1839c9dfea2d75bba0c6a297163aaa7c0f11f",
+  "renderSha256": "96319ca785b62ebe6c59674b58bb26de541e7e824982431b2941b786c0990ccc",
+  "referenceSha256": "e6e5dea0085f2f6909bb3db075444be59dafd6d35810e30bd6339609747a95d2",
   "record": {
     "verdict": "match",
     "viewport": "phone 390 x 844, Dark, the More drawer open",
