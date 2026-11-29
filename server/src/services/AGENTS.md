@@ -121,7 +121,9 @@ unless it names another test.
   (`projectsPulls.test.ts`). A run that throws is failed; a failed
   background run keeps the old answer, so while gh fails a merged PR
   still shows.
-- A drift run keeps only the project's lines (`findingsFor`); one check
+- A drift run keeps the project's lines and each line that names no
+  listed project, such as "missing folder: projects", so such a check is
+  never a clean run (`findingsFor`, NCC-216); one check
   runs at a time; a failed check is a `failed` run
   (`projectDrift.test.ts`, `../routes/projects.test.ts`).
 - A project's chats are the panes tagged `project=<slug>`, in the
