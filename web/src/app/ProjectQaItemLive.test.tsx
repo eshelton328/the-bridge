@@ -81,12 +81,21 @@ const detail = {
   ],
   drafts: [],
 }
+/** NCC-3's page: no steps, and one comment with a table and a code span. */
+const bare = {
+  ...detail,
+  item: items[1],
+  steps: [],
+  threads: [
+    { anchor: null, comments: [comment(4, '| Page | Tap |\n| -- | -- |\n| /inbox | 94 |\n\nRun `pnpm verify`.')] },
+  ],
+}
 
 /** The fakes as the page's fetch: Alpha with two QA items and an empty Inbox. */
 function withServer() {
   const projects = fakeProjectsServer(
     [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
-    { qa: { alpha: items }, qaItems: { alpha: [detail] } },
+    { qa: { alpha: items }, qaItems: { alpha: [detail, bare] } },
   )
   const inbox = fakeInboxServer({ items: [] })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -134,6 +143,16 @@ describe("A QA item's page (d-135)", () => {
       expect(getReports()).toEqual([])
     })
   }
+
+  it("says there are no steps and draws a comment's Markdown (NCC-223, NCC-224)", async () => {
+    withServer()
+    await open('/projects/alpha?tab=qa&qa=NCC-3', 390, 844)
+    await expect.element(page.getByRole('region', { name: 'What to check' }).getByText('No steps yet')).toBeVisible()
+    const review = page.getByRole('list', { name: 'Review' })
+    await expect.element(review.getByRole('table')).toBeVisible()
+    expect(review.getByText('pnpm verify', { exact: true }).element().tagName).toBe('CODE')
+    expect(review.element().textContent).not.toContain('|')
+  })
 
   it('drops an issue key the contract refuses and shows the QA tab, with no item read', async () => {
     const projects = withServer()

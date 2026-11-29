@@ -175,6 +175,7 @@ export const ProjectPageWords = z.object({
     back: z.string(),
     backLabel: z.string(),
     steps: z.string(),
+    noSteps: z.string(),
     review: z.string(),
     noComments: z.string(),
   }),

@@ -134,6 +134,7 @@ export const menuOpen = {
         back: 'Back to QA',
         backLabel: 'Back to QA',
         steps: 'What to check',
+        noSteps: 'No steps yet',
         review: 'Review',
         noComments: 'No comments yet',
       },

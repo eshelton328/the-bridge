@@ -1,12 +1,14 @@
 // A QA item's page on a project's page (d-135, NCC-191; the live slice,
 // plain on every size): Back to QA, the title with its issue,
 // `<repository>#<pr>`, status and worktree, What to check with the ask's
-// numbered steps, and Review with each thread's comments (author and text).
+// numbered steps (a line when there are none, NCC-223), and Review with each
+// thread's comments (author, and the text as Markdown, NCC-224).
 // The frames' panels (D07, T07b, T07, M07), the worktree's Open and Stop,
 // the times, the drafts and the composer are later PRs'. Props only.
-import { BackRow } from '@eshelton328/component-library-1701'
+import { BackRow, MarkdownView } from '@eshelton328/component-library-1701'
 import type { QaItemDetailResponse } from '@bridge/contract'
 import { css } from '../../../../styled-system/css/index.js'
+import { MarkdownText } from '../../../blocks/MarkdownText.tsx'
 import type { ProjectPageWords } from '../types.ts'
 
 const head = css({ display: 'flex', flexDirection: 'column', gap: '4', pt: '16', pb: '16' })
@@ -44,13 +46,17 @@ export function QaItemView({ item: detail, words, onBack }: QaItemViewProps) {
         <h3 id="qa-item-steps" className={heading}>
           {words.qaItem.steps}
         </h3>
-        <ol className={steps}>
-          {numbered.map((s) => (
-            <li key={s.key} className={body}>
-              {s.step}
-            </li>
-          ))}
-        </ol>
+        {numbered.length === 0 ? (
+          <p className={meta}>{words.qaItem.noSteps}</p>
+        ) : (
+          <ol className={steps}>
+            {numbered.map((s) => (
+              <li key={s.key} className={body}>
+                {s.step}
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
       <section className={section} aria-labelledby="qa-item-review">
         <h3 id="qa-item-review" className={heading}>
@@ -66,7 +72,9 @@ export function QaItemView({ item: detail, words, onBack }: QaItemViewProps) {
                   {t.comments.map((c) => (
                     <li key={c.id}>
                       <p className={author}>{c.author.name}</p>
-                      <p className={body}>{c.text}</p>
+                      <MarkdownView padding="none">
+                        <MarkdownText text={c.text} />
+                      </MarkdownView>
                     </li>
                   ))}
                 </ul>
