@@ -37,6 +37,8 @@ export const layoutSizes = {
   edge: 24,
   /** The room of each side lane, for an arrow that skips a row, with its label. */
   lane: 96,
+  /** The space between an arrow's vertical line and its label, which sits right of the line. */
+  labelGap: 8,
 } as const
 
 /** Each part's row: its longest path from a part that nothing calls, with no arrow that closes a loop. */
@@ -97,7 +99,7 @@ function clearBoundaries(model: ArchitectureModel, row: Map<string, number>) {
 
 /** The model laid out: a part's box, each boundary round its parts and each arrow from its caller's foot to the part's top. */
 export function layoutOf(model: ArchitectureModel): DiagramLayout {
-  const { part, gap, row: rowGap, inset, label, edge, lane } = layoutSizes
+  const { part, gap, row: rowGap, inset, label, edge, lane, labelGap } = layoutSizes
   const row = rowsOf(model)
   clearBoundaries(model, row)
   const count = Math.max(...row.values()) + 1
@@ -146,6 +148,13 @@ export function layoutOf(model: ArchitectureModel): DiagramLayout {
     const bottom = Math.max(...inside.map((p) => p.y + p.height)) + inset
     return [{ id: b.id, label: b.label, x, y, width: right - x, height: bottom - y }]
   })
+  // Arrows into one part from other rows share its drop, so each distinct label of theirs gets its own slot there.
+  const dropsIn = (a: (typeof model.arrows)[number]) => !skips.includes(a) && row.get(a.from) !== row.get(a.to)
+  const labelsInto = new Map<string, string[]>()
+  for (const a of model.arrows.filter(dropsIn)) {
+    const seen = labelsInto.get(a.to) ?? []
+    if (!seen.includes(a.label)) labelsInto.set(a.to, [...seen, a.label])
+  }
   const arrows = model.arrows.flatMap((a) => {
     const from = box.get(a.from)
     const to = box.get(a.to)
@@ -184,7 +193,12 @@ export function layoutOf(model: ArchitectureModel): DiagramLayout {
       { x: toX, y: into },
       { x: toX, y: down ? to.y : to.y + to.height },
     ]
-    const labelAt = skip < 0 ? { x: (fromX + toX) / 2, y: out } : { x, y: (out + into) / 2 }
+    // The label sits right of the line that drops into the part (or of the lane), so no line runs through it.
+    const end = down ? to.y : to.y + to.height
+    const slots = labelsInto.get(a.to) ?? [a.label]
+    const slot = (Math.max(0, slots.indexOf(a.label)) + 0.5) / slots.length
+    const labelAt =
+      skip < 0 ? { x: toX + labelGap, y: into + (end - into) * slot } : { x: x + labelGap, y: (out + into) / 2 }
     return [{ id: `${a.from} ${a.to}`, from: a.from, to: a.to, label: a.label, points, labelAt }]
   })
   const height = Math.max(...laid.map((p) => p.y + p.height)) + pad + edge

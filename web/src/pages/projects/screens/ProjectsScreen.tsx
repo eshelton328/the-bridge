@@ -42,6 +42,7 @@ export type ProjectsScreenProps = {
   onQuickChatRetry?: (() => void) | undefined
   /** Context drift's Run check (R9). Without it Run check is off. */
   onRunDrift?: (() => void) | undefined
+  onRegenerate?: (() => void) | undefined
   /** A Chats panel row was pressed (R7): open that chat. */
   onChatOpen?: ((id: string) => void) | undefined
   /** An idea row was picked (R11), and Back to Ideas on its page. */
@@ -69,6 +70,7 @@ export function ProjectsScreen({
   onQuickChatSend,
   onQuickChatRetry,
   onRunDrift,
+  onRegenerate,
   onChatOpen,
   onIdeaOpen,
   onIdeaBack,
@@ -147,6 +149,7 @@ export function ProjectsScreen({
                     onUiChange={onUiChange}
                     onBack={onBack}
                     onRunDrift={onRunDrift}
+                    onRegenerate={onRegenerate}
                     onChatOpen={onChatOpen}
                     onIdeaOpen={onIdeaOpen}
                     onIdeaBack={onIdeaBack}

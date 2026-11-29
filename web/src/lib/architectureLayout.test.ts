@@ -11,14 +11,14 @@ const part = (id: string, boundary?: string) => ({
   ...(boundary === undefined ? {} : { boundary }),
 })
 /** The model of `parts` with an arrow for each "from>to" in `arrows`. */
-const model = (parts: ReturnType<typeof part>[], arrows: string, boundaries: string[] = []) =>
+const model = (parts: ReturnType<typeof part>[], arrows: string, boundaries: string[] = [], labels: string[] = []) =>
   ArchitectureModel.parse({
     view: 'component',
     parts,
     boundaries: boundaries.map((id) => ({ id, label: `${id} repository`, kind: 'repository' })),
-    arrows: arrows.split(' ').map((a) => {
+    arrows: arrows.split(' ').map((a, i) => {
       const [from = '', to = ''] = a.split('>')
-      return { from, to, label: 'calls' }
+      return { from, to, label: labels[i] ?? 'calls' }
     }),
     stack: [],
   })
@@ -81,6 +81,37 @@ describe('layoutOf', () => {
     expect(['web', 'api', 'db'].map(x)).toEqual([edge + inset, edge + inset, edge + inset + size.width + gap])
   })
 
+  it('sets each label right of a vertical line and off every horizontal line, so no line runs through it', () => {
+    const layout = layoutOf(model([part('a'), part('b'), part('c'), part('d')], 'a>b a>c b>d a>d'))
+    const { labelGap } = layoutSizes
+    for (const a of layout.arrows) {
+      const { x, y } = a.labelAt
+      const lines = layout.arrows.flatMap((o) => o.points.slice(1).map((p, i) => [o.points[i] ?? p, p] as const))
+      // A label's text runs right from its point and is about 12 px high, centred on it.
+      for (const [p, q] of lines) {
+        const flat = p.y === q.y && Math.max(p.x, q.x) > x && Math.min(p.x, q.x) < x + 60
+        const upright = p.x === q.x && p.x >= x - labelGap / 2 && p.x < x + 60
+        if (flat) expect(Math.abs(p.y - y)).toBeGreaterThanOrEqual(6)
+        if (upright) expect([Math.min(p.y, q.y) > y + 6, Math.max(p.y, q.y) < y - 6]).toContain(true)
+      }
+    }
+  })
+
+  it('gives each distinct label of the arrows into one part its own slot in the drop, so no two overlap', () => {
+    const layout = layoutOf(
+      model([part('a'), part('b'), part('c'), part('d')], 'a>d b>d c>d', [], ['calls', 'reads', 'calls']),
+    )
+    const at = (id: string) => layout.arrows.find((a) => a.id === id)?.labelAt
+    const d = layout.parts.find((p) => p.id === 'd')
+    if (d === undefined) throw new Error('missing')
+    const drop = layoutSizes.row / 2
+    expect([at('a d'), at('b d'), at('c d')]).toEqual([
+      { x: d.x + d.width / 2 + layoutSizes.labelGap, y: d.y - drop + drop / 4 },
+      { x: d.x + d.width / 2 + layoutSizes.labelGap, y: d.y - drop + (3 * drop) / 4 },
+      { x: d.x + d.width / 2 + layoutSizes.labelGap, y: d.y - drop + drop / 4 },
+    ])
+  })
+
   it('sets a part that only calls into a boundary above it', () => {
     const layout = layoutOf(
       model([part('phone'), part('proxy', 'b0'), part('web', 'b0')], 'phone>web proxy>web', ['b0']),
@@ -96,7 +127,11 @@ describe('layoutOf', () => {
     if (a === undefined || b === undefined || arrow === undefined) throw new Error('missing')
     expect(arrow.points[0]).toEqual({ x: a.x + a.width / 2, y: a.y + a.height })
     expect(arrow.points.at(-1)).toEqual({ x: b.x + b.width / 2, y: b.y })
-    expect(arrow.labelAt.y).toBe(a.y + a.height + layoutSizes.row / 2)
+    // Right of the drop into b, half-way between the row's midline (where the line turns) and b's top.
+    expect(arrow.labelAt).toEqual({
+      x: b.x + b.width / 2 + layoutSizes.labelGap,
+      y: a.y + a.height + (3 * layoutSizes.row) / 4,
+    })
   })
 
   it('centres each row and fits the drawing round the widest one', () => {

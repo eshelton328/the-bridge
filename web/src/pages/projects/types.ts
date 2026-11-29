@@ -165,7 +165,7 @@ export const ProjectPageWords = z.object({
   /**
    * The Architecture tab (increment two, R9, R10, R14, R15): the chip row's name and the System chip, the line with
    * no diagram, the caption (`{view}`, `{commit}`, `{date}`) and each view's name, the line under a diagram wider
-   * than its box (R16), the Stack's heading and source, and the line while a run goes.
+   * than its box (R16), Regenerate (R12), the Stack's heading and source, and the line while a run goes.
    */
   arch: z.object({
     chips: z.string(),
@@ -174,9 +174,12 @@ export const ProjectPageWords = z.object({
     caption: z.string(),
     views: z.record(z.enum(['container', 'component', 'build']), z.string()),
     scrollHint: z.string(),
+    regenerate: z.string(),
     stack: z.string(),
     stackSource: z.string(),
     running: z.string(),
+    /** The line of the scope's last run when it failed (`{code}`, `{date}`); only a good run clears it. */
+    failed: z.string(),
   }),
 })
 export type ProjectPageWords = z.infer<typeof ProjectPageWords>
@@ -382,6 +385,10 @@ export const ProjectArchitecture = z.object({
   running: z.boolean(),
   model: ArchitectureModel.nullable(),
   notRead: z.string().optional(),
+  /** The line of a Regenerate that missed, such as "Not regenerated — the server answered 409". */
+  notRegenerated: z.string().optional(),
+  /** The line of the scope's last run when it failed, such as "Last run failed — not-built, 2026-11-28". */
+  failed: z.string().optional(),
 })
 export type ProjectArchitecture = z.infer<typeof ProjectArchitecture>
 

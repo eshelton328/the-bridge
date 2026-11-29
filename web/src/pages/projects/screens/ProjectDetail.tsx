@@ -39,6 +39,8 @@ export type ProjectDetailProps = {
   onBack?: (() => void) | undefined
   onQuickChat?: (() => void) | undefined
   onRunDrift?: (() => void) | undefined
+  /** Regenerate on the Architecture tab (R12), on the live page only. */
+  onRegenerate?: (() => void) | undefined
   onChatOpen?: ((id: string) => void) | undefined
   /** Opens an idea's page (R11), and goes back from it to the Ideas tab. */
   onIdeaOpen?: ((id: string) => void) | undefined
@@ -60,6 +62,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onBack,
     onQuickChat,
     onRunDrift,
+    onRegenerate,
     onChatOpen,
     onIdeaOpen,
     onIdeaBack,
@@ -99,6 +102,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
         words={words}
         layout={layout}
         onScopeChange={(scope) => onUiChange?.({ scope })}
+        onRegenerate={onRegenerate}
       />
     )
   const qa = data.qa === undefined ? null : <QaList qa={data.qa} words={words} layout={layout} />

@@ -123,7 +123,12 @@ for its Repositories tab), read with
     (`ArchitectureView`) with its caption (view, commit and date), and a
     repository's Stack. A miss shows one line ("Architecture not read — the
     server answered 500") (`app/ProjectArchitectureLive.test.tsx`, 1440,
-    1024 and 390 px with the fake).
+    1024 and 390 px with the fake). Regenerate (R12) posts
+    `.../architecture/:scope/regenerate`; the button is off and "Making the
+    diagram" shows while the run goes. On `architecture.changed`, and when
+    the feed's stream opens again, the loader reads again
+    (`useArchitectureChanges`). A 409 shows its line with no report
+    (`app/ProjectArchitectureRegenerate.test.tsx`).
   - report() gets only a miss the server answered, as `ProjectsMissError`
     with its step, kind and status, never a name.
 - Tests: the home's route test is `app/ProjectsHome.test.tsx` (every menu

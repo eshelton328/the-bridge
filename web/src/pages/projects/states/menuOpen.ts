@@ -137,9 +137,11 @@ export const menuOpen = {
         caption: '{view} view from main at {commit}, {date}',
         views: { container: 'Container', component: 'Component', build: 'Build' },
         scrollHint: 'Scroll sideways to see the whole diagram.',
+        regenerate: 'Regenerate',
         stack: 'Stack',
         stackSource: 'From package.json',
         running: 'Making the diagram',
+        failed: 'Last run failed — {code}, {date}',
       },
     },
     projects: [
