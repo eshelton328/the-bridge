@@ -340,15 +340,23 @@ export function WorkspacesPage() {
           if (liveChat !== undefined) {
             const attached = files.readyOf(chat)
             const names = files.sending(attached)
-            // A new ID for each send: the server refuses one it has seen (409 duplicateSend).
-            const sendId = newSendId()
+            let sendId = ''
             const settled = () => {
               dropSend(search.state, sendId)
             }
-            // A send whose request got no answer before is settled by this one: the owner acted on its text.
-            dropRestored(search.state, chat)
-            keepSend(search.state, { chat, liveChat, sendId, text, files: [...names], at: Date.now() })
-            const bubble = pendings.start(liveChat, text, names, settled)
+            let bubble: ReturnType<typeof pendings.start>
+            try {
+              // A new ID for each send: the server refuses one it has seen (409 duplicateSend).
+              sendId = newSendId()
+              // A send whose request got no answer before is settled by this one: the owner acted on its text.
+              dropRestored(search.state, chat)
+              keepSend(search.state, { chat, liveChat, sendId, text, files: [...names], at: Date.now() })
+              bubble = pendings.start(liveChat, text, names, settled)
+            } catch (error) {
+              // A throw before the request gives the files back with the text (`once` answers `false`, NCC-213).
+              files.settled(attached, false)
+              throw error
+            }
             const posted = viaLive((m) => m.sendPrompt(liveChat, text, attached, sendId, report))
             // An answer settles the kept send: a miss puts the text back in the draft, which is saved. With no answer
             // the server may have it, and a reload ends the request so in the second before the page goes: the text

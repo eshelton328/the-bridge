@@ -590,6 +590,27 @@ describe("a live Claude chat's files (W1b)", () => {
       expect(deletes()).toBe(0)
     })
 
+  it('gives the chip back with the text when the send throws before its request, and the next Send names the file, on the phone (NCC-213)', async () => {
+    const fake = withChats()
+    await openChat(phone, 'plan the slice')
+    await pick('plan the slice', [file()])
+    await expect.poll(() => fake.uploads.complete().length).toBe(1)
+    const ready = fake.uploads.held()
+    await userEvent.fill(box('plan the slice'), secret)
+    // The send ID's random bytes fail: the page's send throws after the chip left the composer, before any request.
+    const broken = new Error('no random values')
+    vi.spyOn(crypto, 'getRandomValues').mockImplementationOnce(() => {
+      throw broken
+    })
+    await userEvent.click(sendButton('plan the slice'))
+    await expect.element(box('plan the slice')).toHaveValue(secret)
+    await expect.element(chatOf('plan the slice').getByRole('button', { name: `Remove ${fileName}` })).toBeVisible()
+    expect(fake.posts).toEqual([])
+    expect(getReports().map((r) => r.error)).toContain(broken)
+    await userEvent.click(sendButton('plan the slice'))
+    await expect.poll(() => fake.prompts).toEqual([{ chat: plan, text: secret, attachments: ready }])
+  })
+
   it('keeps the files through a clear of the terminal input, and the send after the clear names them, on the phone', async () => {
     const fake = withChats()
     const reports = watchReports()
