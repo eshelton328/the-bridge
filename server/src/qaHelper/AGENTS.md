@@ -20,8 +20,9 @@ the launch steps, then the socket.
   one that is not a regular 0600 file of the owner. Tests use
   `stubRunner` and never start a launch.
 - `processes.ts`: a stop signals a process group only when the PID's
-  start time is the one recorded at the start (R18), so a reused PID is
-  never killed. After SIGTERM, a SIGKILL goes to the group while its
+  start time is the one recorded at the start (R18). The check runs
+  before the SIGTERM, so a PID reused between the check and the signal
+  is not covered. After SIGTERM, a SIGKILL goes to the group while its
   leader or a process that was in it at the SIGTERM still runs
   (`processes.test.ts`).
 - `prCheck.ts`: the helper's own R15 check before a launch. It reads the
@@ -35,5 +36,5 @@ the launch steps, then the socket.
 - No shell, no `exec`, no command string: only `runner.ts`.
 - No secret, token or environment in a log line, an answer or a record.
 - A test starts no launch, no herdr session, no Serve entry and no real
-  gh call: use `stubRunner`. `runner.test.ts` starts only `node` and `mkfifo`, and
+  gh call: use `stubRunner`. `runner.test.ts` starts only `node`, `mkfifo` and `ps`, and
   tries to start one program that does not exist.
