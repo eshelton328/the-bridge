@@ -65,10 +65,6 @@ Since d-135 the reference is Figma node 180:2 of page "Project overview" (73:2),
 - **Name size.** The name is the 28 px `heading`, where the frame draws
   24, which no text style has (`LIBRARY_GAPS.md`, Phone page title 24),
   so it is wider and its line ends 4 px lower.
-- **Picture.** The picture is 64 px square, as on T01b and D01, where
-  this frame draws 56, which no size token has (`LIBRARY_GAPS.md`, Project
-  picture 56). The name and the purpose keep the frame's 16 px gap, so they
-  start 8 px right of the frame's.
 - **Tab padding.** The selected tab is the library's large item tab, 4 px
   wider than the frame's and 2 px further in from the page's edge, and
   each later tab starts a little further right, Architecture about 12 px

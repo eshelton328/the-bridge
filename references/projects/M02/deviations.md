@@ -58,10 +58,9 @@ values below come from that node's Figma record, not the picture.
   workspace", where the frame has the owner's name: the secret scan's
   personal-term rule keeps the name out of `web/`, so the purpose breaks its
   lines at other words.
-- **Head.** The name is the 28 px `heading` where the frame draws 24, and
-  the picture 64 px square where the frame draws 56 (`LIBRARY_GAPS.md`:
-  Phone page title 24, Project picture 56), as in M01, so the tabs and the
-  first repository start about 8 px lower than the frame's.
+- **Head.** The name is the 28 px `heading` where the frame draws 24
+  (`LIBRARY_GAPS.md`: Phone page title 24), as in M01, so the tabs and the
+  first repository may start lower than the frame's.
 - **Tabs.** The tab row shows Overview, Repositories, Architecture, QA and
   Ideas, where the frame has no Ideas: Ideas is a shipped increment (d-133),
   as in M01. The selected tab is the library's large item tab, a little

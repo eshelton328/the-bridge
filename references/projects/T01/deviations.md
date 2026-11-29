@@ -60,10 +60,6 @@ Since d-135 the reference is Figma node 179:2 of page "Project overview" (73:2),
 - **Top.** The back row with Quick chat sits 4 px higher than the
   frame's: the page starts 24 down, where the frame has 28, which no
   spacing token has. The tabs are 2 px lower than the frame's.
-- **Picture.** The picture is 64 px square, as on T01b and D01, where
-  this frame draws 56, which no size token has (`LIBRARY_GAPS.md`, Project
-  picture 56). The name and the purpose keep the frame's 16 px gap, so they
-  start 8 px right of the frame's.
 - **Tab bar.** The tab bar is the app's shared one in the default order
   (d-105): Home, Inbox, Workspaces, Projects, Artifacts and More. The
   frame draws Inbox, Workspaces, Projects and More.
