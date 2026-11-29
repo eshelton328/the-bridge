@@ -88,13 +88,17 @@ function press(name: string) {
 }
 
 describe('The project tab row on the phone (NCC-206)', () => {
+  // Every tab, as the row's scroll is not the QA tab's own: Overview is the page with no `?tab=`.
   for (const [tab, name] of [
+    [null, 'Overview'],
+    ['repositories', 'Repositories'],
+    ['architecture', 'Architecture'],
     ['qa', 'QA'],
     ['ideas', 'Ideas'],
   ] as const) {
     it(`shows the selected ${name} tab whole when the page opens on it`, async () => {
       withServer()
-      await open(`/projects/alpha?tab=${tab}`)
+      await open(tab === null ? '/projects/alpha' : `/projects/alpha?tab=${tab}`)
       await expect.element(page.getByRole('tab', { name, selected: true })).toBeInTheDocument()
       await expect.poll(() => tabInView(name)).toBe(true)
     })
