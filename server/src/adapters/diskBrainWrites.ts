@@ -4,16 +4,24 @@
 // folder is checked by real path, so no symlink moves a write. A failed write after `init` removes the new folders and
 // puts back the two index files, so a retry can make the project. A fault is a code only; no helper output is logged.
 import { execFile } from 'node:child_process'
-import { lstat, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { lstat, mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { err, ok, type Result } from '@bridge/shared'
 import { z } from 'zod'
+import type { IdeaStateRequest, ProjectSlug } from '@bridge/contract'
 import type { BrainWriteFault, BrainWrites } from '../services/brainWrites.ts'
 import { projectShim } from '../services/brainWrites.ts'
+import { splitRecord } from './diskInbox.ts'
+import { withIdeaState } from './ideaFrontMatter.ts'
+import { maxIdeaBytes, readInside } from './projectIdeas.ts'
 
 const runTimeoutMs = 30_000
 /** The commit message of a new project: fixed, so no name the owner typed goes into it. */
 export const createMessage = 'docs(projects): add a project from the Projects app'
+/** The commit message of Park or Reopen: the project's slug as its scope, never the idea's title. */
+const ideaStateMessage = (slug: ProjectSlug, state: IdeaStateRequest['state']) =>
+  `chore(${slug}): ${state === 'parked' ? 'park' : 'reopen'} an idea`
 /** The files in the git folder that show another git command in progress. */
 const busyMarks = ['index.lock', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply']
 const InitReply = z.object({ ok: z.literal(true), created: z.boolean() })
@@ -190,6 +198,81 @@ export function createDiskBrainWrites(options: DiskBrainWritesOptions): BrainWri
         if (!added.ok) return undo(added)
         const committed = await git(brain, ['commit', '-q', '-m', createMessage, '--', ...paths])
         return committed.ok ? ok('created') : undo(committed)
+      }),
+    setIdeaState: ({ slug, id, state, at }) =>
+      serial(async () => {
+        const found = await roots()
+        if (!found.ok) return found
+        const { brain, brainProjects } = found.value
+        const locked = await busy(brain)
+        if (!locked.ok) return locked
+        if (locked.value) return err({ reason: 'busy' })
+        const folder = join(brainProjects, slug, 'ideas')
+        const real = await attempt(async () => {
+          try {
+            return await realpath(folder)
+          } catch (error) {
+            if (codeOf(error) === 'ENOENT') return null
+            throw error
+          }
+        })
+        if (!real.ok) return real
+        if (real.value === null) return ok('notFound')
+        // The project and its ideas folder are real folders, so no link moves the write.
+        if (real.value !== folder) return failed('symlink')
+        const entries = await attempt(() => readdir(folder, { withFileTypes: true }))
+        if (!entries.ok) return entries
+        const matches: { name: string; text: string }[] = []
+        for (const entry of entries.value) {
+          if (!entry.isFile() || !entry.name.endsWith('.md')) continue
+          const read = await attempt(() => readInside(folder, join(folder, entry.name), maxIdeaBytes))
+          if (!read.ok) return read
+          if (read.value === null) continue
+          let front: ReturnType<typeof splitRecord>
+          try {
+            front = splitRecord(read.value)
+          } catch {
+            continue
+          }
+          if (front?.front.type === 'idea' && front.front.id === id)
+            matches.push({ name: entry.name, text: read.value })
+        }
+        // Two records with one ID: the write never picks one.
+        if (matches.length > 1) return failed('EBADDATA')
+        const [match] = matches
+        if (match === undefined) return ok('notFound')
+        const edit = withIdeaState(match.text, state, at)
+        if (!edit.ok) return failed(edit.code)
+        if (edit.before === state) return ok('same')
+        if (state === 'open' && edit.before !== 'parked') return ok('notParked')
+        const path = `projects/${slug}/ideas/${match.name}`
+        // Another chat's edit of the record would go into this commit, and the undo would remove it.
+        const edited = await run('git', ['status', '--porcelain', '--', path], brain, gitEnv)
+        if (!edited.ok) return failed(`git-${edited.code}`)
+        if (edited.stdout !== '') return err({ reason: 'busy' })
+        const file = join(folder, match.name)
+        /** Replaces the record in one rename, with its mode. */
+        const replace = (text: string) =>
+          attempt(async () => {
+            const temporary = join(folder, `.${randomUUID()}.tmp`)
+            try {
+              await writeFile(temporary, text, { flag: 'wx', mode: (await stat(file)).mode & 0o777 })
+              await rename(temporary, file)
+            } finally {
+              await rm(temporary, { force: true })
+            }
+          })
+        const written = await replace(edit.text)
+        if (!written.ok) return written
+        const undo = async (fault: Result<never, BrainWriteFault>) => {
+          await run('git', ['reset', '-q', '--', path], brain, gitEnv)
+          const back = await replace(match.text)
+          return back.ok ? fault : failed('undo')
+        }
+        const added = await git(brain, ['add', '--', path])
+        if (!added.ok) return undo(added)
+        const committed = await git(brain, ['commit', '-q', '-m', ideaStateMessage(slug, state), '--', path])
+        return committed.ok ? ok('set') : undo(committed)
       }),
   }
 }

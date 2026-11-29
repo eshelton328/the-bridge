@@ -25,7 +25,7 @@ import type { IdeaRecord } from '../services/projects.ts'
 import { splitRecord } from './diskInbox.ts'
 
 /** A record larger than this is not read. */
-const maxIdeaBytes = 256 * 1024
+export const maxIdeaBytes = 256 * 1024
 
 /** A plain file's text when its real path stays in `folder` and it is at most `max` bytes, else null. */
 export async function readInside(folder: string, path: string, max: number): Promise<string | null> {

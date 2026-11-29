@@ -296,4 +296,11 @@ proves it.
   only PATH, HOME, LANG and TMPDIR, and commits only the paths it wrote; a
   busy git is
   `busy` before any write, and a failed commit undoes the write
-  (`diskBrainWrites.test.ts`).
+  (`diskBrainWrites.test.ts`). Park and Reopen (R17) edit only an idea
+  record's top-level `state` and `updated` lines (`ideaFrontMatter.ts`),
+  keep its other bytes and its CRLF, write in one rename and commit only
+  that file as `chore(<slug>): park an idea` (or reopen) through the
+  brain's hooks. A record another chat edits is `busy`; two records with
+  one ID or a front matter it cannot edit is `EBADDATA`, with nothing
+  written (`diskBrainWrites.ideas.test.ts`, on the brain's commit-msg
+  hook or its copy `brainCommitMsg.sh`).
