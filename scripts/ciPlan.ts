@@ -44,12 +44,12 @@ export function scriptInputs(read: (path: string) => string | undefined, starts:
 }
 
 /**
- * The fidelity scripts, the text size check (its CI job runs when fidelity does, NCC-143) and the hand-written
- * code files of web/: the starts of scriptInputs.
+ * The fidelity scripts, the text size check and its shard merge (their CI jobs run when fidelity does, NCC-143)
+ * and the hand-written code files of web/: the starts of scriptInputs.
  */
 export function fidelityStarts(list: (dir: string) => readonly string[]): string[] {
   const skip = /(?:^|\/)(?:node_modules|styled-system|dist|storybook-static)\//
-  return [...list('scripts/fidelity'), 'scripts/checkTextSizes.ts', ...list('web')].filter(
+  return [...list('scripts/fidelity'), 'scripts/checkTextSizes.ts', 'scripts/mergeTextSizes.ts', ...list('web')].filter(
     (path) => codeFile.test(path) && !skip.test(path),
   )
 }
