@@ -44,6 +44,7 @@ import { createArchitecture } from './services/architecture.ts'
 import { createSnapshotRunner } from './services/architectureRunner.ts'
 import { createArtifacts } from './services/artifacts.ts'
 import { createFiles } from './services/files.ts'
+import { readOnlyBrainWrites } from './services/brainWrites.ts'
 import { createInbox } from './services/inbox.ts'
 import { createProjects } from './services/projects.ts'
 import { createSnapshotLock } from './services/snapshotLock.ts'
@@ -149,14 +150,16 @@ const projects = createProjects({
   }),
   agents,
   snapshotLock,
-  // Brain writes: New project uses the project-setup venv; Park/Reopen edits the idea file directly.
-  writes: createDiskBrainWrites({
-    brainDir: config.value.brainDir,
-    chatRoot: config.value.chatRoot,
-    python: join(config.value.brainDir, '_local', 'venvs', 'project-setup', 'bin', 'python'),
-    helper: join(config.value.brainDir, 'toolkit', 'skills', 'project-setup', 'scripts', 'project_setup.py'),
-    env: process.env,
-  }),
+  // Brain writes: read-only when BRIDGE_BRAIN_READ_ONLY=1 (QA launches, NCC-202); otherwise project-setup / direct idea edits.
+  writes: config.value.brainReadOnly
+    ? readOnlyBrainWrites
+    : createDiskBrainWrites({
+        brainDir: config.value.brainDir,
+        chatRoot: config.value.chatRoot,
+        python: join(config.value.brainDir, '_local', 'venvs', 'project-setup', 'bin', 'python'),
+        helper: join(config.value.brainDir, 'toolkit', 'skills', 'project-setup', 'scripts', 'project_setup.py'),
+        env: process.env,
+      }),
 })
 // The Architecture tab keeps each scope's diagram beside the database; a run reads the repository's snapshot (and
 // @system each one, with the brain's facts/system.json), and a failed run's code goes to the log.

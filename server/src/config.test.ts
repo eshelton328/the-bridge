@@ -30,6 +30,7 @@ describe('config', () => {
         logLevel: 'info',
         pushSubject: 'https://github.com/eshelton328/the-bridge',
         linearKeyFile: null,
+        brainReadOnly: false,
       },
     })
   })
@@ -55,6 +56,17 @@ describe('config', () => {
     const read = readConfig({ ...env, BRIDGE_LINEAR_KEY_FILE: '/home/dev/.config/linear-key' })
     expect(read.ok ? read.value.linearKeyFile : undefined).toBe('/home/dev/.config/linear-key')
     expect(readConfig({ ...env, BRIDGE_LINEAR_KEY_FILE: 'linear-key' }).ok).toBe(false)
+  })
+
+  it.each([
+    ['1', true],
+    ['0', false],
+    ['true', false],
+    ['', false],
+    [' 1', false],
+  ])('reads BRIDGE_BRAIN_READ_ONLY=%j as read-only only for 1, and refuses each other value', (value, readOnly) => {
+    const read = readConfig({ ...env, BRIDGE_BRAIN_READ_ONLY: value })
+    expect(read.ok ? read.value.brainReadOnly : 'refused').toBe(readOnly ? true : 'refused')
   })
 
   it('takes the log level from BRIDGE_LOG_LEVEL and refuses an unknown one', () => {
