@@ -10,10 +10,14 @@ describe('a start request', () => {
     expect(StartChatRequest.safeParse({ kind: 'claude', place: split }).success).toBe(true)
   })
 
-  it('takes an Antigravity chat without a Claude model alias', () => {
+  it('takes an Antigravity chat with an optional safe agy model ID', () => {
     expect(StartChatRequest.safeParse({ kind: 'agy', name: 'agy-test_1', place }).success).toBe(true)
     expect(StartChatRequest.safeParse({ kind: 'agy', place }).success).toBe(true)
-    expect(StartChatRequest.safeParse({ kind: 'agy', model: 'opus', place }).success).toBe(false)
+    expect(StartChatRequest.safeParse({ kind: 'agy', model: 'gemini-4-neon-high', place }).success).toBe(true)
+    expect(StartChatRequest.safeParse({ kind: 'agy', model: '--dangerously-skip-permissions', place }).success).toBe(
+      false,
+    )
+    expect(StartChatRequest.safeParse({ kind: 'agy', model: 'gemini 4', place }).success).toBe(false)
   })
 
   it('takes a project place by its slug only: no path, no tags and no first message (NCC-129)', () => {

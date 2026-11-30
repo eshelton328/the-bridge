@@ -28,6 +28,7 @@
 // kept. While a restart runs, each POST to that chat is 409 `restarting`; while another POST to it is in progress, a
 // restart is 409 `working`.
 import {
+  AgyModelsResponse,
   AnswerDialogRequest,
   PaneDialogResponse,
   ChatCommandRequest,
@@ -97,6 +98,7 @@ import {
 import type { UploadStore } from '../services/uploadStore.ts'
 import { createSendResults, resultOf, type SendResults } from '../services/sendResults.ts'
 import { createNewChats, type NewChats, type StartAnswer } from '../services/newChats.ts'
+import { readAgyModels } from '../adapters/agyModels.ts'
 import { createRestarts, type Restarts } from '../services/restarts.ts'
 import { type FilePromptOutcome, sendPromptWithFiles, startUpload } from '../services/uploads.ts'
 import { jsonBody, jsonOnly, queryOf, smallJson } from './jsonBody.ts'
@@ -331,6 +333,7 @@ export function chatsRoutes(
   })
 
   return new Hono<AppEnv>()
+    .get('/agy-models', async (c) => c.json(AgyModelsResponse.parse({ models: await readAgyModels() }), 200))
     .use('/:chat/*', restartGate)
     .post('/:chat/model', smallJson, jsonOnly, jsonBody(RestartModelRequest), async (c) => {
       const id = chatOf(c)

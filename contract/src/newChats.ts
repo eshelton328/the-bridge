@@ -18,19 +18,36 @@ export const ChatName = z.string().regex(/^[a-z][a-z0-9_-]{0,31}$/)
 export const StartChatKind = z.enum(['claude', 'agy'])
 export type StartChatKind = z.infer<typeof StartChatKind>
 
+/** An Antigravity (`agy`) model ID, such as `gemini-4-neon-high` or `claude-opus-5-5-high`. */
+export const AgyModel = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/)
+export type AgyModel = z.infer<typeof AgyModel>
+
+/** Any model ID accepted by `POST /api/chats` or `POST /api/chats/:chat/model`: a Claude alias or an Antigravity model ID. */
+export const ChatModel = z.union([ModelAlias, AgyModel])
+export type ChatModel = z.infer<typeof ChatModel>
+
+/** One Antigravity model from `GET /api/chats/agy-models`. */
+export const AgyModelOption = z.strictObject({ id: AgyModel, label: z.string().min(1) })
+export type AgyModelOption = z.infer<typeof AgyModelOption>
+
+/** The response of `GET /api/chats/agy-models`: the models available in the local `agy` CLI. */
+export const AgyModelsResponse = z.strictObject({ models: z.array(AgyModelOption) })
+export type AgyModelsResponse = z.infer<typeof AgyModelsResponse>
+
 /**
  * The body of `POST /api/chats`: a Claude or Antigravity chat with an optional name (the server picks one when it has
- * none) and, for Claude, an optional model alias, in a new pane beside the chat `beside` (in its folder) or in a new
- * tab of `workspace` (in the folder of its first pane), with no focus change; herdr labels a new tab with its next
- * number. A `project` place (NCC-129) starts it in the brain project's code folder: a new tab of the workspace whose
- * first pane is in that folder, else a new workspace labelled with the slug; the server tags the pane with the
- * project. `createId` is the page's ID of this start, so a retry starts no second chat.
+ * none) and an optional model (a Claude alias for `claude`, or an `agy` model ID for `agy`), in a new pane beside the
+ * chat `beside` (in its folder) or in a new tab of `workspace` (in the folder of its first pane), with no focus change;
+ * herdr labels a new tab with its next number. A `project` place (NCC-129) starts it in the brain project's code
+ * folder: a new tab of the workspace whose first pane is in that folder, else a new workspace labelled with the slug;
+ * the server tags the pane with the project. `createId` is the page's ID of this start, so a retry starts no second
+ * chat.
  */
 export const StartChatRequest = z
   .strictObject({
     kind: StartChatKind,
     name: ChatName.optional(),
-    model: ModelAlias.optional(),
+    model: ChatModel.optional(),
     place: z.discriminatedUnion('in', [
       z.strictObject({ in: z.literal('split'), beside: ChatId, direction: SplitDirection }),
       z.strictObject({ in: z.literal('tab'), workspace: WorkspaceId }),
@@ -38,10 +55,15 @@ export const StartChatRequest = z
     ]),
     createId: SendId.optional(),
   })
-  .refine((r) => r.kind === 'claude' || r.model === undefined, {
-    message: 'model applies to claude chats only',
-    path: ['model'],
-  })
+  .refine(
+    (r) =>
+      r.model === undefined ||
+      (r.kind === 'claude' ? ModelAlias.safeParse(r.model).success : AgyModel.safeParse(r.model).success),
+    {
+      message: 'model does not match the chat kind',
+      path: ['model'],
+    },
+  )
 export type StartChatRequest = z.infer<typeof StartChatRequest>
 
 /**
@@ -62,7 +84,7 @@ export type StartChatResponse = z.infer<typeof StartChatResponse>
  * know or one that skips a permission; settings from that line that are not flags (environment variables) are not
  * kept.
  */
-export const RestartModelRequest = z.strictObject({ model: ModelAlias, confirm: ChatId })
+export const RestartModelRequest = z.strictObject({ model: ChatModel, confirm: ChatId })
 export type RestartModelRequest = z.infer<typeof RestartModelRequest>
 
 /** A Claude session's ID. */

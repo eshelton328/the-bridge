@@ -13,7 +13,7 @@
 // with the kind and the HTTP status only, never the chat ID, the session or the
 // server's message. The chat ID is URL-encoded once, as the typed RPC client
 // puts it in the path as it is.
-import { ErrorBody, type ModelAlias, RestartModelRequest, RestartModelResponse } from '@bridge/contract'
+import { type ChatModel, ErrorBody, RestartModelRequest, RestartModelResponse } from '@bridge/contract'
 import { report } from '../../errors/reporter.ts'
 import { api } from '../../lib/api.ts'
 import { readJson } from './liveWorkspaces.ts'
@@ -106,8 +106,8 @@ async function answerOf(res: Response): Promise<ModelAnswer> {
   }
 }
 
-/** Restarts the live chat `chat` (its server ID) with `model`, resuming the same session. */
-export async function restartModel(chat: string, model: ModelAlias): Promise<ModelAnswer> {
+/** Switches or restarts the live chat `chat` (its server ID) with `model`. */
+export async function restartModel(chat: string, model: ChatModel): Promise<ModelAnswer> {
   const body = RestartModelRequest.safeParse({ model, confirm: chat })
   if (!body.success) return miss(modelLines.failed)
   const signal = AbortSignal.timeout(restartWaitMs)

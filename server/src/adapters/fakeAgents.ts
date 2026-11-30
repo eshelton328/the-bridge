@@ -11,6 +11,7 @@ import {
   type LayoutNode,
   type TranscriptEntry,
   type MachineId,
+  ModelAlias,
   PaneId,
   TabId,
   type WorkspaceLayout,
@@ -378,18 +379,21 @@ export function createFakeAgents(
     if ('error' in answer) return Promise.resolve(err(answer.error))
     const chatName = name ?? `chat-${String(splits + 1)}`
     if ((data ?? []).some((w) => w.chats.some((c) => c.title === chatName))) return Promise.resolve(ok('nameTaken'))
-    const make = (id: ChatId, pane: PaneId): ChatSummary => ({
-      id,
-      kind,
-      title: chatName,
-      model: kind === 'claude' ? `claude-${model ?? 'opus'}` : null,
-      modelId: kind === 'claude' ? (model ?? 'opus') : null,
-      effort: null,
-      contextUsed: null,
-      status: 'idle',
-      parent: null,
-      pane,
-    })
+    const make = (id: ChatId, pane: PaneId): ChatSummary => {
+      const alias = kind === 'claude' ? ModelAlias.safeParse(model ?? 'opus') : undefined
+      return {
+        id,
+        kind,
+        title: chatName,
+        model: kind === 'claude' ? `claude-${alias?.success ? alias.data : 'opus'}` : (model ?? null),
+        modelId: kind === 'claude' ? (alias?.success ? alias.data : 'opus') : null,
+        effort: null,
+        contextUsed: null,
+        status: 'idle',
+        parent: null,
+        pane,
+      }
+    }
     // The fake has one tab in each workspace, so a start in a new tab splits that tab beside its first chat; a project
     // start goes to the workspace labelled with its slug.
     const beside =
@@ -583,14 +587,22 @@ export function createFakeAgents(
       const found = chatOf(chat)
       if (found === undefined) return Promise.resolve(ok('notFound'))
       if (found.kind === 'shell') return Promise.resolve(ok('shell'))
-      if (found.kind !== 'claude') return Promise.resolve(ok('noCommands'))
+      if (found.kind === 'codex') return Promise.resolve(ok('noCommands'))
       if (found.status === 'needsYou') return Promise.resolve(ok('needsYou'))
       if (found.status !== 'idle' && found.status !== 'done') return Promise.resolve(ok('working'))
+      if (found.kind === 'agy') {
+        if (found.model === model) return Promise.resolve(ok('sameModel'))
+        found.model = model
+        tell({ type: 'workspacesChanged' })
+        return Promise.resolve(ok({ state: 'ready' as const, chat }))
+      }
       if ((drafts.get(chat) ?? '') !== '') return Promise.resolve(ok('inputNotEmpty'))
-      if (found.modelId === model) return Promise.resolve(ok('sameModel'))
+      const alias = ModelAlias.safeParse(model)
+      if (!alias.success) return Promise.resolve(ok('launchArgsUnknown'))
+      if (found.modelId === alias.data) return Promise.resolve(ok('sameModel'))
       // The same session resumes, so the chat keeps its ID.
-      found.modelId = model
-      found.model = model
+      found.modelId = alias.data
+      found.model = alias.data
       tell({ type: 'workspacesChanged' })
       return Promise.resolve(ok({ state: 'ready' as const, chat }))
     },

@@ -20,13 +20,14 @@ import { existsSync, type FSWatcher, watch } from 'node:fs'
 import { realpath, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import {
+  AgyModel,
   ChatId,
   type ChatStatus,
   type ChatSummary,
   chatsOf,
   type KeyEffort,
   type LayoutNode,
-  type ModelAlias,
+  ModelAlias,
   LocalIdPart,
   type MachineId,
   PaneId,
@@ -524,6 +525,28 @@ export function createHerdrAgents({
   const effortKey = (pane: string, path: string) => JSON.stringify([pane, path])
   /** The model of each pane and session file that `restartModel` started, kept as an effort is: the restart writes no turn. */
   const setModels = new Map<string, { readonly model: ModelAlias; readonly mtimeMs: number }>()
+  /** The model of each Antigravity (`agy`) pane started or switched through this port. */
+  const agyModels = new Map<string, string>()
+  /** Reads `--model <id>` or `--model=<id>` from a running `agy` foreground process's argv, if present. */
+  const agyModelFromProcess = async (pane: string): Promise<string | undefined> => {
+    const info = await call('pane.process_info', ProcessInfo, { pane_id: pane })
+    if (!info.ok) return undefined
+    const proc = info.value.process_info.foreground_processes.find((p) => processName(p) === 'agy')
+    const argv = proc?.argv
+    if (!argv) return undefined
+    for (let i = 1; i < argv.length; i += 1) {
+      const arg = argv[i]
+      if (arg === '--model' && argv[i + 1] !== undefined) {
+        const parsed = AgyModel.safeParse(argv[i + 1])
+        return parsed.success ? parsed.data : undefined
+      }
+      if (arg?.startsWith('--model=')) {
+        const parsed = AgyModel.safeParse(arg.slice('--model='.length))
+        return parsed.success ? parsed.data : undefined
+      }
+    }
+    return undefined
+  }
   /** The transcript watches, each told the chat and its new herdr pane after a move. */
   const moveTellers = new Set<(chat: ChatId, pane: string) => void>()
   /** The model kept for a pane's session file, while the file has not changed since. */
@@ -560,12 +583,14 @@ export function createHerdrAgents({
       setEfforts.delete(key)
     const kept = key === undefined ? undefined : setEfforts.get(key)?.effort
     const model = path === undefined ? undefined : await keptModel(agent.pane_id, path)
+    const agyModel =
+      kind === 'agy' ? (agyModels.get(agent.pane_id) ?? (await agyModelFromProcess(agent.pane_id))) : undefined
     return {
       id: chatIdOf(agent, shared),
       kind,
       // The owner's name for the pane comes first (a rename from the app), then the agent's own title.
       title: [label, agent.terminal_title_stripped, agent.name].find((t): t is string => Boolean(t)) ?? kind,
-      model: model ?? session.model,
+      model: model ?? agyModel ?? session.model,
       modelId: model ?? modelAliasOf(session.model),
       effort: kept ?? session.effort,
       contextUsed: session.contextUsed,
@@ -702,6 +727,7 @@ export function createHerdrAgents({
         cwd: string | undefined
         pane: string | undefined
         claude: boolean
+        kind: 'claude' | 'agy' | 'codex' | 'shell'
       } | null,
       AgentPortError
     >
@@ -717,7 +743,15 @@ export function createHerdrAgents({
       const shell = panes.value.panes.some((p) => shellIdOf(p) === chat)
       return ok(
         shell
-          ? { path: undefined, working: false, status: 'idle', cwd: undefined, pane: undefined, claude: false }
+          ? {
+              path: undefined,
+              working: false,
+              status: 'idle',
+              cwd: undefined,
+              pane: undefined,
+              claude: false,
+              kind: 'shell',
+            }
           : null,
       )
     }
@@ -730,6 +764,7 @@ export function createHerdrAgents({
       cwd: agent.cwd ?? undefined,
       pane: agent.pane_id,
       claude: agent.agent === 'claude',
+      kind: agent.agent,
     })
   }
 
@@ -836,7 +871,10 @@ export function createHerdrAgents({
    * events, so a prompt needs no list read of its own. A change of the list or of a layout empties it, and it is
    * used only while a stream is open: it reads nothing itself (d-112).
    */
-  const places = new Map<ChatId, { pane: string; status: ChatStatus; claude: boolean }>()
+  const places = new Map<
+    ChatId,
+    { pane: string; status: ChatStatus; claude: boolean; kind: 'claude' | 'agy' | 'codex' }
+  >()
   /** Goes up at each emptying, so a list read that started before it fills nothing. */
   let placesAge = 0
   let openStreams = 0
@@ -846,7 +884,7 @@ export function createHerdrAgents({
   }
 
   /**
-   * The pane and status of a Claude or Codex chat, or why the chat takes no input: no such chat, or a shell. With
+   * The pane and status of a Claude, Antigravity or Codex chat, or why the chat takes no input: no such chat, or a shell. With
    * `cached`, a place that an open stream keeps comes first.
    */
   const agentPane = async (
@@ -854,7 +892,9 @@ export function createHerdrAgents({
     cached = false,
   ): Promise<
     Result<
-      { pane: string; status: ChatStatus; claude: boolean; cached: boolean } | 'notFound' | 'shell',
+      | { pane: string; status: ChatStatus; claude: boolean; kind: 'claude' | 'agy' | 'codex'; cached: boolean }
+      | 'notFound'
+      | 'shell',
       AgentPortError
     >
   > => {
@@ -863,8 +903,8 @@ export function createHerdrAgents({
     const located = await locate(chat)
     if (!located.ok) return located
     if (located.value === null) return ok('notFound')
-    const { pane, status, claude } = located.value
-    return ok(pane === undefined ? 'shell' : { pane, status, claude, cached: false })
+    const { pane, status, claude, kind } = located.value
+    return ok(pane === undefined || kind === 'shell' ? 'shell' : { pane, status, claude, kind, cached: false })
   }
 
   /**
@@ -1305,13 +1345,16 @@ export function createHerdrAgents({
         log.warn('chat tags not written', { code })
       }
     }
-    // An argument list, never a shell line: for Claude, the name, model alias and fork flags only; for agy, no flags
-    // (herdr names the agent itself, and agy does not take Claude's -n or --model aliases); never a permission-skip flag.
+    // An argument list, never a shell line: for Claude, the name, model alias and fork flags only; for agy, optional
+    // --model flag only (herdr names the agent itself); never a permission-skip flag.
     const args =
-      kind === 'claude' ? ['-n', chatName, ...(model === undefined ? [] : ['--model', model]), ...extra] : [...extra]
+      kind === 'claude'
+        ? ['-n', chatName, ...(model === undefined ? [] : ['--model', model]), ...extra]
+        : [...(model === undefined ? [] : ['--model', model]), ...extra]
     const launched = await launchAgent(pane.pane_id, chatName, kind, args)
     if (!launched.started) return writeFailed('agent.start', launched.error)
     if (launched.waitFailed !== undefined) return err(badReply(`herdr agent.wait: ${launched.waitFailed}`))
+    if (kind === 'agy' && model !== undefined) agyModels.set(pane.pane_id, model)
     const paneId = paneIdOf(pane.terminal_id)
     if (launched.agent === undefined) return ok({ pane: paneId, state: 'starting' })
     const state = startStateOf(launched.agent)
@@ -1480,8 +1523,25 @@ export function createHerdrAgents({
       const target = await agentPane(chat)
       if (!target.ok) return target
       if (typeof target.value === 'string') return ok(target.value)
-      const { pane, claude } = target.value
+      const { pane, claude, kind, status } = target.value
+      if (kind === 'agy') {
+        if (status === 'needsYou') return ok('needsYou')
+        if (status !== 'idle' && status !== 'done') return ok('working')
+        const parsedAgy = AgyModel.safeParse(model)
+        if (!parsedAgy.success) return ok('launchArgsUnknown')
+        const current = agyModels.get(pane) ?? (await agyModelFromProcess(pane))
+        if (current === parsedAgy.data) return ok('sameModel')
+        const sent = await input('agent.prompt', { target: pane, text: `/model ${parsedAgy.data}` })
+        if (!sent.ok) return sent
+        if (sent.value === 'needsYou') return ok('needsYou')
+        agyModels.set(pane, parsedAgy.data)
+        for (const tellList of listTellers) tellList()
+        return ok({ state: 'ready', chat })
+      }
       if (!claude) return ok('noCommands')
+      const parsedAlias = ModelAlias.safeParse(model)
+      if (!parsedAlias.success) return ok('launchArgsUnknown')
+      const alias = parsedAlias.data
       const ready = await restartReady(pane)
       if (!ready.ok) return ready
       if (typeof ready.value === 'string') return ok(ready.value)
@@ -1493,7 +1553,7 @@ export function createHerdrAgents({
       const old = SessionId.safeParse(session)
       if (path === undefined || !old.success) return ok('launchArgsUnknown')
       const shown = (await keptModel(pane, path)) ?? modelAliasOf((await readClaudeSession(path)).model)
-      if (shown === model) return ok('sameModel')
+      if (shown === alias) return ok('sameModel')
       // The chat's own command line, read from its process: only known flags pass, and none that skips a permission.
       const running = await claudeProcess(pane)
       if (!running.ok) return running
@@ -1516,7 +1576,7 @@ export function createHerdrAgents({
       const failed = { state: 'failed', session: old.data } satisfies RestartModelResponse
       const herdrName = agent.name ?? undefined
       const name = launch.name ?? herdrName ?? `chat-${randomBytes(3).toString('hex')}`
-      const launched = await launchAgent(pane, name, 'claude', restartArgs(launch, herdrName, old.data, model))
+      const launched = await launchAgent(pane, name, 'claude', restartArgs(launch, herdrName, old.data, alias))
       log.info('chat restarted', {
         flags: launch.kept.filter((token) => token.startsWith('-')),
         started: launched.started && launched.waitFailed === undefined,
@@ -1532,7 +1592,7 @@ export function createHerdrAgents({
       // Also when the start is still `starting`: the chat runs with this model once it is up. The new process takes its
       // effort from its flags, so a level the effort keys set is gone.
       setEfforts.delete(effortKey(pane, path))
-      setModels.set(effortKey(pane, path), { model, mtimeMs: await mtimeOf(path) })
+      setModels.set(effortKey(pane, path), { model: alias, mtimeMs: await mtimeOf(path) })
       for (const tellList of listTellers) tellList()
       if (launched.agent === undefined) return ok({ state: 'starting', chat })
       return ok({ state: resumed === undefined ? 'starting' : startStateOf(launched.agent), chat })
@@ -2139,7 +2199,7 @@ export function createHerdrAgents({
                 // A status that a stream's event gave after this read began is newer than the read's own.
                 const had = places.get(id)
                 const status = had?.pane === a.pane_id ? had.status : statusOf(a.agent_status)
-                places.set(id, { pane: a.pane_id, status, claude: a.agent === 'claude' })
+                places.set(id, { pane: a.pane_id, status, claude: a.agent === 'claude', kind: a.agent })
               }
             }
             listening()

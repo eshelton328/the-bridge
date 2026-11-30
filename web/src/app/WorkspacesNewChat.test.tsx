@@ -536,23 +536,32 @@ describe('New chat on the live page (W3)', () => {
     await expect.poll(() => fakes.chats.prompts).toEqual([{ chat: 'mac-mini/new1', text: 'typed on the phone' }])
   })
 
-  it('starts an Antigravity chat without a Claude model alias and delivers the first message', async () => {
+  it('starts an Antigravity chat with a picked model, delivers the first message, and switches models from the header chip', async () => {
     const fakes = withChats()
     await tapWorkspaces(phone)
     await openPhoneForm()
     await userEvent.click(page.getByRole('button', { name: 'Antigravity' }))
     await expect.element(page.getByRole('button', { name: 'Antigravity' })).toHaveAttribute('aria-pressed', 'true')
-    await expect.element(page.getByLabelText('MODEL')).not.toBeInTheDocument()
+    // Model picker switches to Antigravity models and lets the user pick one.
+    await userEvent.click(page.getByRole('button', { name: 'MODEL: Default model' }))
+    await userEvent.click(page.getByRole('menuitemradio', { name: 'Gemini 4 Neon (High)' }))
     await fill('agy-check', 'hello antigravity')
     await expect.element(page.getByRole('heading', { name: 'agy-check' })).toBeVisible()
     expect(fakes.list.starts).toHaveLength(1)
     expect(fakes.list.starts[0]).toMatchObject({
       kind: 'agy',
       name: 'agy-check',
+      model: 'gemini-4-neon-high',
       place: { in: 'tab', workspace: live },
     })
-    expect(fakes.list.starts[0]).not.toHaveProperty('model')
     await expect.poll(() => fakes.chats.prompts).toEqual([{ chat: 'mac-mini/new1', text: 'hello antigravity' }])
+    // The running Antigravity chat header exposes the model chip and switches models in place.
+    await userEvent.click(page.getByRole('button', { name: 'Model: Gemini 4 Neon (High)' }))
+    await userEvent.click(page.getByRole('menuitemradio', { name: 'Gemini 4 Carbon (High)' }))
+    await expect
+      .poll(() => fakes.list.models)
+      .toEqual([{ chat: 'mac-mini/new1', body: { model: 'gemini-4-carbon-high', confirm: 'mac-mini/new1' } }])
+    await expect.element(page.getByRole('button', { name: 'Model: Gemini 4 Carbon (High)' })).toBeVisible()
   })
 })
 

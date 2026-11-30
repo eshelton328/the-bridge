@@ -157,7 +157,7 @@ import {
   chatsOf,
   LayoutChangedEvent,
   type LayoutNode,
-  type ModelAlias,
+  ModelAlias,
   MoveChatRequest,
   RenameChatRequest,
   RenameWorkspaceRequest,
@@ -570,8 +570,8 @@ export function fakeWorkspacesServer(
         { kind: 'invalid-input', issues: ['the body'], message: 'Invalid input', requestId: 'r-400' },
         400,
       )
-    const { kind, name, place, createId } = parsed.data
-    return startIn(place, createId, name, null, undefined, kind)
+    const { kind, name, model: requestedModel, place, createId } = parsed.data
+    return startIn(place, createId, name, null, undefined, kind, requestedModel)
   }
 
   /**
@@ -585,6 +585,7 @@ export function fakeWorkspacesServer(
     parent: ChatSummary['parent'],
     title?: string,
     kind: StartChatRequest['kind'] = 'claude',
+    requestedModel?: string,
   ): Response => {
     const kept = createId === undefined ? undefined : created.get(createId)
     if (kept === 'pending') return notReady('duplicateCreate')
@@ -622,7 +623,7 @@ export function fakeWorkspacesServer(
                   id: chat,
                   kind,
                   title: named ?? `chat-${String(started)}`,
-                  model: kind === 'claude' ? 'claude-opus-5-5' : null,
+                  model: kind === 'claude' ? 'claude-opus-5-5' : (requestedModel ?? null),
                   modelId: kind === 'claude' ? 'opus' : null,
                   effort: null,
                   contextUsed: null,
@@ -778,8 +779,15 @@ export function fakeWorkspacesServer(
       )
     if (summary.status === 'working') return notReady('working')
     if (summary.status === 'needsYou') return notReady('needsYou')
-    if (summary.modelId === parsed.data.model) return notReady('sameModel')
-    update((c) => (c.id === chat ? { ...c, model: parsed.data.model, modelId: parsed.data.model } : c))
+    if (summary.kind === 'agy') {
+      if (summary.model === parsed.data.model) return notReady('sameModel')
+      update((c) => (c.id === chat ? { ...c, model: parsed.data.model } : c))
+    } else {
+      const alias = ModelAlias.safeParse(parsed.data.model)
+      if (!alias.success) return notReady('launchArgsUnknown')
+      if (summary.modelId === alias.data) return notReady('sameModel')
+      update((c) => (c.id === chat ? { ...c, model: alias.data, modelId: alias.data } : c))
+    }
     return new Response(JSON.stringify({ state: 'ready', chat }), {
       status: 200,
       headers: { 'content-type': 'application/json' },
@@ -1144,6 +1152,7 @@ export function fakeWorkspacesServer(
         return body === undefined ? undefined : json(body)
       }
       if (path === '/api/events') return events(init?.signal)
+      if (path === '/api/chats/agy-models') return json({ models: [] })
       if (path === '/api/chats' && init?.method === 'POST') return start(init)
       if (path === '/api/workspaces/order' && init?.method === 'POST') return order(init)
       const closePath = /^\/api\/workspaces\/([^/]+)\/close$/.exec(path)

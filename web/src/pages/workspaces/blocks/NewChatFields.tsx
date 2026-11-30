@@ -23,6 +23,7 @@ import {
 } from '@eshelton328/component-library-1701'
 import type { RefObject } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
+import { useAgyModels } from '../../../lib/agyModels.ts'
 import type { NewChatForm, NewChatLayers, Workspace } from '../types.ts'
 import { FormField } from './FormField.tsx'
 import type { NewChatStart, NewChatValues } from './newChatStart.ts'
@@ -65,6 +66,11 @@ export function NewChatFields({ form, workspaces, messageRef, nameRef, layers, l
   const name = live === undefined ? form.name.value : live.values.name
   const typed = name !== undefined && name !== ''
   const kind = live === undefined ? form.runsIn.value : live.values.kind
+  const agyModels = useAgyModels(live !== undefined)
+  const modelOptions =
+    live !== undefined && kind === 'agy'
+      ? [{ value: 'default', label: 'Default model' }, ...agyModels.map((m) => ({ value: m.id, label: m.label }))]
+      : form.model.options
   const workspace = live?.values.workspace ?? form.workspace
   return (
     <>
@@ -106,7 +112,7 @@ export function NewChatFields({ form, workspaces, messageRef, nameRef, layers, l
               onClick={
                 live !== undefined && o.disabled !== true
                   ? () => {
-                      live.onChange({ kind: o.kind })
+                      live.onChange({ kind: o.kind, model: 'default' })
                     }
                   : undefined
               }
@@ -187,23 +193,21 @@ export function NewChatFields({ form, workspaces, messageRef, nameRef, layers, l
           )}
         </FormField>
       )}
-      {live !== undefined && kind !== 'claude' ? null : (
-        <FormField label={labels.model} figma={layers?.fields.model}>
-          <SelectField
-            label={labels.model}
-            options={form.model.options}
-            value={live?.values.model ?? form.model.value}
-            onValueChange={
-              live &&
-              ((next) => {
-                live.onChange({ model: next })
-              })
-            }
-            size="xl"
-            figma={layers?.boxes.model}
-          />
-        </FormField>
-      )}
+      <FormField label={labels.model} figma={layers?.fields.model}>
+        <SelectField
+          label={labels.model}
+          options={modelOptions}
+          value={live?.values.model ?? form.model.value}
+          onValueChange={
+            live &&
+            ((next) => {
+              live.onChange({ model: next })
+            })
+          }
+          size="xl"
+          figma={layers?.boxes.model}
+        />
+      </FormField>
       <FormField label={labels.message} figma={layers?.fields.message}>
         <div ref={messageRef} className={wide} data-figma={layers?.boxes.message}>
           {live === undefined ? (
