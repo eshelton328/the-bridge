@@ -1,1 +1,0 @@
-The workflow is one design doc. Its steps run the harness scripts, which are outside the toolkit.

@@ -1,1 +1,0 @@
-A hook has tests, not evals: the last test run and its groups.
