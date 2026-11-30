@@ -28,29 +28,36 @@ moves to `web/src/blocks/`.
 - `OverviewPanels` is the Overview's Inbox and Queue panels: `PageHeader`
   at its pane size over a `Panel` of `GroupHeader` groups ("Needs you" and
   "In progress" open, "To review" closed), with compact `ListRow` rows and
-  a `StatusPill` for each PR. Two columns of one height on the desktop,
-  one on a tablet or phone. Each Inbox row's `KindTile` takes its kind's
+  a `StatusPill` for each PR. Two columns of one height on the desktop
+  and on a tablet as wide as `shell.detailWide` (T01b, `useWideCards`),
+  one on a tablet in portrait or a phone. Each Inbox row's `KindTile` takes its kind's
   word (`words.kinds`) as its `title`, so assistive tech names the kind.
   A live Inbox row (with its `id`) opens its item through `onInboxOpen`;
   the page goes to `/inbox?item=<id>`, with no chevron, as the frames draw
   none (NCC-208).
   `ProjectDetail` passes the block as the Overview tab's `content`, so the
   tab's `aria-controls` panel holds it.
-- `IdeasList` is the Ideas tab: a `SearchField` (title, tags, kind and
-  state words) and a `SelectField` sort (Updated, the server's order, or
-  Idea, Kind or State) over compact `ListRow` rows (kind, state and tags in
-  the meta, the age at the end), with the library `Pager` (10, 25 or 50
-  rows). The page keeps the search, sort and page as `ui.ideasView`
-  (`view`, `onViewChange`), so Back to Ideas returns to them; a search or
-  a sort goes back to page 1. A `role="status"` line, always in the
-  page, says when no idea matches, so a screen reader hears it. A row opens its idea.
+- `IdeasList` is the Ideas tab as D08, T08 and M08 draw it: `PageHeader`
+  with the count, `DataTableToolbar` (search over the title, summary,
+  tags, kind and state words, and a chip per tag with its count, the most
+  first) and the library `DataTable` in a `Panel variant="section"`: Idea
+  (the title over the summary, cut to one line by `IdeaSummary`, whose
+  tooltip the row's button owns, so a press on it opens the idea), Tags, Kind, State (a
+  `StatusPill`) and Updated ("Today", "23 Nov"), with the Figma shares
+  (`ideaRows.ts`), the sort on the heads (Updated newest first, the
+  server's order), phone cards and the pager (10, 25 or 50 rows). Tags
+  and Kind are not on a tablet. The page keeps the search, chips, sort and
+  page as `ui.ideasView` (`view`, `onViewChange`), so Back to Ideas
+  returns to them; a search, a chip or a sort goes back to page 1. The
+  table's status line says when no idea matches. A row opens its idea.
+  New idea shows off in the heading, its reason (NCC-215) in a tooltip on
+  a focusable wrapper.
   `IdeaView` is an idea's page: `BackRow` (Back to Ideas), the title as an
   `h2`, and the record's text with `MarkdownText`, less its first `# `
   heading; with `onChat` it shows Chat about this idea (secondary, off
   while `chat.busy`) over a `role="status"` line for a miss. Each takes
-  only the words it draws. The frames' table and page
-  (D08, T08, T08b, M08, D09 and their tablet and phone frames) are a later
-  issue's.
+  only the words it draws. The idea page's frames (D09 and its tablet and
+  phone frames) are a later issue's.
 - `RepositoriesList` is the Repositories tab: a `RepositoryCard` per
   repository (d-135), each after the first under a `border.default` rule 32 under
   the card before and 24 over its head (the frames have 28 and 28, no
@@ -98,12 +105,21 @@ moves to `web/src/blocks/`.
 - `QaItemView` is a QA item's page: `BackRow`, the title as an `h2`, the
   steps (or No steps yet) and the threads, each text with `MarkdownText`. The frames' panels are later PRs'.
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
-  ("Diagram scope") over a `Panel` with the scope's title and the
-  library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack
-  `Panel` of `Badge` groups beside it on the desktop, under it on a
-  tablet or phone. With `onRegenerate` the panel's actions hold the
+  ("Diagram scope") over the scope's `ArchitectureSection` (an h2 head,
+  `PageHeader` at its pane size, over a `Panel` with no title, as D03,
+  D04 and M03 draw it) with the library `ArchitectureDiagram`
+  (`lib/architectureLayout.ts`), and a repository's Stack
+  (`ArchitectureStack`: "Stack" with "From package.json" at the head's
+  end over `Badge` groups) beside it on the desktop, under it on a
+  tablet or phone. With `onRegenerate` the head's end holds the
   secondary Regenerate with its `RefreshIcon` (off while `running`), and a
-  `role="status"` line shows a miss or the scope's last failed run. The Parts panel is a later PR's.
+  `role="status"` line shows a miss or the scope's last failed run. On
+  the System scope `ArchitectureParts` stands where the Stack does: a
+  section "Parts" with the count and a `ListRow` per part of the
+  diagram (its name over its `where` line in mono, compact on the
+  desktop). A part of a repository (`<repo>/<folder>`, `repo.<repo>`)
+  has a chevron and opens that repository's scope; a part of no
+  repository has none and opens nothing (NCC-221).
 - `ContextDrift` is the Context drift panel (R9): `PageHeader` with the
   secondary Run check and its `RefreshIcon` (off while `busy`) over a
   `Panel` with the check's time and scope; `OverviewPanels` draws it under
@@ -114,12 +130,16 @@ moves to `web/src/blocks/`.
   meta and the count and a chevron at the end, whose press opens its
   findings as nested rows (`useState`). A group that loads is a loading
   row in a `SkeletonGroup`.
-- `ChatsPanel` is the Overview's Chats panel (R7): a `SearchField` (title
-  or workspace) and `FilterChips` of the chats' area tags over compact
-  `ListRow` rows (title, workspace and tags, a `StatusPill` toned as the
-  Workspaces sidebar does) in a `Panel`, with the library `Pager` (10, 25
-  or 50 rows; no picker on the phone). It keeps the search, chips and page
-  in `useState`; a press calls `onChatOpen`. A read that missed shows its
-  line and no count. It spans both desktop columns.
+- `ChatsTable` is the Overview's Chats table (R7; D01, T01, T01b, M01): `PageHeader` with the "Tags come from herdr ncc-tags" line,
+  a `DataTableToolbar` (search by title or workspace, chips of the chats' area
+  tags) and a `DataTable` in a `section` `Panel`: Chat (`KindMark`, named
+  by the agent, and title), Model (not on a tablet), Context (`ContextMeter`,
+  amber from 75, d-100), Tags and a `StatusPill`, with the pager (10, 25 or
+  50 rows; no picker on the phone). On the phone each chat is a card (model
+  and meter, then the tags) with its pill as the row action, whose tap opens
+  the chat. A tablet as wide as `shell.detailWide` takes the desktop's
+  toolbar and columns. It keeps the search, chips and page in `useState`; a
+  press on a row calls `onChatOpen`. A read that missed shows its line and no
+  count. It spans both desktop columns.
 - Each card carries `data-figma="project card · <name>"`, which the live
   tests read for the order.

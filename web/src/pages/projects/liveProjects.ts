@@ -63,6 +63,8 @@ import type { ScreenState } from '../../lib/screenState.ts'
 import { folderKey, repositoryGroup, withGroups } from './driftGroups.ts'
 import type {
   ContextDriftGroup,
+  IdeaLink,
+  IdeaPage,
   IdeaRow,
   ProjectArchitecture,
   ProjectCard,
@@ -72,6 +74,7 @@ import type {
   ProjectsUi,
   RepositoryRow,
 } from './types.ts'
+import { splitIdeaBody } from './ideaBody.ts'
 import { driftPartsOf, jobsOf } from './repositoryPanels.ts'
 
 /** How long a read or a pin waits for the server, in ms, as the Artifacts reads do. */
@@ -328,14 +331,16 @@ export async function readProjectChats(slug: string, signal?: AbortSignal): Prom
   }
   const { chats } = ProjectChatsResponse.parse(readJson(answer.value))
   return {
-    rows: chats
-      .filter((c) => c.kind !== 'shell')
-      .map((c) => ({
-        ...{ id: c.id, title: c.title, workspace: c.workspace.label, status: c.status },
-        ...(c.model === null ? {} : { model: modelLabel(c.model) }),
-        ...(c.contextUsed === null ? {} : { context: Math.round(c.contextUsed * 100) }),
-        tags: c.tags.filter((t) => t.key !== 'project').map((t) => `${t.key}/${t.value}`),
-      })),
+    rows: chats.flatMap((c) =>
+      c.kind === 'shell'
+        ? []
+        : {
+            ...{ id: c.id, title: c.title, workspace: c.workspace.label, status: c.status, kind: c.kind },
+            ...(c.model === null ? {} : { model: modelLabel(c.model) }),
+            ...(c.contextUsed === null ? {} : { context: Math.round(c.contextUsed * 100) }),
+            tags: c.tags.filter((t) => t.key !== 'project').map((t) => `${t.key}/${t.value}`),
+          },
+    ),
   }
 }
 
@@ -404,14 +409,54 @@ export async function withLiveProject(
   return { ...state, ui, data: { ...state.data, projects: [projectCard(project)], live: {}, overview } }
 }
 
+/** The day of `iso` as the Ideas frames write it (D08 262:2): "Today", else "23 Nov", in the device's time zone. */
+function dayOf(iso: string, now: Date): string {
+  const day = new Date(iso)
+  if (day.toDateString() === now.toDateString()) return 'Today'
+  return day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
 const ideaRow = (i: Idea, now: Date): IdeaRow => ({
   id: i.id,
   title: i.title,
+  summary: i.summary,
   tags: i.tags,
   kind: i.kind,
   state: i.state,
-  age: ageOf(i.updated, now),
+  updated: dayOf(i.updated, now),
 })
+
+/** A day as an idea's page words it, such as "23 Nov" (D09's "from your chat on 23 Nov"), in the reader's time zone. */
+const sourceDayOf = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(iso))
+
+/** A link as the Links panel shows it: a decision's or a feature's ref before its title ("d-112 Push and machine load"). */
+const ideaLink = (link: IdeaDetailResponse['links'][number]): IdeaLink =>
+  link.idea === null
+    ? { kind: link.kind, title: link.ref === null ? link.title : `${link.ref} ${link.title}` }
+    : { kind: link.kind, title: link.title, ideaId: link.idea }
+
+/**
+ * An idea's page from its detail (R11; d-135, D09): its row, its text less its Open questions list, that list's
+ * items, its file, where it came from with the day it was made, and the records its text links to.
+ */
+const ideaPage = (read: IdeaDetailResponse, now: Date): IdeaPage => {
+  const body = splitIdeaBody(read.body)
+  const source =
+    read.source === null
+      ? undefined
+      : read.created === null
+        ? { kind: read.source }
+        : { kind: read.source, day: sourceDayOf(read.created) }
+  return {
+    row: ideaRow(read.idea, now),
+    body: body.text,
+    questions: body.questions,
+    file: read.file,
+    ...(source === undefined ? {} : { source }),
+    links: read.links.map(ideaLink),
+  }
+}
 
 /**
  * `state` with project `slug`'s Ideas tab (R10), or with the idea `idea`'s page (R11) when it is set. A list that
@@ -435,7 +480,7 @@ export async function withLiveIdeas(
       return {
         ...state,
         ui: { ...state.ui, idea },
-        data: { ...state.data, idea: { row: ideaRow(read.idea, now), body: read.body, file: read.file } },
+        data: { ...state.data, idea: ideaPage(read, now) },
       }
     }
     if (answer.error.kind === 'not-found') return { ...state, ui: { ...state.ui, idea } }
@@ -716,7 +761,7 @@ export async function withLiveQa(
     return { ...state, data: { ...state.data, qa: { rows: [], notRead: missLine('QA items not read', answer.error) } } }
   }
   const { items } = QaListResponse.parse(readJson(answer.value))
-  return { ...state, data: { ...state.data, qa: { rows: items } } }
+  return { ...state, data: { ...state.data, qa: { rows: items, readAt: new Date().toISOString() } } }
 }
 
 /** Pins or unpins the project `slug` (`PUT /api/projects/:slug/pin`); a miss gives its line. */

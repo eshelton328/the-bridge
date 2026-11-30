@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, within } from 'storybook/test'
+import { expect, spyOn, within } from 'storybook/test'
 import { token } from '../../../../styled-system/tokens/index.js'
 import { frameSizeOf, frameSizes } from '../../../lib/screenMap.ts'
 import type { Viewport } from '../../../lib/screenState.ts'
@@ -268,5 +268,118 @@ export const ProjectRepositoriesPhone: Story = {
   },
   play: async ({ canvas, canvasElement }) => {
     await expectRepositoryPanels(canvas, canvasElement, { device: 'phone', width: frameSizes.phone.width, wide: false })
+  },
+}
+
+/** What every QA state shows: the search, the chips with their counts and both groups with their items. */
+async function expectQa(canvas: Canvas) {
+  await expect(canvas.getByRole('searchbox', { name: 'Search QA' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: /^the-bridge/ })).toBeVisible()
+  const before = canvas.getByRole('region', { name: 'Before merge' })
+  await expect(within(before).getAllByRole('button', { name: 'Launch' })).toHaveLength(3)
+  // Off until the server has the launch and stop routes (NCC-202).
+  await expect(within(before).getByRole('button', { name: 'Stop' })).toBeDisabled()
+  await expect(within(before).getByRole('button', { name: 'Stop all' })).toBeDisabled()
+  // Each off control says why, with its issue (brain fadac23).
+  await expect(within(before).getByRole('button', { name: 'Stop all' })).toHaveAccessibleDescription(/NCC-202/)
+  await expect(within(before).getByText(/off until NCC-202/)).toBeVisible()
+  const after = canvas.getByRole('region', { name: 'After merge' })
+  await expect(within(after).getAllByRole('link', { name: 'Open' })).toHaveLength(2)
+}
+
+export const QaTab: Story = {
+  name: "D06: NCC-1701's page on the desktop, on its QA tab",
+  args: { data: projectsStates.qaTab.data, ui: projectsStates.qaTab.ui, viewport: 'desktop' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+    await expect(canvas.getByText('40 min ago')).toBeVisible()
+    const before = within(canvas.getByRole('region', { name: 'Before merge' }))
+    await expect(before.getByRole('columnheader', { name: 'Asked' })).toHaveAttribute('aria-sort', 'descending')
+  },
+}
+
+export const QaTabTablet: Story = {
+  name: "T06: NCC-1701's page on an iPad in portrait, on its QA tab",
+  args: { data: projectsStates.qaTabTablet.data, ui: projectsStates.qaTabTablet.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+  },
+}
+
+export const QaTabTabletWide: Story = {
+  name: "T06b: NCC-1701's page on an iPad in landscape, on its QA tab",
+  args: { data: projectsStates.qaTabTabletWide.data, ui: projectsStates.qaTabTabletWide.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+  },
+}
+
+const scrollSpy: { current?: ReturnType<typeof spyOn> } = {}
+
+export const QaTabPhone: Story = {
+  name: "M06: NCC-1701's page on the phone, on its QA tab",
+  args: { data: projectsStates.qaTabPhone.data, ui: projectsStates.qaTabPhone.ui, viewport: 'phone' },
+  // The tab row scrolls QA into view on its own; scrollIntoView would also scroll the page (Codex review of #680).
+  beforeEach: () => {
+    scrollSpy.current = spyOn(Element.prototype, 'scrollIntoView')
+    return () => {
+      scrollSpy.current?.mockRestore()
+    }
+  },
+  play: async ({ canvas }) => {
+    await expectQa(canvas)
+    await expect(scrollSpy.current).not.toHaveBeenCalled()
+    const row = canvas.getByRole('tablist').getBoundingClientRect()
+    const qa = canvas.getByRole('tab', { name: 'QA' }).getBoundingClientRect()
+    await expect(qa.right).toBeLessThanOrEqual(row.right + 1)
+    // The purpose has commas; on M06 the background stars can fall on them in a render.
+    await expect(canvas.getByText(/thinking, learning, managing projects and directing AI agents, plus/)).toBeVisible()
+  },
+}
+
+/** What every idea page state shows: the head, the text, the action card, the questions and the links. */
+async function expectIdea(canvas: Canvas) {
+  await expect(canvas.getByRole('heading', { name: 'Speech to text in the-bridge', level: 2 })).toBeVisible()
+  await expect(canvas.getByText('from your chat on 23 Nov')).toBeVisible()
+  await expect(canvas.getByText('area/the-bridge')).toBeVisible()
+  await expect(canvas.getByRole('heading', { name: 'Requirements from the owner' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: 'Chat about this idea' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: 'Make a feature' })).toBeDisabled()
+  await expect(canvas.getByText('Make a feature (NCC-199) and Park (NCC-200) are not built yet.')).toBeVisible()
+  await expect(canvas.getByRole('region', { name: 'Open questions' })).toHaveTextContent('Where the word list')
+  await expect(canvas.getByText('Rapid prototype lab')).toBeVisible()
+  await expect(canvas.getByText('d-112 Push and machine load')).toBeVisible()
+  await expect(canvas.getAllByText('Decision · no page yet (NCC-201)')).toHaveLength(2)
+}
+
+export const IdeaPage: Story = {
+  name: 'D09: The page of the idea "Speech to text in the-bridge" on the desktop',
+  args: { data: projectsStates.ideaPage.data, ui: projectsStates.ideaPage.ui, viewport: 'desktop' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
+
+export const IdeaPageTabletWide: Story = {
+  name: 'T09b: The page of the idea "Speech to text in the-bridge" on an iPad in landscape',
+  args: { data: projectsStates.ideaPageTabletWide.data, ui: projectsStates.ideaPageTabletWide.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
+
+export const IdeaPageTablet: Story = {
+  name: 'T09: The page of the idea "Speech to text in the-bridge" on an iPad in portrait',
+  args: { data: projectsStates.ideaPageTablet.data, ui: projectsStates.ideaPageTablet.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
+
+export const IdeaPagePhone: Story = {
+  name: 'M09: The page of the idea "Speech to text in the-bridge" on the phone',
+  args: { data: projectsStates.ideaPagePhone.data, ui: projectsStates.ideaPagePhone.ui, viewport: 'phone' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
   },
 }

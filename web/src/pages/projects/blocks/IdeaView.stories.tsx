@@ -5,9 +5,28 @@ import { IdeaView } from './IdeaView.tsx'
 const words = {
   ideas: 'Ideas',
   noIdeas: 'No ideas yet',
-  ideaBack: 'Ideas',
+  ideaBack: 'Back to Ideas',
   ideaBackLabel: 'Back to Ideas',
   ideaChat: 'Chat about this idea',
+  ideaPage: {
+    makeFeature: 'Make a feature',
+    park: 'Park',
+    questions: 'Open questions',
+    links: 'Links',
+    linkKinds: { idea: 'Idea', decision: 'Decision', feature: 'Feature' },
+    sources: {
+      chat: 'from your chat',
+      capture: 'from a capture',
+      inbox: 'from the Inbox',
+      other: 'from another source',
+    },
+    sourceDay: '{source} on {day}',
+    tags: 'Tags',
+    notBuilt: {
+      actions: 'Make a feature (NCC-199) and Park (NCC-200) are not built yet.',
+      link: 'no page yet (NCC-201)',
+    },
+  },
   ideaKinds: { idea: 'Idea', proposal: 'Proposal', audit: 'Audit' },
   ideaStates: {
     open: 'Open',
@@ -23,6 +42,7 @@ const meta = {
   component: IdeaView,
   args: {
     words,
+    layout: 'desktop',
     onBack: fn(),
     idea: {
       row: {
@@ -31,7 +51,8 @@ const meta = {
         tags: [],
         kind: 'proposal',
         state: 'open',
-        age: '2d',
+        summary: '',
+        updated: 'Today',
       },
       body: '# Sample idea about speech\n\nTalk to a chat from the phone.\n\n## Open questions\n\n- Which engine?\n',
       file: 'ideas/sample-idea.md',
@@ -92,8 +113,49 @@ export const ChatBusy: Story = {
   },
 }
 
-export const NoChat: Story = {
+// The frames (d-135, D09) draw the action card on every idea, so on fixture data, with no `onChat`, the button
+// shows as drawn and a press does nothing, as Make a feature and Park do.
+export const ChatOnFixtures: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Chat about this idea' }))
+    await expect(canvas.getByRole('status')).toHaveTextContent('')
+  },
+}
+
+export const SourceAndLinks: Story = {
+  args: {
+    onIdeaOpen: fn(),
+    idea: {
+      ...meta.args.idea,
+      source: { kind: 'chat', day: '23 Nov' },
+      links: [{ kind: 'idea', title: 'Sample prototype lab', ideaId: 'sample-2' }],
+    },
+  },
+  play: async ({ canvas, args, userEvent }) => {
+    await expect(canvas.getByText('from your chat on 23 Nov')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Sample prototype lab' }))
+    await expect(args.onIdeaOpen).toHaveBeenCalledWith('sample-2')
+  },
+}
+
+export const SourceWithNoDay: Story = {
+  args: { idea: { ...meta.args.idea, source: { kind: 'inbox' } } },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole('button', { name: 'Chat about this idea' })).toBeNull()
+    await expect(canvas.getByText('from the Inbox')).toBeVisible()
+  },
+}
+
+export const Questions: Story = {
+  args: {
+    idea: {
+      ...meta.args.idea,
+      body: '# Sample idea about speech\n\nTalk to a chat from the phone.\n',
+      questions: ['Which engine?'],
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('region', { name: 'Open questions' })).toHaveTextContent('Which engine?')
+    // The panel's title is the one heading of that name: the text's own heading went with its list.
+    await expect(canvas.getAllByRole('heading', { name: 'Open questions' })).toHaveLength(1)
   },
 }

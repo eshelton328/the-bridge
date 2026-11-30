@@ -4,7 +4,7 @@ The Projects app's home (f-008, d-133): one card per brain project, the
 pinned ones first; and a project's page (`/projects/<slug>`, R4). Its
 frames are PNG references in `references/projects/` (D10, T10, T10b, M10
 for the home, D01, T01, T01b, M01 for a project's page, D02, T02, T02b, M02
-for its Repositories tab), read with
+for its Repositories tab, D06, T06, T06b and M06 for its QA tab), read with
 [../AGENTS.md](../AGENTS.md) and `references/AGENTS.md`.
 
 ## Rules
@@ -75,13 +75,15 @@ for its Repositories tab), read with
     one per change (`app/ProjectOverviewPanels.test.tsx`). On
     `projects.changed` the page runs its loader again, so new PRs show with
     no reload.
-  - The Ideas tab and an idea's page (R10, R11; plain on every size) are in
+  - The Ideas tab (the D08, T08 and M08 table) and an idea's page (R10,
+    R11; the page plain on every size) are in
     the address, `?tab=ideas` and `?idea=<id>`, so a reload and Back keep
     them. Only then does the loader read `GET /api/projects/:slug/ideas` or
     `.../ideas/:id`, and no chats; the Overview reads no ideas. An unknown
     idea is not found; a miss shows one line ("Ideas not read — the server
-    answered 500"). Search, sort and the 10-row pager work on the rows read
-    (`app/ProjectIdeasLive.test.tsx`, 1440, 1024 and 390 px with the fake).
+    answered 500"). Search, the tag chips, the head sort and the 10-row
+    pager work on the rows read (`app/ProjectIdeasLive.test.tsx`, 1440,
+    1024 and 390 px with the fake).
   - The same read fills the Context drift panel (R9) from
     `GET /api/projects/:slug/drift`. Run check's POST answers when the
     check ends (at most 60 s), so it waits 75 s; the server keeps no busy
@@ -127,11 +129,13 @@ for its Repositories tab), read with
     `projects.changed`, and when the feed's stream opens again, the loader
     reads them again (`app/ProjectRepositoriesLive.test.tsx`, 1440, 1024
     and 390 px with the fake).
-  - The QA tab (plain on every size) is `?tab=qa`; only then does the
+  - The QA tab is `?tab=qa`; only then does the
     loader read `GET /api/projects/:slug/qa`, and no chats: the items that
-    wait for the owner's check in two groups, Before merge and After merge,
-    each with its title, issue ID, `<repository>#<pr>`, status and
-    worktree. A miss shows one line ("QA items not read — the server
+    wait for the owner's check in two tables (cards on the phone), Before
+    merge and After merge (`blocks/QaList.tsx`): each item's title, issue
+    ID or PR number, repository, status, worktree, comments and the age of
+    the ask, from the read's time (`readAt`). Search QA, the repository
+    chips, sort and a pager for each table work on the rows read. A miss shows one line ("QA items not read — the server
     answered 503" when the server has no Linear key)
     (`app/ProjectQaLive.test.tsx`, 1440, 1024 and 390 px with the fake).
   - A QA item's page (d-135; plain) is `?tab=qa&qa=<issue>`, read from
@@ -145,7 +149,8 @@ for its Repositories tab), read with
     shown scope, the first one when `?scope=` names none the project has.
     It shows the scope's title, "No diagram yet" or the diagram
     (`ArchitectureView`) with its caption (view, commit and date), and a
-    repository's Stack. A miss shows one line ("Architecture not read — the
+    repository's Stack, or the System scope's Parts panel, whose row of a
+    repository's part opens that scope (`app/ProjectArchitectureParts.test.tsx`). A miss shows one line ("Architecture not read — the
     server answered 500") (`app/ProjectArchitectureLive.test.tsx`, 1440,
     1024 and 390 px with the fake). Regenerate (R12) posts
     `.../architecture/:scope/regenerate`; the button is off and "Making the

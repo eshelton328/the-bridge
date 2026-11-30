@@ -143,7 +143,7 @@ describe('Chat about this idea (NCC-132 AC2)', () => {
     router.history.back()
     await expect.poll(() => router.state.location.search).toEqual({ tab: 'ideas' })
     hold.resolve(undefined)
-    await expect.element(page.getByRole('list', { name: 'Ideas' })).toBeVisible()
+    await expect.element(page.getByRole('region', { name: 'Ideas' })).toBeVisible()
     // The start's answer comes after the Back: the chat gets its prompt, and the page stays on the list.
     await expect.poll(() => chats.prompts).toEqual([{ chat: 'test-box/new1', text: prompt }])
     await new Promise((done) => setTimeout(done, 300))

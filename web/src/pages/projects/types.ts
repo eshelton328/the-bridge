@@ -37,14 +37,34 @@ export type ProjectMenuWords = z.infer<typeof ProjectMenuWords>
 export const IdeaSort = z.enum(['updated', 'title', 'kind', 'state'])
 export type IdeaSort = z.infer<typeof IdeaSort>
 
-/** The Ideas tab's search, sort and page, kept while an idea's page shows so Back to Ideas returns to them. */
+/** The Ideas tab's search, tag chips, sort and page, kept while an idea's page shows so Back to Ideas returns to them. */
 export const IdeasView = z.object({
   query: z.string(),
+  tags: z.array(z.string()),
   sort: IdeaSort,
+  dir: z.enum(['asc', 'desc']),
   page: z.number().int().positive(),
   pageSize: z.number().int().positive(),
 })
 export type IdeasView = z.infer<typeof IdeasView>
+
+/**
+ * A link on an idea's page (d-135, D09): a brain record that the idea's text links to, with its kind and its title as
+ * the row shows it ("d-112 Push and machine load"), and for an idea its ID, which opens that idea's page. A decision
+ * or a feature has no page in the app yet.
+ */
+export const IdeaLink = z.object({
+  kind: z.enum(['idea', 'decision', 'feature']),
+  title: z.string().min(1),
+  ideaId: z.string().min(1).optional(),
+})
+export type IdeaLink = z.infer<typeof IdeaLink>
+
+/** Where an idea came from (d-135, D09's "from your chat on 23 Nov"): the kind of source and the day, when known. */
+const IdeaSource = z.object({
+  kind: z.enum(['chat', 'capture', 'inbox', 'other']),
+  day: z.string().min(1).optional(),
+})
 
 /** The words of a project's page (R4): its back row, Quick chat and the tabs of increment one (d-133). */
 export const ProjectPageWords = z.object({
@@ -71,14 +91,35 @@ export const ProjectPageWords = z.object({
   ideaBackLabel: z.string(),
   /** The idea page's button that starts a chat about the idea (NCC-132 AC2). */
   ideaChat: z.string(),
+  /**
+   * An idea's page (d-135, D09): Make a feature and Park (increment four, which do nothing yet), the Open questions
+   * and Links panels' titles, each link kind's word, each source's words and the source with its day (`{source}`,
+   * `{day}`), and the tags' name for assistive tech.
+   */
+  ideaPage: z.object({
+    makeFeature: z.string(),
+    park: z.string(),
+    questions: z.string(),
+    links: z.string(),
+    linkKinds: z.record(IdeaLink.shape.kind, z.string()),
+    sources: z.record(IdeaSource.shape.kind, z.string()),
+    sourceDay: z.string(),
+    tags: z.string(),
+    /** Why a control the frames draw is off: the app cannot run it yet (NCC-199, NCC-200, NCC-201). */
+    notBuilt: z.object({ actions: z.string(), link: z.string() }),
+  }),
   noIdeas: z.string(),
   ideaKinds: z.record(z.enum(['idea', 'proposal', 'audit']), z.string()),
   ideaStates: z.record(z.enum(['open', 'in-design', 'needs-you', 'decided', 'parked']), z.string()),
-  /** The Ideas tab's search and sort (NCC-132 AC1): their labels, each sort's name and the line when no idea matches. */
+  /** The Ideas tab's table (NCC-132 AC1): the search, the tag chips' name, the heads (each sort's and Tags) and the line when no idea matches. */
   ideaTools: z.object({
     search: z.string(),
-    sort: z.string(),
+    chips: z.string(),
+    /** New idea, off until increment four, and the reason its tooltip gives. */
+    newIdea: z.string(),
+    newIdeaLater: z.string(),
     sorts: z.record(IdeaSort, z.string()),
+    tags: z.string(),
     noMatch: z.string(),
   }),
   /**
@@ -92,6 +133,12 @@ export const ProjectPageWords = z.object({
     search: z.string(),
     chips: z.string(),
     noMatch: z.string(),
+    /** The search's clear button and the line beside the heading ("Tags come from herdr ncc-tags"). */
+    clear: z.string(),
+    note: z.string(),
+    columns: z.record(z.enum(['chat', 'model', 'context', 'tags', 'status']), z.string()),
+    /** Each agent's name, the mark's `title`: on a tablet no Model column shows, so the mark alone names the agent. */
+    agents: z.record(z.enum(['claude', 'codex']), z.string()),
   }),
   /**
    * The Repositories tab (increment two, R2, R8): the empty list, each visibility, the worktree count with `{n}` and
@@ -182,7 +229,7 @@ export const ProjectPageWords = z.object({
   /**
    * The Architecture tab (increment two, R9, R10, R14, R15): the chip row's name and the System chip, the line with
    * no diagram, the caption (`{view}`, `{commit}`, `{date}`) and each view's name, the line under a diagram wider
-   * than its box (R16), Regenerate (R12), the Stack's heading and source, and the line while a run goes.
+   * than its box (R16), Regenerate (R12), the Stack's heading and source, the Parts heading, and the line while a run goes.
    */
   arch: z.object({
     chips: z.string(),
@@ -194,9 +241,26 @@ export const ProjectPageWords = z.object({
     regenerate: z.string(),
     stack: z.string(),
     stackSource: z.string(),
+    /** The System scope's Parts panel heading (NCC-210). */
+    parts: z.string(),
     running: z.string(),
     /** The line of the scope's last run when it failed (`{code}`, `{date}`); only a good run clears it. */
     failed: z.string(),
+  }),
+  /** The QA tables (R4 to R6; D06, T06b, T06, M06): the search, the chips, the heads, the row buttons and the ages. */
+  qaTools: z.object({
+    search: z.string(),
+    chips: z.string(),
+    noMatch: z.string(),
+    heads: z.record(z.enum(['work', 'repository', 'status', 'worktree', 'comments', 'asked', 'action']), z.string()),
+    launch: z.string(),
+    stop: z.string(),
+    open: z.string(),
+    stopAll: z.string(),
+    /** The line under Before merge that says why Launch, Stop and Stop all are off, with the issue that turns them on. */
+    offLine: z.string(),
+    /** The age of an ask after its number: "min ago", "h ago", "d ago". */
+    ago: z.object({ minutes: z.string(), hours: z.string(), days: z.string() }),
   }),
 })
 export type ProjectPageWords = z.infer<typeof ProjectPageWords>
@@ -237,6 +301,8 @@ const ChatRow = z.object({
   workspace: z.string(),
   status: ChatStatus,
   tags: z.array(z.string()).optional(),
+  /** The agent, for the mark before the title; none in a fixture that draws none. */
+  kind: z.enum(['claude', 'codex']).optional(),
   /** The model as the app writes it ("Opus 5.5"); none when herdr gives none. */
   model: z.string().optional(),
   /** The context used, 0 to 100; none when herdr gives none. */
@@ -296,14 +362,15 @@ export const ProjectOverview = z.object({
 })
 export type ProjectOverview = z.infer<typeof ProjectOverview>
 
-/** One idea of the Ideas tab (R10): its record's ID, title, tags, kind, state and age ("2d"). */
+/** One idea of the Ideas tab (R10): its record's ID, title, summary, tags, kind, state and day ("Today", "23 Nov"). */
 export const IdeaRow = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
+  summary: z.string(),
   tags: z.array(z.string()),
   kind: z.enum(['idea', 'proposal', 'audit']),
   state: z.enum(['open', 'in-design', 'needs-you', 'decided', 'parked']),
-  age: z.string(),
+  updated: z.string(),
 })
 export type IdeaRow = z.infer<typeof IdeaRow>
 
@@ -410,7 +477,12 @@ export const ProjectRepositories = z.object({ rows: z.array(RepositoryRow), notR
 export type ProjectRepositories = z.infer<typeof ProjectRepositories>
 
 /** The QA tab's items, newest ask first, or none and the line of a read that missed. */
-export const ProjectQa = z.object({ rows: z.array(QaItem), notRead: z.string().optional() })
+export const ProjectQa = z.object({
+  rows: z.array(QaItem),
+  notRead: z.string().optional(),
+  /** The time of the read, from which each row's age counts; with none a row shows no age. */
+  readAt: z.iso.datetime().optional(),
+})
 export type ProjectQa = z.infer<typeof ProjectQa>
 
 /** A scope chip of the Architecture tab (R9): the contract's scope (`@system` or a repository ID) and its label. */
@@ -441,6 +513,12 @@ export const IdeaPage = z.object({
   body: z.string(),
   /** The record's file in the project's brain folder (`ideas/<name>.md`), or null when the server gives none. */
   file: z.string().nullable(),
+  /** The items of the record's "## Open questions" list, which `body` then leaves out (ideaBody.ts); none when it has none. */
+  questions: z.array(z.string()).optional(),
+  /** Where it came from; none when not known. */
+  source: IdeaSource.optional(),
+  /** The brain records that its text links to (D09's Links panel); none when not known. */
+  links: z.array(IdeaLink).optional(),
 })
 export type IdeaPage = z.infer<typeof IdeaPage>
 
