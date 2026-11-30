@@ -2666,7 +2666,7 @@ describe('herdr agents: a new chat (slice W3)', () => {
           name: 'agy-check',
           pane_id: 'w17:p9',
           terminal_id: 't9',
-          terminal_title_stripped: null,
+          terminal_title_stripped: 'agy',
           workspace_id: 'w17',
         },
       ],

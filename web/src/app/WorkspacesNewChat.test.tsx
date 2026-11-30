@@ -562,6 +562,17 @@ describe('New chat on the live page (W3)', () => {
       .poll(() => fakes.list.models)
       .toEqual([{ chat: 'mac-mini/new1', body: { model: 'gemini-4-carbon-high', confirm: 'mac-mini/new1' } }])
     await expect.element(page.getByRole('button', { name: 'Model: Gemini 4 Carbon (High)' })).toBeVisible()
+    // The Antigravity chat's own composer is enabled and sends follow-up messages straight to the server.
+    const agyBox = page.getByRole('textbox', { name: 'Message Antigravity' })
+    await expect.element(agyBox).toBeEnabled()
+    await userEvent.fill(agyBox, 'second turn from composer')
+    await userEvent.click(page.getByRole('button', { name: 'Send' }))
+    await expect
+      .poll(() => fakes.chats.prompts)
+      .toEqual([
+        { chat: 'mac-mini/new1', text: 'hello antigravity' },
+        { chat: 'mac-mini/new1', text: 'second turn from composer' },
+      ])
   })
 })
 

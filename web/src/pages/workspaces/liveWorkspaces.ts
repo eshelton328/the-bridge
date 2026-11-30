@@ -206,26 +206,28 @@ export function livePanes(workspaces: readonly Workspace[], machine: string): Wo
       if (chat.kind === 'shell')
         return { type: 'shell', id: chat.id, head, lines: [], prompt: '', notLive: notLiveText.terminal }
       const claude = chat.kind === 'claude'
+      const agy = chat.kind === 'agy'
+      const interactive = claude || agy
       return {
         type: 'chat',
         id: chat.id,
         head,
         entries: [],
         composer: {
-          placeholder: claude
-            ? 'Message, or / for a skill'
-            : chat.kind === 'agy'
-              ? 'Message Antigravity'
-              : 'Reply to Codex',
+          placeholder: claude ? 'Message, or / for a skill' : agy ? 'Message Antigravity' : 'Reply to Codex',
           text: '',
           attachments: [],
           // The server's `working` status: "Working", or "Running" for a chat another chat started (statusOf).
-          running: claude && (chat.status.tone === 'working' || chat.status.tone === 'running'),
-          ...(claude ? {} : { notLive: notLiveText.sending }),
+          running: interactive && (chat.status.tone === 'working' || chat.status.tone === 'running'),
+          ...(interactive ? {} : { notLive: notLiveText.sending }),
         },
         ...(claude
           ? { liveChat: `${machine}/${chat.id}`, takesCommands: takesCommands(chat.status) }
-          : { notLive: notLiveText.transcript }),
+          : {
+              notLive: agy
+                ? 'Transcript not live yet — messages sent below go straight to Antigravity'
+                : notLiveText.transcript,
+            }),
       }
     }),
   )
