@@ -11,9 +11,7 @@
     "build": "vite build",
     "build:served": "vite build --mode served",
     "build:canvas": "vite build --config vite.canvas.config.ts",
-    "preview": "vite preview",
-    "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build --stats-json"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@bridge/contract": "workspace:*",
@@ -40,9 +38,6 @@
   "devDependencies": {
     "@pandacss/dev": "catalog:",
     "@pandacss/preset-base": "catalog:",
-    "@storybook/addon-a11y": "catalog:",
-    "@storybook/addon-vitest": "catalog:",
-    "@storybook/react-vite": "catalog:",
     "@tanstack/router-plugin": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -51,7 +46,6 @@
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "playwright": "catalog:",
-    "storybook": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

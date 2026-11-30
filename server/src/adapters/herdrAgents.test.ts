@@ -192,7 +192,19 @@ beforeAll(async () => {
 })
 afterAll(() => socket.close())
 
-const port = () => createHerdrAgents({ socket: socket.path, machine, log, claudeProjects: projects, home })
+const fastWait = () => Promise.resolve()
+const fastTimings = { settleMs: 15, maxLayoutWaitMs: 60, lateSessionMs: 80 } as const
+
+const port = () =>
+  createHerdrAgents({
+    socket: socket.path,
+    machine,
+    log,
+    claudeProjects: projects,
+    home,
+    wait: fastWait,
+    timings: fastTimings,
+  })
 
 const statusLine = (pane: string, status: string) => ({
   data: { agent: 'claude', agent_status: status, pane_id: pane, workspace_id: 'w17' },
@@ -364,7 +376,15 @@ describeAgentPort('herdr (one session resumed in two panes)', () => {
   resumed.set('agent.list', undefined)
   resumed.set('pane.list', undefined)
   return Promise.resolve({
-    port: createHerdrAgents({ socket: resumed.path, machine, log, claudeProjects: projects, home }),
+    port: createHerdrAgents({
+      socket: resumed.path,
+      machine,
+      log,
+      claudeProjects: projects,
+      home,
+      wait: fastWait,
+      timings: fastTimings,
+    }),
     expected: {
       workspace: 'the-bridge loops',
       chat: 'bridge-coord 2',
@@ -1151,14 +1171,27 @@ describe('herdr agents: input to a chat', () => {
 
     it('does not take an empty box before the prompt shows as sent: a prompt that shows 80 ms late and stays is notSubmitted', async () => {
       idle()
+      let elapsed = 0
+      let prompted = false
       socket.onRequest((method) => {
-        if (method === 'agent.prompt')
-          setTimeout(() => {
-            socket.set('pane.read', paneRead('w17:p1', claudeScreen('Check the lint.')))
-          }, 80)
+        if (method === 'agent.prompt') prompted = true
         if (method === 'agent.send_keys') socket.set('pane.read', paneRead('w17:p1', claudeScreen('')))
       })
-      expect(await port().sendPrompt(chat, 'Check the lint.')).toEqual({ ok: true, value: 'notSubmitted' })
+      const agents = createHerdrAgents({
+        socket: socket.path,
+        machine,
+        log,
+        claudeProjects: projects,
+        home,
+        wait: (ms) => {
+          if (prompted) {
+            elapsed += ms
+            if (elapsed >= 80) socket.set('pane.read', paneRead('w17:p1', claudeScreen('Check the lint.')))
+          }
+          return Promise.resolve()
+        },
+      })
+      expect(await agents.sendPrompt(chat, 'Check the lint.')).toEqual({ ok: true, value: 'notSubmitted' })
     })
 
     it('answers inputNotEmpty when its ctrl+u leaves the prompt in the box', async () => {
@@ -1208,14 +1241,31 @@ describe('herdr agents: input to a chat', () => {
     it('picks "Yes, switch" when the dialog shows 300 ms after the send', async () => {
       working()
       socket.set('pane.read', paneRead('w17:p1', claudeScreen('')))
+      let elapsed = 0
+      let prompted = false
+      let dialogShown = false
       socket.onRequest((method) => {
-        if (method === 'agent.prompt')
-          setTimeout(() => {
-            socket.set('pane.read', paneRead('w17:p1', switchModelScreen()))
-          }, 300)
+        if (method === 'agent.prompt') prompted = true
         if (method === 'agent.send_keys') socket.set('pane.read', paneRead('w17:p1', claudeScreen('')))
       })
-      expect(await port().sendPrompt(chat, '/model sonnet')).toEqual({ ok: true, value: 'sent' })
+      const agents = createHerdrAgents({
+        socket: socket.path,
+        machine,
+        log,
+        claudeProjects: projects,
+        home,
+        wait: (ms) => {
+          if (prompted && !dialogShown) {
+            elapsed += ms
+            if (elapsed >= 300) {
+              dialogShown = true
+              socket.set('pane.read', paneRead('w17:p1', switchModelScreen()))
+            }
+          }
+          return Promise.resolve()
+        },
+      })
+      expect(await agents.sendPrompt(chat, '/model sonnet')).toEqual({ ok: true, value: 'sent' })
       expect(lastKeys()).toEqual({ target: 'w17:p1', keys: ['enter'] })
     })
 
@@ -1747,6 +1797,7 @@ describe('herdr agents: subscribe', () => {
       log,
       claudeProjects: projects,
       home,
+      timings: fastTimings,
       watch: (path, listener) => {
         listeners.set(path, listener)
         return watch(path, () => undefined)
@@ -1754,7 +1805,7 @@ describe('herdr agents: subscribe', () => {
     })
     const { events, subscription } = collect(agents)
     await subscription.ready
-    await wait(250)
+    await wait(40)
     const told = () => events.filter((e) => e.type === 'workspacesChanged').length
     const before = told()
     const tell = listeners.get(folder)
@@ -1765,12 +1816,12 @@ describe('herdr agents: subscribe', () => {
     tell?.('rename', 'notes.txt')
     tell?.('rename', 'session-new')
     tell?.('rename', 'bad name.jsonl')
-    await wait(250)
+    await wait(40)
     expect(told()).toBe(before)
     tell?.('rename', 'session-new.jsonl')
-    await wait(400)
+    await wait(45)
     expect(told()).toBe(before + 1)
-    await wait(1500)
+    await wait(110)
     expect(told()).toBe(before + 2)
     subscription.close()
   })
@@ -1783,6 +1834,7 @@ describe('herdr agents: subscribe', () => {
       log,
       claudeProjects: projects,
       home,
+      timings: fastTimings,
       watch: (path, listener) => {
         listeners.set(path, listener)
         return watch(path, () => undefined)
@@ -1790,15 +1842,15 @@ describe('herdr agents: subscribe', () => {
     })
     const { subscription } = collect(agents)
     await subscription.ready
-    await wait(250)
-    // A new session file reads the list at once and again 1.5 s later. The first read waits 2 s, so the
-    // late read starts after it and ends first.
-    socket.delayOnce('agent.list', 2000)
+    await wait(40)
+    // A new session file reads the list at once and again after lateSessionMs (80 ms here). The first read waits
+    // 180 ms, so the late read starts after it and ends first.
+    socket.delayOnce('agent.list', 180)
     listeners.get(join(projects, '-home-dev-ncc-1701'))?.('rename', 'session-new.jsonl')
-    await wait(2600)
+    await wait(260)
     expect(socket.streams()).toHaveLength(1)
     subscription.close()
-    await wait(50)
+    await wait(30)
     expect(socket.streams()).toEqual([])
   })
 
@@ -1839,7 +1891,7 @@ describe('herdr agents: subscribe', () => {
     const before = socket.connections()
     socket.push({ event: 'pane_created', data: { type: 'pane_created', pane: { pane_id: 'w17:p9' } } })
     socket.push({ event: 'pane_agent_detected', data: { type: 'pane_agent_detected', pane_id: 'w17:p9' } })
-    await wait(400)
+    await wait(60)
     expect(events).toEqual([{ type: 'workspacesChanged' }])
     // One agent.list, one pane.list and one new stream; the old stream is closed.
     expect(socket.connections()).toBe(before + 3)
@@ -1858,7 +1910,7 @@ describe('herdr agents: subscribe', () => {
       data: { type: 'layout_updated', layout: { workspace_id: 'w17', tab_id: 'w17:t1' } },
     })
     socket.push({ event: 'tab_created', data: { type: 'tab_created', tab: { tab_id: 'w17:t2', workspace_id: 'w17' } } })
-    await wait(400)
+    await wait(60)
     subscription.close()
     expect(events).toEqual([{ type: 'layoutChanged', workspace: 'test-mac/w17' }])
     expect(socket.connections()).toBe(before)
@@ -1871,7 +1923,7 @@ describe('herdr agents: subscribe', () => {
     // Captured from herdr 0.x (protocol 22) on tab.focus in a session of its own.
     socket.push({ event: 'tab_focused', data: { tab_id: 'w17:t2', type: 'tab_focused', workspace_id: 'w17' } })
     socket.push({ event: 'pane_focused', data: { pane_id: 'w17:p2', type: 'pane_focused', workspace_id: 'w17' } })
-    await wait(400)
+    await wait(60)
     subscription.close()
     expect(events).toEqual([{ type: 'layoutChanged', workspace: 'test-mac/w17' }])
   })
@@ -1882,14 +1934,14 @@ describe('herdr agents: subscribe', () => {
     events.length = 0
     const drag = { event: 'layout.updated', data: { type: 'layout_updated', layout: { workspace_id: 'w17' } } }
     let first = -1
-    for (let at = 0; at < 1000; at += 50) {
+    for (let at = 0; at < 160; at += 8) {
       socket.push(drag)
-      await wait(50)
+      await wait(8)
       if (first < 0 && events.length > 0) first = at
     }
     subscription.close()
     expect(first).toBeGreaterThanOrEqual(0)
-    expect(first).toBeLessThan(700)
+    expect(first).toBeLessThan(140)
   })
 
   it('treats a layout event that names no workspace as a list change', async () => {
@@ -1897,7 +1949,7 @@ describe('herdr agents: subscribe', () => {
     await subscription.ready
     events.length = 0
     socket.push({ event: 'tab.focused', data: { type: 'tab_focused', tab_id: 'w17:t1' } })
-    await wait(400)
+    await wait(60)
     subscription.close()
     expect(events).toEqual([{ type: 'workspacesChanged' }])
   })
@@ -1907,7 +1959,7 @@ describe('herdr agents: subscribe', () => {
     await subscription.ready
     events.length = 0
     socket.push(statusLine('w17:p7', 'working'))
-    await wait(400)
+    await wait(60)
     subscription.close()
     expect(events).toEqual([{ type: 'workspacesChanged' }])
   })
@@ -2131,7 +2183,7 @@ describe('herdr adapter transcripts', () => {
     )
     const adapter = createHerdrAgents({ socket: fake.path, machine, log, claudeProjects: projects, home })
     // The watch's first read is slow, so the move ends first and the read still gives the old pane.
-    fake.delayOnce('agent.list', 300)
+    fake.delayOnce('agent.list', 60)
     const watch = adapter.watchTranscript(
       ChatId.parse('test-mac/session-t'),
       () => undefined,
@@ -2249,7 +2301,10 @@ describe('herdr adapter transcripts', () => {
   })
 
   it('loses no write when a folder watch loses its events, as a new one can on macOS', async () => {
-    const session = join(folder, 'session-w.jsonl')
+    const isolated = mkdtempSync(join(tmpdir(), 'claude-watch-'))
+    const isolatedFolder = join(isolated, '-home-dev-ncc-1701')
+    mkdirSync(isolatedFolder)
+    const session = join(isolatedFolder, 'session-w.jsonl')
     writeFileSync(session, JSON.stringify({ type: 'user', uuid: 'w1', message: { content: 'hi' } }))
     // A watch whose folder watches tell nothing, as a macOS folder watch can as it starts; file watches tell.
     const folderDeaf = (path: string, listener: (event: string, name: string | null) => void) =>
@@ -2263,7 +2318,7 @@ describe('herdr adapter transcripts', () => {
       socket: fake.path,
       machine,
       log,
-      claudeProjects: projects,
+      claudeProjects: isolated,
       home,
       watch: folderDeaf,
     })
@@ -2327,14 +2382,20 @@ describe('herdr agents: the place of a chat while a list stream is open', () => 
   it('takes the status from the stream, so a chat that starts to wait gets no prompt and no list read', async () => {
     socket.set('agent.list', idle)
     const ours = port()
+    let sawBlocked: () => void = () => undefined
+    const blockedSeen = new Promise<void>((resolve) => {
+      sawBlocked = resolve
+    })
     const stream = ours.subscribe(
-      () => undefined,
+      (event) => {
+        if (event.type === 'chatStatus' && event.status === 'needsYou') sawBlocked()
+      },
       () => undefined,
     )
     try {
       await stream.ready
       socket.push(statusLine('w17:p1', 'blocked'))
-      await settle()
+      await blockedSeen
       const [reads, prompts] = [listReads(), typed()]
       expect(await ours.sendPrompt(chat, 'Reply OK.')).toEqual({ ok: true, value: 'needsYou' })
       expect([listReads(), typed()]).toEqual([reads, prompts])
@@ -2387,7 +2448,7 @@ describe('herdr agents: the place of a chat while a list stream is open', () => 
       socket.set('agent.list', at('w17:p9'))
       socket.set('pane.read', paneRead('w17:p9', claudeScreen('')))
       socket.push({ event: 'pane.moved', data: { pane_id: 'w17:p1', workspace_id: 'w17' } })
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => setTimeout(resolve, 60))
       const before = socket.requests().length
       expect(await ours.sendPrompt(chat, 'Reply OK.')).toEqual({ ok: true, value: 'sent' })
       const targets = socket
@@ -2402,7 +2463,7 @@ describe('herdr agents: the place of a chat while a list stream is open', () => 
         agents: results['agent.list'].agents.filter((a) => a.pane_id !== 'w17:p1'),
       })
       socket.push({ event: 'pane.closed', data: { pane_id: 'w17:p9', workspace_id: 'w17' } })
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      await new Promise((resolve) => setTimeout(resolve, 60))
       const prompts = typed()
       expect(await ours.sendPrompt(chat, 'Reply OK.')).toEqual({ ok: true, value: 'notFound' })
       expect(typed()).toBe(prompts)
@@ -2525,6 +2586,7 @@ describe('herdr agents: a new chat (slice W3)', () => {
       log: memoryLogger().log,
       claudeProjects: projects,
       home,
+      wait: fastWait,
       ...(chatRoot === undefined ? {} : { chatRoot }),
       ...(runSide === undefined ? {} : { runSide }),
     })
@@ -2913,6 +2975,7 @@ describe('herdr agents: a model restart', () => {
       log: memoryLogger().log,
       claudeProjects: projects,
       home,
+      wait: fastWait,
     })
     const sent = (method: string) =>
       socket

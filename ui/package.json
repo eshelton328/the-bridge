@@ -3,14 +3,14 @@
   "version": "1.0.0-workspace",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "scripts": {
     "prepare": "pnpm build:lib",
     "codegen": "panda codegen",
     "tokens": "node tokens/build.ts",
     "tokens:check": "node tokens/build.ts --check",
     "typecheck": "tsc -p tsconfig.json",
-    "build:components": "node scripts/build-components.ts",
-    "build:lib": "panda codegen && panda lib --max-warnings 0 --files \"./**/*.{js,mjs}\" && pnpm build:components"
+    "build:lib": "panda codegen && panda lib --max-warnings 0 --files \"./src/**/*.{ts,tsx}\""
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -22,27 +22,22 @@
     "@fontsource-variable/geist-mono": "catalog:"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "catalog:",
     "@pandacss/dev": "catalog:",
     "@pandacss/preset-base": "catalog:",
-    "@storybook/react-vite": "catalog:",
     "@terrazzo/cli": "catalog:",
     "@terrazzo/parser": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "storybook": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
     "yaml": "catalog:"
   },
   "exports": {
     ".": {
-      "types": "./dist/components/index.d.ts",
-      "default": "./dist/components/index.js"
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
     },
     "./panda/*": "./dist/panda/*",
     "./css": {

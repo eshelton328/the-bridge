@@ -44,9 +44,29 @@ export default defineConfig({
   root: import.meta.dirname,
   plugins: [
     requireServerUrl(),
-    tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+    tanstackRouter({
+      target: 'react',
+      autoCodeSplitting: true,
+      codeSplittingOptions: {
+        defaultBehavior: [['component', 'pendingComponent'], ['errorComponent'], ['notFoundComponent']],
+      },
+    }),
     react(),
     keyboardTracePlugin(),
   ],
   server: { proxy: apiProxy() },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules\/(react|react-dom|scheduler)\//, priority: 30 },
+            { name: 'vendor-router', test: /node_modules\/@tanstack\//, priority: 25 },
+            { name: 'vendor-ark', test: /node_modules\/(@ark-ui|@zag-js|@floating-ui)\//, priority: 20 },
+            { name: 'vendor-zod', test: /node_modules\/zod\//, priority: 15 },
+          ],
+        },
+      },
+    },
+  },
 })

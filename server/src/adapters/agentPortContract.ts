@@ -498,7 +498,7 @@ export function describeAgentPort(name: string, setup: () => Promise<ContractSet
       watch.close()
       const closedAt = changes
       await transcript.append()
-      await new Promise((r) => setTimeout(r, 200))
+      await new Promise((r) => setTimeout(r, 50))
       expect(changes).toBe(closedAt)
     })
 
@@ -608,12 +608,11 @@ export function describeAgentPort(name: string, setup: () => Promise<ContractSet
       await until('the working status event', () => events.some((e) => e.type === 'chatStatus'))
       // The stream itself tells one list change when it starts; a working chat adds none.
       const lists = () => events.filter((e) => e.type === 'workspacesChanged').length
-      await new Promise((r) => setTimeout(r, 300))
+      await new Promise((r) => setTimeout(r, 50))
       const before = lists()
       await setStatus('idle')
       await until('the list change after idle', () => lists() > before)
       subscription.close()
-      await new Promise((r) => setTimeout(r, 300))
     })
 
     it("tells a subscriber a chat's new status with the chat's listed ID, and nothing after close", async () => {
@@ -636,7 +635,7 @@ export function describeAgentPort(name: string, setup: () => Promise<ContractSet
       subscription.close()
       const seen = events.length
       await setStatus('idle')
-      await new Promise((r) => setTimeout(r, 300))
+      await new Promise((r) => setTimeout(r, 50))
       expect(events.length).toBe(seen)
       expect(ends).toEqual([])
     })

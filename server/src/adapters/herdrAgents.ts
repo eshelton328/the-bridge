@@ -386,6 +386,12 @@ export type HerdrAgentsOptions = {
   readonly runSide?: SideRunner
   /** A folder's real path, or null when it is none; a test gives a map. */
   readonly realFolder?: (path: string) => Promise<string | null>
+  /** Optional debounce overrides for tests; defaults match production timings. */
+  readonly timings?: {
+    readonly settleMs?: number
+    readonly maxLayoutWaitMs?: number
+    readonly lateSessionMs?: number
+  }
 }
 
 /** How long a restart waits for the chat to end after its ctrl+c, and the time between two reads. */
@@ -449,7 +455,11 @@ export function createHerdrAgents({
   guardedAgents = [],
   runSide,
   realFolder = realFolderOf,
+  timings,
 }: HerdrAgentsOptions): AgentPort {
+  const settleWaitMs = timings?.settleMs ?? settleMs
+  const maxLayoutMs = timings?.maxLayoutWaitMs ?? maxLayoutWaitMs
+  const lateSessionWaitMs = timings?.lateSessionMs ?? lateSessionMs
   const unknownSeen = new Set<string>()
   /** The chat's status for herdr's `status`; one it does not know is `unknown`, logged once. */
   const statusOf = (status: string): ChatStatus => {
@@ -917,14 +927,14 @@ export function createHerdrAgents({
   const confirmModelSwitch = async (pane: string): Promise<Result<'none' | PromptOutcome, AgentPortError>> => {
     let box: InputBox | null = null
     for (const gap of submitReadGapsMs) {
-      await new Promise((resolve) => setTimeout(resolve, gap))
+      await wait(gap)
       const screen = await screenOf(pane)
       if (!screen.ok) return screen
       if (switchModelDialogOf(screen.value)) {
         const enter = await input('agent.send_keys', { target: pane, keys: ['enter'] })
         if (!enter.ok || enter.value !== 'sent') return enter
         for (const next of submitReadGapsMs) {
-          await new Promise((resolve) => setTimeout(resolve, next))
+          await wait(next)
           const after = await screenOf(pane)
           if (!after.ok) return after
           if (!switchModelDialogOf(after.value) && inputBoxOf(after.value) !== null) return ok('sent')
@@ -1026,7 +1036,7 @@ export function createHerdrAgents({
       started.error.code === 'agent_pane_busy';
       tries += 1
     ) {
-      await new Promise((resolve) => setTimeout(resolve, busyGapMs))
+      await wait(busyGapMs)
       started = await herdrRequest(socket, 'agent.start', start)
     }
     if (!started.ok) return { started: false, error: started.error }
@@ -1082,7 +1092,7 @@ export function createHerdrAgents({
    */
   const claudeEnded = async (pane: string): Promise<boolean> => {
     for (let waited = 0; waited < restartExitMs; waited += restartExitGapMs) {
-      await new Promise((resolve) => setTimeout(resolve, restartExitGapMs))
+      await wait(restartExitGapMs)
       const [running, agents] = await Promise.all([claudeProcess(pane), call('agent.list', AgentList)])
       if (
         running.ok &&
@@ -1123,7 +1133,7 @@ export function createHerdrAgents({
       if (sent.value === 'needsYou') return ok('needsYou')
     }
     for (const gap of effortReadGapsMs) {
-      await new Promise((resolve) => setTimeout(resolve, gap))
+      await wait(gap)
       const after = await screenOf(pane)
       if (!after.ok) return after
       if (shows(effortOf(after.value))) return ok('set')
@@ -2073,8 +2083,8 @@ export function createHerdrAgents({
         forgetPlaces()
         changedLayouts.add(workspace)
         clearTimeout(layoutSettle)
-        layoutSettle = setTimeout(flushLayouts, settleMs)
-        layoutMax ??= setTimeout(flushLayouts, maxLayoutWaitMs)
+        layoutSettle = setTimeout(flushLayouts, settleWaitMs)
+        layoutMax ??= setTimeout(flushLayouts, maxLayoutMs)
       }
 
       /** Reads the agents, then opens the stream for their panes; `changed` tells the app to read the list once it is open. */
@@ -2169,7 +2179,7 @@ export function createHerdrAgents({
               if (!name.endsWith('.jsonl') || !sessionName.test(name.slice(0, -'.jsonl'.length))) return
               reopen()
               clearTimeout(lateSession)
-              lateSession = setTimeout(reopen, lateSessionMs)
+              lateSession = setTimeout(reopen, lateSessionWaitMs)
             })
             // A folder that goes away ends its watch; the list stream still runs, and no cached place trusts it.
             watcher.on('error', () => {
@@ -2194,7 +2204,7 @@ export function createHerdrAgents({
         settle = setTimeout(() => {
           stream?.close()
           void open(true)
-        }, settleMs)
+        }, settleWaitMs)
       }
 
       // The app read the list before this stream started; a change in between is told when it starts.

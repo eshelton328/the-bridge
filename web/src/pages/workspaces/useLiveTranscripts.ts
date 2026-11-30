@@ -3,9 +3,9 @@
 // each chat pane the way to read its transcript while it shows
 // (`TranscriptWatch`) and puts each read transcript in its pane. A build and
 // the fixtures have no live code and no transcripts.
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import type { TranscriptWatch } from './blocks/ChatPane.tsx'
-import type * as LiveTranscript from './liveTranscript.ts'
+import * as LiveTranscript from './liveTranscript.ts'
 import { keptAcrossRemount } from './remountWatch.ts'
 import type { WorkspacesData } from './types.ts'
 
@@ -18,18 +18,7 @@ export function useLiveTranscripts(
   on: boolean,
   data: WorkspacesData,
 ): { data: WorkspacesData; transcripts: TranscriptWatch | undefined } {
-  const [live, setLive] = useState<typeof LiveTranscript>()
-  useEffect(() => {
-    if (!on) return
-    let gone = false
-    void import('./liveTranscript.ts').then((loaded) => {
-      if (!gone) setLive(loaded)
-    })
-    return () => {
-      gone = true
-    }
-  }, [on])
-  const shown = on ? live : undefined
+  const shown = on ? LiveTranscript : undefined
   const views = useSyncExternalStore(shown?.subscribeTranscripts ?? noSubscribe, shown?.transcriptViews ?? getNoViews)
   const transcripts = useMemo(
     () =>
