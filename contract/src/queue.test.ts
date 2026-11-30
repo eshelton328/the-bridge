@@ -50,9 +50,14 @@ describe('the Queue contract', () => {
       openIssues: 1,
       issues: [{ id: '0123456789abcdef', issue: 'NCC-160', title: 'Add the schemas', state: 'Todo', priority: 0 }],
     }
-    expect(QueueResponse.safeParse({ inProgress: [], upNext: [project], linear: 'ok' }).success).toBe(true)
-    expect(QueueResponse.safeParse({ inProgress: [], upNext: [], linear: 'noTeam' }).success).toBe(true)
-    expect(QueueResponse.safeParse({ inProgress: [], upNext: [], linear: 'gone' }).success).toBe(false)
+    expect(QueueResponse.safeParse({ inProgress: [], unread: [], upNext: [project], linear: 'ok' }).success).toBe(true)
+    expect(QueueResponse.safeParse({ inProgress: [], unread: [], upNext: [], linear: 'noTeam' }).success).toBe(true)
+    expect(QueueResponse.safeParse({ inProgress: [], unread: [], upNext: [], linear: 'gone' }).success).toBe(false)
+    // Every PR of the project's detail, more than 500 too, and the repositories not read (Codex P2s of #698).
+    const row = { kind: 'local', id: '0123456789abcdef', pull, issue: null, priority: 0, owner: null }
+    const many = { inProgress: Array.from({ length: 600 }, () => row), unread: ['example-repo'], upNext: [] }
+    expect(QueueResponse.safeParse({ ...many, linear: 'ok' }).success).toBe(true)
+    expect(QueueResponse.safeParse({ inProgress: [], upNext: [], linear: 'ok' }).success).toBe(false)
   })
 
   it('takes a strict empty Move to Linear body only', () => {

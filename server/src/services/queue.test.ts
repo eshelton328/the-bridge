@@ -30,7 +30,7 @@ describe('createQueue', () => {
 
   it('orders PRs by project priority, then issue priority, then local, with the owner of the repository and branch (R11)', async () => {
     const q = await read(createFakeLinear({}, contractQueues))
-    expect(q.queue.linear).toBe('ok')
+    expect([q.queue.linear, q.queue.unread]).toEqual(['ok', ['unread-repo']])
     expect(rows(q)).toEqual([
       [3, 'pull', 'NCC-1', 2, null],
       [1, 'pull', 'NCC-2', 4, null],

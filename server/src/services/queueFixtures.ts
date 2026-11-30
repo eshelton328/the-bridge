@@ -46,7 +46,7 @@ const detail = (s: ProjectSlug): ProjectDetailResponse => ({
       pull(4, 'dev/ncc-9-unknown'),
       pull(5, 'dev/ncc-2-low', other),
     ],
-    unread: [],
+    unread: [RepositoryId.parse('unread-repo')],
   },
 })
 /** The projects service's reads: the PRs above, unknown for "no-project", and the owners or their fault. */

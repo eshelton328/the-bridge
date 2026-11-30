@@ -112,6 +112,7 @@ export function createQueue({
       return ok({
         queue: {
           inProgress: rows.map((r) => r.row),
+          unread: detail.value.queue.unread,
           upNext,
           linear: team === undefined ? 'noTeam' : linearRead === null ? 'notRead' : 'ok',
         },
