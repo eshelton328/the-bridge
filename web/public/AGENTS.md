@@ -17,7 +17,7 @@ standalone, and the service worker.
   when an icon the manifest names is missing or the wrong size.
 - The PNG icons are the library's `Logo` on dark `bg.canvas`, rendered
   with Playwright from the Logo's paths in the library
-  (`dist/components/parts/logo.js`). The maskable icon keeps the Logo
+  (`ui/src/parts/logo.tsx`). The maskable icon keeps the Logo
   inside the central 80% safe zone.
 - The repo keeps no generator for the icons, because `scripts/`
   generators write only `*.gen.ts` files. After the Logo or `bg.canvas`

@@ -1,6 +1,6 @@
 import '../index.css'
 import { createElement, type ReactNode } from 'react'
-import logoSource from '../../node_modules/@eshelton328/component-library-1701/dist/components/parts/logo.js?raw'
+import logoSource from '../../../ui/src/parts/logo.tsx?raw'
 import { afterEach, describe, expect, it } from 'vitest'
 import indexHtml from '../../index.html?raw'
 import { desktopMinWidth, tabletMinWidth } from '../lib/viewport.ts'
@@ -146,7 +146,7 @@ describe('the launch view (index.html)', () => {
       )
       expect(spark.fill).toBe(lib.style.fill)
       // The same paths as the library's Logo.
-      const libraryPaths = [...logoSource.matchAll(/\bd: "([^"]+)"/g)].map((match) => match[1])
+      const libraryPaths = [...logoSource.matchAll(/\bd="([^"]+)"/g)].map((match) => match[1])
       expect([...mark.querySelectorAll('path')].map((p) => p.getAttribute('d'))).toEqual(libraryPaths)
     })
 

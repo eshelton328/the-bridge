@@ -5,10 +5,11 @@
 // never the page or another transcript entry. A build and the fixtures have
 // none. Once loaded, it reads the result of each send a reload cut off
 // (keptSends.ts) into the page's drafts.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import type { ChatPending } from './blocks/ChatPane.tsx'
 import type { DraftBook } from './blocks/draftBook.ts'
-import type * as LivePending from './livePending.ts'
+import { recoverSends } from './keptSends.ts'
+import * as LivePending from './livePending.ts'
 
 // One source for each chat of the loaded module, so a pane does not subscribe again on each render.
 const sourcesOf = new WeakMap<typeof LivePending, Map<string, ChatPending>>()
@@ -30,28 +31,11 @@ export type LivePendings = {
 
 /** Shows each live chat's pending sends; `drafts` of the page state `state` get the text of a send a reload cut off. */
 export function useLivePending(on: boolean, state: string | undefined, drafts: DraftBook): LivePendings {
-  const [live, setLive] = useState<typeof LivePending>()
   useEffect(() => {
     if (!on) return
-    let gone = false
-    void import('./livePending.ts').then((loaded) => {
-      if (!gone) setLive(loaded)
-    })
-    return () => {
-      gone = true
-    }
-  }, [on])
-  useEffect(() => {
-    if (!on) return
-    let gone = false
-    void import('./keptSends.ts').then((kept) => {
-      if (!gone) kept.recoverSends(state, drafts)
-    })
-    return () => {
-      gone = true
-    }
+    recoverSends(state, drafts)
   }, [on, state, drafts])
-  const shown = on ? live : undefined
+  const shown = on ? LivePending : undefined
   const pendingOf = useCallback(
     (liveChat: string | undefined): ChatPending | undefined => {
       if (shown === undefined || liveChat === undefined) return undefined

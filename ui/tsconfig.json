@@ -14,11 +14,11 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client", "node"],
+    "types": ["node"],
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "styled-system", "scripts", "tokens", "*.ts"],
+  "include": ["src", "styled-system", "tokens", "*.ts"],
   "exclude": [
     "src/**/*.stories.ts",
     "src/**/*.stories.tsx",

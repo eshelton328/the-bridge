@@ -1,5 +1,4 @@
 import { fileURLToPath } from 'node:url'
-import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 import { playwright } from '@vitest/browser-playwright'
 import { configDefaults, defineConfig } from 'vitest/config'
 import { TimedSequencer } from './scripts/testSequencer.ts'
@@ -58,8 +57,8 @@ const browser = (name: string) => ({
 })
 
 // One config for the repository. `shared`, `contract`, `server`, and `web-node`
-// run fast in Node (`pnpm test:fast`); `web`, `web-motion`, and `storybook` run
-// in Chromium on demand.
+// run fast in Node (`pnpm test:fast`); `web` and `web-motion` run in Chromium
+// on demand.
 export default defineConfig({
   test: {
     sequence: { sequencer: TimedSequencer },
@@ -102,12 +101,6 @@ export default defineConfig({
           setupFiles: [fileURLToPath(new URL('./web/src/lib/testSetup.ts', import.meta.url))],
           browser: browser('web-motion'),
         },
-      },
-      {
-        extends: './web/vite.config.ts',
-        plugins: [storybookTest({ configDir: './web/.storybook' })],
-        server: { warmup: { clientFiles: ['./src/blocks/highlightCode.ts'] } },
-        test: { name: 'storybook', root: './web', browser: browser('storybook') },
       },
     ],
   },

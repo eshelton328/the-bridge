@@ -6,7 +6,7 @@ import { defineConfig } from '@pandacss/dev'
 export default defineConfig({
   designSystem: '@eshelton328/component-library-1701',
   preflight: true,
-  include: ['./src/**/*.{ts,tsx}', './.storybook/**/*.{ts,tsx}'],
+  include: ['./src/**/*.{ts,tsx}'],
   exclude: ['./src/**/*.test.{ts,tsx}', './src/**/*.gen.ts'],
   outdir: 'styled-system',
   outExtension: 'js',
