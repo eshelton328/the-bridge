@@ -10,6 +10,11 @@ on:
     branches: [main]
   # Runs every job, with the fidelity job, on a branch by hand.
   workflow_dispatch:
+  # A merge queue's group commit (a PR on the newest main and the PRs
+  # before it in the queue). The plan job neither skips nor drops fidelity
+  # on it, so every job runs, and the queue removes a PR whose group fails.
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -32,7 +37,7 @@ jobs:
   #   fidelity scripts nor the web build import). The
   #   fidelity jobs then pass without their steps, so the required checks
   #   still report; main passed them, and none of their inputs changed.
-  #   A push to main and a run by hand always run fidelity.
+  #   A push to main, a run by hand and a merge group always run fidelity.
   plan:
     runs-on: ubuntu-slim
     timeout-minutes: 30
@@ -52,6 +57,13 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          # A merge queue moves main to the group commit that its ci run tested.
+          grouped=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=merge_group&status=success" --jq .total_count)
+          if [ "$grouped" -gt 0 ]; then
+            echo "::notice::main $SHA is a merge group commit whose ci run passed; no job runs again."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           tree=$(gh api "repos/$GH_REPO/git/commits/$SHA" --jq .tree.sha)
           heads=$(gh api "repos/$GH_REPO/commits/$SHA/pulls" --jq '.[] | select(.merged_at != null and .base.ref == "main") | .head.sha')
           for head in $heads; do
@@ -63,7 +75,7 @@ jobs:
               exit 0
             fi
           done
-          echo "::notice::No passed PR head has the tree of main $SHA; every job runs."
+          echo "::notice::No passed PR head or merge group has main $SHA; every job runs."
       - if: github.event_name == 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

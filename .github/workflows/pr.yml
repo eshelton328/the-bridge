@@ -7,6 +7,10 @@ name: pr
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  # pr-title is a required check, so it must report on a merge queue's
+  # group commit too. The title was checked on the PR, so it passes there.
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -14,7 +18,7 @@ permissions:
 # A newer event on the same PR carries the newest title, so it replaces an
 # older run.
 concurrency:
-  group: pr-${{ github.event.pull_request.number }}
+  group: pr-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -49,7 +53,11 @@ jobs:
             echo "::error::The base branch changed at $changed, and ci.yml has not run on this commit since. Push a commit, or close and reopen the PR, so the code checks run on the new base."
             exit 1
           fi
+      - name: Pass on a merge group, as the title was checked on its PR
+        if: github.event_name == 'merge_group'
+        run: echo "::notice::The PR title was checked on the PR; a merge group has no title of its own."
       - name: Check the title is a Conventional Commits header
+        if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
