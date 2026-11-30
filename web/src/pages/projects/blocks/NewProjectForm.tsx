@@ -15,6 +15,10 @@ const screen = {
 const title = css({ textStyle: 'heading', color: 'fg.default' })
 
 export type NewProjectView = NewProjectFieldsProps & {
+  /** Dialog/page title; defaults to "New project". */
+  title?: string | undefined
+  /** Submit button label; defaults to "Create project". */
+  submitLabel?: string | undefined
   canCreate: boolean
   onCreate?: (() => void) | undefined
   onClose: () => void
@@ -23,10 +27,10 @@ export type NewProjectView = NewProjectFieldsProps & {
 export type NewProjectFormProps = { view: NewProjectView; layout: Viewport }
 
 export function NewProjectForm({ view, layout }: NewProjectFormProps) {
-  const { canCreate, onCreate, onClose, ...fields } = view
+  const { title: heading = words.title, submitLabel = words.create, canCreate, onCreate, onClose, ...fields } = view
   const create = (
     <Button variant="primary" size={layout === 'desktop' ? 'md' : 'lg'} disabled={!canCreate} onClick={onCreate}>
-      {words.create}
+      {submitLabel}
     </Button>
   )
   if (layout === 'desktop')
@@ -34,7 +38,7 @@ export function NewProjectForm({ view, layout }: NewProjectFormProps) {
       <Dialog
         size="lg"
         padding="form"
-        title={words.title}
+        title={heading}
         closeButton
         open
         onOpenChange={(open) => {
@@ -57,7 +61,7 @@ export function NewProjectForm({ view, layout }: NewProjectFormProps) {
       <BackRow label={words.back} backLabel={words.backLabel} onBack={onClose}>
         {create}
       </BackRow>
-      <h1 className={title}>{words.title}</h1>
+      <h1 className={title}>{heading}</h1>
       <NewProjectFields {...fields} />
     </Stack>
   )

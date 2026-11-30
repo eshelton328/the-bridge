@@ -9,16 +9,21 @@ import { lstat, mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile 
 import { join } from 'node:path'
 import { err, ok, type Result } from '@bridge/shared'
 import { z } from 'zod'
-import { IdeaState, type IdeaStateRequest, type ProjectSlug } from '@bridge/contract'
+import { FeatureId, IdeaState, type IdeaStateRequest, type ProjectSlug } from '@bridge/contract'
 import type { BrainWriteFault, BrainWrites } from '../services/brainWrites.ts'
-import { projectShim } from '../services/brainWrites.ts'
+import { projectShim, slugOf } from '../services/brainWrites.ts'
 import { splitRecord } from './diskInbox.ts'
 import { withIdeaState } from './ideaFrontMatter.ts'
 import { maxIdeaBytes, readInside } from './projectIdeas.ts'
+import { withProjectDetails } from './projectYamlEdit.ts'
 
 const runTimeoutMs = 30_000
 /** The commit message of a new project: fixed, so no name the owner typed goes into it. */
 export const createMessage = 'docs(projects): add a project from the Projects app'
+/** The commit message of Edit details (R8): fixed, so no name or description goes into it. */
+export const updateMessage = 'docs(projects): update project details from the Projects app'
+/** The commit message of Make a feature (R15): fixed, so no idea title goes into it. */
+export const featureMessage = 'docs(projects): promote an idea to a feature'
 /** The longest header the brain's commit-msg hook takes. */
 const maxHeader = 72
 /** The commit message of Park or Reopen: the slug as its scope when the header fits, else `projects`; never the title. */
@@ -204,6 +209,63 @@ export function createDiskBrainWrites(options: DiskBrainWritesOptions): BrainWri
         const committed = await git(brain, ['commit', '-q', '-m', createMessage, '--', ...paths])
         return committed.ok ? ok('created') : undo(committed)
       }),
+    updateProject: ({ slug, name, purpose, icon }) =>
+      serial(async () => {
+        const found = await roots()
+        if (!found.ok) return found
+        const { brain, brainProjects } = found.value
+        const locked = await busy(brain)
+        if (!locked.ok) return locked
+        if (locked.value) return err({ reason: 'busy' })
+        const projectDir = join(brainProjects, slug)
+        const realDir = await attempt(async () => {
+          try {
+            return await realpath(projectDir)
+          } catch (error) {
+            if (codeOf(error) === 'ENOENT') return null
+            throw error
+          }
+        })
+        if (!realDir.ok) return realDir
+        if (realDir.value === null) return ok('notFound')
+        if (realDir.value !== projectDir) return failed('symlink')
+        const yamlFile = join(projectDir, 'project.yaml')
+        const before = await attempt(() => readInside(projectDir, yamlFile, 64 * 1024))
+        if (!before.ok) return before
+        const beforeText = before.value
+        if (beforeText === null) return ok('notFound')
+        const edit = withProjectDetails(beforeText, { name, purpose, icon })
+        if (!edit.ok) return failed(edit.code)
+        if (edit.text === beforeText) return ok('updated')
+        const path = `projects/${slug}/project.yaml`
+        const edited = await run('git', ['status', '--porcelain', '--', path], brain, gitEnv)
+        if (!edited.ok) return failed(`git-${edited.code}`)
+        if (edited.stdout !== '') return err({ reason: 'busy' })
+        const replace = (text: string, expected: string) =>
+          attempt(async () => {
+            const temporary = join(projectDir, `.${randomUUID()}.tmp`)
+            try {
+              await writeFile(temporary, text, { flag: 'wx', mode: (await stat(yamlFile)).mode & 0o777 })
+              if ((await readFile(yamlFile, 'utf8')) !== expected) return false
+              await rename(temporary, yamlFile)
+              return true
+            } finally {
+              await rm(temporary, { force: true })
+            }
+          })
+        const written = await replace(edit.text, beforeText)
+        if (!written.ok) return written
+        if (!written.value) return err({ reason: 'busy' })
+        const undo = async (fault: Result<never, BrainWriteFault>) => {
+          await run('git', ['reset', '-q', '--', path], brain, gitEnv)
+          const back = await replace(beforeText, edit.text)
+          return back.ok && back.value ? fault : failed('undo')
+        }
+        const added = await git(brain, ['add', '--', path])
+        if (!added.ok) return undo(added)
+        const committed = await git(brain, ['commit', '-q', '-m', updateMessage, '--', path])
+        return committed.ok ? ok('updated') : undo(committed)
+      }),
     setIdeaState: ({ slug, id, state, at }) =>
       serial(async () => {
         const found = await roots()
@@ -288,6 +350,188 @@ export function createDiskBrainWrites(options: DiskBrainWritesOptions): BrainWri
         if (!added.ok) return undo(added)
         const committed = await git(brain, ['commit', '-q', '-m', ideaStateMessage(slug, state), '--', path])
         return committed.ok ? ok('set') : undo(committed)
+      }),
+    makeFeature: ({ slug, id, at }) =>
+      serial(async () => {
+        const found = await roots()
+        if (!found.ok) return found
+        const { brain, brainProjects } = found.value
+        const locked = await busy(brain)
+        if (!locked.ok) return locked
+        if (locked.value) return err({ reason: 'busy' })
+        const projectDir = join(brainProjects, slug)
+        const ideasDir = join(projectDir, 'ideas')
+        const featuresDir = join(projectDir, 'product', 'features')
+        const resolveDir = (dir: string) =>
+          attempt(async () => {
+            try {
+              return await realpath(dir)
+            } catch (error) {
+              if (codeOf(error) === 'ENOENT') return null
+              throw error
+            }
+          })
+        const [realIdeas, realFeatures] = await Promise.all([resolveDir(ideasDir), resolveDir(featuresDir)])
+        if (!realIdeas.ok) return realIdeas
+        if (!realFeatures.ok) return realFeatures
+        if (realIdeas.value === null) return ok('notFound')
+        if (realIdeas.value !== ideasDir) return failed('symlink')
+        if (realFeatures.value === null) return ok('noFeatures')
+        if (realFeatures.value !== featuresDir) return failed('symlink')
+
+        const ideaEntries = await attempt(() => readdir(ideasDir, { withFileTypes: true }))
+        if (!ideaEntries.ok) return ideaEntries
+        const matches: { name: string; text: string; title: string; body: string }[] = []
+        for (const entry of ideaEntries.value) {
+          if (!entry.isFile() || !entry.name.endsWith('.md')) continue
+          const read = await attempt(() => readInside(ideasDir, join(ideasDir, entry.name), maxIdeaBytes))
+          if (!read.ok) return read
+          if (read.value === null) continue
+          let front: ReturnType<typeof splitRecord>
+          try {
+            front = splitRecord(read.value)
+          } catch {
+            continue
+          }
+          if (front?.front.type === 'idea' && front.front.id === id) {
+            const heading = /^#\s+(.+)$/m.exec(front.body)?.[1]?.trim()
+            const title =
+              (typeof front.front.title === 'string' && front.front.title.trim() !== ''
+                ? front.front.title.trim()
+                : null) ??
+              heading ??
+              entry.name.replace(/\.md$/, '')
+            matches.push({ name: entry.name, text: read.value, title, body: front.body })
+          }
+        }
+        if (matches.length > 1) return failed('EBADDATA')
+        const [match] = matches
+        if (match === undefined) return ok('notFound')
+        if (/\(\.\.\/product\/features\/f-\d{3,}/.test(match.body)) return ok('hasFeature')
+
+        const featureEntries = await attempt(() => readdir(featuresDir, { withFileTypes: true }))
+        if (!featureEntries.ok) return featureEntries
+        let maxNum = 0
+        for (const entry of featureEntries.value) {
+          const m = /^f-(\d{3,})(?:[-.]|$)/.exec(entry.name)
+          if (m?.[1] !== undefined) maxNum = Math.max(maxNum, Number(m[1]))
+        }
+        const featureId = FeatureId.parse(`f-${String(maxNum + 1).padStart(3, '0')}`)
+        const featureSlug = slugOf(match.title) ?? 'idea'
+        const featureFileName = `${featureId}-${featureSlug}.md`
+        const featurePath = `projects/${slug}/product/features/${featureFileName}`
+        const ideaPath = `projects/${slug}/ideas/${match.name}`
+        const readmePath = `projects/${slug}/product/features/README.md`
+        const prdPath = `projects/${slug}/product/prd.md`
+
+        const stateEdit = withIdeaState(match.text, 'in-design', at)
+        if (!stateEdit.ok) return failed(stateEdit.code)
+        const eol = stateEdit.text.includes('\r\n') ? '\r\n' : '\n'
+        const trimmedIdea = stateEdit.text.replace(/(?:\r?\n)+$/, '')
+        const nextIdeaText = `${trimmedIdea}${eol}${eol}Feature: [${featureId} ${match.title}](../product/features/${featureFileName})${eol}`
+
+        const featureText = [
+          '---',
+          `id: ${featureId}`,
+          'type: feature',
+          `title: ${JSON.stringify(match.title)}`,
+          'disposition: exploring',
+          '---',
+          '',
+          `# ${match.title}`,
+          '',
+          `Promoted from idea [${match.title}](../../ideas/${match.name}).`,
+          '',
+        ].join('\n')
+
+        const readOptional = async (folder: string, filePath: string) =>
+          attempt(async () => {
+            try {
+              return await readInside(folder, filePath, maxIdeaBytes)
+            } catch (error) {
+              if (codeOf(error) === 'ENOENT') return null
+              throw error
+            }
+          })
+        const productDir = join(projectDir, 'product')
+        const [readmeBefore, prdBefore] = await Promise.all([
+          readOptional(featuresDir, join(featuresDir, 'README.md')),
+          readOptional(productDir, join(productDir, 'prd.md')),
+        ])
+        if (!readmeBefore.ok) return readmeBefore
+        if (!prdBefore.ok) return prdBefore
+
+        const readmeBullet = `- [${featureId} ${match.title}](${featureFileName}): exploring, promoted from idea.`
+        let nextReadme: string | null = null
+        if (readmeBefore.value !== null) {
+          const lines = readmeBefore.value.replace(/\r?\n$/, '').split(/\r?\n/)
+          let insertAt = lines.length
+          for (let i = lines.length - 1; i >= 0; i--) {
+            if (/^- \[f-\d{3,}/.test(lines[i] ?? '')) {
+              insertAt = i + 1
+              break
+            }
+          }
+          lines.splice(insertAt, 0, readmeBullet)
+          nextReadme = `${lines.join('\n')}\n`
+        }
+
+        const prdRow = `| [${featureId}](features/${featureFileName}) | ${match.title.replaceAll('|', '\\|')} | exploring |`
+        let nextPrd: string | null = null
+        if (prdBefore.value !== null) {
+          const lines = prdBefore.value.replace(/\r?\n$/, '').split(/\r?\n/)
+          const featuresHeading = lines.findIndex((l) => /^##\s+Features\b/i.test(l.trim()))
+          if (featuresHeading >= 0) {
+            let lastRow = -1
+            for (let i = featuresHeading + 1; i < lines.length; i++) {
+              const line = lines[i] ?? ''
+              if (/^##\s+/.test(line.trim())) break
+              if (line.trimStart().startsWith('|')) lastRow = i
+            }
+            if (lastRow >= 0) {
+              lines.splice(lastRow + 1, 0, prdRow)
+              nextPrd = `${lines.join('\n')}\n`
+            }
+          }
+        }
+
+        const paths = [
+          featurePath,
+          ideaPath,
+          ...(nextReadme !== null ? [readmePath] : []),
+          ...(nextPrd !== null ? [prdPath] : []),
+        ]
+        const edited = await run('git', ['status', '--porcelain', '--', ...paths], brain, gitEnv)
+        if (!edited.ok) return failed(`git-${edited.code}`)
+        if (edited.stdout !== '') return err({ reason: 'busy' })
+
+        const undo = async (fault: Result<never, BrainWriteFault>) => {
+          await run('git', ['reset', '-q', '--', ...paths], brain, gitEnv)
+          try {
+            await rm(join(brain, featurePath), { force: true })
+            await writeFile(join(brain, ideaPath), match.text)
+            if (nextReadme !== null && readmeBefore.value !== null)
+              await writeFile(join(brain, readmePath), readmeBefore.value)
+            if (nextPrd !== null && prdBefore.value !== null) await writeFile(join(brain, prdPath), prdBefore.value)
+          } catch (error) {
+            return failed(`undo-${codeOf(error)}`)
+          }
+          return fault
+        }
+
+        try {
+          await writeFile(join(brain, featurePath), featureText, { flag: 'wx' })
+          await writeFile(join(brain, ideaPath), nextIdeaText)
+          if (nextReadme !== null) await writeFile(join(brain, readmePath), nextReadme)
+          if (nextPrd !== null) await writeFile(join(brain, prdPath), nextPrd)
+        } catch (error) {
+          return undo(failed(codeOf(error)))
+        }
+
+        const added = await git(brain, ['add', '--', ...paths])
+        if (!added.ok) return undo(added)
+        const committed = await git(brain, ['commit', '-q', '-m', featureMessage, '--', ...paths])
+        return committed.ok ? ok({ ok: 'created', feature: featureId }) : undo(committed)
       }),
   }
 }

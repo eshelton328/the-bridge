@@ -9,7 +9,8 @@ import { Button, Grid, PageHeader, Stack } from '@eshelton328/component-library-
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { ProjectCardView } from '../blocks/ProjectCardView.tsx'
-import type { ProjectsData, ProjectsUi } from '../types.ts'
+import { useWideCards } from '../blocks/useWideCards.ts'
+import type { ProjectCard, ProjectsData, ProjectsUi } from '../types.ts'
 
 // D10: the header 24 under the top and 40 in from the rail and the edge (Figma 36), so each of the four cards is
 // Figma's 327 wide; the cards 24 under the header. T10 starts the header 40 down, and T10b, the iPad in landscape,
@@ -32,14 +33,18 @@ export type ProjectsHomeProps = {
   layout: Viewport
   onUiChange?: ((change: Partial<ProjectsUi>) => void) | undefined
   onPin?: ((slug: string, pinned: boolean) => void) | undefined
+  onEdit?: ((project: ProjectCard) => void) | undefined
   onOpen?: ((slug: string) => void) | undefined
   onNewProject?: (() => void) | undefined
 }
 
-export function ProjectsHome({ data, ui, layout, onUiChange, onPin, onOpen, onNewProject }: ProjectsHomeProps) {
+export function ProjectsHome({ data, ui, layout, onUiChange, onPin, onEdit, onOpen, onNewProject }: ProjectsHomeProps) {
   const count = data.projects.length
+  const [gridRef, wide] = useWideCards()
+  // T10b (iPad landscape >= shell.detailWide) draws three columns; portrait tablet draws two, desktop four, phone one.
+  const gridColumns = layout === 'tablet' && wide ? '3' : columns[layout]
   return (
-    <Stack gap={stackGap[layout]} className={page[layout]}>
+    <Stack ref={gridRef} gap={stackGap[layout]} className={page[layout]}>
       <div data-figma="header">
         <PageHeader
           title={data.title}
@@ -60,7 +65,7 @@ export function ProjectsHome({ data, ui, layout, onUiChange, onPin, onOpen, onNe
         </p>
       )}
       <h2 className={srOnly}>{data.cardsHeading}</h2>
-      <Grid columns={columns[layout]} gap={gap[layout]} data-figma="project cards">
+      <Grid columns={gridColumns} gap={gap[layout]} data-figma="project cards">
         {data.projects.map((project) => (
           <ProjectCardView
             key={project.slug}
@@ -74,6 +79,10 @@ export function ProjectsHome({ data, ui, layout, onUiChange, onPin, onOpen, onNe
             onPin={(slug, pinned) => {
               onUiChange?.({ menuFor: undefined })
               onPin?.(slug, pinned)
+            }}
+            onEdit={(card) => {
+              onUiChange?.({ menuFor: undefined })
+              onEdit?.(card)
             }}
             onOpen={onOpen}
           />

@@ -23,6 +23,7 @@ import type { Viewport } from '../../../lib/screenState.ts'
 import { type IdeaRow, IdeaSort, type IdeasView, type ProjectIdeas } from '../types.ts'
 import { IdeaSummary } from './IdeaSummary.tsx'
 import { ideaText, type IdeaWords, pills, shares, sorted, tagChips } from './ideaRows.ts'
+import { useWideCards } from './useWideCards.ts'
 
 export { ideaMeta } from './ideaRows.ts'
 
@@ -104,6 +105,9 @@ export type IdeasListProps = {
 }
 
 export function IdeasList({ ideas, words, layout, view = firstView, onViewChange, onOpen }: IdeasListProps) {
+  const [ref, wide] = useWideCards()
+  // T08b (iPad landscape >= shell.detailWide) shows all 5 columns and side-by-side toolbar like desktop.
+  const tableLayout: Viewport = layout === 'tablet' && wide ? 'desktop' : layout
   const { query, tags, sort, dir, page, pageSize } = view
   const change = (next: Partial<IdeasView>) => onViewChange?.({ ...view, ...next })
   const tools = words.ideaTools
@@ -125,7 +129,7 @@ export function IdeasList({ ideas, words, layout, view = firstView, onViewChange
   const columns = ideaColumns(words)
   const read = ideas.notRead === undefined
   return (
-    <section className={column} aria-label={words.ideas}>
+    <section ref={ref} className={column} aria-label={words.ideas}>
       <div className={layout === 'desktop' ? head.desktop : head.touch}>
         <PageHeader title={words.ideas} count={read ? ideas.rows.length : undefined} level={2} size="pane">
           {/* The frames draw New idea; it is off until increment four, and the focusable wrapper gives the reason. */}
@@ -148,7 +152,7 @@ export function IdeasList({ ideas, words, layout, view = firstView, onViewChange
       ) : (
         <>
           <DataTableToolbar
-            layout={layout}
+            layout={tableLayout}
             search={{ label: tools.search, value: query, onValueChange: (next) => change({ query: next, page: 1 }) }}
             chips={{
               label: tools.chips,
@@ -160,7 +164,7 @@ export function IdeasList({ ideas, words, layout, view = firstView, onViewChange
           <Panel variant="section">
             <DataTable
               label={words.ideas}
-              layout={layout}
+              layout={tableLayout}
               rows={shown.slice((at - 1) * pageSize, at * pageSize)}
               rowKey={(i) => i.id}
               columns={columns}

@@ -31,11 +31,28 @@ export type QaListProps = {
   qa: ProjectQa
   words: QaWords
   layout: Viewport
-  /** A press on a table row opens its QA item (bridge-inbox wires it). */
+  /** A press on a table row opens its QA item. */
   onOpen?: ((issue: string) => void) | undefined
+  busyIssues?: ReadonlySet<string> | undefined
+  stopAllBusy?: boolean | undefined
+  notice?: string | undefined
+  onLaunch?: ((issue: string) => void) | undefined
+  onStop?: ((issue: string) => void) | undefined
+  onStopAll?: (() => void) | undefined
 }
 
-export function QaList({ qa, words, layout, onOpen }: QaListProps) {
+export function QaList({
+  qa,
+  words,
+  layout,
+  onOpen,
+  busyIssues,
+  stopAllBusy,
+  notice,
+  onLaunch,
+  onStop,
+  onStopAll,
+}: QaListProps) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   if (qa.notRead !== undefined)
@@ -66,6 +83,11 @@ export function QaList({ qa, words, layout, onOpen }: QaListProps) {
           chips.length === 0 ? undefined : { label: t.chips, items: chips, value: active, onValueChange: setPicked }
         }
       />
+      {notice === undefined ? null : (
+        <p role="status" className={line}>
+          {notice}
+        </p>
+      )}
       <p role="status" className={line} hidden={shown.length > 0}>
         {t.noMatch}
       </p>
@@ -81,6 +103,11 @@ export function QaList({ qa, words, layout, onOpen }: QaListProps) {
             readAt={qa.readAt}
             filter={`${text}\n${active.join('\n')}`}
             onOpen={onOpen}
+            busyIssues={busyIssues}
+            stopAllBusy={stopAllBusy}
+            onLaunch={onLaunch}
+            onStop={onStop}
+            onStopAll={onStopAll}
           />
         )
       })}

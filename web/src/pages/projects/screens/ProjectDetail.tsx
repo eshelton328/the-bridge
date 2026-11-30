@@ -19,6 +19,7 @@ import { QaList } from '../blocks/QaList.tsx'
 import { RepositoriesList } from '../blocks/RepositoriesList.tsx'
 import { ProjectHeader } from '../blocks/ProjectHeader.tsx'
 import { type ProjectCard, ProjectTab, type ProjectsData, type ProjectsUi } from '../types.ts'
+import type { QaAnswer, QaDraftRequest } from '@bridge/contract'
 
 // The page's sides, as the Projects home has them (D10, T10, M10), and its
 // top: 24 on a desktop or tablet, where D01, T01 and T01b draw 28 (no
@@ -54,12 +55,33 @@ export type ProjectDetailProps = {
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
   /** Goes back from a QA item's page to the QA tab (d-135). */
   onQaBack?: (() => void) | undefined
+  /** Opens a QA item's page from a QA row (NCC-187). */
+  onQaOpen?: ((issue: string) => void) | undefined
+  /** Launches, stops, or stops all QA builds (R7, R8). */
+  onQaLaunch?: ((issue: string) => void) | undefined
+  onQaStop?: ((issue: string) => void) | undefined
+  onQaStopAll?: (() => void) | undefined
+  qaBusyIssues?: ReadonlySet<string> | undefined
+  qaStopAllBusy?: boolean | undefined
+  qaNotice?: string | undefined
+  /** Saves/deletes QA review drafts and submits review (R13, R14). */
+  onQaSaveDraft?: ((issue: string, draftId: string, draft: QaDraftRequest) => Promise<boolean>) | undefined
+  onQaDeleteDraft?: ((issue: string, draftId: string) => Promise<boolean>) | undefined
+  onQaSubmitReview?: ((issue: string, answer: QaAnswer) => Promise<boolean>) | undefined
   /** An Overview Inbox row was pressed: open that item on the Inbox page. */
   onInboxOpen?: ((id: string) => void) | undefined
   /** Opens a link in a new tab: an Open PR row's PR. */
   onLinkOpen?: ((url: string) => void) | undefined
   /** Parks the open idea, or reopens a Parked one (R17). */
   onIdeaPark?: (() => void) | undefined
+  /** Promotes the open idea to a feature (R15, R16). */
+  onIdeaMakeFeature?: (() => void) | undefined
+  /** Changes a Queue item's priority (R12). */
+  onQueuePriority?: ((item: string, priority: number) => void) | undefined
+  /** Moves a local PR item in the Queue into Linear Triage (R13). */
+  onQueueMoveToLinear?: ((item: string) => void) | undefined
+  /** Status/error notice for Queue writes. */
+  queueNotice?: string | undefined
 }
 
 export function ProjectDetail(props: ProjectDetailProps) {
@@ -80,9 +102,23 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onArchitecture,
     onRunRepositoryDrift,
     onQaBack,
+    onQaOpen,
+    onQaLaunch,
+    onQaStop,
+    onQaStopAll,
+    qaBusyIssues,
+    qaStopAllBusy,
+    qaNotice,
+    onQaSaveDraft,
+    onQaDeleteDraft,
+    onQaSubmitReview,
     onInboxOpen,
     onLinkOpen,
     onIdeaPark,
+    onIdeaMakeFeature,
+    onQueuePriority,
+    onQueueMoveToLinear,
+    queueNotice,
   } = props
   // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end. The row is an
   // element in state, so a new row (Back to Ideas mounts it again, scrolled to its start) scrolls again too.
@@ -107,6 +143,9 @@ export function ProjectDetail(props: ProjectDetailProps) {
         onChatOpen={onChatOpen}
         onInboxOpen={onInboxOpen}
         onLinkOpen={onLinkOpen}
+        onQueuePriority={onQueuePriority}
+        onQueueMoveToLinear={onQueueMoveToLinear}
+        queueNotice={queueNotice}
       />
     ) : null
   const repositories =
@@ -130,7 +169,21 @@ export function ProjectDetail(props: ProjectDetailProps) {
         onRegenerate={onRegenerate}
       />
     )
-  const qa = data.qa === undefined ? null : <QaList qa={data.qa} words={words} layout={layout} />
+  const qa =
+    data.qa === undefined ? null : (
+      <QaList
+        qa={data.qa}
+        words={words}
+        layout={layout}
+        onOpen={onQaOpen}
+        busyIssues={qaBusyIssues}
+        stopAllBusy={qaStopAllBusy}
+        notice={qaNotice}
+        onLaunch={onQaLaunch}
+        onStop={onQaStop}
+        onStopAll={onQaStopAll}
+      />
+    )
   const ideas =
     data.ideas === undefined ? null : (
       <IdeasList
@@ -151,9 +204,11 @@ export function ProjectDetail(props: ProjectDetailProps) {
           layout={layout}
           chat={ui.ideaChat}
           park={ui.ideaPark}
+          feature={ui.ideaFeature}
           onBack={onIdeaBack}
           onChat={onIdeaChat}
           onPark={onIdeaPark}
+          onMakeFeature={onIdeaMakeFeature}
           onIdeaOpen={onIdeaOpen}
         />
       </div>
@@ -161,7 +216,19 @@ export function ProjectDetail(props: ProjectDetailProps) {
   if (ui.qa !== undefined && data.qaItem !== undefined)
     return (
       <div className={page[layout]}>
-        <QaItemView item={data.qaItem} words={words} onBack={onQaBack} />
+        <QaItemView
+          item={data.qaItem}
+          words={words}
+          layout={layout}
+          busy={qaBusyIssues?.has(data.qaItem.item.issue) === true}
+          notice={qaNotice}
+          onBack={onQaBack}
+          onLaunch={onQaLaunch}
+          onStop={onQaStop}
+          onSaveDraft={onQaSaveDraft}
+          onDeleteDraft={onQaDeleteDraft}
+          onSubmitReview={onQaSubmitReview}
+        />
       </div>
     )
   return (

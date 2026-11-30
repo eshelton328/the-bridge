@@ -1,7 +1,7 @@
 // The brain's writes of the Projects app (f-008, increment four). Each write goes only into the files that the spec
 // names, follows no symlink, and is committed by path with only those paths; one write runs at a time. A name or a
 // purpose goes only to the project-setup helper, never into a commit message, a log or an ErrorBody.
-import { type IdeaId, type IdeaStateRequest, type ProjectIcon, ProjectSlug } from '@bridge/contract'
+import { type FeatureId, type IdeaId, type IdeaStateRequest, type ProjectIcon, ProjectSlug } from '@bridge/contract'
 import { err, type Result } from '@bridge/shared'
 
 /** `busy`: another git command runs in the brain, or its index is locked; the caller tries again. */
@@ -15,6 +15,12 @@ export type NewProject = {
   readonly icon: ProjectIcon | null
 }
 
+export type MakeFeatureWrite =
+  | { readonly ok: 'created'; readonly feature: FeatureId }
+  | 'notFound'
+  | 'noFeatures'
+  | 'hasFeature'
+
 export type BrainWrites = {
   /** True when the brain or the chat root has an entry of this name in its `projects` folder. */
   taken(slug: ProjectSlug): Promise<Result<boolean, BrainWriteFault>>
@@ -24,12 +30,26 @@ export type BrainWrites = {
    */
   createProject(project: NewProject): Promise<Result<'created' | 'taken', BrainWriteFault>>
   /**
+   * Edit details (R8): updates `name`, `purpose` and `icon` in the project's `project.yaml` and commits only that file;
+   * `notFound` when the project folder or `project.yaml` does not exist.
+   */
+  updateProject(project: NewProject): Promise<Result<'updated' | 'notFound', BrainWriteFault>>
+  /**
    * Park or Reopen (R17): sets the `state` and `updated` front-matter lines of the project's idea record with this ID
    * and commits only that file. `same` when the record has the state already (no write), `notParked` for a Reopen
    * of an idea that is not Parked, `notFound` when the project or the ID is not there. Two records with the ID, or a
    * front matter it cannot edit, is the fault `EBADDATA`, with nothing written.
    */
   setIdeaState(change: IdeaStateChange): Promise<Result<IdeaStateWrite, BrainWriteFault>>
+  /**
+   * Make a feature (R15, R16): writes `product/features/f-NNN-<slug>.md`, updates the indexes (`product/features/README.md`,
+   * `product/prd.md`), sets the idea to `in-design` linking the new feature, and commits only those paths.
+   */
+  makeFeature(input: {
+    readonly slug: ProjectSlug
+    readonly id: IdeaId
+    readonly at: string
+  }): Promise<Result<MakeFeatureWrite, BrainWriteFault>>
 }
 
 type IdeaStateChange = {
@@ -62,5 +82,7 @@ export function slugOf(name: string): ProjectSlug | null {
 export const readOnlyBrainWrites: BrainWrites = {
   taken: () => Promise.resolve(err({ reason: 'failed', code: 'EROFS' })),
   createProject: () => Promise.resolve(err({ reason: 'failed', code: 'EROFS' })),
+  updateProject: () => Promise.resolve(err({ reason: 'failed', code: 'EROFS' })),
   setIdeaState: () => Promise.resolve(err({ reason: 'failed', code: 'EROFS' })),
+  makeFeature: () => Promise.resolve(err({ reason: 'failed', code: 'EROFS' })),
 }

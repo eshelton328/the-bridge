@@ -10,11 +10,14 @@ import { join } from 'node:path'
 import {
   ArchitectureModel,
   DriftRun,
+  LinearPriority,
   maxProjectSummary,
   maxProjectTitle,
   ProjectIcon,
   type ProjectRepository,
   ProjectSlug,
+  QaDraft,
+  QaIssueId,
   RepositoryCi,
   RepositoryDriftRun,
   RepositoryId,
@@ -34,6 +37,8 @@ import type {
 } from '../services/projects.ts'
 import type { Logger } from '../logger.ts'
 import type { ArchitectureStore, KeptDiagram } from '../services/architecture.ts'
+import type { QaStore, QaStoreData } from '../services/qa.ts'
+import type { LocalQueueData, LocalQueueStore } from '../services/queue.ts'
 import type { CiStore, KeptCi } from '../services/repositoryCi.ts'
 import { unquote } from './diskInbox.ts'
 import { readIdeas, readInside, readLinks } from './projectIdeas.ts'
@@ -327,4 +332,26 @@ const StoredRepositoryRuns = z.record(ProjectSlug, z.record(RepositoryId, Reposi
 export function createDiskRepositoryDriftStore(root: string): RepositoryDriftStore {
   const file = jsonFile<RepositoryDriftRuns>(root, 'repository-drift.json', StoredRepositoryRuns, {})
   return { load: () => file.load(), save: (runs) => file.save(runs) }
+}
+
+const StoredLocalQueue = z.strictObject({
+  priorities: z.record(z.string(), LinearPriority),
+  moved: z.record(z.string(), QaIssueId),
+})
+
+/** Local PR priorities and moved-to-Linear issue IDs in `queue-local.json` (f-008 increment four, R12, R13). */
+export function createDiskQueueStore(root: string): LocalQueueStore {
+  const file = jsonFile<LocalQueueData>(root, 'queue-local.json', StoredLocalQueue, { priorities: {}, moved: {} })
+  return { load: () => file.load(), save: (data) => file.save(data) }
+}
+
+const StoredQa = z.strictObject({
+  drafts: z.record(z.string(), z.array(QaDraft)),
+  posted: z.array(z.uuid()),
+})
+
+/** QA review drafts and server-posted comment UUIDs in `qa.json` (f-008 increment three, R13, R14). */
+export function createDiskQaStore(root: string): QaStore {
+  const file = jsonFile<QaStoreData>(root, 'qa.json', StoredQa, { drafts: {}, posted: [] })
+  return { load: () => file.load(), save: (data) => file.save(data) }
 }

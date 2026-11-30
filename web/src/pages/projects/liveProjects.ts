@@ -40,6 +40,9 @@ import {
   type Idea,
   IdeaDetailResponse,
   IdeasResponse,
+  type LinearPriority,
+  MakeFeatureResponse,
+  MoveToLinearResponse,
   ProjectChatsResponse,
   ProjectDetailResponse,
   type ProjectDetailsRequest,
@@ -47,8 +50,17 @@ import {
   type ProjectPull,
   ProjectsResponse,
   type ProjectSummary,
+  type QaAnswer,
+  type QaDraft,
+  QaDraftId,
+  type QaDraftRequest,
+  QaDraftResponse,
+  type QaItem,
   QaItemDetailResponse,
+  QaItemResponse,
   QaListResponse,
+  QaReviewResponse,
+  QueueItemId,
   type QueuePull,
   QueueResponse,
   RepositoriesResponse,
@@ -114,6 +126,15 @@ type ProjectsStep =
   | 'regenerate'
   | 'slug'
   | 'create'
+  | 'update'
+  | 'makeFeature'
+  | 'queuePriority'
+  | 'moveToLinear'
+  | 'qaLaunch'
+  | 'qaStop'
+  | 'qaStopAll'
+  | 'qaDraft'
+  | 'qaReview'
 
 /** A miss for report(): a stable name and, in its message, only the step, the kind and the status. */
 class ProjectsMissError extends Error {
@@ -381,11 +402,36 @@ const queuePullRow = (item: QueuePull) => {
   const parts = [prefix, base.meta, item.owner?.title].filter((part): part is string => part !== undefined)
   return {
     ...base,
+    id: item.id,
     meta: parts.join(' · '),
     priority: item.priority,
     ...(item.issue === null ? {} : { issue: item.issue }),
     ...(item.kind === 'local' ? { local: true } : {}),
     ...(item.owner === null ? {} : { owner: item.owner.title }),
+  }
+}
+
+/** Maps a live `QueueResponse` into the Overview Queue panel's view model. */
+export function queuePanelOf(liveQueue: QueueResponse): ProjectOverview['queue'] {
+  return {
+    inProgress: liveQueue.inProgress.map(queuePullRow),
+    ...(liveQueue.unread.length === 0 ? {} : { unread: `PRs not read: ${liveQueue.unread.join(', ')}` }),
+    unreadRepositories: liveQueue.unread,
+    upNext: liveQueue.upNext.map((p) => ({
+      id: p.id,
+      name: p.name,
+      status: p.status,
+      priority: p.priority,
+      openIssues: p.openIssues,
+      issues: p.issues.map((i) => ({
+        id: i.id,
+        issue: i.issue,
+        title: i.title,
+        state: i.state,
+        priority: i.priority,
+      })),
+    })),
+    linear: liveQueue.linear,
   }
 }
 
@@ -431,28 +477,7 @@ export async function withLiveProject(
   const repos = repositories.filter((r) => r.github !== null).map((r) => r.id)
   const queuePanel =
     liveQueue?.ok === true
-      ? {
-          inProgress: liveQueue.value.inProgress.map(queuePullRow),
-          ...(liveQueue.value.unread.length === 0
-            ? {}
-            : { unread: `PRs not read: ${liveQueue.value.unread.join(', ')}` }),
-          unreadRepositories: liveQueue.value.unread,
-          upNext: liveQueue.value.upNext.map((p) => ({
-            id: p.id,
-            name: p.name,
-            status: p.status,
-            priority: p.priority,
-            openIssues: p.openIssues,
-            issues: p.issues.map((i) => ({
-              id: i.id,
-              issue: i.issue,
-              title: i.title,
-              state: i.state,
-              priority: i.priority,
-            })),
-          })),
-          linear: liveQueue.value.linear,
-        }
+      ? queuePanelOf(liveQueue.value)
       : {
           inProgress: queue.inProgress.map(pullRow),
           ...(queue.unread.length === 0 ? {} : { unread: `PRs not read: ${queue.unread.join(', ')}` }),
@@ -882,4 +907,160 @@ export async function createProject(details: ProjectDetailsRequest): Promise<Res
   if (sent.error.kind === 'timeout' || sent.error.kind === 'unreachable')
     return err({ line: 'Not known if created — the folder line under Name is read again', unknown: true })
   return known(missLine('Not created', sent.error))
+}
+
+/** Updates a project's name, purpose and icon (`PATCH /api/projects/:slug`, R8). */
+export async function updateProject(slug: string, details: ProjectDetailsRequest): Promise<Result<string, string>> {
+  const sent = await send(
+    (signal) => api.api.projects[':slug'].$patch({ param: { slug }, json: details }, { init: { signal } }),
+    undefined,
+    createTimeoutMs,
+  )
+  if (sent.ok) return ok(ProjectDetailsResponse.parse(readJson(sent.value)).project.slug)
+  if (sent.error.kind === 'brain-busy') return err('Not saved — the brain is busy; try again in a moment')
+  if (sent.error.kind === 'invalid-input') return err('Not saved — check the name and the description')
+  reportMiss('update', sent.error)
+  return err(missLine('Not saved', sent.error))
+}
+
+/** Promotes an idea record to a feature (`POST /api/projects/:slug/ideas/:id/feature`, R15, R16). */
+export async function makeIdeaFeature(slug: string, id: string): Promise<Result<string, string>> {
+  const sent = await send(
+    (signal) =>
+      api.api.projects[':slug'].ideas[':id'].feature.$post({ param: { slug, id }, json: {} }, { init: { signal } }),
+    undefined,
+    createTimeoutMs,
+  )
+  if (sent.ok) return ok(MakeFeatureResponse.parse(readJson(sent.value)).feature)
+  if (sent.error.kind === 'brain-busy') return err('Feature not created — the brain is busy; try again in a moment')
+  if (sent.error.kind === 'project-not-ready')
+    return err('Feature not created — project has no product/features/ folder or idea already links a feature')
+  reportMiss('makeFeature', sent.error)
+  return err(missLine('Feature not created', sent.error))
+}
+
+/** Sets a Queue item's priority (`PUT /api/projects/:slug/queue/priority`, R12) and returns the fresh Queue panel. */
+export async function setQueuePriority(
+  slug: string,
+  item: string,
+  priority: LinearPriority,
+): Promise<Result<ProjectOverview['queue'], string>> {
+  const sent = await send((signal) =>
+    api.api.projects[':slug'].queue.priority.$put(
+      { param: { slug }, json: { item: QueueItemId.parse(item), priority } },
+      { init: { signal } },
+    ),
+  )
+  if (sent.ok) return ok(queuePanelOf(QueueResponse.parse(readJson(sent.value))))
+  reportMiss('queuePriority', sent.error)
+  return err(missLine('Priority not saved', sent.error))
+}
+
+/** Moves a local PR item into Linear Triage (`POST /api/projects/:slug/queue/local/:item/linear`, R13). */
+export async function moveQueueItemToLinear(slug: string, item: string): Promise<Result<string, string>> {
+  const sent = await send((signal) =>
+    api.api.projects[':slug'].queue.local[':item'].linear.$post(
+      { param: { slug, item }, json: {} },
+      { init: { signal } },
+    ),
+  )
+  if (sent.ok) return ok(MoveToLinearResponse.parse(readJson(sent.value)).issue)
+  if (sent.error.kind === 'project-not-ready') return err('Not moved — No Linear team in project.yaml')
+  reportMiss('moveToLinear', sent.error)
+  return err(missLine('Not moved to Linear', sent.error))
+}
+
+const qaLaunchTimeoutMs = 190_000
+
+/** Starts a QA build for `issue` (`POST /api/projects/:slug/qa/:issue/launch`, R7). */
+export async function launchQaItem(slug: string, issue: string): Promise<Result<QaItem, string>> {
+  const sent = await send(
+    (signal) =>
+      api.api.projects[':slug'].qa[':issue'].launch.$post({ param: { slug, issue }, json: {} }, { init: { signal } }),
+    undefined,
+    qaLaunchTimeoutMs,
+  )
+  if (sent.ok) return ok(QaItemResponse.parse(readJson(sent.value)).item)
+  if (sent.error.kind === 'qa-not-ready')
+    return err('Launch unavailable — check PR checks, launch limit (max 2), or launch method')
+  reportMiss('qaLaunch', sent.error)
+  return err(missLine('Not launched', sent.error))
+}
+
+/** Stops a running QA build for `issue` (`POST /api/projects/:slug/qa/:issue/stop`, R8). */
+export async function stopQaItem(slug: string, issue: string): Promise<Result<QaItem, string>> {
+  const sent = await send(
+    (signal) =>
+      api.api.projects[':slug'].qa[':issue'].stop.$post({ param: { slug, issue }, json: {} }, { init: { signal } }),
+    undefined,
+    35_000,
+  )
+  if (sent.ok) return ok(QaItemResponse.parse(readJson(sent.value)).item)
+  reportMiss('qaStop', sent.error)
+  return err(missLine('Not stopped', sent.error))
+}
+
+/** Stops all running QA builds for the project (`POST /api/projects/:slug/qa/stop`, R8). */
+export async function stopAllQaItems(slug: string): Promise<Result<QaItem[], string>> {
+  const sent = await send(
+    (signal) => api.api.projects[':slug'].qa.stop.$post({ param: { slug }, json: {} }, { init: { signal } }),
+    undefined,
+    35_000,
+  )
+  if (sent.ok) return ok(QaListResponse.parse(readJson(sent.value)).items)
+  reportMiss('qaStopAll', sent.error)
+  return err(missLine('Not stopped', sent.error))
+}
+
+/** Saves or updates a QA review draft (`PUT /api/projects/:slug/qa/:issue/drafts/:draft`, R13). */
+export async function saveQaDraft(
+  slug: string,
+  issue: string,
+  draftId: string,
+  draft: QaDraftRequest,
+): Promise<Result<QaDraft, string>> {
+  const parsedId = QaDraftId.parse(draftId)
+  const sent = await send((signal) =>
+    api.api.projects[':slug'].qa[':issue'].drafts[':draft'].$put(
+      { param: { slug, issue, draft: parsedId }, json: draft },
+      { init: { signal } },
+    ),
+  )
+  if (sent.ok) return ok(QaDraftResponse.parse(readJson(sent.value)).draft)
+  reportMiss('qaDraft', sent.error)
+  return err(missLine('Draft not saved', sent.error))
+}
+
+/** Deletes a QA review draft (`DELETE /api/projects/:slug/qa/:issue/drafts/:draft`, R13). */
+export async function deleteQaDraft(slug: string, issue: string, draftId: string): Promise<Result<void, string>> {
+  const parsedId = QaDraftId.parse(draftId)
+  const sent = await send((signal) =>
+    api.api.projects[':slug'].qa[':issue'].drafts[':draft'].$delete(
+      { param: { slug, issue, draft: parsedId } },
+      { init: { signal } },
+    ),
+  )
+  if (sent.ok) return ok(undefined)
+  reportMiss('qaDraft', sent.error)
+  return err(missLine('Draft not deleted', sent.error))
+}
+
+/** Submits the QA review (`POST /api/projects/:slug/qa/:issue/review`, R14). */
+export async function submitQaReview(
+  slug: string,
+  issue: string,
+  answer: QaAnswer,
+): Promise<Result<{ readonly posted: number; readonly prompted: boolean }, string>> {
+  const sent = await send(
+    (signal) =>
+      api.api.projects[':slug'].qa[':issue'].review.$post(
+        { param: { slug, issue }, json: { answer } },
+        { init: { signal } },
+      ),
+    undefined,
+    30_000,
+  )
+  if (sent.ok) return ok(QaReviewResponse.parse(readJson(sent.value)))
+  reportMiss('qaReview', sent.error)
+  return err(missLine('Review not submitted', sent.error))
 }

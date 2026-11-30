@@ -8,6 +8,9 @@ type Entry = { readonly repo: string; state: 'starting' | 'running'; launched?: 
 
 export type Helper = { handle(command: HelperCommand): Promise<HelperAnswer> }
 
+/** Idle timeout before a running launch auto-stops (R20: 4 hours). */
+export const idleTimeoutMs = 4 * 60 * 60 * 1000
+
 /** A handler over `deps`, with the launch method of each repository that has one; tests give their own `steps`. */
 export function makeHelper(
   deps: LaunchDeps,
@@ -54,11 +57,25 @@ export function makeHelper(
     entries.set(issue, { repo, state: 'running', launched: result.launched, touched: now() })
     return list()
   }
+  const reapIdle = async () => {
+    const cutoff = now() - idleTimeoutMs
+    for (const [issue, e] of entries) {
+      if (e.state === 'running' && e.touched <= cutoff) await stop(issue)
+    }
+  }
   return {
     handle(command) {
       switch (command.kind) {
-        case 'status':
-          return Promise.resolve(list())
+        case 'status': {
+          const cutoff = now() - idleTimeoutMs
+          const hasIdle = [...entries.values()].some((e) => e.state === 'running' && e.touched <= cutoff)
+          return hasIdle
+            ? serial(async () => {
+                await reapIdle()
+                return list()
+              })
+            : Promise.resolve(list())
+        }
         case 'touch': {
           const entry = entries.get(command.issue)
           if (entry === undefined) return Promise.resolve({ ok: false, fault: 'notListed' })

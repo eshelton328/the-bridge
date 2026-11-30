@@ -150,6 +150,10 @@ export type WatchInboxDeps = {
   readonly onProjects?: () => void
   /** A diagram run of a project's scope ended (`architecture.changed`, R12). */
   readonly onArchitecture?: () => void
+  /** A project's Queue changed (`queue.changed`, increment four). */
+  readonly onQueue?: () => void
+  /** A project's QA launch, draft or review changed (`qa.changed`, increment three). */
+  readonly onQa?: () => void
   /** The chats may have changed (NCC-149): one for each burst of `workspaces.changed`, and one each open, as the stream sends no missed event. */
   readonly onWorkspaces?: () => void
   /** A chat's status changed (`chat.status`, NCC-149). A frame the contract refuses gives no call. */
@@ -185,6 +189,8 @@ export function watchInboxChanges({
   onChange,
   onProjects,
   onArchitecture,
+  onQueue,
+  onQa,
   onWorkspaces,
   onChatStatus,
   onOpen,
@@ -239,6 +245,8 @@ export function watchInboxChanges({
           if (frame.event === 'open' || frame.event === 'inbox.changed') changed()
           if (frame.event === 'projects.changed') onProjects?.()
           if (frame.event === 'architecture.changed') onArchitecture?.()
+          if (frame.event === 'queue.changed') onQueue?.()
+          if (frame.event === 'qa.changed') onQa?.()
           if (frame.event === 'open' || frame.event === 'workspaces.changed') workspacesChanged()
           if (frame.event === 'chat.status') {
             const status = chatStatusOf(frame.data)

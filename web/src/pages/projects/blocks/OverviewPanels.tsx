@@ -1,15 +1,21 @@
 // The Overview's Inbox and Queue panels (R5, R6; D01, T01, T01b, M01): each a
 // heading with its count over a Panel of groups. Inbox: the project's items,
 // "Needs you" open and "To review" closed. Queue: its open PRs as "In
-// progress", each with its pill, and the line of repositories not read. Side
+// progress" (with priority picker and Move to Linear on local items, R12–R14),
+// and "Up next" Linear projects expandable to Backlog/Todo issues (R9–R10). Side
 // by side and as tall as each other on the desktop and on a tablet as wide as
 // `shell.detailWide` (T01b, `useWideCards`); one over the other on a tablet in
 // portrait or a phone. Props only.
 import {
   Badge,
+  Button,
+  ChevronDownIcon,
+  ChevronRightIcon,
   GroupHeader,
   KindTile,
   ListRow,
+  Menu,
+  MoreIcon,
   PageHeader,
   Panel,
   Stack,
@@ -60,6 +66,23 @@ const nestedIssues = css({
   borderLeftColor: 'border.default',
   ml: '10',
 })
+const prioTrigger = css({
+  all: 'unset',
+  display: 'inline-flex',
+  alignItems: 'center',
+  cursor: 'pointer',
+  borderRadius: 'full',
+  _focusVisible: { outlineWidth: '[2px]', outlineStyle: 'solid', outlineColor: 'border.focus', outlineOffset: '[2px]' },
+})
+const trailingRow = css({ display: 'inline-flex', alignItems: 'center', gap: '6' })
+
+const priorityOptions = [
+  { value: '1', label: 'Urgent' },
+  { value: '2', label: 'High' },
+  { value: '3', label: 'Medium' },
+  { value: '4', label: 'Low' },
+  { value: '0', label: 'No priority' },
+] as const
 
 const priorityBadge = (priority: number): { label: string; tone: 'danger' | 'needsYou' | 'running' | 'idle' } => {
   switch (priority) {
@@ -91,10 +114,29 @@ export type OverviewPanelsProps = {
   onInboxOpen?: ((id: string) => void) | undefined
   /** Opens a link in a new tab: an In progress PR row. */
   onLinkOpen?: ((url: string) => void) | undefined
+  /** Changes a Queue item's priority (R12). */
+  onQueuePriority?: ((item: string, priority: number) => void) | undefined
+  /** Moves a local PR item in the Queue into Linear Triage (R13). */
+  onQueueMoveToLinear?: ((item: string) => void) | undefined
+  /** Fault or status notice from a Queue write. */
+  queueNotice?: string | undefined
 }
 
 export function OverviewPanels(props: OverviewPanelsProps) {
-  const { overview, words, layout, groupsOpen, onGroupOpen, onRunDrift, onChatOpen, onInboxOpen, onLinkOpen } = props
+  const {
+    overview,
+    words,
+    layout,
+    groupsOpen,
+    onGroupOpen,
+    onRunDrift,
+    onChatOpen,
+    onInboxOpen,
+    onLinkOpen,
+    onQueuePriority,
+    onQueueMoveToLinear,
+    queueNotice,
+  } = props
   const { inbox, queue } = overview
   const [ref, wide] = useWideCards()
   const [expandedProjects, setExpandedProjects] = useState<ReadonlySet<string>>(() => new Set())
@@ -109,6 +151,39 @@ export function OverviewPanels(props: OverviewPanelsProps) {
       return next
     })
   }
+
+  /** Interactive priority picker badge (R12); static badge on fixtures where `onQueuePriority` is unset. */
+  const priorityControl = (
+    itemId: string | undefined,
+    priority: number,
+    ariaLabel: string,
+    overrideLabel?: { label: string; tone: 'danger' | 'needsYou' | 'running' | 'idle' },
+  ) => {
+    const badge = overrideLabel ?? priorityBadge(priority)
+    const pill = <Badge label={badge.label} variant="pill" tone={badge.tone} size="sm" />
+    if (itemId === undefined || onQueuePriority === undefined) return pill
+    return (
+      <span
+        onClick={(e) => {
+          e.stopPropagation()
+        }}
+      >
+        <Menu
+          trigger={
+            <button type="button" className={prioTrigger} aria-label={ariaLabel}>
+              {pill}
+            </button>
+          }
+          placement="bottom-start"
+          items={[...priorityOptions]}
+          onSelect={(value) => {
+            onQueuePriority(itemId, Number(value))
+          }}
+        />
+      </span>
+    )
+  }
+
   const group = (name: Group, count: number, rows: ReactNode) => (
     <>
       <GroupHeader
@@ -173,25 +248,62 @@ export function OverviewPanels(props: OverviewPanelsProps) {
             'inProgress',
             queue.inProgress.length,
             queue.inProgress.map((p) => {
-              const badge =
-                p.local === true
-                  ? { label: 'Local', tone: 'idle' as const }
-                  : p.priority !== undefined && p.priority > 0
-                    ? priorityBadge(p.priority)
-                    : undefined
+              const prio = p.priority ?? 0
+              const leading =
+                p.id !== undefined && onQueuePriority !== undefined
+                  ? priorityControl(
+                      p.id,
+                      prio,
+                      `Change priority for ${p.title}`,
+                      p.local === true && prio === 0 ? { label: 'Local', tone: 'idle' } : undefined,
+                    )
+                  : p.local === true
+                    ? priorityControl(undefined, prio, p.title, { label: 'Local', tone: 'idle' })
+                    : prio > 0
+                      ? priorityControl(undefined, prio, p.title)
+                      : undefined
+              const localMenu =
+                p.local === true && p.id !== undefined && onQueueMoveToLinear !== undefined ? (
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation()
+                    }}
+                  >
+                    <Menu
+                      trigger={
+                        <Button variant="text" size="sm" iconOnly aria-label={`Actions for ${p.title}`}>
+                          <MoreIcon />
+                        </Button>
+                      }
+                      placement="bottom-end"
+                      items={[
+                        {
+                          value: 'move',
+                          label: 'Move to Linear',
+                          disabled: queue.linear === 'noTeam',
+                          ...(queue.linear === 'noTeam' ? { trailing: 'No Linear team' } : {}),
+                        },
+                      ]}
+                      onSelect={(value) => {
+                        if (value === 'move' && p.id !== undefined) onQueueMoveToLinear(p.id)
+                      }}
+                    />
+                  </span>
+                ) : null
               return (
                 <ListRow
-                  key={p.meta}
+                  key={p.id ?? p.meta}
                   density="compact"
                   padding={padding}
                   title={p.title}
                   meta={p.meta}
-                  leading={
-                    badge === undefined ? undefined : (
-                      <Badge label={badge.label} variant="pill" tone={badge.tone} size="sm" />
-                    )
+                  leading={leading}
+                  trailing={
+                    <span className={trailingRow}>
+                      <StatusPill label={words.pulls[p.status]} tone={pullTones[p.status]} dot />
+                      {localMenu}
+                    </span>
                   }
-                  trailing={<StatusPill label={words.pulls[p.status]} tone={pullTones[p.status]} dot />}
                   onSelect={
                     p.url !== undefined && onLinkOpen !== undefined ? () => onLinkOpen(p.url as string) : undefined
                   }
@@ -213,7 +325,6 @@ export function OverviewPanels(props: OverviewPanelsProps) {
                   ) : null}
                   {(queue.upNext ?? []).map((proj) => {
                     const expanded = expandedProjects.has(proj.id)
-                    const badge = priorityBadge(proj.priority)
                     const openCount = proj.openIssues === 1 ? '1 open issue' : `${String(proj.openIssues)} open issues`
                     return (
                       <div key={proj.id}>
@@ -222,7 +333,12 @@ export function OverviewPanels(props: OverviewPanelsProps) {
                           padding={padding}
                           title={proj.name}
                           meta={`${proj.status} · ${openCount}`}
-                          leading={<Badge label={badge.label} variant="pill" tone={badge.tone} size="sm" />}
+                          leading={priorityControl(proj.id, proj.priority, `Change priority for ${proj.name}`)}
+                          trailing={
+                            <span className={trailingRow} aria-hidden="true">
+                              {expanded ? <ChevronDownIcon size="16" /> : <ChevronRightIcon size="16" />}
+                            </span>
+                          }
                           selected={expanded}
                           onSelect={() => toggleProject(proj.id)}
                         />
@@ -232,28 +348,20 @@ export function OverviewPanels(props: OverviewPanelsProps) {
                               {proj.issues.length === 0 ? (
                                 <p className={unreadLine}>No Backlog or Todo issues</p>
                               ) : (
-                                proj.issues.map((item) => {
-                                  const issueBadge = priorityBadge(item.priority)
-                                  return (
-                                    <ListRow
-                                      key={item.id}
-                                      density="compact"
-                                      padding={padding}
-                                      title={item.title}
-                                      meta={`${item.issue} · ${item.state}`}
-                                      trailing={
-                                        item.priority > 0 ? (
-                                          <Badge
-                                            label={issueBadge.label}
-                                            variant="pill"
-                                            tone={issueBadge.tone}
-                                            size="sm"
-                                          />
-                                        ) : undefined
-                                      }
-                                    />
-                                  )
-                                })
+                                proj.issues.map((item) => (
+                                  <ListRow
+                                    key={item.id}
+                                    density="compact"
+                                    padding={padding}
+                                    title={item.title}
+                                    meta={`${item.issue} · ${item.state}`}
+                                    trailing={priorityControl(
+                                      item.id,
+                                      item.priority,
+                                      `Change priority for ${item.issue}`,
+                                    )}
+                                  />
+                                ))
                               )}
                             </Stack>
                           </div>
@@ -265,6 +373,11 @@ export function OverviewPanels(props: OverviewPanelsProps) {
               )
             : null}
           {queue.unread === undefined ? null : <p className={unreadLine}>{queue.unread}</p>}
+          {queueNotice === undefined ? null : (
+            <p role="status" className={unreadLine}>
+              {queueNotice}
+            </p>
+          )}
           {queue.notRead === undefined ? null : (
             <p role="status" className={unreadLine}>
               {queue.notRead}

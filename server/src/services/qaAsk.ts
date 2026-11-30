@@ -13,10 +13,11 @@ export type QaCommentText = {
   readonly parentId?: string | null
 }
 
-/** The newest ask: its repository and PR when they hold, its numbered steps and its time. */
+/** The newest ask: its repository, PR, owner chat name when present, numbered steps and time. */
 export type QaAsk = {
   readonly repository: RepositoryId | null
   readonly pr: number | null
+  readonly owner: string | null
   readonly steps: readonly string[]
   readonly at: string
 }
@@ -51,11 +52,13 @@ export function askOf(comments: readonly QaCommentText[], repositories: readonly
       .trim() ?? ''
   const repository = repositories.find((r) => r === value('Repository')) ?? null
   const pr = repository !== null && /^[1-9][0-9]{0,8}$/.test(value('PR')) ? Number(value('PR')) : null
+  const ownerRaw = value('Owner')
+  const owner = ownerRaw !== '' ? ownerRaw : null
   const steps = lines
     .flatMap((line) => /^[0-9]+\.\s+(.+)$/.exec(line)?.[1] ?? [])
     .slice(0, maxQaSteps)
     .map((step) => step.slice(0, maxQaStep))
-  return { repository, pr, steps, at: found.createdAt }
+  return { repository, pr, owner, steps, at: found.createdAt }
 }
 
 /**

@@ -27,6 +27,12 @@ export type ArchitectureWatch = (
   onChange: (key: { readonly slug: ProjectSlug; readonly scope: ArchitectureScope }) => void,
 ) => () => void
 
+/** Watches the Queue: `onChange` with the project slug after each priority write or Move to Linear. */
+export type QueueWatch = (onChange: (slug: ProjectSlug) => void) => () => void
+
+/** Watches QA launches, drafts and reviews: `onChange` with the project slug. */
+export type QaWatch = (onChange: (slug: ProjectSlug) => void) => () => void
+
 export type LiveEvents = {
   /** Adds a client; the result removes it. */
   connect(client: LiveClient): () => void
@@ -41,6 +47,8 @@ export function createLiveEvents(
   watchInbox?: InboxWatch,
   watchProjects?: InboxWatch,
   watchArchitecture?: ArchitectureWatch,
+  watchQueue?: QueueWatch,
+  watchQa?: QaWatch,
 ): LiveEvents {
   const source = EventSource.parse(`${agents.machine}/agents`)
   const clients = new Set<LiveClient>()
@@ -49,6 +57,8 @@ export function createLiveEvents(
   let unwatch: (() => void) | undefined
   let unwatchProjects: (() => void) | undefined
   let unwatchArchitecture: (() => void) | undefined
+  let unwatchQueue: (() => void) | undefined
+  let unwatchQa: (() => void) | undefined
 
   const envelope = (event: AgentEvent): LiveEvent => {
     const base = { source, seq: seq++ }
@@ -77,7 +87,9 @@ export function createLiveEvents(
     unwatch?.()
     unwatchProjects?.()
     unwatchArchitecture?.()
-    unwatch = unwatchProjects = unwatchArchitecture = undefined
+    unwatchQueue?.()
+    unwatchQa?.()
+    unwatch = unwatchProjects = unwatchArchitecture = unwatchQueue = unwatchQa = undefined
   }
 
   const ended = (error: AgentPortError) => {
@@ -98,6 +110,12 @@ export function createLiveEvents(
       })
       unwatchArchitecture ??= watchArchitecture?.(({ slug, scope }) => {
         send({ source, seq: seq++, type: 'architecture.changed', data: { slug, scope } })
+      })
+      unwatchQueue ??= watchQueue?.((slug) => {
+        send({ source, seq: seq++, type: 'queue.changed', data: { slug } })
+      })
+      unwatchQa ??= watchQa?.((project) => {
+        send({ source, seq: seq++, type: 'qa.changed', data: { project } })
       })
       return () => {
         if (!clients.delete(client) || clients.size > 0) return

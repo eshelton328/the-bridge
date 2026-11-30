@@ -136,7 +136,14 @@ export function createApp({
   queue = noQueue,
   architecture = noArchitecture,
 }: AppDeps) {
-  const live = createLiveEvents(agents, watchInbox, watchProjects, (onChange) => architecture.watch(onChange))
+  const live = createLiveEvents(
+    agents,
+    watchInbox,
+    watchProjects,
+    (onChange) => architecture.watch(onChange),
+    (onChange) => queue.watch(onChange),
+    (onChange) => qa.watch(onChange),
+  )
   return (
     new Hono<AppEnv>()
       // Each response carries an X-Request-Id, and the request's log line has the same ID (d-115).

@@ -17,11 +17,8 @@ for its Repositories tab, D06, T06, T06b and M06 for its QA tab), read with
 - A part or value the library cannot draw is a row in `LIBRARY_GAPS.md`;
   use the part under "Used now" and list the difference in the frame's
   `deviations.md`.
-- Edit details shows as the frames draw it and does nothing (increment
-  four, d-133). A click on a card opens its project's page.
-- New project (increment four, NCC-162) opens its form, plain on every
-  size (`useNewProject.ts`, `blocks/NewProjectForm.tsx`): a dialog on the
-  desktop, a full screen with no tab bar on a tablet or phone. Each name
+- Edit details (increment four, R8) opens the project details form pre-filled with the card's name, icon and purpose and saves via `PATCH /api/projects/:slug` without changing the slug or folders. A click on a card opens its project's page.
+- New project (increment four, NCC-162) opens its form (`useNewProject.ts`, `blocks/NewProjectForm.tsx`): a dialog on the desktop, a full screen with no tab bar on a tablet or phone. Each name
   change reads `GET /api/projects/-/slug`; only the newest answer counts,
   and Create project waits for a free folder. A 201 opens the project's
   page and reads the list again; a miss keeps the form with one line. The
@@ -144,11 +141,11 @@ for its Repositories tab, D06, T06, T06b and M06 for its QA tab), read with
     chips, sort and a pager for each table work on the rows read. A miss shows one line ("QA items not read — the server
     answered 503" when the server has no Linear key)
     (`app/ProjectQaLive.test.tsx`, 1440, 1024 and 390 px with the fake).
-  - A QA item's page (d-135; plain) is `?tab=qa&qa=<issue>`, read from
-    `GET /api/projects/:slug/qa/:issue`. An unlisted issue is not found;
-    another miss shows the QA tab with one line. No QA row opens it until
-    NCC-187 (`app/ProjectQaItemLive.test.tsx`, 1440, 1024 and 390 px).
-  - The Architecture tab (R9, R10, R14, R15; plain on every size) is
+  - A QA item's page (d-135; D07/T07/M07) is `?tab=qa&qa=<issue>`, read from
+    `GET /api/projects/:slug/qa/:issue`, opened by clicking any QA row. Launch, Stop, Stop all,
+    persistent review drafts (`PUT/DELETE /drafts/:draft`) and Submit review (`POST /review`) are live
+    and refresh on `qa.changed`.
+  - The Architecture tab (R9, R10, R14, R15) is
     `?tab=architecture`, and `?scope=` names the shown scope. Only then
     does the loader read `GET /api/projects/:slug/architecture` (System,
     then each repository, as chips) and `.../architecture/:scope` for the

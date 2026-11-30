@@ -50,6 +50,8 @@ export type FilterChipsProps = {
    * kind chips draw it.
    */
   fade?: 'edges' | 'none' | undefined
+  /** When true, chips wrap across multiple lines instead of scrolling horizontally (e.g. Architecture phone scopes). */
+  wrap?: boolean | undefined
 }
 
 type Overflow = { start: boolean; end: boolean }
@@ -106,6 +108,7 @@ export function FilterChips({
   size,
   padding,
   fade,
+  wrap,
 }: FilterChipsProps) {
   const [picked, setPicked] = useState<readonly string[]>(defaultValue ?? [])
   const selected = value ?? picked
@@ -128,6 +131,7 @@ export function FilterChips({
       size={size}
       padding={padding}
       fade={fade}
+      wrap={wrap}
       data-overflow-start={overflow.start ? '' : undefined}
       data-overflow-end={overflow.end ? '' : undefined}
       aria-label={label}
