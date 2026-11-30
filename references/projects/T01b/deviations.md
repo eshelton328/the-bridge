@@ -30,7 +30,8 @@ Since d-135 the reference is Figma node 178:2 of page "Project overview" (73:2),
 - **Table columns.** The Model, Context and Tags columns start 4 to 9 px
   left of the frame's: the columns take one set of shares of the table's
   width (Chat 40, Model 11, Context 14 per cent) on the desktop and at
-  1133 px, and D01's columns sit where its frame draws them.
+  1133 px, and D01's Context and Tags columns sit where its frame draws
+  them.
 - **Table rows.** The Chats rows are 39 px apart where the frame's are 38,
   so the ten rows are about 10 px taller: the library's desktop
   `DataTable` row takes its height from its cell padding and has no
@@ -46,6 +47,9 @@ Since d-135 the reference is Figma node 178:2 of page "Project overview" (73:2),
   ("Checked 12m ago. AGENTS.md length, links and folder layout."), where
   the frame has a clock time. The heading is `PageHeader` at its pane
   size, as Inbox and Queue are.
+- **Drift counts.** A group row's count ("17 findings") is `monoSm`
+  (13 px), so it is about 7 px narrower than the frame's: the count style
+  is `DriftGroupRows`'s on every size.
 - **Drift rows.** The group rows are 62 px apart where the frame's are
   64, so the panel is shorter: the library's default `ListRow` with a
   title and a meta line is 62 high (`LIBRARY_GAPS.md`, List row 64 on

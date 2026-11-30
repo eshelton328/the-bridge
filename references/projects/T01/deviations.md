@@ -25,6 +25,9 @@ Since d-135 the reference is Figma node 179:2 of page "Project overview" (73:2),
 - **Chat titles.** At 744 px a long title wraps to two lines where the
   frame cuts it with an ellipsis: the library's `DataTable` cell wraps and
   takes no line limit (`LIBRARY_GAPS.md`), so those two rows are taller.
+- **Table columns.** The Context column starts about 2 px and the Tags
+  column about 4 px left of the frame's: on a tablet the columns take
+  shares of the table's width (Chat 40, Context 17 per cent).
 - **Context drift.** The panel groups the findings as the frame does
   (d-135): a row for each GitHub repository, with its `agents-md`
   check's kinds counted ("13 too long · 2 old links · 2 not needed"), its
@@ -33,6 +36,9 @@ Since d-135 the reference is Figma node 179:2 of page "Project overview" (73:2),
   ("Checked 12m ago. AGENTS.md length, links and folder layout."), where
   the frame has a clock time. The heading is `PageHeader` at its pane
   size, as Inbox and Queue are.
+- **Drift counts.** A group row's count ("17 findings") is `monoSm`
+  (13 px), so it is about 7 px narrower than the frame's: the count style
+  is `DriftGroupRows`'s on every size.
 - **Drift rows.** The group rows are 62 px apart where the frame's are
   64, so the panel is shorter: the library's default `ListRow` with a
   title and a meta line is 62 high (`LIBRARY_GAPS.md`, List row 64 on

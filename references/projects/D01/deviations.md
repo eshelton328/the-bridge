@@ -22,6 +22,10 @@ Since d-135 the reference is Figma node 177:2 of page "Project overview" (73:2),
   counts (bridge 12, library 3, toolkit 1, harness 2). The area chips are in
   tag name order (bridge, harness, library, toolkit), where the frame has
   bridge, library, toolkit, harness: the page sorts the chips by name.
+- **Table columns.** The Model column starts about 4 px right of the
+  frame's, so the Chat column is about 4 px wider: the columns take shares
+  of the table's width (Chat 40, Model 11, Context 14 per cent), and the
+  Context and Tags columns sit where the frame draws them.
 - **Table rows.** The Chats rows are 39 px apart where the frame's are 38,
   so the ten rows are about 10 px taller: the library's desktop
   `DataTable` row takes its height from its cell padding and has no
