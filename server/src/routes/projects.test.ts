@@ -718,7 +718,7 @@ describe('/api/projects/:slug/repositories/:repo/ci', () => {
       merged: () => Promise.resolve(ok([{ createdAt: at(0), mergedAt: at(120) }])),
       jobs: (_r, id) => {
         calls.push(`jobs ${String(id)}`)
-        return Promise.resolve(ok([{ name: 'lint', conclusion: 'success', minutes: 2 }]))
+        return Promise.resolve(ok([{ name: 'lint', conclusion: 'success', minutes: 2, url: null }]))
       },
     }
     return { source, calls }
@@ -729,7 +729,7 @@ describe('/api/projects/:slug/repositories/:repo/ci', () => {
     runs: { green: 1, finished: 2 },
     runMinutes: 4,
     merge: { count: 1, medianHours: 2, p90Hours: 2 },
-    jobs: [{ name: 'lint', medianMinutes: 2 }],
+    jobs: [{ name: 'lint', medianMinutes: 2, url: null }],
     jobRuns: 1,
   }
   const path = '/api/projects/example-project/repositories/example-repo/ci'

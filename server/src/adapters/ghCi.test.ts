@@ -89,7 +89,10 @@ describe('createGhCi', () => {
       value: [{ createdAt: '2026-11-21T08:00:00Z', mergedAt: '2026-11-21T10:00:00.000Z' }],
     })
     expect((await calls())[0]).toContain('q=repo:example-owner/example-repo is:pr is:merged merged:>=2026-10-23')
-    expect(await ci.jobs(repo, 7)).toEqual({ ok: true, value: [{ name: 'lint', conclusion: 'success', minutes: 3 }] })
+    expect(await ci.jobs(repo, 7)).toEqual({
+      ok: true,
+      value: [{ name: 'lint', conclusion: 'success', minutes: 3, url: null }],
+    })
   })
 
   it('gives null minutes for a job that has not ended, and EBADDATA for a bad time', async () => {
@@ -99,9 +102,46 @@ describe('createGhCi', () => {
     await writeFile(gh, `#!/bin/sh\necho '${reply('null')}'\n`)
     await chmod(gh, 0o755)
     const open = createGhCi({ command: gh, env: process.env })
-    expect(await open.jobs(repo, 7)).toEqual({ ok: true, value: [{ name: 'test', conclusion: null, minutes: null }] })
+    expect(await open.jobs(repo, 7)).toEqual({
+      ok: true,
+      value: [{ name: 'test', conclusion: null, minutes: null, url: null }],
+    })
     await writeFile(gh, `#!/bin/sh\necho '${reply('"soon"')}'\n`)
     expect(await open.jobs(repo, 7)).toEqual({ ok: false, error: { reason: 'failed', code: 'EBADDATA' } })
+  })
+
+  it("gives a job's GitHub page only as GitHub's own link to that job of the repository and run read", async () => {
+    const gh = join(dir, 'gh')
+    const job = (name: string, url: string) =>
+      `{"name":"${name}","conclusion":"success","started_at":"2026-11-21T10:00:00Z","completed_at":"2026-11-21T10:03:00Z","html_url":"${url}"}`
+    const own = 'https://github.com/example-owner/example-repo/actions/runs/7/job/901'
+    const others = [
+      'https://github.com/other-owner/example-repo/actions/runs/7/job/902',
+      'https://github.com/example-owner/other-repo/actions/runs/7/job/903',
+      'https://github.com/example-owner/example-repo/actions/runs/8/job/904',
+      'http://github.com/example-owner/example-repo/actions/runs/7/job/905',
+      'https://github.com.example.net/example-owner/example-repo/actions/runs/7/job/906',
+      'https://github.com/example-owner/example-repo/actions/runs/7/job/907?x=1',
+      'https://github.com/example-owner/example-repo/actions/runs/7/job/x',
+      'https://github.com/example-owner/example-repo/pull/7',
+    ]
+    const jobs = [job('own', own), ...others.map((u, i) => job(`other ${String(i)}`, u))]
+    await writeFile(gh, `#!/bin/sh\necho '{"total_count":${String(jobs.length)},"jobs":[${jobs.join(',')}]}'\n`)
+    await chmod(gh, 0o755)
+    const read = await createGhCi({ command: gh, env: process.env }).jobs(repo, 7)
+    if (!read.ok) throw new Error('jobs not read')
+    expect(read.value.map((j) => j.url)).toEqual([own, ...others.map(() => null)])
+  })
+
+  it("keeps a job's GitHub page when the repository's owner and name are in another case than GitHub's", async () => {
+    const gh = join(dir, 'gh')
+    const page = 'https://github.com/Example-Owner/Example-Repo/actions/runs/7/job/901'
+    const job = `{"name":"lint","conclusion":"success","started_at":"2026-11-21T10:00:00Z","completed_at":"2026-11-21T10:03:00Z","html_url":"${page}"}`
+    await writeFile(gh, `#!/bin/sh\necho '{"total_count":1,"jobs":[${job}]}'\n`)
+    await chmod(gh, 0o755)
+    const read = await createGhCi({ command: gh, env: process.env }).jobs(repo, 7)
+    if (!read.ok) throw new Error('jobs not read')
+    expect(read.value.map((j) => j.url)).toEqual([page])
   })
 
   it('is the fault incomplete when GitHub gives part of a search', async () => {

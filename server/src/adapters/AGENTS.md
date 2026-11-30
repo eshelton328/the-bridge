@@ -276,7 +276,11 @@ proves it.
   `bad-facts`, and no file is null (`systemFactsContract.ts`).
 - gh calls are read-only (`ghPulls.ts`, `ghRepos.ts`, `ghCi.ts`). A
   release link off github.com is no release; a search page marked
-  `incomplete_results` is the fault `incomplete`. `ghPulls.ts` (`gh pr
+  `incomplete_results` is the fault `incomplete`. A CI job's page is
+  GitHub's own `html_url` only when it is
+  `https://github.com/<owner>/<name>/actions/runs/<run>/job/<id>` of the
+  repository and run read, else null; the server never builds one
+  (`ghCi.test.ts`, NCC-212); the owner and name match in any case. `ghPulls.ts` (`gh pr
   list`) and `projectDrift.ts` (`ncc check`) each run with an argument
   list, a time limit and only the variables it needs; a failed run is its
   code only. Each path of a check line is made relative to the root or

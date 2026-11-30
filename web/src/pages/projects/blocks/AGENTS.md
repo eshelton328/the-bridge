@@ -11,8 +11,10 @@ moves to `web/src/blocks/`.
   project's page; the ⋯ button lifts over the card's button.
 - `ProjectTile` draws the project's library icon when its `icon` names one
   in the tile's list, else the first letter of its name in capitals; its
-  `picture` size is the 64 px square of a project's page. Its
-  `projectIcons` map satisfies the contract's `ProjectIconName`, so the
+  `picture` size is the 64 px square of a project's page, and
+  `pictureSmall` the 56 px one (`thumbnail.xs`) that `ProjectHeader`
+  draws on a tablet narrower than `shell.detailWide` (T01) and the phone
+  (M01). Its `projectIcons` map satisfies the contract's `ProjectIconName`, so the
   two lists cannot drift.
 - `NewProjectForm` is New project's form: the library `Dialog` on the
   desktop, else `BackRow` (Projects, Create project) over the fields.
@@ -29,6 +31,9 @@ moves to `web/src/blocks/`.
   a `StatusPill` for each PR. Two columns of one height on the desktop,
   one on a tablet or phone. Each Inbox row's `KindTile` takes its kind's
   word (`words.kinds`) as its `title`, so assistive tech names the kind.
+  A live Inbox row (with its `id`) opens its item through `onInboxOpen`;
+  the page goes to `/inbox?item=<id>`, with no chevron, as the frames draw
+  none (NCC-208).
   `ProjectDetail` passes the block as the Overview tab's `content`, so the
   tab's `aria-controls` panel holds it.
 - `IdeasList` is the Ideas tab: a `SearchField` (title, tags, kind and
@@ -69,8 +74,11 @@ moves to `web/src/blocks/`.
   size with the count over a `Panel`, as `OverviewPanels` does.
   `RepositoryPullsPanel` lists the open PRs as compact `ListRow`s ("#535"
   and a `StatusPill` toned by `repositoryPullTones` in `pullTones.ts`:
-  Passing green (`done`), Failing `danger`, Draft `idle`); a row opens
-  nothing, as in the Queue. `RepositoryJobsPanel` is the library
+  Passing green (`done`), Failing `danger`, Draft `idle`); a live row
+  (with its `url`) opens the PR in a new tab through `onLinkOpen`, with no
+  chevron, as the frames draw none (NCC-208). Over 10 PRs the library `Pager` shows 10 at a
+  time (NCC-205; the frames draw 2 and no pager). Each stat tile fills its
+  grid cell, so a two-line caption makes its whole row taller. `RepositoryJobsPanel` is the library
   `HorizontalBarChart` of the slowest jobs with the line of the others (and
   a run's minutes where no CI run time tile shows: a tablet in portrait or
   the phone).

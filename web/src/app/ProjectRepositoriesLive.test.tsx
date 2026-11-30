@@ -90,14 +90,14 @@ const appCi = (hours: number, green = 18) => ({
     runMinutes: 6.5,
     merge: { count: 4, medianHours: 2, p90Hours: 5 },
     jobs: [
-      { name: 'lint', medianMinutes: 1.1 },
-      { name: 'test (1/2)', medianMinutes: 5.2 },
-      { name: 'test (2/2)', medianMinutes: 4.9 },
-      { name: 'build', medianMinutes: 2.4 },
-      { name: 'e2e', medianMinutes: 3.3 },
-      { name: 'typecheck', medianMinutes: 0.9 },
-      { name: 'secrets', medianMinutes: 0.2 },
-      { name: 'knip', medianMinutes: 0.4 },
+      { name: 'lint', medianMinutes: 1.1, url: null },
+      { name: 'test (1/2)', medianMinutes: 5.2, url: null },
+      { name: 'test (2/2)', medianMinutes: 4.9, url: null },
+      { name: 'build', medianMinutes: 2.4, url: null },
+      { name: 'e2e', medianMinutes: 3.3, url: null },
+      { name: 'typecheck', medianMinutes: 0.9, url: null },
+      { name: 'secrets', medianMinutes: 0.2, url: null },
+      { name: 'knip', medianMinutes: 0.4, url: null },
     ],
     jobRuns: 5,
   },
@@ -159,6 +159,12 @@ const scope = (id: string, title: string) => ({
   failed: null,
 })
 
+/** example-app's two open PRs, as the frames draw two. */
+const twoPulls = [
+  pull('example-app', 41, 'Keep the header on one line', 'inReview'),
+  pull('example-app', 40, 'Draw the empty state', 'draft'),
+]
+
 /** The Inbox fake of the last `withServer()`, which sends the feed's events. */
 let inbox = fakeInboxServer({ items: [] })
 
@@ -166,7 +172,7 @@ let inbox = fakeInboxServer({ items: [] })
  * The fakes as the page's fetch: Alpha with three repositories and an empty Inbox; example-app's CI was read 3 hours
  * ago and example-lib's first CI read runs; example-app's last drift check found 17 problems, and example-lib has none.
  */
-function withServer(repositories: readonly unknown[] = sections) {
+function withServer(repositories: readonly unknown[] = sections, inProgress: readonly unknown[] = twoPulls) {
   const projects = fakeProjectsServer(
     [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
     {
@@ -178,10 +184,7 @@ function withServer(repositories: readonly unknown[] = sections) {
       repositoryDrift: { 'alpha/example-app': driftRun(17) },
       queues: {
         alpha: {
-          inProgress: [
-            pull('example-app', 41, 'Keep the header on one line', 'inReview'),
-            pull('example-app', 40, 'Draw the empty state', 'draft'),
-          ],
+          inProgress,
           unread: [],
         },
       },
@@ -632,6 +635,37 @@ describe("A project's Repositories tab (increment two)", () => {
     expect(lines).toEqual([lines[0], lines[0]])
     expect(lines[0]?.[1]).toBe(1)
     expect(getReports()).toEqual([])
+  })
+
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 768],
+    [390, 844],
+  ] as const) {
+    it(`keeps each stat tile as tall as the others in its row when an old CI read adds "as of" (${String(width)} px)`, async () => {
+      withServer()
+      await open('/projects/alpha?tab=repositories', width, height)
+      await expect.element(card('example-app').getByText('18 of 20 runs · as of 3h ago', { exact: true })).toBeVisible()
+      const rows = new Map<number, number[]>()
+      for (const dl of card('example-app').element().querySelectorAll('dl')) {
+        const box = dl.getBoundingClientRect()
+        rows.set(Math.round(box.top), [...(rows.get(Math.round(box.top)) ?? []), Math.round(box.height)])
+      }
+      for (const heights of rows.values()) expect(new Set(heights).size).toBe(1)
+    })
+  }
+
+  it('shows 10 open PRs a page with the Pager, and the other 10 on page 2', async () => {
+    const twenty = Array.from({ length: 20 }, (_, i) =>
+      pull('example-app', 100 - i, `Sample PR ${String(i + 1)}`, 'draft'),
+    )
+    withServer(sections, twenty)
+    await open('/projects/alpha?tab=repositories')
+    await expect.element(panel('example-app', 'Open PRs').getByText('1–10 of 20', { exact: true })).toBeVisible()
+    expect(rowsOf('example-app', 'Open PRs')).toEqual(twenty.slice(0, 10).map((p) => p.title))
+    await panel('example-app', 'Open PRs').getByRole('button', { name: 'Next page' }).click()
+    await expect.element(panel('example-app', 'Open PRs').getByText('11–20 of 20', { exact: true })).toBeVisible()
+    expect(rowsOf('example-app', 'Open PRs')).toEqual(twenty.slice(10).map((p) => p.title))
   })
 
   it('says the repositories were not read when the read misses', async () => {

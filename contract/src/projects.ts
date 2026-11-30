@@ -147,8 +147,19 @@ export const RepositoryCi = z.strictObject({
     medianHours: z.number().min(0).nullable(),
     p90Hours: z.number().min(0).nullable(),
   }),
-  /** Each job's median minutes in the newest green CI runs, the slowest first. */
-  jobs: z.array(z.strictObject({ name: z.string().min(1).max(200), medianMinutes: z.number().min(0) })).max(maxCiJobs),
+  /**
+   * Each job's median minutes in the newest green CI runs, the slowest first, and the GitHub page of its job in the
+   * newest of them: a link GitHub gave, null when it gave none of the repository's job pages.
+   */
+  jobs: z
+    .array(
+      z.strictObject({
+        name: z.string().min(1).max(200),
+        medianMinutes: z.number().min(0),
+        url: z.url({ protocol: /^https$/, hostname: /^github\.com$/ }).nullable(),
+      }),
+    )
+    .max(maxCiJobs),
   /** How many green CI runs the job medians come from. */
   jobRuns: z.number().int().min(0),
 })

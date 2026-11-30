@@ -54,10 +54,12 @@ export type OverviewPanelsProps = {
   /** Context drift's Run check was pressed (R9). */
   onRunDrift?: (() => void) | undefined
   onChatOpen?: ((id: string) => void) | undefined
+  /** An Inbox row with an ID was pressed: open that item on the Inbox page. */
+  onInboxOpen?: ((id: string) => void) | undefined
 }
 
 export function OverviewPanels(props: OverviewPanelsProps) {
-  const { overview, words, layout, groupsOpen, onGroupOpen, onRunDrift, onChatOpen } = props
+  const { overview, words, layout, groupsOpen, onGroupOpen, onRunDrift, onChatOpen, onInboxOpen } = props
   const { inbox, queue } = overview
   const padding = layout === 'phone' ? 'phoneSides' : undefined
   const open = (group: Group) => groupsOpen[group] ?? group !== 'toReview'
@@ -72,6 +74,13 @@ export function OverviewPanels(props: OverviewPanelsProps) {
       {open(name) ? <Stack gap="0">{rows}</Stack> : null}
     </>
   )
+  // A live row opens its item on the Inbox page; the frames draw no chevron, so only the press state shows it.
+  const opener = (id: string | undefined) =>
+    id === undefined || onInboxOpen === undefined
+      ? undefined
+      : () => {
+          onInboxOpen(id)
+        }
   const rows = (items: ProjectOverview['inbox']['needsYou']) =>
     items.map((i) => (
       <ListRow
@@ -82,6 +91,7 @@ export function OverviewPanels(props: OverviewPanelsProps) {
         meta={i.meta}
         leading={<KindTile kind={i.kind} title={words.kinds[i.kind]} />}
         trailing={i.age}
+        onSelect={opener(i.id)}
       />
     ))
   const section = (title: string, count: number, body: ReactNode) => (

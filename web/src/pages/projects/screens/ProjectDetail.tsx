@@ -7,6 +7,7 @@
 // an open idea's page (R11) or QA item's page (d-135) shows in place of the tabs.
 // The Overview's other panels are later issues'. Props only.
 import { BulbIcon, FolderIcon, GridIcon, ItemTabs, LinksIcon, PlayIcon } from '@eshelton328/component-library-1701'
+import { useEffect, useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { ArchitectureView } from '../blocks/ArchitectureView.tsx'
@@ -53,6 +54,10 @@ export type ProjectDetailProps = {
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
   /** Goes back from a QA item's page to the QA tab (d-135). */
   onQaBack?: (() => void) | undefined
+  /** An Overview Inbox row was pressed: open that item on the Inbox page. */
+  onInboxOpen?: ((id: string) => void) | undefined
+  /** Opens a link in a new tab: an Open PR row's PR. */
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
 export function ProjectDetail(props: ProjectDetailProps) {
@@ -73,7 +78,17 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onArchitecture,
     onRunRepositoryDrift,
     onQaBack,
+    onInboxOpen,
+    onLinkOpen,
   } = props
+  // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end. The row is an
+  // element in state, so a new row (Back to Ideas mounts it again, scrolled to its start) scrolls again too.
+  const [tabRow, setTabRow] = useState<HTMLDivElement | null>(null)
+  const selected = ui.tab ?? 'overview'
+  useEffect(() => {
+    if (layout !== 'phone') return
+    tabRow?.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [layout, selected, tabRow])
   const words = data.page
   // The panels are the Overview tab's content, so its tab controls them; the tabs' 12 gap and the panels' own
   // top (12, or 6 on a phone) keep them 24 (18) under the tabs.
@@ -87,6 +102,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
         onGroupOpen={(group, open) => onUiChange?.({ groupsOpen: { ...ui.groupsOpen, [group]: open } })}
         onRunDrift={onRunDrift}
         onChatOpen={onChatOpen}
+        onInboxOpen={onInboxOpen}
       />
     ) : null
   const repositories =
@@ -97,6 +113,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
         layout={layout}
         onArchitecture={onArchitecture}
         onRunDrift={onRunRepositoryDrift}
+        onLinkOpen={onLinkOpen}
       />
     )
   const architecture =
@@ -136,7 +153,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
   return (
     <div className={page[layout]}>
       <ProjectHeader project={project} words={words} layout={layout} onBack={onBack} onQuickChat={onQuickChat} />
-      <div className={layout === 'phone' ? tabs.phone : tabs.wide} data-figma="project tabs">
+      <div className={layout === 'phone' ? tabs.phone : tabs.wide} data-figma="project tabs" ref={setTabRow}>
         <ItemTabs
           label={words.tabs}
           tone="accent"
