@@ -54,6 +54,10 @@ export type ProjectDetailProps = {
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
   /** Goes back from a QA item's page to the QA tab (d-135). */
   onQaBack?: (() => void) | undefined
+  /** An Overview Inbox row was pressed: open that item on the Inbox page. */
+  onInboxOpen?: ((id: string) => void) | undefined
+  /** Opens a link in a new tab: an Open PR row's PR. */
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
 export function ProjectDetail(props: ProjectDetailProps) {
@@ -74,6 +78,8 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onArchitecture,
     onRunRepositoryDrift,
     onQaBack,
+    onInboxOpen,
+    onLinkOpen,
   } = props
   // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end. The row is an
   // element in state, so a new row (Back to Ideas mounts it again, scrolled to its start) scrolls again too.
@@ -96,6 +102,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
         onGroupOpen={(group, open) => onUiChange?.({ groupsOpen: { ...ui.groupsOpen, [group]: open } })}
         onRunDrift={onRunDrift}
         onChatOpen={onChatOpen}
+        onInboxOpen={onInboxOpen}
       />
     ) : null
   const repositories =
@@ -106,6 +113,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
         layout={layout}
         onArchitecture={onArchitecture}
         onRunDrift={onRunRepositoryDrift}
+        onLinkOpen={onLinkOpen}
       />
     )
   const architecture =

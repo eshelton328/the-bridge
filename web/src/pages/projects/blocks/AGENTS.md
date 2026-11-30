@@ -31,6 +31,9 @@ moves to `web/src/blocks/`.
   a `StatusPill` for each PR. Two columns of one height on the desktop,
   one on a tablet or phone. Each Inbox row's `KindTile` takes its kind's
   word (`words.kinds`) as its `title`, so assistive tech names the kind.
+  A live Inbox row (with its `id`) opens its item through `onInboxOpen`;
+  the page goes to `/inbox?item=<id>`, with no chevron, as the frames draw
+  none (NCC-208).
   `ProjectDetail` passes the block as the Overview tab's `content`, so the
   tab's `aria-controls` panel holds it.
 - `IdeasList` is the Ideas tab: a `SearchField` (title, tags, kind and
@@ -71,8 +74,9 @@ moves to `web/src/blocks/`.
   size with the count over a `Panel`, as `OverviewPanels` does.
   `RepositoryPullsPanel` lists the open PRs as compact `ListRow`s ("#535"
   and a `StatusPill` toned by `repositoryPullTones` in `pullTones.ts`:
-  Passing green (`done`), Failing `danger`, Draft `idle`); a row opens
-  nothing, as in the Queue. Over 10 PRs the library `Pager` shows 10 at a
+  Passing green (`done`), Failing `danger`, Draft `idle`); a live row
+  (with its `url`) opens the PR in a new tab through `onLinkOpen`, with no
+  chevron, as the frames draw none (NCC-208). Over 10 PRs the library `Pager` shows 10 at a
   time (NCC-205; the frames draw 2 and no pager). Each stat tile fills its
   grid cell, so a two-line caption makes its whole row taller. `RepositoryJobsPanel` is the library
   `HorizontalBarChart` of the slowest jobs with the line of the others (and

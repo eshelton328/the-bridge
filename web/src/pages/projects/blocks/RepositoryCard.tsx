@@ -35,6 +35,7 @@ export type RepositoryCardProps = {
   onArchitecture?: ((repo: string) => void) | undefined
   /** Run check of the card's Context drift panel was pressed. */
   onRunDrift?: ((repo: string) => void) | undefined
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
 /** The worktree count of a repository off GitHub, or its line not read; none when the server gives none. */
@@ -44,7 +45,15 @@ function worktreesOf(row: RepositoryRow, words: RepositoryCardWords): string | n
   return (row.worktrees === 1 ? words.counts.worktree : words.counts.worktrees).replace('{n}', String(row.worktrees))
 }
 
-export function RepositoryCard({ row, words, layout, wide, onArchitecture, onRunDrift }: RepositoryCardProps) {
+export function RepositoryCard({
+  row,
+  words,
+  layout,
+  wide,
+  onArchitecture,
+  onRunDrift,
+  onLinkOpen,
+}: RepositoryCardProps) {
   const nameId = useId()
   const tiles = statTiles(row, words, wide)
   const worktrees = row.github === null ? worktreesOf(row, words) : null
@@ -63,7 +72,14 @@ export function RepositoryCard({ row, words, layout, wide, onArchitecture, onRun
       )}
       {worktrees === null ? null : <p className={line}>{worktrees}</p>}
       {row.github === null ? null : (
-        <RepositoryPanels row={row} words={words} layout={layout} wide={wide} onRunDrift={onRunDrift} />
+        <RepositoryPanels
+          row={row}
+          words={words}
+          layout={layout}
+          wide={wide}
+          onRunDrift={onRunDrift}
+          onLinkOpen={onLinkOpen}
+        />
       )}
     </section>
   )
