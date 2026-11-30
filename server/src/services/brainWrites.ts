@@ -2,7 +2,7 @@
 // names, follows no symlink, and is committed by path with only those paths; one write runs at a time. A name or a
 // purpose goes only to the project-setup helper, never into a commit message, a log or an ErrorBody.
 import { type IdeaId, type IdeaStateRequest, type ProjectIcon, ProjectSlug } from '@bridge/contract'
-import type { Result } from '@bridge/shared'
+import { err, type Result } from '@bridge/shared'
 
 /** `busy`: another git command runs in the brain, or its index is locked; the caller tries again. */
 export type BrainWriteFault = { readonly reason: 'busy' } | { readonly reason: 'failed'; readonly code: string }
@@ -56,4 +56,11 @@ export function slugOf(name: string): ProjectSlug | null {
     .replace(/^-+|-+$/g, '')
   const parsed = ProjectSlug.safeParse(slug)
   return parsed.success ? parsed.data : null
+}
+
+/** A read-only BrainWrites port for QA launches (`BRIDGE_BRAIN_READ_ONLY=1`, NCC-202): every write fails `EROFS`. */
+export const readOnlyBrainWrites: BrainWrites = {
+  taken: () => Promise.resolve(err({ reason: 'failed', code: 'EROFS' })),
+  createProject: () => Promise.resolve(err({ reason: 'failed', code: 'EROFS' })),
+  setIdeaState: () => Promise.resolve(err({ reason: 'failed', code: 'EROFS' })),
 }

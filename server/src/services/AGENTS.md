@@ -16,6 +16,10 @@ unless it names another test.
   (d-084); it does not throw.
 - No polling (d-112): a service reads a port when a request or a
   subscription asks.
+- With `brainReadOnly` in the config (`BRIDGE_BRAIN_READ_ONLY=1`, a QA
+  build, NCC-202), `../main.ts` must give a `BrainWrites` whose each
+  write fails, and no port may write in the brain folder. A PR that wires
+  a brain write into `main.ts` adds the test of this.
 - A fault of the Artifacts store, the Inbox, an Architecture run or a
   repository drift run is its code only in a log. The Artifacts, Inbox
   and Projects services make one store change at a time.

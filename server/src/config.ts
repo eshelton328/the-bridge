@@ -22,6 +22,7 @@ const Env = z.object({
   BRIDGE_LOG_DIR: path,
   BRIDGE_LOG_LEVEL: z.enum(logLevels).default('info'),
   BRIDGE_LINEAR_KEY_FILE: path.optional(),
+  BRIDGE_BRAIN_READ_ONLY: z.literal('1', 'must be unset or 1').optional(),
   BRIDGE_PUSH_SUBJECT: z
     .string()
     .regex(/^(mailto:|https:\/\/)\S+$/, 'must be a mailto: or https:// URL')
@@ -51,6 +52,11 @@ export type Config = {
   readonly pushSubject: string
   /** The 0600 file of the Linear API key (f-008 increment three); null when not set, so each QA read is 503. */
   readonly linearKeyFile: string | null
+  /**
+   * True when BRIDGE_BRAIN_READ_ONLY is 1, as for a QA build (NCC-202): main.ts must then give a BrainWrites whose
+   * each write fails, and no other port may write in the brain folder.
+   */
+  readonly brainReadOnly: boolean
 }
 
 /** The config from the environment, or one line for each variable that is missing or wrong. */
@@ -72,5 +78,6 @@ export function readConfig(env: Readonly<Record<string, string | undefined>>): R
     logLevel: e.BRIDGE_LOG_LEVEL,
     pushSubject: e.BRIDGE_PUSH_SUBJECT ?? 'https://github.com/eshelton328/the-bridge',
     linearKeyFile: e.BRIDGE_LINEAR_KEY_FILE ?? null,
+    brainReadOnly: e.BRIDGE_BRAIN_READ_ONLY === '1',
   })
 }

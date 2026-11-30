@@ -31,6 +31,8 @@ The server's source in three layers: `routes/` call `services/`, and
   (else the brain folder's parent) is the only folder tree in which the
   app may start a chat (slice W3). `BRIDGE_LINEAR_KEY_FILE` names the
   Linear key file of the QA tab; with none, each QA read is 503.
+  `BRIDGE_BRAIN_READ_ONLY` is unset or `1`, and any other value stops the
+  start; `1` makes the brain read-only ([services/](services/AGENTS.md)).
 - `auth.ts`: a request through Tailscale Serve must carry the owner's
   `Tailscale-User-Login`; a request with no identity is let in only on
   localhost with no proxy header.
