@@ -1,0 +1,197 @@
+// Every component style is a config recipe here (d-067), after Park UI's
+// preset. panda.config.ts adds these to the theme, and Panda generates a
+// typed recipe function and variant props for each one in
+// styled-system/recipes. Add a recipe as its own file and list it below.
+import type { Config } from '@pandacss/dev'
+import { appShell } from './app-shell'
+import { backdrop } from './backdrop'
+import { bottomSheet } from './bottom-sheet'
+import { backRow } from './back-row'
+import { bareIconButton } from './bare-icon-button'
+import { button } from './button'
+import { clamp } from './clamp'
+import { card } from './card'
+import { checkbox } from './checkbox'
+import { composer } from './composer'
+import { contextMeter } from './context-meter'
+import { detailSplit } from './detail-split'
+import { dialog } from './dialog'
+import { dragPreview } from './drag-preview'
+import { emptyPane } from './empty-pane'
+import { errorState } from './error-state'
+import { filterChips } from './filter-chips'
+import { fileBrowser } from './file-browser'
+import { fileFrame } from './file-frame'
+import { icon } from './icon'
+import { kindTile } from './kind-tile'
+import { itemTabs } from './item-tabs'
+import { kpiTile } from './kpi-tile'
+import { mapGraph, mapLegend, mapNode, mapSelectionCard } from './map-graph'
+import { chatPath, flowDiagram } from './flow-diagram'
+import { flowBranch, flowElbow, flowLine, flowLoop } from './flow-connector'
+import { dailyBarChart, groupedBarChart, horizontalBarChart } from './bar-chart'
+import { dataTable } from './data-table'
+import { dataTableToolbar } from './data-table-toolbar'
+import { listRow } from './list-row'
+import { markdownView } from './markdown-view'
+import { callout } from './callout'
+import { architectureDiagram } from './architecture-diagram'
+import { diagramFrame } from './diagram-frame'
+import { imageFigure } from './image-figure'
+import { pager } from './pager'
+import { codeLines } from './code-lines'
+import { markdownCodeBlock } from './markdown-code-block'
+import { table } from './table'
+import { terminalLines } from './terminal-lines'
+import { scriptExplanation } from './script-explanation'
+import { kindMark } from './kind-mark'
+import { menu } from './menu'
+import { message } from './message'
+import { moreDrawer } from './more-drawer'
+import { pane } from './pane'
+import { panel } from './panel'
+import { badge } from './badge'
+import { kindBadge } from './kind-badge'
+import { metaChip } from './meta-chip'
+import { metaLine } from './meta-line'
+import { pathBadge } from './path-badge'
+import { tagsLine } from './tags-line'
+import { pageHeader } from './page-header'
+import { groupHeader } from './group-header'
+import { modelChip } from './model-chip'
+import { popover } from './popover'
+import { proposalBlock } from './proposal-block'
+import { proposalSection } from './proposal-section'
+import { layoutChatColumn, layoutContainer, layoutGrid, layoutInline, layoutStack } from './layout'
+import { scrollFrame } from './scroll-frame'
+import { searchField } from './search-field'
+import { selectField } from './select-field'
+import { splitter } from './splitter'
+import { switchRecipe } from './switch'
+import { glyph } from './glyph'
+import { inlineChip } from './inline-chip'
+import { highlight } from './highlight'
+import { textField } from './text-field'
+import { toast } from './toast'
+import { toolLine } from './tool-line'
+import { tooltip, truncatedText } from './tooltip'
+import { treeView } from './tree-view'
+import { thumbnail } from './thumbnail'
+import { statusPill } from './status-pill'
+import { viewSwitch } from './view-switch'
+import { navBadge } from './nav-badge'
+import { logo } from './logo'
+import { navRail } from './nav-rail'
+import { optionList } from './option-list'
+import { tabBar } from './tab-bar'
+import { workbench } from './workbench'
+import { skeleton } from './skeleton'
+import { skeletonGroup } from './skeleton-group'
+import { workspaceTabs } from './workspace-tabs'
+
+type Theme = NonNullable<Config['theme']>
+
+export const recipes: NonNullable<Theme['recipes']> = {
+  backdrop,
+  bareIconButton,
+  button,
+  clamp,
+  highlight,
+  icon,
+  kindMark,
+  kindTile,
+  layoutChatColumn,
+  layoutContainer,
+  layoutGrid,
+  layoutInline,
+  layoutStack,
+  markdownView,
+  navBadge,
+  skeleton,
+  statusPill,
+  truncatedText,
+}
+
+export const slotRecipes: NonNullable<Theme['slotRecipes']> = {
+  appShell,
+  architectureDiagram,
+  backRow,
+  badge,
+  bottomSheet,
+  callout,
+  card,
+  chatPath,
+  checkbox,
+  codeLines,
+  composer,
+  contextMeter,
+  dailyBarChart,
+  dataTable,
+  dataTableToolbar,
+  detailSplit,
+  diagramFrame,
+  dialog,
+  dragPreview,
+  emptyPane,
+  errorState,
+  fileBrowser,
+  fileFrame,
+  filterChips,
+  flowBranch,
+  flowDiagram,
+  flowElbow,
+  flowLine,
+  flowLoop,
+  glyph,
+  groupHeader,
+  groupedBarChart,
+  horizontalBarChart,
+  imageFigure,
+  inlineChip,
+  itemTabs,
+  kindBadge,
+  kpiTile,
+  listRow,
+  logo,
+  markdownCodeBlock,
+  mapGraph,
+  mapLegend,
+  mapNode,
+  mapSelectionCard,
+  menu,
+  message,
+  metaChip,
+  metaLine,
+  modelChip,
+  moreDrawer,
+  navRail,
+  optionList,
+  pageHeader,
+  pager,
+  pane,
+  panel,
+  pathBadge,
+  popover,
+  proposalBlock,
+  proposalSection,
+  scriptExplanation,
+  scrollFrame,
+  searchField,
+  selectField,
+  skeletonGroup,
+  splitter,
+  switchRecipe,
+  tabBar,
+  table,
+  tagsLine,
+  terminalLines,
+  textField,
+  thumbnail,
+  toast,
+  toolLine,
+  tooltip,
+  treeView,
+  viewSwitch,
+  workbench,
+  workspaceTabs,
+}

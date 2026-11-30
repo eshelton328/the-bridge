@@ -19,7 +19,7 @@
     "@bridge/contract": "workspace:*",
     "@bridge/server": "workspace:*",
     "@bridge/shared": "workspace:*",
-    "@eshelton328/component-library-1701": "catalog:",
+    "@eshelton328/component-library-1701": "workspace:*",
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/geist-mono": "catalog:",
     "@tanstack/react-query": "catalog:",

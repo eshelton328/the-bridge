@@ -1,12 +1,9 @@
 name: setup
-description: Install pnpm, Node 24 and the locked dependencies, and optionally Chromium.
+description: Install pnpm, Node 24, and locked workspace dependencies (and optionally Chromium).
 inputs:
   browser:
-    description: Install Chromium for the Vitest browser and story tests and the script tests.
+    description: Install Chromium for on-demand browser tests.
     default: "false"
-  packages-token:
-    description: A token that can read the component library from GitHub Packages.
-    required: true
 runs:
   using: composite
   steps:
@@ -15,21 +12,8 @@ runs:
       with:
         node-version: 24
         cache: pnpm
-    # The library is a private package on GitHub Packages
-    # (pnpm-workspace.yaml routes the library's scope there).
-    - run: echo "//npm.pkg.github.com/:_authToken=${PACKAGES_TOKEN}" >> "$HOME/.npmrc"
-      shell: bash
-      env:
-        PACKAGES_TOKEN: ${{ inputs.packages-token }}
     - run: pnpm install --frozen-lockfile
       shell: bash
-    # Chromium and the system packages it needs. The apt mirror is
-    # sometimes slow (32 MB in 5 min 36 s in library run 44423292766), so
-    # the browser and the .deb files apt fetched are cached per OS, runner
-    # architecture and Playwright version. On a hit the .deb files go back
-    # into apt's archive folder before the usual install: apt uses a saved
-    # file only when its version and hash match the index, and downloads
-    # the rest, so a newer runner image still gets its own packages.
     - if: inputs.browser == 'true'
       id: playwright
       shell: bash
@@ -45,13 +29,6 @@ runs:
     - if: inputs.browser == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
       shell: bash
       run: sudo cp ~/.cache/playwright-debs/*.deb /var/cache/apt/archives/
-    # The runner image adds a packages.microsoft.com apt source, and
-    # `playwright install --with-deps` runs apt-get update over every
-    # source. That source answered 403 ("InRelease is no longer signed")
-    # in runs 46015586613 and 46033156369, and apt-get update stopped the
-    # job (NCC-148). Chromium's packages come only from the Ubuntu
-    # archive, so the browser path moves that source out of apt's list;
-    # the runner is thrown away after the job.
     - if: inputs.browser == 'true'
       shell: bash
       run: |
@@ -59,17 +36,7 @@ runs:
         if [ "${#sources[@]}" -gt 0 ]; then
           sudo mkdir -p /etc/apt/sources.list.d.unused
           sudo mv "${sources[@]}" /etc/apt/sources.list.d.unused/
-          printf 'Moved apt source: %s\n' "${sources[@]}"
-        else
-          echo "No packages.microsoft.com apt source."
         fi
-    # apt waits with no limit for an index that stops mid-transfer: a
-    # test-stories setup hung in apt-get update for 6 h (the-bridge run
-    # 45161813669). Give each fetch 30 s with no data and three tries, so
-    # a stalled mirror fails or moves on in minutes.
-    - if: inputs.browser == 'true'
-      shell: bash
-      run: |
         printf '%s\n' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'Acquire::Retries "3";' \
           | sudo tee /etc/apt/apt.conf.d/80-ci-timeouts > /dev/null
     - if: inputs.browser == 'true'
