@@ -13,10 +13,11 @@ const speechIdea = {
   row: {
     id: '110178e6-1ceb-4bc4-ac05-7181dec9296a',
     title: 'Speech to text in the-bridge',
+    summary: 'Dictation in the composer of the-bridge that is better than built-in dictation.',
     tags: ['area/the-bridge'],
     kind: 'idea',
     state: 'open',
-    age: '3d',
+    updated: '23 Nov',
   },
   body: `# Speech to text in the-bridge
 

@@ -427,7 +427,7 @@ const ideaRow = (i: Idea, now: Date): IdeaRow => ({
 })
 
 /** A day as an idea's page words it, such as "23 Nov" (D09's "from your chat on 23 Nov"), in the reader's time zone. */
-const dayOf = (iso: string) =>
+const sourceDayOf = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(iso))
 
 /** A link as the Links panel shows it: a decision's or a feature's ref before its title ("d-112 Push and machine load"). */
@@ -447,7 +447,7 @@ const ideaPage = (read: IdeaDetailResponse, now: Date): IdeaPage => {
       ? undefined
       : read.created === null
         ? { kind: read.source }
-        : { kind: read.source, day: dayOf(read.created) }
+        : { kind: read.source, day: sourceDayOf(read.created) }
   return {
     row: ideaRow(read.idea, now),
     body: body.text,
