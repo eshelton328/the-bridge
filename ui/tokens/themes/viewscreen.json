@@ -858,6 +858,16 @@
           },
           "$description": "The Claude kind mark."
         },
+        "agy": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 1,
+            "hex": "#5ee1ff"
+          },
+          "$description": "The Antigravity kind mark."
+        },
         "codex": {
           "$type": "color",
           "$value": {
@@ -1767,6 +1777,15 @@
             "components": [0.6902, 0.3333, 0.1843],
             "alpha": 1,
             "hex": "#b0552f"
+          }
+        },
+        "agy": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4549, 0.5647],
+            "alpha": 1,
+            "hex": "#0e7490"
           }
         },
         "codex": {

@@ -28,7 +28,7 @@ function present(node: ReactNode): boolean {
 
 // The name an assistant's message shows when it gets none, so the message
 // always names its author: the mark itself is hidden from assistive technology.
-const kindNames: Record<KindMarkKind, string> = { claude: 'Claude', codex: 'Codex', shell: 'Shell' }
+const kindNames: Record<KindMarkKind, string> = { claude: 'Claude', agy: 'Antigravity', codex: 'Codex', shell: 'Shell' }
 
 /** Who wrote a message: `user`, `assistant` or `peer` (another chat). */
 export type MessageFrom = NonNullable<MessageProps['from']>

@@ -140,7 +140,7 @@ export const ProjectPageWords = z.object({
     note: z.string(),
     columns: z.record(z.enum(['chat', 'model', 'context', 'tags', 'status']), z.string()),
     /** Each agent's name, the mark's `title`: on a tablet no Model column shows, so the mark alone names the agent. */
-    agents: z.record(z.enum(['claude', 'codex']), z.string()),
+    agents: z.record(z.enum(['claude', 'agy', 'codex']), z.string()),
   }),
   /**
    * The Repositories tab (increment two, R2, R8): the empty list, each visibility, the worktree count with `{n}` and
@@ -328,7 +328,7 @@ const ChatRow = z.object({
   status: ChatStatus,
   tags: z.array(z.string()).optional(),
   /** The agent, for the mark before the title; none in a fixture that draws none. */
-  kind: z.enum(['claude', 'codex']).optional(),
+  kind: z.enum(['claude', 'agy', 'codex']).optional(),
   /** The model as the app writes it ("Opus 5.5"); none when herdr gives none. */
   model: z.string().optional(),
   /** The context used, 0 to 100; none when herdr gives none. */

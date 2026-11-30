@@ -4,7 +4,7 @@
 import { ChatEffort, LayoutNode, ModelAlias, TabId, ToolKind } from '@bridge/contract'
 import { z } from 'zod'
 
-export const AgentKind = z.enum(['claude', 'codex', 'shell'])
+export const AgentKind = z.enum(['claude', 'agy', 'codex', 'shell'])
 export type AgentKind = z.infer<typeof AgentKind>
 
 const PaneStatus = z.object({
@@ -496,7 +496,7 @@ export const NewChatDialogLayers = z.object({
   }),
   /** D3 names no box for the name. */
   boxes: z.object({ name: z.string().optional(), workspace: z.string(), model: z.string(), message: z.string() }),
-  runsIn: z.record(AgentKind, z.string()),
+  runsIn: z.partialRecord(AgentKind, z.string()),
   folders: z.array(z.string()),
   addFolder: z.string(),
   cancel: z.string(),

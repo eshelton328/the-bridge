@@ -200,6 +200,12 @@
       "why": "Agent marks are graphics."
     },
     {
+      "fg": "agent.agy",
+      "on": ["surface.pane", "surface.raised"],
+      "min": 3,
+      "why": "Agent marks are graphics."
+    },
+    {
       "fg": "agent.codex",
       "on": ["surface.pane", "surface.raised"],
       "min": 3,

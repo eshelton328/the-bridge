@@ -35,6 +35,7 @@ export function liveNewChatForm(workspace: string): NewChatForm {
     runsIn: {
       options: [
         { kind: 'claude', label: 'Claude Code' },
+        { kind: 'agy', label: 'Antigravity' },
         { kind: 'codex', label: 'Codex', disabled: true },
         { kind: 'shell', label: 'shell', disabled: true },
       ],

@@ -69,6 +69,7 @@ export function NewChatDialog({ form, workspaces, open, onOpenChange, layers = d
   const [values, change] = useNewChatValues(form)
   const busy = start?.busy === true
   const name = start === undefined ? form.name.value : values.name
+  const kind = start === undefined ? form.runsIn.value : values.kind
   const messageRef = useRef<HTMLDivElement>(null)
   const nameRef = useRef<HTMLDivElement>(null)
   return (
@@ -141,13 +142,20 @@ export function NewChatDialog({ form, workspaces, open, onOpenChange, layers = d
         </div>
       </FormField>
       <FormField label={labels.runsIn} figma={layers.fields.runsIn}>
-        <Grid columns="3" gap="6" role="group" aria-label={labels.runsIn}>
+        <Grid columns={form.runsIn.options.length === 4 ? '2' : '3'} gap="6" role="group" aria-label={labels.runsIn}>
           {form.runsIn.options.map((o) => (
             <Button
               key={o.kind}
               size="lg"
-              pressed={o.kind === form.runsIn.value}
+              pressed={o.kind === kind}
               disabled={o.disabled}
+              onClick={
+                start !== undefined && o.disabled !== true
+                  ? () => {
+                      change({ kind: o.kind })
+                    }
+                  : undefined
+              }
               data-figma={layers.runsIn[o.kind]}
             >
               <KindMark kind={o.kind} size="16" />
@@ -202,20 +210,22 @@ export function NewChatDialog({ form, workspaces, open, onOpenChange, layers = d
           </Inline>
         </FormField>
       )}
-      <FormField label={labels.model} figma={layers.fields.model}>
-        <SelectField
-          label={labels.model}
-          options={form.model.options}
-          value={start === undefined ? form.model.value : values.model}
-          onValueChange={
-            start &&
-            ((model) => {
-              change({ model })
-            })
-          }
-          figma={layers.boxes.model}
-        />
-      </FormField>
+      {start !== undefined && kind !== 'claude' ? null : (
+        <FormField label={labels.model} figma={layers.fields.model}>
+          <SelectField
+            label={labels.model}
+            options={form.model.options}
+            value={start === undefined ? form.model.value : values.model}
+            onValueChange={
+              start &&
+              ((model) => {
+                change({ model })
+              })
+            }
+            figma={layers.boxes.model}
+          />
+        </FormField>
+      )}
       <FormField label={labels.message} figma={layers.fields.message}>
         <div ref={messageRef} data-figma={layers.boxes.message} className={wide}>
           {start === undefined ? (

@@ -570,13 +570,13 @@ export function fakeWorkspacesServer(
         { kind: 'invalid-input', issues: ['the body'], message: 'Invalid input', requestId: 'r-400' },
         400,
       )
-    const { name, place, createId } = parsed.data
-    return startIn(place, createId, name, null)
+    const { kind, name, place, createId } = parsed.data
+    return startIn(place, createId, name, null, undefined, kind)
   }
 
   /**
-   * Lists a new Claude chat in `place` for a start or a fork: the create ID, the name (or `title` when it has none), the
-   * new chat listed with `parent`, then 201 and the events.
+   * Lists a new Claude or Antigravity chat in `place` for a start or a fork: the create ID, the name (or `title` when
+   * it has none), the new chat listed with `parent`, then 201 and the events.
    */
   const startIn = (
     place: StartChatRequest['place'],
@@ -584,6 +584,7 @@ export function fakeWorkspacesServer(
     name: string | undefined,
     parent: ChatSummary['parent'],
     title?: string,
+    kind: StartChatRequest['kind'] = 'claude',
   ): Response => {
     const kept = createId === undefined ? undefined : created.get(createId)
     if (kept === 'pending') return notReady('duplicateCreate')
@@ -619,10 +620,10 @@ export function fakeWorkspacesServer(
                 ...w.chats,
                 {
                   id: chat,
-                  kind: 'claude',
+                  kind,
                   title: named ?? `chat-${String(started)}`,
-                  model: 'claude-opus-5-5',
-                  modelId: 'opus',
+                  model: kind === 'claude' ? 'claude-opus-5-5' : null,
+                  modelId: kind === 'claude' ? 'opus' : null,
                   effort: null,
                   contextUsed: null,
                   status: state === 'ready' ? 'idle' : state === 'needsYou' ? 'needsYou' : 'unknown',

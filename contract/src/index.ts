@@ -231,6 +231,7 @@ export {
   RestartModelRequest,
   RestartModelResponse,
   SessionId,
+  StartChatKind,
   StartChatRequest,
   StartChatResponse,
   StartState,

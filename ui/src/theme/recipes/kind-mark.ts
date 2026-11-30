@@ -16,6 +16,7 @@ export const kindMark = defineRecipe({
   variants: {
     kind: {
       claude: { color: 'agent.claude' },
+      agy: { color: 'agent.agy' },
       codex: { color: 'agent.codex' },
       shell: { color: 'agent.shell' },
     },

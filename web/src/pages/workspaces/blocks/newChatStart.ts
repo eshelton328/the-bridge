@@ -2,11 +2,12 @@
 // tells it about the start. A sample form (the Figma states) has none of
 // this, and draws its fields as Figma does. Props only.
 import { useState } from 'react'
-import type { NewChatForm, WorkspacesData, WorkspacesUi } from '../types.ts'
+import type { AgentKind, NewChatForm, WorkspacesData, WorkspacesUi } from '../types.ts'
 
-/** What the owner typed and picked in New chat: the name (blank for the server's), the model, the workspace (by id), the first message. */
+/** What the owner typed and picked in New chat: the name (blank for the server's), the agent kind, the model, the workspace (by id), the first message. */
 export type NewChatValues = {
   readonly name: string
+  readonly kind: AgentKind
   readonly model: string
   readonly workspace: string
   readonly message: string
@@ -32,6 +33,7 @@ export type NewChatStart = {
 export function useNewChatValues(form: NewChatForm) {
   const [values, setValues] = useState<NewChatValues>(() => ({
     name: form.name.value ?? '',
+    kind: form.runsIn.value,
     model: form.model.value,
     workspace: form.workspace,
     message: '',

@@ -369,16 +369,21 @@ export function createFakeAgents(
     tell({ type: 'layoutChanged', workspace: workspace.id })
     return made
   }
-  const start = ({ name, model, place }: Omit<StartChatRequest, 'createId'>): ReturnType<AgentPort['startChat']> => {
+  const start = ({
+    kind,
+    name,
+    model,
+    place,
+  }: Omit<StartChatRequest, 'createId'>): ReturnType<AgentPort['startChat']> => {
     if ('error' in answer) return Promise.resolve(err(answer.error))
     const chatName = name ?? `chat-${String(splits + 1)}`
     if ((data ?? []).some((w) => w.chats.some((c) => c.title === chatName))) return Promise.resolve(ok('nameTaken'))
     const make = (id: ChatId, pane: PaneId): ChatSummary => ({
       id,
-      kind: 'claude',
+      kind,
       title: chatName,
-      model: `claude-${model ?? 'opus'}`,
-      modelId: model ?? 'opus',
+      model: kind === 'claude' ? `claude-${model ?? 'opus'}` : null,
+      modelId: kind === 'claude' ? (model ?? 'opus') : null,
       effort: null,
       contextUsed: null,
       status: 'idle',
@@ -546,7 +551,7 @@ export function createFakeAgents(
       const found = chatOf(chat)
       if (found === undefined) return Promise.resolve(ok('notFound'))
       if (found.kind === 'shell') return Promise.resolve(ok('shell'))
-      if (found.kind === 'codex') return Promise.resolve(ok('noCommands'))
+      if (found.kind !== 'claude') return Promise.resolve(ok('noCommands'))
       if (found.status === 'needsYou') return Promise.resolve(ok('needsYou'))
       if (found.status !== 'idle' && found.status !== 'done') return Promise.resolve(ok('working'))
       if ((drafts.get(chat) ?? '') !== '') return Promise.resolve(ok('inputNotEmpty'))
@@ -565,7 +570,7 @@ export function createFakeAgents(
       const found = chatOf(chat)
       if (found === undefined) return Promise.resolve(ok('notFound'))
       if (found.kind === 'shell') return Promise.resolve(ok('shell'))
-      if (found.kind === 'codex') return Promise.resolve(ok('noCommands'))
+      if (found.kind !== 'claude') return Promise.resolve(ok('noCommands'))
       if (found.status === 'needsYou') return Promise.resolve(ok('needsYou'))
       if (found.status !== 'idle' && found.status !== 'done') return Promise.resolve(ok('working'))
       if ((drafts.get(chat) ?? '') !== '') return Promise.resolve(ok('inputNotEmpty'))
@@ -578,7 +583,7 @@ export function createFakeAgents(
       const found = chatOf(chat)
       if (found === undefined) return Promise.resolve(ok('notFound'))
       if (found.kind === 'shell') return Promise.resolve(ok('shell'))
-      if (found.kind === 'codex') return Promise.resolve(ok('noCommands'))
+      if (found.kind !== 'claude') return Promise.resolve(ok('noCommands'))
       if (found.status === 'needsYou') return Promise.resolve(ok('needsYou'))
       if (found.status !== 'idle' && found.status !== 'done') return Promise.resolve(ok('working'))
       if ((drafts.get(chat) ?? '') !== '') return Promise.resolve(ok('inputNotEmpty'))

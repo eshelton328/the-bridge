@@ -89,7 +89,7 @@ export const menuOpen = {
         clear: 'Clear the search',
         note: 'Tags come from herdr ncc-tags',
         columns: { chat: 'Chat', model: 'Model', context: 'Context', tags: 'Tags', status: 'Status' },
-        agents: { claude: 'Claude', codex: 'Codex' },
+        agents: { claude: 'Claude', agy: 'Antigravity', codex: 'Codex' },
       },
       noRepositories: 'No repositories',
       visibility: { public: 'Public', private: 'Private', internal: 'Internal' },
