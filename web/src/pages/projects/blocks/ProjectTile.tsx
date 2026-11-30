@@ -52,26 +52,30 @@ const tileStyle = css.raw({
   color: 'fg.muted',
   textStyle: 'heading',
 })
-// M10's tile is shorter than D10's; the project page's picture (D01) is a 64 px square with a border.
+// M10's tile is shorter than D10's; the project page's picture (D01) is a 64 px square with a border, 56 px on a
+// tablet narrower than `shell.detailWide` and the phone (T01, M01).
+const pictureStyle = css.raw({
+  py: '0',
+  flexShrink: '0',
+  w: 'thumbnail.sm',
+  h: 'thumbnail.sm',
+  borderWidth: 'default',
+  borderStyle: 'solid',
+  borderColor: 'border.default',
+  rounded: 'lg',
+})
 const tile = {
   wide: css(tileStyle),
   phone: css(tileStyle, { py: '32' }),
-  picture: css(tileStyle, {
-    py: '0',
-    flexShrink: '0',
-    w: 'thumbnail.sm',
-    h: 'thumbnail.sm',
-    borderWidth: 'default',
-    borderStyle: 'solid',
-    borderColor: 'border.default',
-    rounded: 'lg',
-  }),
+  picture: css(tileStyle, pictureStyle),
+  pictureSmall: css(tileStyle, pictureStyle, { w: 'thumbnail.xs', h: 'thumbnail.xs' }),
 }
 
 export type ProjectTileProps = {
   name: string
   icon: string | null
-  /** `wide` on a card (D10), `phone` on a phone's shorter card (M10), `picture` on the project page (D01). */
+  /** `wide` on a card (D10), `phone` on a phone's shorter card (M10), `picture` on the project page (D01),
+   * `pictureSmall` there on a tablet narrower than `shell.detailWide` and the phone (T01, M01). */
   size?: keyof typeof tile | undefined
 }
 

@@ -17,6 +17,8 @@ import { statTiles } from './repositoryStats.ts'
 
 const card = css({ display: 'flex', flexDirection: 'column', gap: '16' })
 const line = css({ textStyle: 'small', color: 'fg.muted' })
+// Each tile fills its grid cell, so a caption on two lines (an old CI read's "as of") makes the whole row taller, never one tile.
+const tileCell = css({ display: 'flex', '& > *': { flex: '1', minW: '[0]' } })
 
 /** The words the card draws. */
 export type RepositoryCardWords = Pick<
@@ -33,6 +35,7 @@ export type RepositoryCardProps = {
   onArchitecture?: ((repo: string) => void) | undefined
   /** Run check of the card's Context drift panel was pressed. */
   onRunDrift?: ((repo: string) => void) | undefined
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
 /** The worktree count of a repository off GitHub, or its line not read; none when the server gives none. */
@@ -42,7 +45,15 @@ function worktreesOf(row: RepositoryRow, words: RepositoryCardWords): string | n
   return (row.worktrees === 1 ? words.counts.worktree : words.counts.worktrees).replace('{n}', String(row.worktrees))
 }
 
-export function RepositoryCard({ row, words, layout, wide, onArchitecture, onRunDrift }: RepositoryCardProps) {
+export function RepositoryCard({
+  row,
+  words,
+  layout,
+  wide,
+  onArchitecture,
+  onRunDrift,
+  onLinkOpen,
+}: RepositoryCardProps) {
   const nameId = useId()
   const tiles = statTiles(row, words, wide)
   const worktrees = row.github === null ? worktreesOf(row, words) : null
@@ -53,7 +64,7 @@ export function RepositoryCard({ row, words, layout, wide, onArchitecture, onRun
       {tiles.length === 0 ? null : (
         <Grid columns={columns} gap="12" data-figma="stat row">
           {tiles.map((tile) => (
-            <div key={tile.key} data-figma={`stat · ${tile.label}`}>
+            <div key={tile.key} className={tileCell} data-figma={`stat · ${tile.label}`}>
               <KpiTile label={tile.label} value={tile.value} caption={tile.caption} captionLines={2} />
             </div>
           ))}
@@ -61,7 +72,14 @@ export function RepositoryCard({ row, words, layout, wide, onArchitecture, onRun
       )}
       {worktrees === null ? null : <p className={line}>{worktrees}</p>}
       {row.github === null ? null : (
-        <RepositoryPanels row={row} words={words} layout={layout} wide={wide} onRunDrift={onRunDrift} />
+        <RepositoryPanels
+          row={row}
+          words={words}
+          layout={layout}
+          wide={wide}
+          onRunDrift={onRunDrift}
+          onLinkOpen={onLinkOpen}
+        />
       )}
     </section>
   )
