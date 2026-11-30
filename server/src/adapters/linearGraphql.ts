@@ -11,11 +11,15 @@ import { z } from 'zod'
 import type { LinearFault, LinearIssue, LinearIssues } from '../services/qa.ts'
 
 const endpoint = 'https://api.linear.app/graphql'
-/** The most pages of 50 issues one read follows; more is the fault `too-many`. */
-const maxPages = 5
+/**
+ * The most pages of 25 QA issues one read follows, so a read still covers 250 issues; more is the fault `too-many`.
+ * Linear refuses a query over 10,000 complexity points, and a connection multiplies its children by its size: 25
+ * issues with their 50 labels and 100 comments score 7,715, where 50 scored 15,430 (NCC-225).
+ */
+const maxPages = 10
 
 const query = `query($team: String!, $labels: [String!]!, $after: String) {
-  issues(first: 50, after: $after, filter: { team: { key: { eq: $team } }, labels: { some: { name: { in: $labels } } } }) {
+  issues(first: 25, after: $after, filter: { team: { key: { eq: $team } }, labels: { some: { name: { in: $labels } } } }) {
     nodes { identifier title url state { name } labels(first: 50) { nodes { name } } comments(first: 100) { nodes { id body createdAt parentId } pageInfo { hasNextPage } } }
     pageInfo { hasNextPage endCursor }
   }
