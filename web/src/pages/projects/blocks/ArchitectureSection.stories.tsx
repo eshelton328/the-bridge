@@ -14,6 +14,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Parts' })).toBeVisible()
+    await expect(canvas.getByText('2', { exact: true })).toBeVisible()
     await expect(canvas.getByRole('region', { name: 'Parts' }).textContent).toContain('Sample rows')
   },
 }
