@@ -2,6 +2,7 @@
 // team that wait for the owner's check, read through a port only when a
 // request asks (d-112).
 import {
+  type LinearPriority,
   maxProjectTitle,
   maxQaText,
   type ProjectSlug,
@@ -30,9 +31,38 @@ export type LinearIssue = {
 /** Linear does not answer, answers with what the server does not read, or the key file fails (500). */
 export type LinearFault = { readonly reason: 'unavailable' | 'badReply' | 'failed'; readonly code: string }
 
-/** The issues of one team with one of the labels, in any state, with their comments. */
+/** An issue of a Linear project's Backlog or Todo (R10). */
+type LinearQueueIssue = {
+  readonly key: string
+  readonly title: string
+  readonly state: string
+  readonly priority: LinearPriority
+}
+
+/** A team's Linear project that is not completed or canceled (R9), with its open issues' count. */
+export type LinearProject = {
+  readonly id: string
+  readonly name: string
+  readonly status: string
+  readonly priority: LinearPriority
+  readonly openIssues: number
+  readonly issues: readonly LinearQueueIssue[]
+}
+
+/** The priority of an issue and of its Linear project (0 when it has none), for the Queue's order (R11). */
+export type IssuePriority = { readonly issue: LinearPriority; readonly project: LinearPriority }
+
+/** The Queue's read of one team: the priority of each issue asked for that Linear has, and its open projects. */
+type LinearQueue = {
+  readonly priorities: ReadonlyMap<string, IssuePriority>
+  readonly projects: readonly LinearProject[]
+}
+
+/** The issues of one team with one of the labels, in any state, with their comments; and the Queue's read. */
 export type LinearIssues = {
   qaIssues(team: string, labels: readonly string[]): Promise<Result<readonly LinearIssue[], LinearFault>>
+  /** `keys` are the team's issue keys (`NCC-12`) that the open PRs' branches name. */
+  queue(team: string, keys: readonly string[]): Promise<Result<LinearQueue, LinearFault>>
 }
 
 /** The QA labels of d-126. */
@@ -53,26 +83,37 @@ export const noQa: Qa = {
   item: () => Promise.resolve(err({ reason: 'unavailable', code: 'no-qa' })),
 }
 
-/** Each team's answer kept `linearKeptMs` from its end; one in flight is shared, a failed one not kept, a throw `threw`. */
-function kept(linear: LinearIssues, now: () => Date): LinearIssues {
-  type Entry = { at: number | null; readonly answer: ReturnType<LinearIssues['qaIssues']> }
+/** One read's answer by its key, kept `linearKeptMs` from its end; one in flight is shared, a failed one not kept. */
+function keptReads<T>(now: () => Date) {
+  type Entry = { at: number | null; readonly answer: Promise<Result<T, LinearFault>> }
   const last = new Map<string, Entry>()
+  return (key: string, read: () => Promise<Result<T, LinearFault>>) => {
+    const entry = last.get(key)
+    if (entry !== undefined && (entry.at === null || now().getTime() - entry.at < linearKeptMs)) return entry.answer
+    const answer = Promise.resolve()
+      .then(read)
+      .catch(() => err({ reason: 'failed' as const, code: 'threw' }))
+    const fresh: Entry = { at: null, answer }
+    last.set(key, fresh)
+    void answer.then((result) => {
+      if (last.get(key) !== fresh) return
+      if (result.ok) fresh.at = now().getTime()
+      else last.delete(key)
+    })
+    return answer
+  }
+}
+
+/**
+ * Each team's answer kept `linearKeptMs` from its end (a Queue read by its team and keys); one in flight is shared, a
+ * failed one not kept, a throw `threw`.
+ */
+export function kept(linear: LinearIssues, now: () => Date): LinearIssues {
+  const qa = keptReads<readonly LinearIssue[]>(now)
+  const queue = keptReads<LinearQueue>(now)
   return {
-    qaIssues(team, labels) {
-      const entry = last.get(team)
-      if (entry !== undefined && (entry.at === null || now().getTime() - entry.at < linearKeptMs)) return entry.answer
-      const answer = Promise.resolve()
-        .then(() => linear.qaIssues(team, labels))
-        .catch(() => err({ reason: 'failed' as const, code: 'threw' }))
-      const fresh: Entry = { at: null, answer }
-      last.set(team, fresh)
-      void answer.then((result) => {
-        if (last.get(team) !== fresh) return
-        if (result.ok) fresh.at = now().getTime()
-        else last.delete(team)
-      })
-      return answer
-    },
+    qaIssues: (team, labels) => qa(team, () => linear.qaIssues(team, labels)),
+    queue: (team, keys) => queue(JSON.stringify([team, [...keys].sort()]), () => linear.queue(team, keys)),
   }
 }
 

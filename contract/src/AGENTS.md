@@ -190,7 +190,9 @@ below is proven by the area's test unless it names another.
   server-made sha256, an issue a `QaIssueId`, a priority an integer 0 to
   4, and a PR is `local` exactly when it names no issue. A PR's `owner`
   is the live chat that works in its branch's worktree, by its chat ID
-  and title only, never a folder or a branch, or null.
+  and title only, never a folder or a branch, or null. The Queue lists
+  every PR of the project's detail with no cap of its own, and `unread`
+  names the repositories whose PRs did not read.
 - Architecture (`architecture.ts`): a scope is `@system` (which no
   `RepositoryId` parses) or a repository's ID. A diagram is a strict
   model of parts (a shape, `ours`, a type line and an optional boundary),

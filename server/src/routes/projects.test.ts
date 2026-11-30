@@ -13,8 +13,10 @@ import {
   PinProjectResponse,
   ProjectChatsResponse,
   ProjectDetailResponse,
+  ProjectSlug,
   ProjectsResponse,
   RepositoriesResponse,
+  RepositoryId,
   RepositoryCiResponse,
   RepositoryDriftResponse,
   ProjectDetailsResponse,
@@ -29,6 +31,7 @@ import {
   createDiskRepositoryDriftStore,
 } from '../adapters/diskProjects.ts'
 import { createFakeAgents } from '../adapters/fakeAgents.ts'
+import { createFakeBranchOwners } from '../adapters/fakeBranchOwners.ts'
 import { createDiskWorktrees } from '../adapters/diskWorktrees.ts'
 import { createDiskBrainWrites } from '../adapters/diskBrainWrites.ts'
 import { createFakeBrainWrites } from '../adapters/fakeBrainWrites.ts'
@@ -158,8 +161,10 @@ function server(
 ) {
   const logger = memoryLogger()
   const agents = createFakeAgents(MachineId.parse('test-mac'))
+  const branchOwners = createFakeBranchOwners(agents)
   const projects = createProjects({
     agents,
+    branchOwners,
     brain: brainSource,
     pins: createDiskPins(data),
     pulls: createGhPulls({ command: join(bin, 'gh'), env: process.env }),
@@ -180,7 +185,7 @@ function server(
     now: () => new Date('2026-11-22T09:00:00.000Z'),
   })
   const app = createApp({ agents, owner: 'owner@example.com', log: logger.log, projects })
-  return { app, logger, agents, projects }
+  return { app, logger, agents, projects, branchOwners }
 }
 
 const commit = 'c'.repeat(40)
@@ -407,6 +412,21 @@ describe('/api/projects', () => {
     const lines = logger.text()
     expect(lines).toContain('EBADDATA')
     expect(lines).not.toContain('marker-5150')
+  })
+
+  it("reads the owners of the project's own repositories, and a fault as its code only (R11)", async () => {
+    const { projects, branchOwners } = server()
+    const slug = ProjectSlug.parse('example-project')
+    const themes = ChatId.parse('test-mac/bridge-themes')
+    const local = RepositoryId.parse('local-repo')
+    branchOwners.setWorktree(slug, local, 'dev/ncc-9-newer', [themes])
+    branchOwners.setWorktree(ProjectSlug.parse('another-project'), local, 'other', [themes])
+    expect(await projects.owners(slug)).toEqual(
+      ok(new Map([[local, new Map([['dev/ncc-9-newer', { chat: themes, title: 'bridge themes' }]])]])),
+    )
+    expect(await projects.owners(ProjectSlug.parse('no-project'))).toEqual(ok('notFound'))
+    branchOwners.failGit(slug, RepositoryId.parse('example-repo'))
+    expect(await projects.owners(slug)).toEqual(err({ reason: 'failed', code: 'git-git-128' }))
   })
 
   describe('GET /:slug/chats (R7)', () => {

@@ -259,6 +259,9 @@ proves it.
   follows at most 10 pages of 25 issues, else `too-many`, so each query
   stays under Linear's limit of 10,000 complexity points (NCC-225,
   `linearGraphql.ts`, `linearPortContract.ts`).
+  The Queue read is three paged POSTs of one connection of 250 nodes, as
+  Linear refuses a query over 10,000 points: the asked keys' priorities,
+  the team's projects not completed or canceled, and their open issues.
 - `projectIdeas.ts` reads plain idea files in the real folder only.
   `source` gives its kind only (`sourceOf`). Only a detail reads its
   idea's links: each relative `.md` link of the body, once, in body
@@ -300,6 +303,12 @@ proves it.
   `agents-md` check as `python3 -I`, 60 s, only PATH, HOME and LANG; an
   unknown kind is `unknown-kind`
   and an unreadable line `EBADDATA`, never a dropped line.
+- `herdrBranchOwners.ts` (R11) runs `git worktree list --porcelain -z`
+  with an argument list, a 10 s limit, the clone
+  `<chat root>/projects/<slug>/<repo>` as its folder and only PATH, HOME
+  and LANG. It skips the clone itself and a detached worktree, and matches
+  each other worktree to herdr's pane folders by real path; a missing clone
+  has none. The fake and the real one run `branchOwnersContract.ts`.
 - `diskWorktrees.ts` goes at most 8 levels down (a folder still unread
   past that is `too-deep`), follows no symlink and refuses a folder whose real
   path leaves the chat root (`diskWorktrees.test.ts`).

@@ -1,4 +1,4 @@
 import { createFakeLinear } from './fakeLinear.ts'
-import { contractTeams, linearPortContract } from './linearPortContract.ts'
+import { contractQueues, contractTeams, linearPortContract } from './linearPortContract.ts'
 
-linearPortContract(() => createFakeLinear(contractTeams))
+linearPortContract(() => createFakeLinear(contractTeams, contractQueues))

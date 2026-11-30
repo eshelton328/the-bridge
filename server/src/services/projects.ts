@@ -40,6 +40,7 @@ import type {
 import { ciWindowDays, maxDriftFindings } from '@bridge/contract'
 import { err, ok, type Result } from '@bridge/shared'
 import type { AgentPort, AgentPortError } from './agentPort.ts'
+import type { BranchOwners, QueueOwners } from './branchOwners.ts'
 import { createSnapshotLock, type SnapshotLock, snapshotKey } from './snapshotLock.ts'
 import { type BrainWriteFault, type BrainWrites, slugOf } from './brainWrites.ts'
 import {
@@ -181,6 +182,8 @@ type Deps = {
   readonly snapshotLock?: SnapshotLock
   /** The brain's writes (increment four); with none, each slug read and each create fails. */
   readonly writes?: BrainWrites
+  /** The chat that works in each branch's worktree (R11); with none, each owners read fails. */
+  readonly branchOwners?: BranchOwners
   readonly now?: () => Date
 }
 
@@ -235,6 +238,8 @@ export type Projects = {
   create(
     details: ProjectDetailsRequest,
   ): Promise<Result<ProjectSummary | 'noSlug' | 'taken', ProjectFault | BrainWriteFault>>
+  /** The Queue's PR owners (R11), by repository and branch; a fault is `<herdr|git>-<code>` only. */
+  owners(slug: ProjectSlug): Promise<Result<QueueOwners | NotFound, ProjectFault>>
   /**
    * Calls `onChange` each time a run in the background finds other open PRs (NCC-156), and after each create; the
    * result stops it.
@@ -379,6 +384,7 @@ export function createProjects({
   agents,
   facts: factsSource,
   worktrees,
+  branchOwners,
   ci,
   ciStore,
   ciLog = () => undefined,
@@ -786,6 +792,16 @@ export function createProjects({
       return card === undefined ? err({ reason: 'failed', code: 'not-listed' }) : ok(card)
     },
 
+    async owners(slug) {
+      const record = await recordOf(slug)
+      if (!record.ok) return record
+      if (record.value === 'notFound') return ok('notFound')
+      if (branchOwners === undefined) return err({ reason: 'failed', code: 'no-owners' })
+      const ids = record.value.repositories.map((r) => r.id)
+      const read = await branchOwners.read(slug, ids)
+      return read.ok ? read : err({ reason: 'failed', code: `${read.error.reason}-${read.error.code}` })
+    },
+
     watch(onChange) {
       const watcher = () => {
         onChange()
@@ -817,6 +833,7 @@ export const noProjects: Projects = (() => {
     chats: fault,
     slug: fault,
     create: fault,
+    owners: fault,
     watch,
   }
 })()

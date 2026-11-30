@@ -113,6 +113,11 @@ unless it names another test.
 
 - `fileStore.ts` is the port of git's tracked files in a root; `files.ts`
   gives each an ID and reads text only from the index (`files.test.ts`).
+- `branchOwners.ts` is the port of the Queue's PR owners (R11): by
+  repository and branch, the first agent chat in the workspaces' order
+  whose pane folder is that branch's linked worktree (never the clone or a
+  detached worktree). The service passes IDs, never a path; a herdr or git
+  fault is its code only (`projects.ts` `owners`, `../routes/projects.test.ts`).
 - `projects.ts`: the slug is checked against the brain's list before any
   read. Pinned cards come first. Each repository's PRs are kept and
   crossing requests share one run (`keptPulls`; a failed first run is not
@@ -194,7 +199,8 @@ unless it names another test.
   time that is not ISO is left out; with no key a read is `unavailable`.
   One row `QaItem` refuses makes the list `badReply` (502), never a
   dropped row, as a dropped row would hide an issue that waits for the
-  owner (`../routes/qa.test.ts`).
+  owner (`../routes/qa.test.ts`). The port's Queue read goes through the
+  same `kept`, by team and sorted keys (`qa.test.ts`).
 - An item's page (`qa.ts`) has the row, the newest ask's steps and the
   threads (`threadsOf`): comments that are not an ask or an answer, each
   reply under its thread's first comment, in time order; a reply to an
@@ -207,3 +213,14 @@ unless it names another test.
   watchers, so `/api/events` sends `projects.changed`. The server only
   commits in the brain; `brain-sync push` in `autocommit.sh` pushes main
   later.
+- `queue.ts` is the Queue (increment four, R9 to R11, R14): the open PRs
+  of the projects service's `get` (no GitHub read of its own), each with
+  the issue of the team that its branch names (`issueOfBranch`, else
+  `local`), its priority and its owner (`projects.ts` `owners`). "In
+  progress" goes by the issue's project priority, then the issue's (1 to
+  4, then 0), then the local PRs, in a stable sort; "Up next" by project
+  priority, each project's issues by issue priority, at most
+  `maxQueueIssues`. An item's ID hashes its key (`pr:<repo>#<number>`,
+  `project:<id>`, `issue:<key>`). No team is `noTeam` with no Linear read;
+  a Linear fault (or no key) is `notRead`, and an owners fault gives each
+  row a null owner; both still answer (`queue.test.ts`).

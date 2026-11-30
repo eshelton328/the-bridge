@@ -5,7 +5,7 @@
 // path or a raw key in a URL.
 import { z } from 'zod'
 import { ChatId, QueueItemId } from './ids.ts'
-import { maxProjectTitle, maxRepositoryPulls, ProjectPull } from './projects.ts'
+import { maxProjectTitle, ProjectPull, RepositoryId } from './projects.ts'
 import { QaIssueId } from './qa.ts'
 import { ChatSummary } from './workspaces.ts'
 
@@ -66,10 +66,12 @@ export type QueuePull = z.infer<typeof QueuePull>
 
 /**
  * The response of `GET /api/projects/:slug/queue`, each group in priority order. `linear` is `ok`, `noTeam` when
- * `project.yaml` names no team (R14), or `notRead` when the server could not read Linear.
+ * `project.yaml` names no team (R14), or `notRead` when the server could not read Linear. `inProgress` holds every
+ * PR of the project's detail, with no cap of its own, and `unread` its repositories whose PRs did not read.
  */
 export const QueueResponse = z.strictObject({
-  inProgress: z.array(QueuePull).max(maxRepositoryPulls * 10),
+  inProgress: z.array(QueuePull),
+  unread: z.array(RepositoryId),
   upNext: z.array(QueueProject).max(100),
   linear: z.enum(['ok', 'noTeam', 'notRead']),
 })

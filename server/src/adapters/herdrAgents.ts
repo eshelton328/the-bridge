@@ -321,7 +321,7 @@ const listEvents = [
 ] as const
 
 /** herdr did not answer (`unreachable`), or answered with something this adapter does not read (`badReply`). */
-function portErrorOf(failure: SocketFailure): AgentPortError {
+export function portErrorOf(failure: SocketFailure): AgentPortError {
   switch (failure.kind) {
     case 'connect':
     case 'timeout':
@@ -426,6 +426,10 @@ const PaneRead = z.object({ read: z.object({ text: z.string() }) })
 /** The hash of a prompt as the box can show it (`promptKey`). */
 const hashOf = (key: string) => createHash('sha256').update(key).digest('hex')
 
+/** A pane's opaque ID: a hash of herdr's terminal ID, which stays the same for the pane's life (also over /clear). */
+export const herdrPaneId = (machine: MachineId, terminal: string): PaneId =>
+  PaneId.parse(`${machine}/${hashOf(`pane:${terminal}`).slice(0, 20)}`)
+
 /** A Claude session ID that is safe in a file name: no slash and no dot. */
 const sessionName = /^[A-Za-z0-9_-]{1,100}$/
 
@@ -499,8 +503,7 @@ export function createHerdrAgents({
     return id.success ? id.data : ChatId.parse(`${machine}/${agent.terminal_id}`)
   }
 
-  /** The pane's opaque ID: a hash of herdr's terminal ID, which stays the same for the pane's life (also over /clear). */
-  const paneIdOf = (terminal: string): PaneId => PaneId.parse(`${machine}/${hashOf(`pane:${terminal}`).slice(0, 20)}`)
+  const paneIdOf = (terminal: string): PaneId => herdrPaneId(machine, terminal)
 
   /**
    * The effort that `setEffort` set for each pane and its Claude session file, with the file's change time then: the
