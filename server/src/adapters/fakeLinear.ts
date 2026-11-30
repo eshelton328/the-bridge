@@ -1,5 +1,6 @@
 // The fake of the Linear port (f-008 increment three & four) for tests: the issues
-// of each team, as given, in-memory priority/triage writes, and the number of reads. No network.
+// of each team, as given, in-memory priority/triage/comment writes, and the number of reads. No network.
+import { randomUUID } from 'node:crypto'
 import { type LinearPriority, QaIssueId } from '@bridge/contract'
 import { ok } from '@bridge/shared'
 import type { IssuePriority, LinearIssue, LinearIssues, LinearProject } from '../services/qa.ts'
@@ -24,6 +25,12 @@ export function createFakeLinear(
     readonly description: string
     readonly issue: QaIssueId
   }[]
+  readonly postedComments: {
+    readonly issueKey: QaIssueId
+    readonly id: string
+    readonly body: string
+    readonly parentId: string | null
+  }[]
 } {
   let reads = 0
   let nextNum = 500
@@ -33,14 +40,34 @@ export function createFakeLinear(
     readonly description: string
     readonly issue: QaIssueId
   }[] = []
+  const postedComments: {
+    readonly issueKey: QaIssueId
+    readonly id: string
+    readonly body: string
+    readonly parentId: string | null
+  }[] = []
+  const extraComments = new Map<
+    string,
+    { readonly id: string; readonly body: string; readonly createdAt: string; readonly parentId: string | null }[]
+  >()
   const projectPriorities = new Map<string, LinearPriority>()
   const issuePriorities = new Map<string, LinearPriority>()
   return {
     created,
+    postedComments,
     qaIssues(team, labels) {
       reads += 1
       const issues = teams[team] ?? []
-      return Promise.resolve(ok(issues.filter((i) => i.labels.some((l) => labels.includes(l)))))
+      return Promise.resolve(
+        ok(
+          issues
+            .filter((i) => i.labels.some((l) => labels.includes(l)))
+            .map((i) => {
+              const extra = extraComments.get(i.key)
+              return extra === undefined ? i : { ...i, comments: [...i.comments, ...extra] }
+            }),
+        ),
+      )
     },
     queue(team, keys) {
       reads += 1
@@ -73,6 +100,13 @@ export function createFakeLinear(
       issuePriorities.set(issue, 0)
       created.push({ team, ...input, issue })
       return Promise.resolve(ok(issue))
+    },
+    createComment(issueKey, body, parentId = null) {
+      const id = randomUUID()
+      const entry = { id, body, createdAt: new Date().toISOString(), parentId }
+      extraComments.set(issueKey, [...(extraComments.get(issueKey) ?? []), entry])
+      postedComments.push({ issueKey, id, body, parentId })
+      return Promise.resolve(ok(id))
     },
     reads: () => reads,
   }

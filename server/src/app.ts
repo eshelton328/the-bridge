@@ -142,6 +142,7 @@ export function createApp({
     watchProjects,
     (onChange) => architecture.watch(onChange),
     (onChange) => queue.watch(onChange),
+    (onChange) => qa.watch(onChange),
   )
   return (
     new Hono<AppEnv>()

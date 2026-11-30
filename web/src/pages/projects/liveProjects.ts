@@ -50,8 +50,16 @@ import {
   type ProjectPull,
   ProjectsResponse,
   type ProjectSummary,
+  type QaAnswer,
+  type QaDraft,
+  QaDraftId,
+  type QaDraftRequest,
+  QaDraftResponse,
+  type QaItem,
   QaItemDetailResponse,
+  QaItemResponse,
   QaListResponse,
+  QaReviewResponse,
   QueueItemId,
   type QueuePull,
   QueueResponse,
@@ -122,6 +130,11 @@ type ProjectsStep =
   | 'makeFeature'
   | 'queuePriority'
   | 'moveToLinear'
+  | 'qaLaunch'
+  | 'qaStop'
+  | 'qaStopAll'
+  | 'qaDraft'
+  | 'qaReview'
 
 /** A miss for report(): a stable name and, in its message, only the step, the kind and the status. */
 class ProjectsMissError extends Error {
@@ -955,4 +968,99 @@ export async function moveQueueItemToLinear(slug: string, item: string): Promise
   if (sent.error.kind === 'project-not-ready') return err('Not moved — No Linear team in project.yaml')
   reportMiss('moveToLinear', sent.error)
   return err(missLine('Not moved to Linear', sent.error))
+}
+
+const qaLaunchTimeoutMs = 190_000
+
+/** Starts a QA build for `issue` (`POST /api/projects/:slug/qa/:issue/launch`, R7). */
+export async function launchQaItem(slug: string, issue: string): Promise<Result<QaItem, string>> {
+  const sent = await send(
+    (signal) =>
+      api.api.projects[':slug'].qa[':issue'].launch.$post({ param: { slug, issue }, json: {} }, { init: { signal } }),
+    undefined,
+    qaLaunchTimeoutMs,
+  )
+  if (sent.ok) return ok(QaItemResponse.parse(readJson(sent.value)).item)
+  if (sent.error.kind === 'qa-not-ready')
+    return err('Launch unavailable — check PR checks, launch limit (max 2), or launch method')
+  reportMiss('qaLaunch', sent.error)
+  return err(missLine('Not launched', sent.error))
+}
+
+/** Stops a running QA build for `issue` (`POST /api/projects/:slug/qa/:issue/stop`, R8). */
+export async function stopQaItem(slug: string, issue: string): Promise<Result<QaItem, string>> {
+  const sent = await send(
+    (signal) =>
+      api.api.projects[':slug'].qa[':issue'].stop.$post({ param: { slug, issue }, json: {} }, { init: { signal } }),
+    undefined,
+    35_000,
+  )
+  if (sent.ok) return ok(QaItemResponse.parse(readJson(sent.value)).item)
+  reportMiss('qaStop', sent.error)
+  return err(missLine('Not stopped', sent.error))
+}
+
+/** Stops all running QA builds for the project (`POST /api/projects/:slug/qa/stop`, R8). */
+export async function stopAllQaItems(slug: string): Promise<Result<QaItem[], string>> {
+  const sent = await send(
+    (signal) => api.api.projects[':slug'].qa.stop.$post({ param: { slug }, json: {} }, { init: { signal } }),
+    undefined,
+    35_000,
+  )
+  if (sent.ok) return ok(QaListResponse.parse(readJson(sent.value)).items)
+  reportMiss('qaStopAll', sent.error)
+  return err(missLine('Not stopped', sent.error))
+}
+
+/** Saves or updates a QA review draft (`PUT /api/projects/:slug/qa/:issue/drafts/:draft`, R13). */
+export async function saveQaDraft(
+  slug: string,
+  issue: string,
+  draftId: string,
+  draft: QaDraftRequest,
+): Promise<Result<QaDraft, string>> {
+  const parsedId = QaDraftId.parse(draftId)
+  const sent = await send((signal) =>
+    api.api.projects[':slug'].qa[':issue'].drafts[':draft'].$put(
+      { param: { slug, issue, draft: parsedId }, json: draft },
+      { init: { signal } },
+    ),
+  )
+  if (sent.ok) return ok(QaDraftResponse.parse(readJson(sent.value)).draft)
+  reportMiss('qaDraft', sent.error)
+  return err(missLine('Draft not saved', sent.error))
+}
+
+/** Deletes a QA review draft (`DELETE /api/projects/:slug/qa/:issue/drafts/:draft`, R13). */
+export async function deleteQaDraft(slug: string, issue: string, draftId: string): Promise<Result<void, string>> {
+  const parsedId = QaDraftId.parse(draftId)
+  const sent = await send((signal) =>
+    api.api.projects[':slug'].qa[':issue'].drafts[':draft'].$delete(
+      { param: { slug, issue, draft: parsedId } },
+      { init: { signal } },
+    ),
+  )
+  if (sent.ok) return ok(undefined)
+  reportMiss('qaDraft', sent.error)
+  return err(missLine('Draft not deleted', sent.error))
+}
+
+/** Submits the QA review (`POST /api/projects/:slug/qa/:issue/review`, R14). */
+export async function submitQaReview(
+  slug: string,
+  issue: string,
+  answer: QaAnswer,
+): Promise<Result<{ readonly posted: number; readonly prompted: boolean }, string>> {
+  const sent = await send(
+    (signal) =>
+      api.api.projects[':slug'].qa[':issue'].review.$post(
+        { param: { slug, issue }, json: { answer } },
+        { init: { signal } },
+      ),
+    undefined,
+    30_000,
+  )
+  if (sent.ok) return ok(QaReviewResponse.parse(readJson(sent.value)))
+  reportMiss('qaReview', sent.error)
+  return err(missLine('Review not submitted', sent.error))
 }

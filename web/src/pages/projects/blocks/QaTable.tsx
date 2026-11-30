@@ -175,9 +175,13 @@ export type QaTableProps = {
   sort: DataTableSort
   onSortChange: (sort: DataTableSort) => void
   pager: Omit<PagerProps, 'size'>
-  /** A press on a row opens its QA item's page (bridge-inbox wires it); without it a row opens nothing. */
+  /** A press on a row opens its QA item's page; without it a row opens nothing. */
   onOpen?: ((issue: string) => void) | undefined
-  /** The ID of the line that says why Launch and Stop are off. */
+  /** Issues whose Launch or Stop request is currently in flight. */
+  busyIssues?: ReadonlySet<string> | undefined
+  onLaunch?: ((issue: string) => void) | undefined
+  onStop?: ((issue: string) => void) | undefined
+  /** The ID of the line that says why Launch and Stop are off on fixtures. */
   offNote?: string | undefined
 }
 
@@ -192,6 +196,9 @@ export function QaTable({
   onSortChange,
   pager,
   onOpen,
+  busyIssues,
+  onLaunch,
+  onStop,
   offNote,
 }: QaTableProps) {
   const wide = layout === 'desktop'
@@ -210,7 +217,17 @@ export function QaTable({
               onOpen(row.issue)
             }
       }
-      rowAction={(row) => <QaAction row={row} words={words.qaTools} touch={!wide} offNote={offNote} />}
+      rowAction={(row) => (
+        <QaAction
+          row={row}
+          words={words.qaTools}
+          touch={!wide}
+          busy={busyIssues?.has(row.issue) === true}
+          onLaunch={onLaunch}
+          onStop={onStop}
+          offNote={offNote}
+        />
+      )}
       actionLabel={words.qaTools.heads.action}
       actionShare={shares[phase].action}
       card={card(words)}

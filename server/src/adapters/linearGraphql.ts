@@ -62,6 +62,15 @@ const issueCreateMutation = `mutation($teamId: String!, $stateId: String, $title
     issue { identifier }
   }
 }`
+const issueIdQuery = `query($id: String!) {
+  issue(id: $id) { id }
+}`
+const commentCreateMutation = `mutation($issueId: String!, $body: String!, $parentId: String) {
+  commentCreate(input: { issueId: $issueId, body: $body, parentId: $parentId }) {
+    success
+    comment { id }
+  }
+}`
 
 const cut = (max: number) => z.string().transform((s) => s.slice(0, max))
 const Priority = z.int().min(0).max(4)
@@ -115,6 +124,17 @@ const IssueCreateReply = z.object({
     issueCreate: z.object({
       success: z.boolean(),
       issue: z.object({ identifier: QaIssueId }).nullable(),
+    }),
+  }),
+})
+const IssueIdReply = z.object({
+  data: z.object({ issue: z.object({ id: z.string() }).nullable() }),
+})
+const CommentCreateReply = z.object({
+  data: z.object({
+    commentCreate: z.object({
+      success: z.boolean(),
+      comment: z.object({ id: z.uuid() }).nullable(),
     }),
   }),
 })
@@ -347,6 +367,32 @@ export function createLinearIssues({
       if (!created.value.data.issueCreate.success || issue === null)
         return err({ reason: 'badReply', code: 'mutation' })
       return ok(issue.identifier)
+    },
+    async createComment(issueKey, body, parentId = null) {
+      const key = await keyOf(keyFile)
+      if (!key.ok) return key
+      const found = await pageOf(
+        send,
+        key.value,
+        { query: issueIdQuery, variables: { id: issueKey } },
+        IssueIdReply,
+        timeoutMs,
+      )
+      if (!found.ok) return found
+      const issueId = found.value.data.issue?.id
+      if (issueId === undefined) return err({ reason: 'badReply', code: 'no-issue' })
+      const created = await pageOf(
+        send,
+        key.value,
+        { query: commentCreateMutation, variables: { issueId, body, parentId } },
+        CommentCreateReply,
+        timeoutMs,
+      )
+      if (!created.ok) return created
+      const comment = created.value.data.commentCreate.comment
+      if (!created.value.data.commentCreate.success || comment === null)
+        return err({ reason: 'badReply', code: 'mutation' })
+      return ok(comment.id)
     },
   }
 }

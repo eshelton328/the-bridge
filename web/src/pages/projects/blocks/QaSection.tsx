@@ -42,11 +42,29 @@ export type QaSectionProps = {
   readAt?: string | undefined
   /** The search and chips that filter `rows`; a change goes back to page 1. */
   filter?: string | undefined
-  /** A press on a row opens its QA item (bridge-inbox's page); none on the phone cards yet. */
+  /** A press on a row opens its QA item's page. */
   onOpen?: ((issue: string) => void) | undefined
+  busyIssues?: ReadonlySet<string> | undefined
+  stopAllBusy?: boolean | undefined
+  onLaunch?: ((issue: string) => void) | undefined
+  onStop?: ((issue: string) => void) | undefined
+  onStopAll?: (() => void) | undefined
 }
 
-export function QaSection({ phase, rows, words, layout, readAt, filter, onOpen }: QaSectionProps) {
+export function QaSection({
+  phase,
+  rows,
+  words,
+  layout,
+  readAt,
+  filter,
+  onOpen,
+  busyIssues,
+  stopAllBusy = false,
+  onLaunch,
+  onStop,
+  onStopAll,
+}: QaSectionProps) {
   const [sort, setSort] = useState<DataTableSort>({ column: 'asked', dir: 'desc' })
   const [page, setPage] = useState(1)
   const [filteredBy, setFilteredBy] = useState(filter)
@@ -73,19 +91,27 @@ export function QaSection({ phase, rows, words, layout, readAt, filter, onOpen }
   const touch = layout !== 'desktop'
   const offNoteId = useId()
   const before = phase === 'beforeMerge'
+  const liveWired = onLaunch !== undefined || onStop !== undefined || onStopAll !== undefined
+  const anyRunning = rows.some((r) => r.worktree === 'running' || r.worktree === 'starting')
   return (
     <section className={column} aria-label={title} data-figma={`qa · ${phase}`}>
       <div className={touch ? head.touch : head.desktop}>
         <PageHeader title={title} count={rows.length} level={2} size="pane">
           {phase === 'beforeMerge' ? (
-            <Button variant="secondaryDanger" size={touch ? 'lg' : 'md'} disabled aria-describedby={offNoteId}>
+            <Button
+              variant="secondaryDanger"
+              size={touch ? 'lg' : 'md'}
+              disabled={!liveWired || stopAllBusy || !anyRunning}
+              aria-describedby={!liveWired ? offNoteId : undefined}
+              onClick={onStopAll}
+            >
               <StopIcon />
               {words.qaTools.stopAll}
             </Button>
           ) : null}
         </PageHeader>
       </div>
-      {before ? (
+      {before && !liveWired ? (
         <p id={offNoteId} className={offLine}>
           {words.qaTools.offLine}
         </p>
@@ -105,7 +131,10 @@ export function QaSection({ phase, rows, words, layout, readAt, filter, onOpen }
           }}
           pager={pager}
           onOpen={onOpen}
-          offNote={before ? offNoteId : undefined}
+          busyIssues={busyIssues}
+          onLaunch={onLaunch}
+          onStop={onStop}
+          offNote={before && !liveWired ? offNoteId : undefined}
         />
       </Panel>
     </section>

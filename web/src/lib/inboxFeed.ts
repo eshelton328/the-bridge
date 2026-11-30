@@ -25,6 +25,8 @@ export type InboxFeed = {
   readonly followArchitecture: (onChange: () => void) => () => void
   /** Each `queue.changed` of the feed's stream calls `onChange` (increment four). */
   readonly followQueue: (onChange: () => void) => () => void
+  /** Each `qa.changed` of the feed's stream calls `onChange` (increment three). */
+  readonly followQa: (onChange: () => void) => () => void
   /** Each open of the feed's stream and each `workspaces.changed` call `onChange` (NCC-149); the result stops it. */
   readonly followWorkspaces: (onChange: () => void) => () => void
   /** Each `chat.status` the contract accepts calls `onStatus` (NCC-149); the result stops it. */
@@ -118,6 +120,11 @@ export function useArchitectureChanges(live: boolean, onChange: () => void): voi
 /** A live Overview Queue's reads on each `queue.changed` of the app's feed; with no feed it reads none. */
 export function useQueueChanges(live: boolean, onChange: () => void): void {
   useFollow(use(InboxFeedContext)?.followQueue, live, onChange)
+}
+
+/** A live QA tab or item's reads on each `qa.changed` of the app's feed; with no feed it reads none. */
+export function useQaChanges(live: boolean, onChange: () => void): void {
+  useFollow(use(InboxFeedContext)?.followQa, live, onChange)
 }
 
 /** A live page's chats reads on each open of the feed's stream and each `workspaces.changed` (NCC-149). */

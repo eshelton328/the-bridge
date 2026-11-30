@@ -17,6 +17,7 @@ import { type BarPage, defaultVisiblePages, navLayout } from '../../../lib/devic
 import type { Viewport } from '../../../lib/screenState.ts'
 import { NewProjectForm, type NewProjectView } from '../blocks/NewProjectForm.tsx'
 import { QuickChat } from '../blocks/QuickChat.tsx'
+import type { QaAnswer, QaDraftRequest } from '@bridge/contract'
 import type { ProjectCard, ProjectsData, ProjectsUi } from '../types.ts'
 import { ProjectDetail } from './ProjectDetail.tsx'
 import { ProjectsHome } from './ProjectsHome.tsx'
@@ -60,6 +61,17 @@ export type ProjectsScreenProps = {
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
   /** Back to QA on a QA item's page (d-135). */
   onQaBack?: (() => void) | undefined
+  /** Opens a QA item's page from a QA row (NCC-187). */
+  onQaOpen?: ((issue: string) => void) | undefined
+  onQaLaunch?: ((issue: string) => void) | undefined
+  onQaStop?: ((issue: string) => void) | undefined
+  onQaStopAll?: (() => void) | undefined
+  qaBusyIssues?: ReadonlySet<string> | undefined
+  qaStopAllBusy?: boolean | undefined
+  qaNotice?: string | undefined
+  onQaSaveDraft?: ((issue: string, draftId: string, draft: QaDraftRequest) => Promise<boolean>) | undefined
+  onQaDeleteDraft?: ((issue: string, draftId: string) => Promise<boolean>) | undefined
+  onQaSubmitReview?: ((issue: string, answer: QaAnswer) => Promise<boolean>) | undefined
   /** New project was pressed on the home. */
   onNewProject?: (() => void) | undefined
   /** New project's form, open while set (increment four). */
@@ -103,6 +115,16 @@ export function ProjectsScreen({
   onArchitecture,
   onRunRepositoryDrift,
   onQaBack,
+  onQaOpen,
+  onQaLaunch,
+  onQaStop,
+  onQaStopAll,
+  qaBusyIssues,
+  qaStopAllBusy,
+  qaNotice,
+  onQaSaveDraft,
+  onQaDeleteDraft,
+  onQaSubmitReview,
   onNewProject,
   newProject,
   onInboxOpen,
@@ -197,6 +219,16 @@ export function ProjectsScreen({
                     onArchitecture={onArchitecture}
                     onRunRepositoryDrift={onRunRepositoryDrift}
                     onQaBack={onQaBack}
+                    onQaOpen={onQaOpen}
+                    onQaLaunch={onQaLaunch}
+                    onQaStop={onQaStop}
+                    onQaStopAll={onQaStopAll}
+                    qaBusyIssues={qaBusyIssues}
+                    qaStopAllBusy={qaStopAllBusy}
+                    qaNotice={qaNotice}
+                    onQaSaveDraft={onQaSaveDraft}
+                    onQaDeleteDraft={onQaDeleteDraft}
+                    onQaSubmitReview={onQaSubmitReview}
                     onInboxOpen={onInboxOpen}
                     onLinkOpen={onLinkOpen}
                     onIdeaPark={onIdeaPark}

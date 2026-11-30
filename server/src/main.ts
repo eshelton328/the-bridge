@@ -18,9 +18,12 @@ import {
   createDiskCiStore,
   createDiskDriftStore,
   createDiskPins,
+  createDiskQaStore,
   createDiskQueueStore,
   createDiskRepositoryDriftStore,
 } from './adapters/diskProjects.ts'
+import { createDiskQaMethods, createGhPrInfo } from './adapters/ghPrHead.ts'
+import { createQaHelperClient } from './adapters/qaHelperClient.ts'
 import { createAgentsMdCheck } from './adapters/agentsMdCheck.ts'
 import { createGitSnapshots } from './adapters/gitSnapshots.ts'
 import { createDiskWorktrees } from './adapters/diskWorktrees.ts'
@@ -195,7 +198,18 @@ const server = serve(
       files: createFiles(createDiskFiles({ brainDir: config.value.brainDir, env: process.env })),
       projects,
       // With no BRIDGE_LINEAR_KEY_FILE, each QA read of a project with a Linear team is 503, and the Queue's `notRead`.
-      qa: createQa({ brain: brainProjects, linear }),
+      qa: createQa({
+        brain: brainProjects,
+        linear,
+        helper: createQaHelperClient(
+          config.value.qaHelperDir ?? join(homedir(), '.local', 'share', 'ncc', 'qa', 'run'),
+        ),
+        methods: createDiskQaMethods(config.value.brainDir),
+        prInfo: createGhPrInfo({ command: 'gh', env: process.env }),
+        store: createDiskQaStore(projectsRoot),
+        uploads,
+        agents,
+      }),
       queue: createQueue({ brain: brainProjects, projects, linear, localStore: createDiskQueueStore(projectsRoot) }),
       architecture,
     }).fetch,

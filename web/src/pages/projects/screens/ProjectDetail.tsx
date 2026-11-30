@@ -19,6 +19,7 @@ import { QaList } from '../blocks/QaList.tsx'
 import { RepositoriesList } from '../blocks/RepositoriesList.tsx'
 import { ProjectHeader } from '../blocks/ProjectHeader.tsx'
 import { type ProjectCard, ProjectTab, type ProjectsData, type ProjectsUi } from '../types.ts'
+import type { QaAnswer, QaDraftRequest } from '@bridge/contract'
 
 // The page's sides, as the Projects home has them (D10, T10, M10), and its
 // top: 24 on a desktop or tablet, where D01, T01 and T01b draw 28 (no
@@ -54,6 +55,19 @@ export type ProjectDetailProps = {
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
   /** Goes back from a QA item's page to the QA tab (d-135). */
   onQaBack?: (() => void) | undefined
+  /** Opens a QA item's page from a QA row (NCC-187). */
+  onQaOpen?: ((issue: string) => void) | undefined
+  /** Launches, stops, or stops all QA builds (R7, R8). */
+  onQaLaunch?: ((issue: string) => void) | undefined
+  onQaStop?: ((issue: string) => void) | undefined
+  onQaStopAll?: (() => void) | undefined
+  qaBusyIssues?: ReadonlySet<string> | undefined
+  qaStopAllBusy?: boolean | undefined
+  qaNotice?: string | undefined
+  /** Saves/deletes QA review drafts and submits review (R13, R14). */
+  onQaSaveDraft?: ((issue: string, draftId: string, draft: QaDraftRequest) => Promise<boolean>) | undefined
+  onQaDeleteDraft?: ((issue: string, draftId: string) => Promise<boolean>) | undefined
+  onQaSubmitReview?: ((issue: string, answer: QaAnswer) => Promise<boolean>) | undefined
   /** An Overview Inbox row was pressed: open that item on the Inbox page. */
   onInboxOpen?: ((id: string) => void) | undefined
   /** Opens a link in a new tab: an Open PR row's PR. */
@@ -88,6 +102,16 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onArchitecture,
     onRunRepositoryDrift,
     onQaBack,
+    onQaOpen,
+    onQaLaunch,
+    onQaStop,
+    onQaStopAll,
+    qaBusyIssues,
+    qaStopAllBusy,
+    qaNotice,
+    onQaSaveDraft,
+    onQaDeleteDraft,
+    onQaSubmitReview,
     onInboxOpen,
     onLinkOpen,
     onIdeaPark,
@@ -145,7 +169,21 @@ export function ProjectDetail(props: ProjectDetailProps) {
         onRegenerate={onRegenerate}
       />
     )
-  const qa = data.qa === undefined ? null : <QaList qa={data.qa} words={words} layout={layout} />
+  const qa =
+    data.qa === undefined ? null : (
+      <QaList
+        qa={data.qa}
+        words={words}
+        layout={layout}
+        onOpen={onQaOpen}
+        busyIssues={qaBusyIssues}
+        stopAllBusy={qaStopAllBusy}
+        notice={qaNotice}
+        onLaunch={onQaLaunch}
+        onStop={onQaStop}
+        onStopAll={onQaStopAll}
+      />
+    )
   const ideas =
     data.ideas === undefined ? null : (
       <IdeasList
@@ -178,7 +216,19 @@ export function ProjectDetail(props: ProjectDetailProps) {
   if (ui.qa !== undefined && data.qaItem !== undefined)
     return (
       <div className={page[layout]}>
-        <QaItemView item={data.qaItem} words={words} onBack={onQaBack} />
+        <QaItemView
+          item={data.qaItem}
+          words={words}
+          layout={layout}
+          busy={qaBusyIssues?.has(data.qaItem.item.issue) === true}
+          notice={qaNotice}
+          onBack={onQaBack}
+          onLaunch={onQaLaunch}
+          onStop={onQaStop}
+          onSaveDraft={onQaSaveDraft}
+          onDeleteDraft={onQaDeleteDraft}
+          onSubmitReview={onQaSubmitReview}
+        />
       </div>
     )
   return (
