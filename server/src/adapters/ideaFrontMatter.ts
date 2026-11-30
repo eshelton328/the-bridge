@@ -3,7 +3,7 @@
 // missing line goes in just before the closing `---`. A file that does not start with `---` at byte 0, has no
 // closing `---`, has two top-level `state:` or `updated:` lines, or gives either one a block or multi-line value
 // (`state: |-`, or an indented line under it) is EBADDATA, so the caller writes nothing.
-import { IdeaState, type IdeaStateRequest } from '@bridge/contract'
+import { IdeaState } from '@bridge/contract'
 
 export type StateEdit =
   | { readonly ok: true; readonly text: string; readonly before: IdeaState }
@@ -22,7 +22,7 @@ const valueOf = (line: string) =>
  * The record's text with `state` and `updated` set, and its state before; the state of a record with no or an
  * unknown `state` is open, as the reads take it.
  */
-export function withIdeaState(text: string, state: IdeaStateRequest['state'], updated: string): StateEdit {
+export function withIdeaState(text: string, state: IdeaState, updated: string): StateEdit {
   const eol = text.startsWith('---\r\n') ? '\r\n' : '\n'
   if (!text.startsWith(`---${eol}`)) return bad
   const lines = text.split(eol)

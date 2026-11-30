@@ -45,6 +45,23 @@ const openQuery = `query($projects: [ID!]!, $after: String) {
     pageInfo { hasNextPage endCursor }
   }
 }`
+const projectPriorityMutation = `mutation($id: String!, $priority: Int!) {
+  projectUpdate(id: $id, input: { priority: $priority }) { success }
+}`
+const issuePriorityMutation = `mutation($id: String!, $priority: Int!) {
+  issueUpdate(id: $id, input: { priority: $priority }) { success }
+}`
+const teamTriageQuery = `query($team: String!) {
+  teams(first: 1, filter: { key: { eq: $team } }) {
+    nodes { id triageState { id } states(first: 50) { nodes { id name type } } }
+  }
+}`
+const issueCreateMutation = `mutation($teamId: String!, $stateId: String, $title: String!, $description: String!) {
+  issueCreate(input: { teamId: $teamId, stateId: $stateId, title: $title, description: $description }) {
+    success
+    issue { identifier }
+  }
+}`
 
 const cut = (max: number) => z.string().transform((s) => s.slice(0, max))
 const Priority = z.int().min(0).max(4)
@@ -78,6 +95,29 @@ const OpenPage = issuesOf(
     project: z.object({ id: z.string() }).nullable(),
   }),
 )
+const ProjectUpdateReply = z.object({ data: z.object({ projectUpdate: z.object({ success: z.boolean() }) }) })
+const IssueUpdateReply = z.object({ data: z.object({ issueUpdate: z.object({ success: z.boolean() }) }) })
+const TeamTriageReply = z.object({
+  data: z.object({
+    teams: z.object({
+      nodes: z.array(
+        z.object({
+          id: z.string(),
+          triageState: z.object({ id: z.string() }).nullable().optional(),
+          states: z.object({ nodes: z.array(z.object({ id: z.string(), name: z.string(), type: z.string() })) }),
+        }),
+      ),
+    }),
+  }),
+})
+const IssueCreateReply = z.object({
+  data: z.object({
+    issueCreate: z.object({
+      success: z.boolean(),
+      issue: z.object({ identifier: QaIssueId }).nullable(),
+    }),
+  }),
+})
 const Page = z.object({
   data: z.object({
     issues: z.object({
@@ -251,6 +291,62 @@ export function createLinearIssues({
         }
       })
       return ok({ priorities, projects: listed })
+    },
+    async setProjectPriority(projectId, priority) {
+      const key = await keyOf(keyFile)
+      if (!key.ok) return key
+      const res = await pageOf(
+        send,
+        key.value,
+        { query: projectPriorityMutation, variables: { id: projectId, priority } },
+        ProjectUpdateReply,
+        timeoutMs,
+      )
+      if (!res.ok) return res
+      return res.value.data.projectUpdate.success ? ok(undefined) : err({ reason: 'badReply', code: 'mutation' })
+    },
+    async setIssuePriority(issueKey, priority) {
+      const key = await keyOf(keyFile)
+      if (!key.ok) return key
+      const res = await pageOf(
+        send,
+        key.value,
+        { query: issuePriorityMutation, variables: { id: issueKey, priority } },
+        IssueUpdateReply,
+        timeoutMs,
+      )
+      if (!res.ok) return res
+      return res.value.data.issueUpdate.success ? ok(undefined) : err({ reason: 'badReply', code: 'mutation' })
+    },
+    async createTriageIssue(team, { title, description }) {
+      const key = await keyOf(keyFile)
+      if (!key.ok) return key
+      const teamRead = await pageOf(
+        send,
+        key.value,
+        { query: teamTriageQuery, variables: { team } },
+        TeamTriageReply,
+        timeoutMs,
+      )
+      if (!teamRead.ok) return teamRead
+      const node = teamRead.value.data.teams.nodes[0]
+      if (node === undefined) return err({ reason: 'badReply', code: 'no-team' })
+      const stateId =
+        node.triageState?.id ??
+        node.states.nodes.find((s) => s.type === 'triage' || s.name.toLowerCase() === 'triage')?.id ??
+        null
+      const created = await pageOf(
+        send,
+        key.value,
+        { query: issueCreateMutation, variables: { teamId: node.id, stateId, title, description } },
+        IssueCreateReply,
+        timeoutMs,
+      )
+      if (!created.ok) return created
+      const issue = created.value.data.issueCreate.issue
+      if (!created.value.data.issueCreate.success || issue === null)
+        return err({ reason: 'badReply', code: 'mutation' })
+      return ok(issue.identifier)
     },
   }
 }

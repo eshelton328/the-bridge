@@ -58,11 +58,20 @@ type LinearQueue = {
   readonly projects: readonly LinearProject[]
 }
 
-/** The issues of one team with one of the labels, in any state, with their comments; and the Queue's read. */
+/** The issues of one team with one of the labels, in any state, with their comments; and the Queue's read & writes. */
 export type LinearIssues = {
   qaIssues(team: string, labels: readonly string[]): Promise<Result<readonly LinearIssue[], LinearFault>>
   /** `keys` are the team's issue keys (`NCC-12`) that the open PRs' branches name. */
   queue(team: string, keys: readonly string[]): Promise<Result<LinearQueue, LinearFault>>
+  /** Sets a Linear project's priority (R12). */
+  setProjectPriority?(projectId: string, priority: LinearPriority): Promise<Result<void, LinearFault>>
+  /** Sets a Linear issue's priority by its key (`NCC-12`, R12). */
+  setIssuePriority?(issueKey: QaIssueId, priority: LinearPriority): Promise<Result<void, LinearFault>>
+  /** Creates a new issue in the team's Triage state and returns its key (R13). */
+  createTriageIssue?(
+    team: string,
+    input: { readonly title: string; readonly description: string },
+  ): Promise<Result<QaIssueId, LinearFault>>
 }
 
 /** The QA labels of d-126. */
@@ -87,11 +96,11 @@ export const noQa: Qa = {
 function keptReads<T>(now: () => Date) {
   type Entry = { at: number | null; readonly answer: Promise<Result<T, LinearFault>> }
   const last = new Map<string, Entry>()
-  return (key: string, read: () => Promise<Result<T, LinearFault>>) => {
+  const read = (key: string, load: () => Promise<Result<T, LinearFault>>) => {
     const entry = last.get(key)
     if (entry !== undefined && (entry.at === null || now().getTime() - entry.at < linearKeptMs)) return entry.answer
     const answer = Promise.resolve()
-      .then(read)
+      .then(load)
       .catch(() => err({ reason: 'failed' as const, code: 'threw' }))
     const fresh: Entry = { at: null, answer }
     last.set(key, fresh)
@@ -102,18 +111,49 @@ function keptReads<T>(now: () => Date) {
     })
     return answer
   }
+  const clear = () => {
+    last.clear()
+  }
+  return { read, clear }
 }
 
 /**
  * Each team's answer kept `linearKeptMs` from its end (a Queue read by its team and keys); one in flight is shared, a
- * failed one not kept, a throw `threw`.
+ * failed one not kept, a throw `threw`. Any successful write drops kept reads so the next read reflects the write.
  */
 export function kept(linear: LinearIssues, now: () => Date): LinearIssues {
   const qa = keptReads<readonly LinearIssue[]>(now)
   const queue = keptReads<LinearQueue>(now)
   return {
-    qaIssues: (team, labels) => qa(team, () => linear.qaIssues(team, labels)),
-    queue: (team, keys) => queue(JSON.stringify([team, [...keys].sort()]), () => linear.queue(team, keys)),
+    qaIssues: (team, labels) => qa.read(team, () => linear.qaIssues(team, labels)),
+    queue: (team, keys) => queue.read(JSON.stringify([team, [...keys].sort()]), () => linear.queue(team, keys)),
+    ...(linear.setProjectPriority === undefined
+      ? {}
+      : {
+          setProjectPriority: async (projectId, priority) => {
+            const res = await linear.setProjectPriority!(projectId, priority)
+            if (res.ok) queue.clear()
+            return res
+          },
+        }),
+    ...(linear.setIssuePriority === undefined
+      ? {}
+      : {
+          setIssuePriority: async (issueKey, priority) => {
+            const res = await linear.setIssuePriority!(issueKey, priority)
+            if (res.ok) queue.clear()
+            return res
+          },
+        }),
+    ...(linear.createTriageIssue === undefined
+      ? {}
+      : {
+          createTriageIssue: async (team, input) => {
+            const res = await linear.createTriageIssue!(team, input)
+            if (res.ok) queue.clear()
+            return res
+          },
+        }),
   }
 }
 

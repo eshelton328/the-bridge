@@ -65,13 +65,30 @@ export type IdeaViewProps = {
   onChat?: (() => void) | undefined
   /** Park's status: busy, or the line of a write that missed. */
   park?: QuickChatStatus | undefined
+  /** Make a feature's status: busy, or the line of a write that missed (R15, R16). */
+  feature?: QuickChatStatus | undefined
   /** Parks the idea, or reopens a Parked one (R17). */
   onPark?: (() => void) | undefined
+  /** Promotes the idea to a feature record (R15, R16). */
+  onMakeFeature?: (() => void) | undefined
   /** Opens a linked idea's page. */
   onIdeaOpen?: ((id: string) => void) | undefined
 }
 
-export function IdeaView({ idea, words, layout, chat, park, onBack, onChat, onPark, onIdeaOpen }: IdeaViewProps) {
+export function IdeaView({
+  idea,
+  words,
+  layout,
+  chat,
+  park,
+  feature,
+  onBack,
+  onChat,
+  onPark,
+  onMakeFeature,
+  onIdeaOpen,
+}: IdeaViewProps) {
+  const hasFeature = (idea.links ?? []).some((l) => l.kind === 'feature')
   return (
     <article>
       <IdeaHeader idea={idea} words={words} layout={layout} onBack={onBack} />
@@ -90,9 +107,12 @@ export function IdeaView({ idea, words, layout, chat, park, onBack, onChat, onPa
             words={words}
             chat={chat}
             park={park}
+            feature={feature}
+            hasFeature={hasFeature}
             parked={idea.row.state === 'parked'}
             layout={layout}
             onChat={onChat}
+            onMakeFeature={onMakeFeature}
             onPark={onPark}
           />
         </div>

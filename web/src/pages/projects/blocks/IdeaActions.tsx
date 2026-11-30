@@ -34,11 +34,16 @@ export type IdeaActionsProps = {
   chat?: QuickChatStatus | undefined
   /** Park's status: busy, or the line of a write that missed. */
   park?: QuickChatStatus | undefined
+  /** Make a feature's status: busy, or the line of a write that missed (R15, R16). */
+  feature?: QuickChatStatus | undefined
+  /** True when the idea already links a feature record (R16). */
+  hasFeature?: boolean | undefined
   /** True on a Parked idea: the button reads Reopen. */
   parked?: boolean | undefined
   /** The buttons are 32 high on the desktop and 36 on a touch screen, as the frames draw them. */
   layout?: Viewport | undefined
   onChat?: (() => void) | undefined
+  onMakeFeature?: (() => void) | undefined
   onPark?: (() => void) | undefined
 }
 
@@ -46,12 +51,16 @@ export function IdeaActions({
   words,
   chat,
   park,
+  feature,
+  hasFeature = false,
   parked = false,
   layout = 'desktop',
   onChat,
+  onMakeFeature,
   onPark,
 }: IdeaActionsProps) {
   const size = layout === 'desktop' ? 'md' : 'lg'
+  const featureDisabled = feature?.busy === true || hasFeature
   return (
     <Panel>
       <div className={card[layout]}>
@@ -62,7 +71,7 @@ export function IdeaActions({
           </Button>
         </div>
         <div className={later}>
-          <Button variant="secondary" size={size} disabled>
+          <Button variant="secondary" size={size} disabled={featureDisabled} onClick={onMakeFeature}>
             <FeatureIcon />
             {words.ideaPage.makeFeature}
           </Button>
@@ -71,9 +80,9 @@ export function IdeaActions({
             {parked ? words.ideaPage.reopen : words.ideaPage.park}
           </Button>
         </div>
-        <p className={reason}>{words.ideaPage.notBuilt.actions}</p>
+        {hasFeature ? <p className={reason}>Already linked to a feature</p> : null}
         <p role="status" className={line}>
-          {park?.line ?? chat?.line ?? ''}
+          {feature?.line ?? park?.line ?? chat?.line ?? ''}
         </p>
       </div>
     </Panel>

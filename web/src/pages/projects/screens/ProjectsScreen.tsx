@@ -17,7 +17,7 @@ import { type BarPage, defaultVisiblePages, navLayout } from '../../../lib/devic
 import type { Viewport } from '../../../lib/screenState.ts'
 import { NewProjectForm, type NewProjectView } from '../blocks/NewProjectForm.tsx'
 import { QuickChat } from '../blocks/QuickChat.tsx'
-import type { ProjectsData, ProjectsUi } from '../types.ts'
+import type { ProjectCard, ProjectsData, ProjectsUi } from '../types.ts'
 import { ProjectDetail } from './ProjectDetail.tsx'
 import { ProjectsHome } from './ProjectsHome.tsx'
 
@@ -35,6 +35,8 @@ export type ProjectsScreenProps = {
   onUiChange?: ((change: Partial<ProjectsUi>) => void) | undefined
   /** Pin to top or Unpin was picked on the card `slug` (R3). */
   onPin?: ((slug: string, pinned: boolean) => void) | undefined
+  /** Edit details was picked on a project card (R8). */
+  onEdit?: ((project: ProjectCard) => void) | undefined
   /** A card was clicked: open its project's page (R4). */
   onOpen?: ((slug: string) => void) | undefined
   /** Back to Projects was pressed on a project's page. */
@@ -68,6 +70,14 @@ export type ProjectsScreenProps = {
   onLinkOpen?: ((url: string) => void) | undefined
   /** Parks the open idea, or reopens a Parked one (R17); with none the button does nothing. */
   onIdeaPark?: (() => void) | undefined
+  /** Promotes the open idea to a feature (R15, R16). */
+  onIdeaMakeFeature?: (() => void) | undefined
+  /** Changes a Queue item's priority (R12). */
+  onQueuePriority?: ((item: string, priority: number) => void) | undefined
+  /** Moves a local PR item in the Queue into Linear Triage (R13). */
+  onQueueMoveToLinear?: ((item: string) => void) | undefined
+  /** Status/error notice for Queue writes. */
+  queueNotice?: string | undefined
 }
 
 export function ProjectsScreen({
@@ -79,6 +89,7 @@ export function ProjectsScreen({
   navPages = defaultVisiblePages,
   onUiChange,
   onPin,
+  onEdit,
   onOpen,
   onBack,
   onQuickChatSend,
@@ -97,6 +108,10 @@ export function ProjectsScreen({
   onInboxOpen,
   onLinkOpen,
   onIdeaPark,
+  onIdeaMakeFeature,
+  onQueuePriority,
+  onQueueMoveToLinear,
+  queueNotice,
 }: ProjectsScreenProps) {
   // The project page of `ui.open` (R4); the home when it names no card.
   const open = data.projects.find((p) => p.slug === ui.open)
@@ -161,6 +176,7 @@ export function ProjectsScreen({
                     layout={layout}
                     onUiChange={onUiChange}
                     onPin={onPin}
+                    onEdit={onEdit}
                     onOpen={onOpen}
                     onNewProject={onNewProject}
                   />
@@ -184,6 +200,10 @@ export function ProjectsScreen({
                     onInboxOpen={onInboxOpen}
                     onLinkOpen={onLinkOpen}
                     onIdeaPark={onIdeaPark}
+                    onIdeaMakeFeature={onIdeaMakeFeature}
+                    onQueuePriority={onQueuePriority}
+                    onQueueMoveToLinear={onQueueMoveToLinear}
+                    queueNotice={queueNotice}
                     onQuickChat={() => {
                       onUiChange?.({ quickChat: {} })
                     }}

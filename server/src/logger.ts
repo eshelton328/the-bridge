@@ -50,6 +50,7 @@ const logMessages = [
   'qa read failed',
   'queue owners failed',
   'queue linear failed',
+  'queue write failed',
 ] as const
 export type LogMessage = (typeof logMessages)[number]
 const listed: ReadonlySet<unknown> = new Set(logMessages)

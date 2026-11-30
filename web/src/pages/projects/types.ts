@@ -285,6 +285,8 @@ const InboxRow = z.object({
 })
 /** An open PR of the Queue panel (R6): its title, `<repository>#<number>` and its pill. */
 const PullRow = z.object({
+  /** Queue item ID (16-hex hash) on the live Queue, for priority writes and Move to Linear. */
+  id: z.string().optional(),
   title: z.string(),
   meta: z.string(),
   status: z.enum(['draft', 'ciFailed', 'ciRunning', 'inReview']),
@@ -610,6 +612,8 @@ export const ProjectsUi = z.object({
   ideaChat: QuickChatStatus.optional(),
   /** Park or Reopen on an idea's page (R17): busy, or the line of a write that missed. */
   ideaPark: QuickChatStatus.optional(),
+  /** Make a feature on an idea's page (R15, R16): busy, or the line of a write that missed. */
+  ideaFeature: QuickChatStatus.optional(),
   /** The ID of the idea whose page shows (`?idea=`, R11). */
   idea: z.string().optional(),
   /** The issue key of the QA item whose page shows (`?qa=`, d-135). */

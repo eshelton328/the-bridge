@@ -19,6 +19,7 @@ import {
   useChatStatus,
   useArchitectureChanges,
   useProjectsChanges,
+  useQueueChanges,
   useWorkspacesChanges,
 } from '../../lib/inboxFeed.ts'
 import { navRoute } from '../../lib/navRoutes.ts'
@@ -28,7 +29,14 @@ import type { DriftRunMiss, ProjectChats, ProjectInbox } from './liveProjects.ts
 import { ideaPrompt } from './ideaChat.ts'
 import type { QuickChatAttempt } from './liveQuickChat.ts'
 import { ProjectsScreen } from './screens/ProjectsScreen.tsx'
-import type { IdeaPage, ProjectDrift, ProjectsUi, RepositoryDriftCheck, RepositoryRow } from './types.ts'
+import type {
+  IdeaPage,
+  ProjectDrift,
+  ProjectOverview,
+  ProjectsUi,
+  RepositoryDriftCheck,
+  RepositoryRow,
+} from './types.ts'
 import { useRepositoryDrift } from './useRepositoryDrift.ts'
 
 const route = getRouteApi('/projects_/$slug')
@@ -90,6 +98,8 @@ export function ProjectPage() {
     live && state.ui.open !== undefined && state.ui.tab === 'architecture',
     () => void router.invalidate(),
   )
+  // A Queue priority write or Move to Linear happened (increment four): the loader reads the project again.
+  useQueueChanges(live && state.ui.open !== undefined, () => void router.invalidate())
   // The Chats panel's latest read after a change. One read at a time; a change during it gives one more after it.
   const [chats, setChats] = useState<{ of: typeof state; read: ProjectChats } | undefined>(undefined)
   // `seen`: each chat.status that came during the running read, newer than that read's answer may be.
@@ -161,11 +171,22 @@ export function ProjectPage() {
   })
   useEffect(() => () => readingRef.current?.abort(), [])
   const shownChats = chats?.of === state ? chats.read : undefined
+  // Optimistic / written Queue override (R12) + error notice, scoped to the current loaded state.
+  const [queueState, setQueueState] = useState<
+    { of: typeof state; queue?: ProjectOverview['queue']; notice?: string } | undefined
+  >(undefined)
+  const shownQueue = queueState?.of === state ? queueState.queue : undefined
+  const queueNotice = queueState?.of === state ? queueState.notice : undefined
   const loaded = state.data.overview
   const overview =
     loaded === undefined
       ? undefined
-      : { ...loaded, inbox: shown?.inbox ?? loaded.inbox, chats: shownChats ?? loaded.chats }
+      : {
+          ...loaded,
+          inbox: shown?.inbox ?? loaded.inbox,
+          queue: shownQueue ?? loaded.queue,
+          chats: shownChats ?? loaded.chats,
+        }
   // Each Run check by `<slug>` (the project's) or `<slug>/<repo>`: busy until its answer, then the answer for the
   // state shown when it came. A loader read (on projects.changed) replaces `state` but keeps both; the next read
   // after the answer gives the server's kept check, the answer's own run.
@@ -289,6 +310,56 @@ export function ProjectPage() {
     changeUi({ ideaPark: result.ok ? undefined : { line: result.error } })
     if (result.ok) void router.invalidate()
   }
+  // Make a feature (R15, R16): busy until the answer, then reload the idea (now In design with feature link).
+  const featureRef = useRef(0)
+  const makeFeature = async (project: string, idea: IdeaPage) => {
+    const ran = (featureRef.current += 1)
+    changeUi({ ideaFeature: { busy: true } })
+    const result = await import('./liveProjects.ts').then((live) => live.makeIdeaFeature(project, idea.row.id))
+    if (ran !== featureRef.current) return
+    changeUi({ ideaFeature: result.ok ? undefined : { line: result.error } })
+    if (result.ok) void router.invalidate()
+  }
+  // Queue priority write (R12): optimistic update, then replace with server order or revert with fault line.
+  const changeQueuePriority = async (item: string, priority: number) => {
+    if (slug === undefined || overview === undefined) return
+    const of = state
+    const prev = overview.queue
+    const optimistic: ProjectOverview['queue'] = {
+      ...prev,
+      inProgress: prev.inProgress.map((p) => (p.id === item ? { ...p, priority } : p)),
+      ...(prev.upNext === undefined
+        ? {}
+        : {
+            upNext: prev.upNext.map((proj) => ({
+              ...proj,
+              priority: proj.id === item ? priority : proj.priority,
+              issues: proj.issues.map((i) => (i.id === item ? { ...i, priority } : i)),
+            })),
+          }),
+    }
+    setQueueState({ of, queue: optimistic })
+    const result = await import('./liveProjects.ts').then((live) => live.setQueuePriority(slug, item, priority))
+    if (result.ok) {
+      setQueueState({ of, queue: result.value })
+      void router.invalidate()
+    } else {
+      setQueueState({ of, queue: prev, notice: result.error })
+    }
+  }
+  // Queue Move to Linear (R13): files Triage issue and refreshes Queue.
+  const moveQueueToLinear = async (item: string) => {
+    if (slug === undefined || overview === undefined) return
+    const of = state
+    setQueueState({ of, queue: overview.queue })
+    const result = await import('./liveProjects.ts').then((live) => live.moveQueueItemToLinear(slug, item))
+    if (result.ok) {
+      setQueueState(undefined)
+      void router.invalidate()
+    } else {
+      setQueueState({ of, queue: overview.queue, notice: result.error })
+    }
+  }
   const screen = (
     <ProjectsScreen
       settingsEntry
@@ -328,13 +399,15 @@ export function ProjectPage() {
       }}
       onIdeaOpen={(idea) => {
         parkRef.current += 1
-        changeUi({ ideaChat: undefined, ideaPark: undefined })
+        featureRef.current += 1
+        changeUi({ ideaChat: undefined, ideaPark: undefined, ideaFeature: undefined })
         void navigate({ search: view('ideas', idea) })
       }}
       onIdeaBack={() => {
         runRef.current += 1
         parkRef.current += 1
-        changeUi({ ideaChat: undefined, ideaPark: undefined })
+        featureRef.current += 1
+        changeUi({ ideaChat: undefined, ideaPark: undefined, ideaFeature: undefined })
         void navigate({ search: view('ideas') })
       }}
       onIdeaChat={
@@ -353,6 +426,28 @@ export function ProjectPage() {
               void parkIdea(slug, openIdea)
             }
       }
+      onIdeaMakeFeature={
+        state.data.live === undefined || slug === undefined || openIdea === undefined
+          ? undefined
+          : () => {
+              void makeFeature(slug, openIdea)
+            }
+      }
+      onQueuePriority={
+        state.data.live === undefined || slug === undefined
+          ? undefined
+          : (item, priority) => {
+              void changeQueuePriority(item, priority)
+            }
+      }
+      onQueueMoveToLinear={
+        state.data.live === undefined || slug === undefined
+          ? undefined
+          : (item) => {
+              void moveQueueToLinear(item)
+            }
+      }
+      queueNotice={queueNotice}
       onQuickChatRetry={() => {
         if (attemptRef.current !== undefined) void run(attemptRef.current)
       }}

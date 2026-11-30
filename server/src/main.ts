@@ -18,6 +18,7 @@ import {
   createDiskCiStore,
   createDiskDriftStore,
   createDiskPins,
+  createDiskQueueStore,
   createDiskRepositoryDriftStore,
 } from './adapters/diskProjects.ts'
 import { createAgentsMdCheck } from './adapters/agentsMdCheck.ts'
@@ -195,7 +196,7 @@ const server = serve(
       projects,
       // With no BRIDGE_LINEAR_KEY_FILE, each QA read of a project with a Linear team is 503, and the Queue's `notRead`.
       qa: createQa({ brain: brainProjects, linear }),
-      queue: createQueue({ brain: brainProjects, projects, linear }),
+      queue: createQueue({ brain: brainProjects, projects, linear, localStore: createDiskQueueStore(projectsRoot) }),
       architecture,
     }).fetch,
     port,

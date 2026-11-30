@@ -30,6 +30,8 @@ export type ProjectCardViewProps = {
   onMenuOpenChange?: ((open: boolean) => void) | undefined
   /** Pin to top or Unpin was picked: the pin the card should have now. */
   onPin?: ((slug: string, pinned: boolean) => void) | undefined
+  /** Edit details was picked (R8). */
+  onEdit?: ((project: ProjectCard) => void) | undefined
   /** The card was clicked: open its project's page. Without it the card is not a button. */
   onOpen?: ((slug: string) => void) | undefined
 }
@@ -41,6 +43,7 @@ export function ProjectCardView({
   menuOpen,
   onMenuOpenChange,
   onPin,
+  onEdit,
   onOpen,
 }: ProjectCardViewProps) {
   const phone = layout === 'phone'
@@ -75,6 +78,7 @@ export function ProjectCardView({
                 ]}
                 onSelect={(value) => {
                   if (value === 'pin') onPin?.(project.slug, !project.pinned)
+                  else if (value === 'edit') onEdit?.(project)
                 }}
               />
             </div>

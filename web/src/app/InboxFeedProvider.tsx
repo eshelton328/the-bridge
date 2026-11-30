@@ -62,6 +62,8 @@ type Hub = {
   opened: boolean
   /** The Architecture tabs that read again on each `architecture.changed`, and on each open of the stream after its first. */
   architectureFollowers: Set<() => void>
+  /** The Queue panels that read again on each `queue.changed`. */
+  queueFollowers: Set<() => void>
   /** The pages that read their chats on each stream open and `workspaces.changed`, and change a pill on `chat.status`. */
   workspaceFollowers: Set<() => void>
   statusFollowers: Set<(event: ChatStatusEvent['data']) => void>
@@ -83,6 +85,7 @@ const newHub = (): Hub => ({
   projectFollowers: new Set(),
   opened: false,
   architectureFollowers: new Set(),
+  queueFollowers: new Set(),
   workspaceFollowers: new Set(),
   statusFollowers: new Set(),
   hosts: 0,
@@ -164,6 +167,9 @@ export function InboxFeedProvider({ children }: { children: ReactNode }) {
             onArchitecture: () => {
               for (const follower of [...hub.architectureFollowers]) follower()
             },
+            onQueue: () => {
+              for (const follower of [...hub.queueFollowers]) follower()
+            },
             // The page's loader just read the project at the first open; a later one (back from the background, or
             // after a drop) reads it again, as a CI read that ended meanwhile sent its projects.changed to no one.
             onOpen: () => {
@@ -219,6 +225,7 @@ export function InboxFeedProvider({ children }: { children: ReactNode }) {
       },
       followProjects: (onChange) => followOf(hubRef.current.projectFollowers, onChange),
       followArchitecture: (onChange) => followOf(hubRef.current.architectureFollowers, onChange),
+      followQueue: (onChange) => followOf(hubRef.current.queueFollowers, onChange),
       followWorkspaces: (onChange) => followOf(hubRef.current.workspaceFollowers, onChange),
       followChatStatus: (onStatus) => followOf(hubRef.current.statusFollowers, onStatus),
       publish: (next) => {

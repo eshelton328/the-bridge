@@ -10,6 +10,8 @@ import {
   IdeaStateRequest,
   IdeaStateResponse,
   IdeasResponse,
+  MakeFeatureRequest,
+  MakeFeatureResponse,
   PinProjectRequest,
   PinProjectResponse,
   ProjectChatsResponse,
@@ -85,6 +87,14 @@ export function projectsRoutes(projects: Projects, log: Logger) {
       if (found.value === 'notFound') return noProject(c)
       return c.json(ProjectDetailResponse.parse(found.value), 200)
     })
+    .patch('/:slug', jsonLimit(maxDetailsBytes), jsonOnly, jsonBody(ProjectDetailsRequest), async (c) => {
+      const slug = slugOf(c)
+      if (!slug.success) return noProject(c)
+      const updated = await projects.update(slug.data, c.req.valid('json'))
+      if (!updated.ok) return writeFailed(c, updated.error)
+      if (updated.value === 'notFound') return noProject(c)
+      return c.json(ProjectDetailsResponse.parse({ project: updated.value }), 200)
+    })
     .put('/:slug/pin', smallJson, jsonOnly, jsonBody(PinProjectRequest), async (c) => {
       const slug = slugOf(c)
       if (!slug.success) return noProject(c)
@@ -131,6 +141,26 @@ export function projectsRoutes(projects: Projects, log: Logger) {
       if (set.value === 'notParked')
         return errorJson(c, 'project-not-ready', { state: 'notParked', message: 'the idea is not Parked' })
       return c.json(IdeaStateResponse.parse(set.value), 200)
+    })
+    .post('/:slug/ideas/:id/feature', smallJson, jsonOnly, jsonBody(MakeFeatureRequest), async (c) => {
+      const slug = slugOf(c)
+      if (!slug.success) return noProject(c)
+      const id = IdeaId.safeParse(c.req.param('id'))
+      if (!id.success) return noIdea(c)
+      const made = await projects.makeFeature(slug.data, id.data)
+      if (!made.ok) return writeFailed(c, made.error)
+      if (made.value === 'notFound') return noIdea(c)
+      if (made.value === 'noFeatures')
+        return errorJson(c, 'project-not-ready', {
+          state: 'noFeatures',
+          message: 'the project has no product/features/ folder',
+        })
+      if (made.value === 'hasFeature')
+        return errorJson(c, 'project-not-ready', {
+          state: 'hasFeature',
+          message: 'the idea already links a feature',
+        })
+      return c.json(MakeFeatureResponse.parse(made.value), 201)
     })
     .get('/:slug/repositories', async (c) => {
       const slug = slugOf(c)

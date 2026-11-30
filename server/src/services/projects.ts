@@ -18,6 +18,7 @@ import type {
   IdeaStateRequest,
   IdeaStateResponse,
   IdeasResponse,
+  MakeFeatureResponse,
   ProjectChatsResponse,
   ProjectDetailResponse,
   ProjectDetailsRequest,
@@ -243,6 +244,11 @@ export type Projects = {
   create(
     details: ProjectDetailsRequest,
   ): Promise<Result<ProjectSummary | 'noSlug' | 'taken', ProjectFault | BrainWriteFault>>
+  /** Edit details (R8): updates `name`, `purpose` and `icon` in `project.yaml`; slug and folders never change. */
+  update(
+    slug: ProjectSlug,
+    details: ProjectDetailsRequest,
+  ): Promise<Result<ProjectSummary | NotFound, ProjectFault | BrainWriteFault>>
   /** The Queue's PR owners (R11), by repository and branch; a fault is `<herdr|git>-<code>` only. */
   owners(slug: ProjectSlug): Promise<Result<QueueOwners | NotFound, ProjectFault>>
   /**
@@ -254,6 +260,14 @@ export type Projects = {
     id: IdeaId,
     state: IdeaStateRequest['state'],
   ): Promise<Result<IdeaStateResponse | NotFound | 'notParked', IdeaStateFault>>
+  /**
+   * Make a feature (R15, R16): writes a feature record from the idea, updates indexes, sets idea to In design, and
+   * returns the feature ID and updated idea row.
+   */
+  makeFeature(
+    slug: ProjectSlug,
+    id: IdeaId,
+  ): Promise<Result<MakeFeatureResponse | NotFound | 'noFeatures' | 'hasFeature', IdeaStateFault>>
   /**
    * Calls `onChange` each time a run in the background finds other open PRs (NCC-156), and after each create or idea
    * state change; the result stops it.
@@ -670,6 +684,22 @@ export function createProjects({
       return ok(found === undefined ? 'notFound' : { idea: found.idea })
     },
 
+    async makeFeature(slug, id) {
+      const record = await recordOf(slug)
+      if (!record.ok) return record
+      if (record.value === 'notFound') return ok('notFound')
+      if (writes?.makeFeature === undefined) return err({ reason: 'failed', code: 'no-writes' })
+      const at = `${now().toISOString().slice(0, 19)}Z`
+      const made = await writes.makeFeature({ slug, id, at })
+      if (!made.ok) return made
+      if (made.value === 'notFound' || made.value === 'noFeatures' || made.value === 'hasFeature') return ok(made.value)
+      changed()
+      const ideas = await brain.ideas(slug)
+      if (!ideas.ok) return ideas
+      const found = ideas.value.find((i) => i.idea.id === id)
+      return ok(found === undefined ? 'notFound' : { feature: made.value.feature, idea: found.idea })
+    },
+
     async drift(slug) {
       const record = await recordOf(slug)
       if (!record.ok) return record
@@ -823,6 +853,21 @@ export function createProjects({
       return card === undefined ? err({ reason: 'failed', code: 'not-listed' }) : ok(card)
     },
 
+    async update(slug, { name, purpose, icon }) {
+      const record = await recordOf(slug)
+      if (!record.ok) return record
+      if (record.value === 'notFound') return ok('notFound')
+      if (writes?.updateProject === undefined) return err({ reason: 'failed', code: 'no-writes' })
+      const updated = await writes.updateProject({ slug, name, purpose, icon })
+      if (!updated.ok) return updated
+      if (updated.value === 'notFound') return ok('notFound')
+      changed()
+      const cards = await summaries()
+      if (!cards.ok) return cards
+      const card = cards.value.find((c) => c.slug === slug)
+      return card === undefined ? err({ reason: 'failed', code: 'not-listed' }) : ok(card)
+    },
+
     async owners(slug) {
       const record = await recordOf(slug)
       if (!record.ok) return record
@@ -864,8 +909,10 @@ export const noProjects: Projects = (() => {
     chats: fault,
     slug: fault,
     create: fault,
+    update: fault,
     owners: fault,
     setIdeaState: fault,
+    makeFeature: fault,
     watch,
   }
 })()

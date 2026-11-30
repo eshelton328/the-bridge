@@ -60,6 +60,14 @@ export type ProjectDetailProps = {
   onLinkOpen?: ((url: string) => void) | undefined
   /** Parks the open idea, or reopens a Parked one (R17). */
   onIdeaPark?: (() => void) | undefined
+  /** Promotes the open idea to a feature (R15, R16). */
+  onIdeaMakeFeature?: (() => void) | undefined
+  /** Changes a Queue item's priority (R12). */
+  onQueuePriority?: ((item: string, priority: number) => void) | undefined
+  /** Moves a local PR item in the Queue into Linear Triage (R13). */
+  onQueueMoveToLinear?: ((item: string) => void) | undefined
+  /** Status/error notice for Queue writes. */
+  queueNotice?: string | undefined
 }
 
 export function ProjectDetail(props: ProjectDetailProps) {
@@ -83,6 +91,10 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onInboxOpen,
     onLinkOpen,
     onIdeaPark,
+    onIdeaMakeFeature,
+    onQueuePriority,
+    onQueueMoveToLinear,
+    queueNotice,
   } = props
   // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end. The row is an
   // element in state, so a new row (Back to Ideas mounts it again, scrolled to its start) scrolls again too.
@@ -107,6 +119,9 @@ export function ProjectDetail(props: ProjectDetailProps) {
         onChatOpen={onChatOpen}
         onInboxOpen={onInboxOpen}
         onLinkOpen={onLinkOpen}
+        onQueuePriority={onQueuePriority}
+        onQueueMoveToLinear={onQueueMoveToLinear}
+        queueNotice={queueNotice}
       />
     ) : null
   const repositories =
@@ -151,9 +166,11 @@ export function ProjectDetail(props: ProjectDetailProps) {
           layout={layout}
           chat={ui.ideaChat}
           park={ui.ideaPark}
+          feature={ui.ideaFeature}
           onBack={onIdeaBack}
           onChat={onIdeaChat}
           onPark={onIdeaPark}
+          onMakeFeature={onIdeaMakeFeature}
           onIdeaOpen={onIdeaOpen}
         />
       </div>

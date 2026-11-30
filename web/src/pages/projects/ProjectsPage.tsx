@@ -38,11 +38,17 @@ export function ProjectsPage() {
   // The Inbox badge: the app's live count on the live home, the shown state's number on fixtures (lib/inboxFeed.ts).
   const railBadge = useInboxBadge(state.data.railBadge, isLive)
   const notice = pinNotice ?? state.data.notice
-  const newProject = useNewProject(isLive, (slug) => {
-    void router
-      .invalidate()
-      .then(() => navigate({ to: '/projects/$slug', params: { slug }, search: { source: search.source } }))
-  })
+  const newProject = useNewProject(
+    isLive,
+    (slug) => {
+      void router
+        .invalidate()
+        .then(() => navigate({ to: '/projects/$slug', params: { slug }, search: { source: search.source } }))
+    },
+    () => {
+      void router.invalidate()
+    },
+  )
   return (
     <ProjectsScreen
       // The app always shows the Settings gear and the drawer's Settings row (d-119); a state's story does not.
@@ -59,6 +65,7 @@ export function ProjectsPage() {
       onUiChange={changeUi}
       newProject={newProject.view}
       onNewProject={newProject.open}
+      onEdit={newProject.openEdit}
       onOpen={(slug) => void navigate({ to: '/projects/$slug', params: { slug }, search: { source: search.source } })}
       onPin={
         isLive
