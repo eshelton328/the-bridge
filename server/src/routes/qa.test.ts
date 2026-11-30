@@ -91,6 +91,7 @@ describe('GET /api/projects/:slug/qa', () => {
   it('answers 503 with no Linear key, 502 for a bad reply and 500 for a key file fault, with the code in the log only (AC4)', async () => {
     const failing = (reason: 'unavailable' | 'badReply' | 'failed', code: string): LinearIssues => ({
       qaIssues: () => Promise.resolve(err({ reason, code })),
+      queue: () => Promise.resolve(err({ reason, code })),
     })
     const cases = [
       [null, 503, 'linear-unavailable', 'no-key'],
@@ -113,6 +114,7 @@ describe('GET /api/projects/:slug/qa', () => {
     let reads = 0
     let finish: () => void = () => undefined
     const slow: LinearIssues = {
+      queue: () => Promise.reject(new Error('not read')),
       qaIssues: () => {
         reads += 1
         if (reads > 1) return Promise.reject(new Error('socket hang up'))
@@ -191,7 +193,8 @@ describe('GET /api/projects/:slug/qa/:issue', () => {
       expect([path, (await get(path)).status]).toEqual([path, 404])
   })
   it('answers a Linear fault as the list does, with the code in the log only', async () => {
-    const { get, text } = setup({ qaIssues: () => Promise.resolve(err({ reason: 'badReply', code: 'schema' })) })
+    const fault = () => Promise.resolve(err({ reason: 'badReply' as const, code: 'schema' }))
+    const { get, text } = setup({ qaIssues: fault, queue: fault })
     const res = await get('example-project/qa/NCC-7')
     expect(res.status).toBe(502)
     expect(JSON.stringify(await res.json())).not.toContain('schema')

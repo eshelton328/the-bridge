@@ -1,7 +1,7 @@
 // The brain's writes of the Projects app (f-008, increment four). Each write goes only into the files that the spec
 // names, follows no symlink, and is committed by path with only those paths; one write runs at a time. A name or a
 // purpose goes only to the project-setup helper, never into a commit message, a log or an ErrorBody.
-import { type ProjectIcon, ProjectSlug } from '@bridge/contract'
+import { type IdeaId, type IdeaStateRequest, type ProjectIcon, ProjectSlug } from '@bridge/contract'
 import type { Result } from '@bridge/shared'
 
 /** `busy`: another git command runs in the brain, or its index is locked; the caller tries again. */
@@ -23,7 +23,24 @@ export type BrainWrites = {
    * then commits the brain paths; `taken` when either folder is there, with nothing written.
    */
   createProject(project: NewProject): Promise<Result<'created' | 'taken', BrainWriteFault>>
+  /**
+   * Park or Reopen (R17): sets the `state` and `updated` front-matter lines of the project's idea record with this ID
+   * and commits only that file. `same` when the record has the state already (no write), `notParked` for a Reopen
+   * of an idea that is not Parked, `notFound` when the project or the ID is not there. Two records with the ID, or a
+   * front matter it cannot edit, is the fault `EBADDATA`, with nothing written.
+   */
+  setIdeaState(change: IdeaStateChange): Promise<Result<IdeaStateWrite, BrainWriteFault>>
 }
+
+type IdeaStateChange = {
+  readonly slug: ProjectSlug
+  readonly id: IdeaId
+  readonly state: IdeaStateRequest['state']
+  /** The new `updated` time, ISO 8601 to the second. */
+  readonly at: string
+}
+
+type IdeaStateWrite = 'set' | 'same' | 'notParked' | 'notFound'
 
 /** The text of `project_shim` in the brain's `toolkit/layout/ncc`, which `ncc check` asks for in each project folder. */
 export const projectShim = (slug: ProjectSlug) => `@../../engine/projects/${slug}/AGENTS.md\n`

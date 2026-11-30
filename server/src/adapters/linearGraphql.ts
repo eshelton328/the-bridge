@@ -5,10 +5,10 @@
 // fault or a log. Text is cut to the contract's limits before the schema
 // reads it. A fault is its reason and a code only.
 import { lstat, readFile } from 'node:fs/promises'
-import { maxProjectTitle, maxQaText } from '@bridge/contract'
+import { maxProjectTitle, maxQaText, QaIssueId } from '@bridge/contract'
 import { err, ok, type Result } from '@bridge/shared'
 import { z } from 'zod'
-import type { LinearFault, LinearIssue, LinearIssues } from '../services/qa.ts'
+import type { IssuePriority, LinearFault, LinearIssue, LinearIssues, LinearProject } from '../services/qa.ts'
 
 const endpoint = 'https://api.linear.app/graphql'
 /**
@@ -25,7 +25,59 @@ const query = `query($team: String!, $labels: [String!]!, $after: String) {
   }
 }`
 
+// The Queue's reads (R9 to R11): Linear refuses a query over 10,000 points and a connection
+// multiplies its nodes' points by its size, so each asks for one connection of 250 nodes.
+const priorityQuery = `query($team: String!, $numbers: [Float!]!, $after: String) {
+  issues(first: 250, after: $after, filter: { team: { key: { eq: $team } }, number: { in: $numbers } }) {
+    nodes { identifier priority project { priority } }
+    pageInfo { hasNextPage endCursor }
+  }
+}`
+const projectsQuery = `query($team: String!, $after: String) {
+  projects(first: 250, after: $after, filter: { accessibleTeams: { some: { key: { eq: $team } } }, status: { type: { nin: ["completed", "canceled"] } } }) {
+    nodes { id name priority status { name } }
+    pageInfo { hasNextPage endCursor }
+  }
+}`
+const openQuery = `query($projects: [ID!]!, $after: String) {
+  issues(first: 250, after: $after, filter: { project: { id: { in: $projects } }, state: { type: { nin: ["completed", "canceled"] } } }) {
+    nodes { identifier title priority state { name type } project { id } }
+    pageInfo { hasNextPage endCursor }
+  }
+}`
+
 const cut = (max: number) => z.string().transform((s) => s.slice(0, max))
+const Priority = z.int().min(0).max(4)
+const PageInfo = z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() })
+const issuesOf = <T extends z.ZodType>(node: T) =>
+  z.object({ data: z.object({ issues: z.object({ nodes: z.array(node), pageInfo: PageInfo }) }) })
+const PriorityPage = issuesOf(
+  z.object({ identifier: z.string(), priority: Priority, project: z.object({ priority: Priority }).nullable() }),
+)
+const ProjectsPage = z.object({
+  data: z.object({
+    projects: z.object({
+      nodes: z.array(
+        z.object({
+          id: z.string(),
+          name: cut(maxProjectTitle),
+          priority: Priority,
+          status: z.object({ name: cut(50) }),
+        }),
+      ),
+      pageInfo: PageInfo,
+    }),
+  }),
+})
+const OpenPage = issuesOf(
+  z.object({
+    identifier: QaIssueId,
+    title: cut(maxProjectTitle),
+    priority: Priority,
+    state: z.object({ name: cut(50), type: z.string() }),
+    project: z.object({ id: z.string() }).nullable(),
+  }),
+)
 const Page = z.object({
   data: z.object({
     issues: z.object({
@@ -70,18 +122,19 @@ async function keyOf(file: string): Promise<Result<string, LinearFault>> {
 }
 
 /** One page, or the fault: a key Linear refuses is `failed`, a busy or down Linear `unavailable`. */
-async function pageOf(
+async function pageOf<T>(
   send: typeof fetch,
   key: string,
-  variables: Record<string, unknown>,
+  request: { readonly query: string; readonly variables: Record<string, unknown> },
+  schema: z.ZodType<T>,
   timeoutMs: number,
-): Promise<Result<z.infer<typeof Page>['data']['issues'], LinearFault>> {
+): Promise<Result<T, LinearFault>> {
   let res: Response
   try {
     res = await send(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: key },
-      body: JSON.stringify({ query, variables }),
+      body: JSON.stringify(request),
       signal: AbortSignal.timeout(timeoutMs),
     })
   } catch (thrown) {
@@ -95,8 +148,26 @@ async function pageOf(
   const body: unknown = await res.json().catch(() => undefined)
   if (body === undefined) return err({ reason: 'badReply', code: 'json' })
   if (typeof body === 'object' && body !== null && 'errors' in body) return err({ reason: 'badReply', code: 'graphql' })
-  const page = Page.safeParse(body)
-  return page.success ? ok(page.data.data.issues) : err({ reason: 'badReply', code: 'schema' })
+  const page = schema.safeParse(body)
+  return page.success ? ok(page.data) : err({ reason: 'badReply', code: 'schema' })
+}
+
+type Connection<N> = { readonly nodes: readonly N[]; readonly pageInfo: z.infer<typeof PageInfo> }
+
+/** Each node of a connection, page by page; past `maxPages` the fault `too-many`, as a cut list would give a wrong answer. */
+async function allPages<N>(
+  read: (after: string | null) => Promise<Result<Connection<N>, LinearFault>>,
+): Promise<Result<N[], LinearFault>> {
+  const all: N[] = []
+  let after: string | null = null
+  for (let n = 0; n < maxPages; n++) {
+    const page = await read(after)
+    if (!page.ok) return page
+    all.push(...page.value.nodes)
+    if (!page.value.pageInfo.hasNextPage) return ok(all)
+    after = page.value.pageInfo.endCursor
+  }
+  return err({ reason: 'badReply', code: 'too-many' })
 }
 
 export function createLinearIssues({
@@ -115,12 +186,17 @@ export function createLinearIssues({
       const issues: LinearIssue[] = []
       let after: string | null = null
       for (let n = 0; n < maxPages; n++) {
-        const page = await pageOf(send, key.value, { team, labels: [...labels], after }, timeoutMs)
-        if (!page.ok) return page
+        const request: { query: string; variables: Record<string, unknown> } = {
+          query,
+          variables: { team, labels: [...labels], after },
+        }
+        const read: Result<z.infer<typeof Page>, LinearFault> = await pageOf(send, key.value, request, Page, timeoutMs)
+        if (!read.ok) return read
+        const page = read.value.data.issues
         // An issue's newest ask can be past its first 100 comments, so a longer thread is no answer to guess from.
-        if (page.value.nodes.some((i) => i.comments.pageInfo.hasNextPage))
+        if (page.nodes.some((i) => i.comments.pageInfo.hasNextPage))
           return err({ reason: 'badReply', code: 'comments' })
-        for (const i of page.value.nodes)
+        for (const i of page.nodes)
           issues.push({
             key: i.identifier,
             title: i.title,
@@ -129,10 +205,52 @@ export function createLinearIssues({
             labels: i.labels.nodes.map((l) => l.name),
             comments: i.comments.nodes,
           })
-        if (!page.value.pageInfo.hasNextPage) return ok(issues)
-        after = page.value.pageInfo.endCursor
+        if (!page.pageInfo.hasNextPage) return ok(issues)
+        after = page.pageInfo.endCursor
       }
       return err({ reason: 'badReply', code: 'too-many' })
+    },
+    async queue(team, keys) {
+      const key = await keyOf(keyFile)
+      if (!key.ok) return key
+      const numbers = keys.flatMap((k) => (k.startsWith(`${team}-`) ? [Number(k.slice(team.length + 1))] : []))
+      const post = <T>(query: string, variables: Record<string, unknown>, schema: z.ZodType<T>) =>
+        pageOf(send, key.value, { query, variables }, schema, timeoutMs)
+      const issues = await allPages(async (after) => {
+        const read = numbers.length === 0 ? ok(null) : await post(priorityQuery, { team, numbers, after }, PriorityPage)
+        if (!read.ok) return read
+        return ok(read.value?.data.issues ?? { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } })
+      })
+      if (!issues.ok) return issues
+      const projects = await allPages(async (after) => {
+        const read = await post(projectsQuery, { team, after }, ProjectsPage)
+        return read.ok ? ok(read.value.data.projects) : read
+      })
+      if (!projects.ok) return projects
+      const ids = projects.value.map((p) => p.id)
+      const open = await allPages(async (after) => {
+        const read = ids.length === 0 ? ok(null) : await post(openQuery, { projects: ids, after }, OpenPage)
+        if (!read.ok) return read
+        return ok(read.value?.data.issues ?? { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } })
+      })
+      if (!open.ok) return open
+      const priorities = new Map<string, IssuePriority>(
+        issues.value.map((i) => [i.identifier, { issue: i.priority, project: i.project?.priority ?? 0 }]),
+      )
+      const listed: LinearProject[] = projects.value.map((p) => {
+        const mine = open.value.filter((i) => i.project?.id === p.id)
+        return {
+          id: p.id,
+          name: p.name,
+          status: p.status.name,
+          priority: p.priority,
+          openIssues: mine.length,
+          issues: mine
+            .filter((i) => i.state.type === 'backlog' || i.state.type === 'unstarted')
+            .map((i) => ({ key: i.identifier, title: i.title, state: i.state.name, priority: i.priority })),
+        }
+      })
+      return ok({ priorities, projects: listed })
     },
   }
 }

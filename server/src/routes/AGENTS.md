@@ -154,7 +154,15 @@ route's statuses are in its file and proven by the test named below.
   in `unread`, still 200. A drift run that did not run is `failed` with
   its code in the log at warn. `GET /:slug/chats` gives the chats tagged
   `project=<slug>` (R7, d-120); herdr's fault there is 503 or 502 through
-  `agentErrorJson`.
+  `agentErrorJson`. `PUT /:slug/ideas/:id/state` (Park or Reopen, R17)
+  is 200 with the idea's row, 409 `project-not-ready` `notParked`, 503
+  `brain-busy`, and 500 with the code in the log only, never the title or
+  the path; another owner's login is 403 before any write.
+- `queue.ts`: `GET /api/projects/:slug/queue` gives the Queue
+  (`QueueResponse`); 404 for no project, 500 for a fault of the project
+  record or its PRs. A Linear or owners fault is still 200 and logs
+  `queue linear failed` or `queue owners failed` with its code only
+  (`queue.test.ts`).
 - `qa.ts` (`qa.test.ts`): `GET /:slug/qa` lists the items and
   `GET /:slug/qa/:issue` gives one item's page; a key the contract does
   not take or an issue not listed is 404. 503 `linear-unavailable` (also with no key),

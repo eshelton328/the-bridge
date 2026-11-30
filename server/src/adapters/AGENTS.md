@@ -259,6 +259,9 @@ proves it.
   follows at most 10 pages of 25 issues, else `too-many`, so each query
   stays under Linear's limit of 10,000 complexity points (NCC-225,
   `linearGraphql.ts`, `linearPortContract.ts`).
+  The Queue read is three paged POSTs of one connection of 250 nodes, as
+  Linear refuses a query over 10,000 points: the asked keys' priorities,
+  the team's projects not completed or canceled, and their open issues.
 - `projectIdeas.ts` reads plain idea files in the real folder only.
   `source` gives its kind only (`sourceOf`). Only a detail reads its
   idea's links: each relative `.md` link of the body, once, in body
@@ -304,6 +307,12 @@ proves it.
   `agents-md` check as `python3 -I`, 60 s, only PATH, HOME and LANG; an
   unknown kind is `unknown-kind`
   and an unreadable line `EBADDATA`, never a dropped line.
+- `herdrBranchOwners.ts` (R11) runs `git worktree list --porcelain -z`
+  with an argument list, a 10 s limit, the clone
+  `<chat root>/projects/<slug>/<repo>` as its folder and only PATH, HOME
+  and LANG. It skips the clone itself and a detached worktree, and matches
+  each other worktree to herdr's pane folders by real path; a missing clone
+  has none. The fake and the real one run `branchOwnersContract.ts`.
 - `diskWorktrees.ts` goes at most 8 levels down (a folder still unread
   past that is `too-deep`), follows no symlink and refuses a folder whose real
   path leaves the chat root (`diskWorktrees.test.ts`).
@@ -312,4 +321,11 @@ proves it.
   only PATH, HOME, LANG and TMPDIR, and commits only the paths it wrote; a
   busy git is
   `busy` before any write, and a failed commit undoes the write
-  (`diskBrainWrites.test.ts`).
+  (`diskBrainWrites.test.ts`). Park and Reopen (R17) edit only an idea
+  record's top-level `state` and `updated` lines (`ideaFrontMatter.ts`),
+  keep its other bytes and its CRLF, write in one rename and commit only
+  that file as `chore(<slug>): park an idea` (or reopen) through the
+  brain's hooks. A record another chat edits is `busy`; two records with
+  one ID or a front matter it cannot edit is `EBADDATA`, with nothing
+  written (`diskBrainWrites.ideas.test.ts`, on the brain's commit-msg
+  hook or its copy `brainCommitMsg.sh`).

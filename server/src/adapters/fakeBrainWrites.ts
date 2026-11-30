@@ -21,6 +21,7 @@ export function createFakeBrainWrites(taken: Iterable<string> = []): FakeBrainWr
       fake.created.push(project)
       return Promise.resolve(ok('created' as const))
     },
+    setIdeaState: () => Promise.resolve(fake.busy ? err({ reason: 'busy' as const }) : ok('notFound' as const)),
   }
   return fake
 }

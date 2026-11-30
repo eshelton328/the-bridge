@@ -8,6 +8,7 @@ import { serve } from '@hono/node-server'
 import { createClaudeArtifactFinder } from './adapters/claudeArtifacts.ts'
 import { claudeSideRunner, claudeVersion } from './adapters/claudeSide.ts'
 import { createDiskArtifactStore } from './adapters/diskArtifacts.ts'
+import { createDiskBrainWrites } from './adapters/diskBrainWrites.ts'
 import { createDiskFiles } from './adapters/diskFiles.ts'
 import { createBrainRequests, createDiskInboxMarks, watchBrainInbox } from './adapters/diskInbox.ts'
 import { createDiskPushStore } from './adapters/diskPush.ts'
@@ -26,10 +27,10 @@ import { createGhCi } from './adapters/ghCi.ts'
 import { createGhPulls } from './adapters/ghPulls.ts'
 import { createGhRepositoryFacts } from './adapters/ghRepos.ts'
 import { createNccCheck } from './adapters/projectDrift.ts'
-import { createDiskBrainWrites } from './adapters/diskBrainWrites.ts'
 import { createDiskUploads } from './adapters/diskUploads.ts'
 import { createWebPushSender } from './adapters/webPushSender.ts'
 import { createHerdrAgents } from './adapters/herdrAgents.ts'
+import { createHerdrBranchOwners } from './adapters/herdrBranchOwners.ts'
 import { processAncestors } from './adapters/processAncestors.ts'
 import { sipsConvert } from './adapters/sipsConvert.ts'
 import { createApp } from './app.ts'
@@ -47,6 +48,7 @@ import { createInbox } from './services/inbox.ts'
 import { createProjects } from './services/projects.ts'
 import { createSnapshotLock } from './services/snapshotLock.ts'
 import { createQa } from './services/qa.ts'
+import { createQueue } from './services/queue.ts'
 import { createLinearIssues } from './adapters/linearGraphql.ts'
 import { createPushSeen } from './services/push.ts'
 import { createPushNotifier } from './services/pushNotifier.ts'
@@ -117,6 +119,7 @@ const projectsRoot = join(dirname(dbFile), 'projects')
 // One lock and one sync for each snapshot, which the drift check and the Architecture runner share.
 const snapshotLock = createSnapshotLock()
 const snapshots = createGitSnapshots({ command: 'git', root: join(dirname(dbFile), 'snapshots'), env: process.env })
+const linear = config.value.linearKeyFile === null ? null : createLinearIssues({ keyFile: config.value.linearKeyFile })
 const projects = createProjects({
   brain: brainProjects,
   pins: createDiskPins(projectsRoot),
@@ -137,9 +140,16 @@ const projects = createProjects({
     store: createDiskRepositoryDriftStore(projectsRoot),
   },
   worktrees: createDiskWorktrees(config.value.chatRoot),
+  branchOwners: createHerdrBranchOwners({
+    socket: herdrSocket,
+    machine,
+    agents,
+    chatRoot: config.value.chatRoot,
+    env: process.env,
+  }),
   agents,
   snapshotLock,
-  // New project runs the brain's project-setup helper from its venv (increment four).
+  // Brain writes: New project uses the project-setup venv; Park/Reopen edits the idea file directly.
   writes: createDiskBrainWrites({
     brainDir: config.value.brainDir,
     chatRoot: config.value.chatRoot,
@@ -180,12 +190,9 @@ const server = serve(
       watchProjects: (onChange) => projects.watch(onChange),
       files: createFiles(createDiskFiles({ brainDir: config.value.brainDir, env: process.env })),
       projects,
-      // With no BRIDGE_LINEAR_KEY_FILE, each QA read of a project with a Linear team is 503.
-      qa: createQa({
-        brain: brainProjects,
-        linear:
-          config.value.linearKeyFile === null ? null : createLinearIssues({ keyFile: config.value.linearKeyFile }),
-      }),
+      // With no BRIDGE_LINEAR_KEY_FILE, each QA read of a project with a Linear team is 503, and the Queue's `notRead`.
+      qa: createQa({ brain: brainProjects, linear }),
+      queue: createQueue({ brain: brainProjects, projects, linear }),
       architecture,
     }).fetch,
     port,
