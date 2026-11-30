@@ -50,3 +50,5 @@ The server's source in three layers: `routes/` call `services/`, and
   the server does or a port's interface.
 - [adapters/AGENTS.md](adapters/AGENTS.md): read before you change how
   the server talks to herdr or the files on disk, or a fake.
+- [qaHelper/AGENTS.md](qaHelper/AGENTS.md): read before you change the
+  QA launch helper, which starts and stops QA builds (NCC-202).

@@ -13,6 +13,7 @@ import { inboxRoutes } from './routes/inbox.ts'
 import { architectureRoutes } from './routes/architecture.ts'
 import { projectsRoutes } from './routes/projects.ts'
 import { qaRoutes } from './routes/qa.ts'
+import { queueRoutes } from './routes/queue.ts'
 import { chatsRoutes } from './routes/chats.ts'
 import { sidesRoutes } from './routes/sides.ts'
 import { createSideAnswers } from './services/sideAnswers.ts'
@@ -28,6 +29,7 @@ import { createInbox, type Inbox } from './services/inbox.ts'
 import { type Architecture, noArchitecture } from './services/architecture.ts'
 import { noProjects, type Projects } from './services/projects.ts'
 import { noQa, type Qa } from './services/qa.ts'
+import { noQueue, type Queue } from './services/queue.ts'
 import { createLiveEvents, type InboxWatch } from './services/liveEvents.ts'
 import { createNewChats } from './services/newChats.ts'
 import { createPushSeen, type PushSeen, type PushStore } from './services/push.ts'
@@ -60,6 +62,8 @@ export type AppDeps = {
   readonly projects?: Projects
   /** The QA tab (f-008 increment three); with none, each QA route answers 503. */
   readonly qa?: Qa
+  /** The Queue (f-008 increment four); with none, each queue read answers 500. */
+  readonly queue?: Queue
   /** The Architecture tab (f-008 increment two); with none, each architecture route answers 500. */
   readonly architecture?: Architecture
 }
@@ -129,6 +133,7 @@ export function createApp({
   files = noFiles,
   projects = noProjects,
   qa = noQa,
+  queue = noQueue,
   architecture = noArchitecture,
 }: AppDeps) {
   const live = createLiveEvents(agents, watchInbox, watchProjects, (onChange) => architecture.watch(onChange))
@@ -169,6 +174,7 @@ export function createApp({
       .route('/api/inbox', inboxRoutes(inbox, log, live.inboxChanged))
       .route('/api/files', filesRoutes(files, log))
       .route('/api/projects', qaRoutes(qa, log))
+      .route('/api/projects', queueRoutes(queue, log))
       .route('/api/projects', projectsRoutes(projects, log))
       .route('/api/projects', architectureRoutes(architecture, log))
       .route('/api/client-errors', clientErrorsRoutes(log, createRateLimit(60, 60_000)))
