@@ -1,6 +1,7 @@
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import '../index.css'
+import type { IdeaDetailResponse } from '@bridge/contract'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
@@ -62,12 +63,16 @@ const body = '# Sample idea about speech\n\nTalk to a chat from the phone.\n\n##
 const tagsBody = '# Sample proposal about tags\n\n![A tag chart](https://example.com/tags.png)\n'
 
 /** The fakes as the page's fetch: Alpha with two ideas and an empty Inbox. */
-function withServer(list = ideas) {
+function withServer(list = ideas, speechDetail: Partial<IdeaDetailResponse> = {}) {
   const projects = fakeProjectsServer(
     [{ slug: 'alpha', name: 'Alpha', purpose: 'Made up.', icon: null, pinned: false }],
     {
       ideas: {
-        alpha: list.map((idea) => fakeIdeaDetail(idea, idea.id === speech ? body : tagsBody, `ideas/${idea.id}.md`)),
+        alpha: list.map((idea) =>
+          idea.id === speech
+            ? { ...fakeIdeaDetail(idea, body, `ideas/${idea.id}.md`), ...speechDetail }
+            : fakeIdeaDetail(idea, tagsBody, `ideas/${idea.id}.md`),
+        ),
       },
     },
   )
@@ -139,6 +144,29 @@ describe("A project's Ideas tab (R10)", () => {
     await expect.element(questions.getByText('Which engine?')).toBeVisible()
     expect(page.getByText('Which engine?').elements()).toHaveLength(1)
     expect(projects.calls('chats')).toEqual([])
+  })
+
+  it("shows where an idea came from and its links, and a linked idea's row opens its page (D09)", async () => {
+    const projects = withServer(ideas, {
+      created: '2026-11-23T12:00:00.000Z',
+      source: 'chat',
+      links: [
+        { kind: 'idea', ref: null, title: 'Sample proposal about tags', idea: tags },
+        { kind: 'decision', ref: 'd-112', title: 'Push and machine load', idea: null },
+      ],
+    })
+    await open(`/projects/alpha?idea=${speech}`)
+    await expect.element(page.getByText('from your chat on 23 Nov')).toBeVisible()
+    const links = page.getByRole('region', { name: 'Links' })
+    await expect.element(links.getByText('d-112 Push and machine load')).toBeVisible()
+    // A decision has no page in the app, so its row is no button.
+    expect(links.getByRole('button', { name: 'd-112 Push and machine load' }).elements()).toEqual([])
+    await userEvent.click(links.getByRole('button', { name: 'Sample proposal about tags' }))
+    await expect.element(page.getByRole('heading', { name: 'Sample proposal about tags', level: 2 })).toBeVisible()
+    expect(projects.calls('idea').map((r) => r.path)).toEqual([
+      `/api/projects/alpha/ideas/${speech}`,
+      `/api/projects/alpha/ideas/${tags}`,
+    ])
   })
 
   it("opens an idea's page on the Ideas tab when the address names another tab", async () => {
