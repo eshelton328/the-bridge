@@ -15,6 +15,8 @@ import type {
   IdeaId,
   IdeaLink,
   IdeaSource,
+  IdeaStateRequest,
+  IdeaStateResponse,
   IdeasResponse,
   ProjectChatsResponse,
   ProjectDetailResponse,
@@ -55,6 +57,9 @@ import {
 } from './repositoryCi.ts'
 
 export type ProjectFault = { readonly reason: 'failed'; readonly code: string }
+
+/** `busy`: another git command runs in the brain; the owner tries again. */
+export type IdeaStateFault = ProjectFault | { readonly reason: 'busy' }
 
 /** A project folder of the brain, as its `project.yaml` gives it. */
 export type ProjectRecord = {
@@ -180,8 +185,8 @@ type Deps = {
   readonly agents?: Pick<AgentPort, 'listWorkspaces' | 'chatTags'>
   /** The lock of each snapshot, shared with the Architecture runner; with none, the service has its own. */
   readonly snapshotLock?: SnapshotLock
-  /** The brain's writes (increment four); with none, each slug read and each create fails. */
-  readonly writes?: BrainWrites
+  /** The brain's writes (increment four); with none, writes fail with no-writes. */
+  readonly writes?: Partial<BrainWrites>
   /** The chat that works in each branch's worktree (R11); with none, each owners read fails. */
   readonly branchOwners?: BranchOwners
   readonly now?: () => Date
@@ -241,8 +246,17 @@ export type Projects = {
   /** The Queue's PR owners (R11), by repository and branch; a fault is `<herdr|git>-<code>` only. */
   owners(slug: ProjectSlug): Promise<Result<QueueOwners | NotFound, ProjectFault>>
   /**
-   * Calls `onChange` each time a run in the background finds other open PRs (NCC-156), and after each create; the
-   * result stops it.
+   * Park or Reopen (R17): sets the idea record's state, then gives its row. `notParked` for a Reopen of an idea that
+   * is not Parked; `notFound` for an unknown project or idea. A state that changed calls the `watch` listeners.
+   */
+  setIdeaState(
+    slug: ProjectSlug,
+    id: IdeaId,
+    state: IdeaStateRequest['state'],
+  ): Promise<Result<IdeaStateResponse | NotFound | 'notParked', IdeaStateFault>>
+  /**
+   * Calls `onChange` each time a run in the background finds other open PRs (NCC-156), and after each create or idea
+   * state change; the result stops it.
    */
   watch(onChange: () => void): () => void
 }
@@ -639,6 +653,23 @@ export function createProjects({
       return ok({ idea, body, file, created, source, links: [...(found.links ?? [])] })
     },
 
+    async setIdeaState(slug, id, state) {
+      const record = await recordOf(slug)
+      if (!record.ok) return record
+      if (record.value === 'notFound') return ok('notFound')
+      if (writes?.setIdeaState === undefined) return err({ reason: 'failed', code: 'no-writes' })
+      // The record's `updated` is to the second, as the brain writes it.
+      const at = `${now().toISOString().slice(0, 19)}Z`
+      const written = await writes.setIdeaState({ slug, id, state, at })
+      if (!written.ok) return written
+      if (written.value === 'notFound' || written.value === 'notParked') return ok(written.value)
+      if (written.value === 'set') changed()
+      const ideas = await brain.ideas(slug)
+      if (!ideas.ok) return ideas
+      const found = ideas.value.find((i) => i.idea.id === id)
+      return ok(found === undefined ? 'notFound' : { idea: found.idea })
+    },
+
     async drift(slug) {
       const record = await recordOf(slug)
       if (!record.ok) return record
@@ -772,7 +803,7 @@ export function createProjects({
     async slug(name) {
       const slug = slugOf(name)
       if (slug === null) return ok({ slug: null, free: false })
-      if (writes === undefined) return err({ reason: 'failed', code: 'no-writes' })
+      if (writes?.taken === undefined) return err({ reason: 'failed', code: 'no-writes' })
       const taken = await writes.taken(slug)
       return taken.ok ? ok({ slug, free: !taken.value }) : taken
     },
@@ -780,7 +811,7 @@ export function createProjects({
     async create({ name, purpose, icon }) {
       const slug = slugOf(name)
       if (slug === null) return ok('noSlug')
-      if (writes === undefined) return err({ reason: 'failed', code: 'no-writes' })
+      if (writes?.createProject === undefined) return err({ reason: 'failed', code: 'no-writes' })
       const made = await writes.createProject({ slug, name, purpose, icon })
       if (!made.ok) return made
       if (made.value === 'taken') return ok('taken')
@@ -834,6 +865,7 @@ export const noProjects: Projects = (() => {
     slug: fault,
     create: fault,
     owners: fault,
+    setIdeaState: fault,
     watch,
   }
 })()

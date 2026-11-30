@@ -22,6 +22,12 @@ describe('error bodies', () => {
     expect(errorStatus['brain-busy']).toBe(503)
   })
 
+  it('reads a project-not-ready body of a Reopen whose idea is not Parked', () => {
+    const body = { error: { kind: 'project-not-ready', state: 'notParked', message: 'm', requestId: 'r' } }
+    expect(ErrorBody.parse(body)).toEqual(body)
+    expect(ErrorBody.safeParse({ error: { ...body.error, state: 'parked' } }).success).toBe(false)
+  })
+
   it("reads a chat-not-ready body only with the chat's state", () => {
     const body = { error: { kind: 'chat-not-ready', state: 'notWorking', message: 'm', requestId: 'r' } }
     expect(ErrorBody.parse(body)).toEqual(body)

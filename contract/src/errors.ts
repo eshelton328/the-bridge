@@ -100,12 +100,12 @@ export const ErrorKind = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('storage-full'), ...common }),
   /**
    * The project cannot take the request now (409): another project or machine folder has the slug (`slugTaken`),
-   * `project.yaml` names no Linear team (`noTeam`), the project has no `product/features/` folder (`noFeatures`), or
-   * the idea already links a feature (`hasFeature`).
+   * `project.yaml` names no Linear team (`noTeam`), the project has no `product/features/` folder (`noFeatures`), the
+   * idea already links a feature (`hasFeature`), or a Reopen names an idea that is not Parked (`notParked`).
    */
   z.object({
     kind: z.literal('project-not-ready'),
-    state: z.enum(['slugTaken', 'noTeam', 'noFeatures', 'hasFeature']),
+    state: z.enum(['slugTaken', 'noTeam', 'noFeatures', 'hasFeature', 'notParked']),
     ...common,
   }),
   /** Another git command runs in the brain, or its index is locked (503); try again. */
