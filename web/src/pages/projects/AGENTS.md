@@ -51,6 +51,12 @@ for its Repositories tab, D06, T06, T06b and M06 for its QA tab), read with
   again after a miss it retries with the same IDs. The file goes only into
   the prompt, never into a URL, a log or an error
   (`app/ProjectIdeaChat.test.tsx`, 1440, 1024 and 390 px with the fakes).
+- Park, or Reopen on a Parked idea (R17, NCC-200), sends
+  `PUT /api/projects/:slug/ideas/:id/state` on a live idea's page, then
+  the loader reads the idea again. Its busy state and its line ("Not
+  parked — the server answered 503") are `ui.ideaPark`. On fixtures a
+  press does nothing. `app/ProjectIdeaPark.test.tsx` checks it at 1440,
+  1024 and 390 px with the fake.
 - In development the home reads the live projects (`liveProjects.ts`) as
   the Artifacts home does (d-117): with no `?state=` and no `?source=`, and
   with `?source=live`; `?source=fixtures` shows the sample data, and a

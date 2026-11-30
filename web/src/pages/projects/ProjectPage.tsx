@@ -277,6 +277,18 @@ export function ProjectPage() {
     const again = ui.ideaChat?.retry === true && last?.text === text
     void run(again ? last : { project, text, createId: crypto.randomUUID(), sendId: crypto.randomUUID() }, 'ideaChat')
   }
+  // Park or Reopen (R17): busy until the answer, then the loader reads the idea again, or the line of a miss. A move
+  // away counts up, so a late answer changes nothing.
+  const parkRef = useRef(0)
+  const parkIdea = async (project: string, idea: IdeaPage) => {
+    const ran = (parkRef.current += 1)
+    changeUi({ ideaPark: { busy: true } })
+    const next = idea.row.state === 'parked' ? 'open' : 'parked'
+    const result = await import('./liveProjects.ts').then((live) => live.setIdeaState(project, idea.row.id, next))
+    if (ran !== parkRef.current) return
+    changeUi({ ideaPark: result.ok ? undefined : { line: result.error } })
+    if (result.ok) void router.invalidate()
+  }
   const screen = (
     <ProjectsScreen
       settingsEntry
@@ -315,12 +327,14 @@ export function ProjectPage() {
         window.open(url, '_blank', 'noopener,noreferrer')
       }}
       onIdeaOpen={(idea) => {
-        changeUi({ ideaChat: undefined })
+        parkRef.current += 1
+        changeUi({ ideaChat: undefined, ideaPark: undefined })
         void navigate({ search: view('ideas', idea) })
       }}
       onIdeaBack={() => {
         runRef.current += 1
-        changeUi({ ideaChat: undefined })
+        parkRef.current += 1
+        changeUi({ ideaChat: undefined, ideaPark: undefined })
         void navigate({ search: view('ideas') })
       }}
       onIdeaChat={
@@ -332,6 +346,13 @@ export function ProjectPage() {
       }
       onArchitecture={(repo) => void navigate({ search: view('architecture', undefined, repo) })}
       onQaBack={() => void navigate({ search: view('qa') })}
+      onIdeaPark={
+        state.data.live === undefined || slug === undefined || openIdea === undefined
+          ? undefined
+          : () => {
+              void parkIdea(slug, openIdea)
+            }
+      }
       onQuickChatRetry={() => {
         if (attemptRef.current !== undefined) void run(attemptRef.current)
       }}

@@ -44,6 +44,7 @@ export const menuOpen = {
       ideaPage: {
         makeFeature: 'Make a feature',
         park: 'Park',
+        reopen: 'Reopen',
         questions: 'Open questions',
         links: 'Links',
         linkKinds: { idea: 'Idea', decision: 'Decision', feature: 'Feature' },
@@ -56,7 +57,7 @@ export const menuOpen = {
         sourceDay: '{source} on {day}',
         tags: 'Tags',
         notBuilt: {
-          actions: 'Make a feature (NCC-199) and Park (NCC-200) are not built yet.',
+          actions: 'Make a feature (NCC-199) is not built yet.',
           link: 'no page yet (NCC-201)',
         },
       },

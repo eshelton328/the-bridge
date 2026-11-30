@@ -63,11 +63,15 @@ export type IdeaViewProps = {
   chat?: QuickChatStatus | undefined
   onBack?: (() => void) | undefined
   onChat?: (() => void) | undefined
+  /** Park's status: busy, or the line of a write that missed. */
+  park?: QuickChatStatus | undefined
+  /** Parks the idea, or reopens a Parked one (R17). */
+  onPark?: (() => void) | undefined
   /** Opens a linked idea's page. */
   onIdeaOpen?: ((id: string) => void) | undefined
 }
 
-export function IdeaView({ idea, words, layout, chat, onBack, onChat, onIdeaOpen }: IdeaViewProps) {
+export function IdeaView({ idea, words, layout, chat, park, onBack, onChat, onPark, onIdeaOpen }: IdeaViewProps) {
   return (
     <article>
       <IdeaHeader idea={idea} words={words} layout={layout} onBack={onBack} />
@@ -82,7 +86,15 @@ export function IdeaView({ idea, words, layout, chat, onBack, onChat, onIdeaOpen
           </Panel>
         </div>
         <div className={area.actions}>
-          <IdeaActions words={words} chat={chat} layout={layout} onChat={onChat} />
+          <IdeaActions
+            words={words}
+            chat={chat}
+            park={park}
+            parked={idea.row.state === 'parked'}
+            layout={layout}
+            onChat={onChat}
+            onPark={onPark}
+          />
         </div>
         <div className={area.questions}>
           <IdeaQuestions title={words.ideaPage.questions} questions={idea.questions ?? []} />

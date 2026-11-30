@@ -92,20 +92,22 @@ export const ProjectPageWords = z.object({
   /** The idea page's button that starts a chat about the idea (NCC-132 AC2). */
   ideaChat: z.string(),
   /**
-   * An idea's page (d-135, D09): Make a feature and Park (increment four, which do nothing yet), the Open questions
+   * An idea's page (d-135, D09): Make a feature (increment four, which does nothing yet), Park and Reopen (R17), the Open questions
    * and Links panels' titles, each link kind's word, each source's words and the source with its day (`{source}`,
    * `{day}`), and the tags' name for assistive tech.
    */
   ideaPage: z.object({
     makeFeature: z.string(),
     park: z.string(),
+    /** The Park button's word on a Parked idea. */
+    reopen: z.string(),
     questions: z.string(),
     links: z.string(),
     linkKinds: z.record(IdeaLink.shape.kind, z.string()),
     sources: z.record(IdeaSource.shape.kind, z.string()),
     sourceDay: z.string(),
     tags: z.string(),
-    /** Why a control the frames draw is off: the app cannot run it yet (NCC-199, NCC-200, NCC-201). */
+    /** Why a control the frames draw is off: the app cannot run it yet (NCC-199, NCC-201). */
     notBuilt: z.object({ actions: z.string(), link: z.string() }),
   }),
   noIdeas: z.string(),
@@ -290,7 +292,31 @@ const PullRow = z.object({
   repository: z.string().optional(),
   number: z.number().int().positive().optional(),
   url: z.string().optional(),
+  /** On the live Queue (increment four): Linear priority 0–4, issue ID or local mark, and owner chat title. */
+  priority: z.number().int().min(0).max(4).optional(),
+  issue: z.string().optional(),
+  local: z.boolean().optional(),
+  owner: z.string().optional(),
 })
+/** An issue under an "Up next" Linear project (increment four, R10). */
+export const QueueUpNextIssue = z.object({
+  id: z.string(),
+  issue: z.string(),
+  title: z.string(),
+  state: z.string(),
+  priority: z.number().int().min(0).max(4),
+})
+export type QueueUpNextIssue = z.infer<typeof QueueUpNextIssue>
+/** A Linear project under "Up next" (increment four, R9). */
+export const QueueUpNextProject = z.object({
+  id: z.string(),
+  name: z.string(),
+  status: z.string(),
+  priority: z.number().int().min(0).max(4),
+  openIssues: z.number().int().nonnegative(),
+  issues: z.array(QueueUpNextIssue),
+})
+export type QueueUpNextProject = z.infer<typeof QueueUpNextProject>
 /**
  * A chat of the Chats panel (R7): a herdr chat tagged with the project, its workspace's label, its status and its
  * other tags as `<key>/<value>` ("area/bridge").
@@ -354,6 +380,10 @@ export const ProjectOverview = z.object({
     unread: z.string().optional(),
     /** On the live page: the repositories whose PRs were not read, for their Open PRs panels (d-135). */
     unreadRepositories: z.array(z.string()).optional(),
+    /** On the live Queue (increment four): Linear projects under "Up next" and Linear read state. */
+    upNext: z.array(QueueUpNextProject).optional(),
+    linear: z.enum(['ok', 'noTeam', 'notRead']).optional(),
+    notRead: z.string().optional(),
   }),
   /** The Context drift panel (D01, T01, T01b, M01). */
   drift: ProjectDrift.optional(),
@@ -578,14 +608,16 @@ export const ProjectsUi = z.object({
   quickChat: QuickChatStatus.optional(),
   /** "Chat about this idea" on an idea's page (NCC-132 AC2): busy, or the line of a start or send that missed. */
   ideaChat: QuickChatStatus.optional(),
+  /** Park or Reopen on an idea's page (R17): busy, or the line of a write that missed. */
+  ideaPark: QuickChatStatus.optional(),
   /** The ID of the idea whose page shows (`?idea=`, R11). */
   idea: z.string().optional(),
   /** The issue key of the QA item whose page shows (`?qa=`, d-135). */
   qa: z.string().optional(),
   /** The Ideas tab's search, sort and page; the defaults when not set. */
   ideasView: IdeasView.optional(),
-  /** The Overview's groups the owner opened or closed; "Needs you" and "In progress" start open. */
-  groupsOpen: z.partialRecord(z.enum(['needsYou', 'toReview', 'inProgress']), z.boolean()).optional(),
+  /** The Overview's groups the owner opened or closed; "Needs you", "In progress" and "Up next" start open. */
+  groupsOpen: z.partialRecord(z.enum(['needsYou', 'toReview', 'inProgress', 'upNext']), z.boolean()).optional(),
 })
 export type ProjectsUi = z.infer<typeof ProjectsUi>
 

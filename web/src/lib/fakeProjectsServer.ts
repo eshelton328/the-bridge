@@ -6,6 +6,9 @@
 // `GET /api/projects/:slug/chats` (the test's chats of the project, none by
 // default), `GET /api/projects/:slug/ideas` and `.../ideas/:id` (the test's
 // ideas of the project, none by default; an unknown idea is 404),
+// `PUT .../ideas/:id/state` (Park or Reopen: the idea's row with the new
+// state, which the next reads give; a Reopen of an idea that is not Parked
+// is 409 project-not-ready notParked),
 // `GET /api/projects/:slug/repositories` (the test's sections of the
 // project, none by default), `.../repositories/:repo/ci` (the test's CI
 // answer, not read by default; `setCi` changes it; a repository the
@@ -36,6 +39,8 @@ import {
   RegenerateResponse,
   DriftResponse,
   IdeaDetailResponse,
+  IdeaStateRequest,
+  IdeaStateResponse,
   IdeasResponse,
   PinProjectRequest,
   ProjectDetailsRequest,
@@ -46,6 +51,7 @@ import {
   ProjectSummary,
   QaItemDetailResponse,
   QaListResponse,
+  QueueResponse,
   RepositoriesResponse,
   RepositoryCiResponse,
   RepositoryDriftResponse,
@@ -60,8 +66,10 @@ export type ProjectsCall =
   | 'pin'
   | 'detail'
   | 'chats'
+  | 'queue'
   | 'ideas'
   | 'idea'
+  | 'ideaState'
   | 'repositories'
   | 'ci'
   | 'repositoryDrift'
@@ -123,6 +131,8 @@ type FakeProjectsOptions = {
   readonly chats?: Readonly<Record<string, readonly unknown[]>>
   /** Each project's Queue (open PRs and unread repositories) by its slug; none by default. */
   readonly queues?: Readonly<Record<string, unknown>>
+  /** Each project's full Queue response (`QueueResponse`) by its slug for `GET /api/projects/:slug/queue`. */
+  readonly queueResponses?: Readonly<Record<string, unknown>>
   /** Each project's ideas (`{ idea, body, file }`, as the detail route gives them) by its slug, in the list's order; each is checked against the contract. */
   readonly ideas?: Readonly<Record<string, readonly unknown[]>>
   /** Each project's repository sections (`RepositorySection`) by its slug; none by default. */
@@ -161,6 +171,7 @@ export function fakeProjectsServer(
   {
     chats = {},
     queues = {},
+    queueResponses = {},
     ideas = {},
     repositories = {},
     ci = {},
@@ -204,6 +215,7 @@ export function fakeProjectsServer(
     Object.entries(ideas).map(([slug, list]) => [slug, list.map((i) => IdeaDetailResponse.parse(i))]),
   )
   const chatsOf = new Map(Object.entries(chats).map(([slug, list]) => [slug, list.map((c) => ProjectChat.parse(c))]))
+  const queueOf = new Map(Object.entries(queueResponses).map(([slug, answer]) => [slug, QueueResponse.parse(answer)]))
   const stored = new Map(
     projects.map((p) => {
       const project = ProjectSummary.parse(p)
@@ -259,6 +271,31 @@ export function fakeProjectsServer(
     return json({ project }, 201)
   }
 
+  const ideaState = (slugPart: string, idPart: string, path: string, init: RequestInit | undefined): Response => {
+    const body = IdeaStateRequest.safeParse(bodyOf(init))
+    if (new Headers(init?.headers).get('content-type') !== 'application/json' || !body.success) return invalid()
+    const [slug, id] = [decodeURIComponent(slugPart), decodeURIComponent(idPart)]
+    const list = ideasOf.get(slug) ?? []
+    const at = list.findIndex((i) => i.idea.id === id)
+    const found = list[at]
+    if (!stored.has(slug) || found === undefined)
+      return errorAnswer(
+        { kind: 'not-found', path, message: 'the project has no idea with this ID', requestId: 'r-404' },
+        404,
+      )
+    if (body.data.state === 'open' && found.idea.state !== 'parked')
+      return errorAnswer(
+        { kind: 'project-not-ready', state: 'notParked', message: 'the idea is not Parked', requestId: 'r-409' },
+        409,
+      )
+    const idea = { ...found.idea, state: body.data.state }
+    ideasOf.set(
+      slug,
+      list.map((i, n) => (n === at ? { ...i, idea } : i)),
+    )
+    return json(IdeaStateResponse.parse({ idea }))
+  }
+
   const driftAnswer = (call: 'drift' | 'runDrift', slug: string, path: string, init: RequestInit | undefined) => {
     if (!stored.has(slug))
       return errorAnswer({ kind: 'not-found', path, message: 'no project has this slug', requestId: 'r-404' }, 404)
@@ -301,6 +338,7 @@ export function fakeProjectsServer(
       const pinPath = /^\/api\/projects\/([^/]+)\/pin$/.exec(path)
       const detailPath = /^\/api\/projects\/([^/]+)$/.exec(path)
       const chatsPath = /^\/api\/projects\/([^/]+)\/chats$/.exec(path)
+      const queuePath = /^\/api\/projects\/([^/]+)\/queue$/.exec(path)
       const ideasPath = /^\/api\/projects\/([^/]+)\/ideas$/.exec(path)
       const reposPath = /^\/api\/projects\/([^/]+)\/repositories$/.exec(path)
       const ciPath = /^\/api\/projects\/([^/]+)\/repositories\/([^/]+)\/ci$/.exec(path)
@@ -308,6 +346,7 @@ export function fakeProjectsServer(
       const qaPath = /^\/api\/projects\/([^/]+)\/qa$/.exec(path)
       const qaItemPath = /^\/api\/projects\/([^/]+)\/qa\/([^/]+)$/.exec(path)
       const ideaPath = /^\/api\/projects\/([^/]+)\/ideas\/([^/]+)$/.exec(path)
+      const statePath = /^\/api\/projects\/([^/]+)\/ideas\/([^/]+)\/state$/.exec(path)
       const driftPath = /^\/api\/projects\/([^/]+)\/drift$/.exec(path)
       const archPath = /^\/api\/projects\/([^/]+)\/architecture$/.exec(path)
       const diagramPath = /^\/api\/projects\/([^/]+)\/architecture\/([^/]+)$/.exec(path)
@@ -321,37 +360,41 @@ export function fakeProjectsServer(
               ? 'detail'
               : chatsPath !== null && method === 'GET'
                 ? 'chats'
-                : ideasPath !== null && method === 'GET'
-                  ? 'ideas'
-                  : reposPath !== null && method === 'GET'
-                    ? 'repositories'
-                    : ciPath !== null && method === 'GET'
-                      ? 'ci'
-                      : repoDriftPath !== null && method === 'GET'
-                        ? 'repositoryDrift'
-                        : repoDriftPath !== null && method === 'POST'
-                          ? 'runRepositoryDrift'
-                          : ideaPath !== null && method === 'GET'
-                            ? 'idea'
-                            : driftPath !== null && method === 'GET'
-                              ? 'drift'
-                              : driftPath !== null && method === 'POST'
-                                ? 'runDrift'
-                                : qaPath !== null && method === 'GET'
-                                  ? 'qa'
-                                  : archPath !== null && method === 'GET'
-                                    ? 'architecture'
-                                    : diagramPath !== null && method === 'GET'
-                                      ? 'diagram'
-                                      : regenPath !== null && method === 'POST'
-                                        ? 'regenerate'
-                                        : qaItemPath !== null && method === 'GET'
-                                          ? 'qaItem'
-                                          : path === '/api/projects/-/slug' && method === 'GET'
-                                            ? 'slug'
-                                            : path === '/api/projects' && method === 'POST'
-                                              ? 'create'
-                                              : undefined
+                : queuePath !== null && method === 'GET'
+                  ? 'queue'
+                  : ideasPath !== null && method === 'GET'
+                    ? 'ideas'
+                    : reposPath !== null && method === 'GET'
+                      ? 'repositories'
+                      : ciPath !== null && method === 'GET'
+                        ? 'ci'
+                        : repoDriftPath !== null && method === 'GET'
+                          ? 'repositoryDrift'
+                          : repoDriftPath !== null && method === 'POST'
+                            ? 'runRepositoryDrift'
+                            : ideaPath !== null && method === 'GET'
+                              ? 'idea'
+                              : statePath !== null && method === 'PUT'
+                                ? 'ideaState'
+                                : driftPath !== null && method === 'GET'
+                                  ? 'drift'
+                                  : driftPath !== null && method === 'POST'
+                                    ? 'runDrift'
+                                    : qaPath !== null && method === 'GET'
+                                      ? 'qa'
+                                      : archPath !== null && method === 'GET'
+                                        ? 'architecture'
+                                        : diagramPath !== null && method === 'GET'
+                                          ? 'diagram'
+                                          : regenPath !== null && method === 'POST'
+                                            ? 'regenerate'
+                                            : qaItemPath !== null && method === 'GET'
+                                              ? 'qaItem'
+                                              : path === '/api/projects/-/slug' && method === 'GET'
+                                                ? 'slug'
+                                                : path === '/api/projects' && method === 'POST'
+                                                  ? 'create'
+                                                  : undefined
       if (call === undefined) return undefined
       requests.push({ call, path: url, body: bodyOf(init) })
       const next = answers.get(call)
@@ -373,6 +416,29 @@ export function fakeProjectsServer(
         if (!stored.has(slug))
           return errorAnswer({ kind: 'not-found', path, message: 'no project has this slug', requestId: 'r-404' }, 404)
         return json(ProjectChatsResponse.parse({ chats: chatsOf.get(slug) ?? [] }))
+      }
+      if (call === 'queue') {
+        const slug = decodeURIComponent(queuePath?.[1] ?? '')
+        if (!stored.has(slug))
+          return errorAnswer({ kind: 'not-found', path, message: 'no project has this slug', requestId: 'r-404' }, 404)
+        const configured = queueOf.get(slug)
+        if (configured !== undefined) return json(configured)
+        const base = ProjectDetailResponse.shape.queue.parse(queues[slug] ?? { inProgress: [], unread: [] })
+        return json(
+          QueueResponse.parse({
+            inProgress: base.inProgress.map((pull, idx) => ({
+              kind: 'local',
+              id: `${String(idx + 1).padStart(16, '0')}`,
+              pull,
+              issue: null,
+              priority: 0,
+              owner: null,
+            })),
+            unread: base.unread,
+            upNext: [],
+            linear: 'ok',
+          }),
+        )
       }
       if (call === 'repositories') {
         const slug = decodeURIComponent(reposPath?.[1] ?? '')
@@ -441,6 +507,7 @@ export function fakeProjectsServer(
           return errorAnswer({ kind: 'not-found', path, message: 'no such scope', requestId: 'r-404' }, 404)
         return json(ArchitectureScopeResponse.parse({ state, model: arch?.models.get(scope) ?? null }))
       }
+      if (call === 'ideaState') return ideaState(statePath?.[1] ?? '', statePath?.[2] ?? '', path, init)
       if (call === 'ideas' || call === 'idea') {
         const slug = decodeURIComponent((ideasPath ?? ideaPath)?.[1] ?? '')
         if (!stored.has(slug))

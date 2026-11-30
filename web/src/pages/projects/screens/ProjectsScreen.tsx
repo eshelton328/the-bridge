@@ -66,6 +66,8 @@ export type ProjectsScreenProps = {
   onInboxOpen?: ((id: string) => void) | undefined
   /** Opens a link in a new tab: an Open PR row's PR. */
   onLinkOpen?: ((url: string) => void) | undefined
+  /** Parks the open idea, or reopens a Parked one (R17); with none the button does nothing. */
+  onIdeaPark?: (() => void) | undefined
 }
 
 export function ProjectsScreen({
@@ -94,6 +96,7 @@ export function ProjectsScreen({
   newProject,
   onInboxOpen,
   onLinkOpen,
+  onIdeaPark,
 }: ProjectsScreenProps) {
   // The project page of `ui.open` (R4); the home when it names no card.
   const open = data.projects.find((p) => p.slug === ui.open)
@@ -180,6 +183,7 @@ export function ProjectsScreen({
                     onQaBack={onQaBack}
                     onInboxOpen={onInboxOpen}
                     onLinkOpen={onLinkOpen}
+                    onIdeaPark={onIdeaPark}
                     onQuickChat={() => {
                       onUiChange?.({ quickChat: {} })
                     }}
