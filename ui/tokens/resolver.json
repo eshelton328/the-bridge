@@ -1,0 +1,85 @@
+{
+  "name": "component-library-1701",
+  "version": "2025.10",
+  "description": "Theme picks the theme file; mode picks its dark or light group; size picks its text size group.",
+  "sets": {
+    "layout": {
+      "sources": [
+        {
+          "$ref": "layout.json"
+        }
+      ]
+    },
+    "motion": {
+      "sources": [
+        {
+          "$ref": "motion.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "contexts": {
+        "viewscreen": [
+          {
+            "$ref": "themes/viewscreen.json"
+          }
+        ]
+      },
+      "default": "viewscreen"
+    },
+    "mode": {
+      "contexts": {
+        "dark": [
+          {
+            "$ref": "modes/dark.json"
+          }
+        ],
+        "light": [
+          {
+            "$ref": "modes/light.json"
+          }
+        ]
+      },
+      "default": "dark"
+    },
+    "size": {
+      "contexts": {
+        "small": [
+          {
+            "$ref": "sizes/small.json"
+          }
+        ],
+        "default": [
+          {
+            "$ref": "sizes/default.json"
+          }
+        ],
+        "large": [
+          {
+            "$ref": "sizes/large.json"
+          }
+        ]
+      },
+      "default": "small"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/layout"
+    },
+    {
+      "$ref": "#/sets/motion"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/mode"
+    },
+    {
+      "$ref": "#/modifiers/size"
+    }
+  ]
+}

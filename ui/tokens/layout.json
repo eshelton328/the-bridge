@@ -1,0 +1,353 @@
+{
+  "spacing": {
+    "0": {
+      "$type": "dimension",
+      "$value": { "value": 0, "unit": "px" },
+      "$description": "0px of padding, gap or margin."
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": { "value": 2, "unit": "px" },
+      "$description": "2px of padding, gap or margin."
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": { "value": 4, "unit": "px" },
+      "$description": "4px of padding, gap or margin."
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": { "value": 6, "unit": "px" },
+      "$description": "6px of padding, gap or margin."
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": { "value": 8, "unit": "px" },
+      "$description": "8px of padding, gap or margin."
+    },
+    "10": {
+      "$type": "dimension",
+      "$value": { "value": 10, "unit": "px" },
+      "$description": "10px of padding, gap or margin."
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": { "value": 12, "unit": "px" },
+      "$description": "12px of padding, gap or margin."
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": { "value": 16, "unit": "px" },
+      "$description": "16px of padding, gap or margin."
+    },
+    "20": {
+      "$type": "dimension",
+      "$value": { "value": 20, "unit": "px" },
+      "$description": "20px of padding, gap or margin."
+    },
+    "24": {
+      "$type": "dimension",
+      "$value": { "value": 24, "unit": "px" },
+      "$description": "24px of padding, gap or margin, such as the padding of a Dialog with padding form (the Artifacts Add a link dialog, D5 403:7542)."
+    },
+    "32": {
+      "$type": "dimension",
+      "$value": { "value": 32, "unit": "px" },
+      "$description": "32px of padding, gap or margin."
+    },
+    "40": {
+      "$type": "dimension",
+      "$value": { "value": 40, "unit": "px" },
+      "$description": "40px of padding, gap or margin. Also the least width of the key column in ScriptExplanation's facts (Toolkit D10 440:1428, M08 440:1635); not a width for other boxes."
+    }
+  },
+  "size": {
+    "control": {
+      "xs": {
+        "$type": "dimension",
+        "$value": { "value": 24, "unit": "px" },
+        "$description": "The smallest buttons: a Button with size xs, such as Copy under a reply (Inbox T5 346:6404, 22 in Figma, on the 4 px grid). Not for inputs or touch targets on phone and tablet."
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": { "value": 28, "unit": "px" },
+        "$description": "Icon buttons."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": { "value": 32, "unit": "px" },
+        "$description": "Desktop buttons, inputs and chips."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": { "value": 36, "unit": "px" },
+        "$description": "Tablet and phone controls, and the width of a Switch track."
+      },
+      "form": {
+        "$type": "dimension",
+        "$value": { "value": 40, "unit": "px" },
+        "$description": "The text fields of a desktop form in a dialog: a TextField with size form, such as the Add a link dialog's fields (Artifacts D5 403:7552, 403:7571, 403:7580). Not for buttons, rows or phone fields, which use md, lg or xl."
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": { "value": 44, "unit": "px" },
+        "$description": "Sheet rows, full-width phone buttons and the rows of a large menu, such as the Inbox Snooze menu (D12 346:5303), and the least height of a Switch row, for touch."
+      }
+    },
+    "icon": {
+      "8": {
+        "$type": "dimension",
+        "$value": { "value": 8, "unit": "px" },
+        "$description": "Only the icon of a Badge size xs, the 16 px New pill of the phone's artifact rows (Artifacts M1 406:145, Figma's 9 px star on the 4 px grid, d-100); the Badge sets it on the icon it is given. Not for an icon that stands alone or in a control, which takes icon.12 or more."
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": { "value": 12, "unit": "px" },
+        "$description": "A 12px icon."
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": { "value": 16, "unit": "px" },
+        "$description": "A 16px icon."
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": { "value": 20, "unit": "px" },
+        "$description": "A 20px icon, and the height of a Switch track."
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": { "value": 24, "unit": "px" },
+        "$description": "A 24px icon."
+      }
+    },
+    "kindTile": {
+      "sm": {
+        "$type": "dimension",
+        "$value": { "value": 28, "unit": "px" },
+        "$description": "A kind tile in a row."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": { "value": 36, "unit": "px" },
+        "$description": "A kind tile in a header."
+      }
+    },
+    "thumbnail": {
+      "xs": {
+        "$type": "dimension",
+        "$value": { "value": 56, "unit": "px" },
+        "$description": "Width and height of a project's square picture on a project's page on an iPad in portrait and on the phone, 56 × 56 (Projects T01 179:31, M01 180:31). Use it for that picture's box; not for an artifact preview, which takes Thumbnail size sm, md or lg, or for the desktop and iPad landscape picture, which takes thumbnail.sm."
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": { "value": 64, "unit": "px" },
+        "$description": "Width of the framed preview at the start of a desktop artifact row, 64 × 40 (Artifacts D2 403:194). Use it through Thumbnail size sm; not for a card's preview, which fills the card, or for the nav rail, which takes shell.rail."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": { "value": 76, "unit": "px" },
+        "$description": "Width of the framed preview at the start of a phone artifact row, 76 × 48 (Artifacts M1 406:122). Use it through Thumbnail size md; not for a desktop row, which takes thumbnail.sm."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": { "value": 128, "unit": "px" },
+        "$description": "Width of the preview of an artifact row in the desktop list view and search results, 128 × 72 at 16:9 (Artifacts D4 403:8217). Use it through Thumbnail size lg; not for a card or the open artifact's preview, which fill their column."
+      }
+    },
+    "grabber": {
+      "width": {
+        "$type": "dimension",
+        "$value": { "value": 36, "unit": "px" },
+        "$description": "Width of the grabber bar at the top of a bottom sheet or drawer."
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": { "value": 5, "unit": "px" },
+        "$description": "Height of the grabber bar at the top of a bottom sheet or drawer."
+      }
+    },
+    "shell": {
+      "rail": {
+        "$type": "dimension",
+        "$value": { "value": 64, "unit": "px" },
+        "$description": "Width of the desktop nav rail."
+      },
+      "tabBar": {
+        "$type": "dimension",
+        "$value": { "value": 77, "unit": "px" },
+        "$description": "Height of the tablet and phone tab bar, with the home-indicator area."
+      },
+      "tabGroup": {
+        "$type": "dimension",
+        "$value": { "value": 456, "unit": "px" },
+        "$description": "Width of the centred tab group of the tablet tab bar (TabBar size tablet): Toolkit T01 424:3864 to 424:3899 and Inbox T1 346:5575 to 346:5605, x 150 to 606 of the 756 px frame, shared equally by five or six tabs. Not for the phone tab bar, whose tabs share the whole width, or for a pane or a dialog."
+      },
+      "listPane": {
+        "$type": "dimension",
+        "$value": { "value": 420, "unit": "px" },
+        "$description": "Width of a list pane: Inbox, Artifacts and Toolkit."
+      },
+      "sidebar": {
+        "$type": "dimension",
+        "$value": { "value": 328, "unit": "px" },
+        "$description": "Width of the Workbench sidebar and the file tree."
+      },
+      "sidePane": {
+        "$type": "dimension",
+        "$value": { "value": 380, "unit": "px" },
+        "$description": "Width of the Workbench side chat."
+      },
+      "widePane": {
+        "$type": "dimension",
+        "$value": { "value": 420, "unit": "px" },
+        "$description": "Width of the Workbench subagents pane."
+      },
+      "thread": {
+        "$type": "dimension",
+        "$value": { "value": 768, "unit": "px" },
+        "$description": "Largest width of a chat column, its messages and its reply box (ChatColumn). 768 is the owner's choice, ChatGPT's 48rem, so the lines stay short enough to read. The 1512 px Figma frames draw the column 1074 wide (Workspaces D06 158:914 and 158:934, D15 to D21); the pages record that as a known difference. On a wider screen the column stops here, centred. It is also the Narrow choice of the-bridge's Chat width setting (d-119). Not for a pane or a dialog."
+      },
+      "threadWide": {
+        "$type": "dimension",
+        "$value": { "value": 1040, "unit": "px" },
+        "$description": "Largest width of a chat's transcript and reply box together when the owner picks Chat width Wide in the-bridge's Settings (d-119, bridge-coord 2026-11-23); the column sits in the middle of a wider chat pane and fills a narrower one. Narrow is shell.thread (768); Full has no largest width. Not for ChatColumn's default, a pane or a dialog."
+      },
+      "discussionPane": {
+        "$type": "dimension",
+        "$value": { "value": 800, "unit": "px" },
+        "$description": "Largest width of the side pane beside an open item (DetailSplit side), such as the Inbox and Artifacts discussion: shell.thread (768) plus the panel's 12 start and 20 end padding (Inbox D14 403:947), so its chat column fills it. A literal value, not derived from shell.thread: change both together. Below it the pane takes what the item leaves, 628 in the 1512 px frames. Not for the AppShell side slot, which takes sidePane or widePane."
+      },
+      "detailWide": {
+        "$type": "dimension",
+        "$value": { "value": 1024, "unit": "px" },
+        "$description": "Largest content width of a detail column (Container size detail) when its space is at least detailWideFrom wide; the column then sits in the middle. Below that it is shell.detail (748), as every Figma frame draws it."
+      },
+      "detailWideFrom": {
+        "$type": "dimension",
+        "$value": { "value": 1600, "unit": "px" },
+        "$description": "The width of the space (the AppShell detail) from which a detail column takes shell.detailWide and centres itself, and a Toolkit item or full page (Container size item or page) stops at shell.itemWide or shell.pageWide and centres itself. Wider than the 1448 px detail of the 1512 px Figma frames, so no frame changes. Only for that container query; not a width of a box."
+      },
+      "itemWide": {
+        "$type": "dimension",
+        "$value": { "value": 1028, "unit": "px" },
+        "$description": "Largest width of an open Toolkit item (Container size item), padding included: 948 of content and the desktop's 40 sides, as the 1512 px Figma frames draw it (D03 427:250, D17 474:393, D19 482:349). It applies only when the space (the AppShell detail) is at least detailWideFrom wide; the item then sits in the middle. Below that the item fills its space. Not for the Inbox task column, which takes detail and detailWide, or for a pane or a dialog."
+      },
+      "pageWide": {
+        "$type": "dimension",
+        "$value": { "value": 1448, "unit": "px" },
+        "$description": "Largest width of a Toolkit full page (Container size page), padding included: 1384 of content and 32 sides, the whole detail of the 1512 px Figma frames (map D02 426:53, Activity D11 444:153, workflow D13 446:153). It applies only when the space (the AppShell detail) is at least detailWideFrom wide; the page then sits in the middle. Below that the page fills its space. Not for an open item, which takes itemWide, or for a pane or a dialog."
+      },
+      "popoverXs": {
+        "$type": "dimension",
+        "$value": { "value": 160, "unit": "px" },
+        "$description": "Width of the Workbench skill picker, the short list of skills a composer opens after \"/\" (Workbench D1 105:406). Not for a menu or a filter, which is at least popoverSm (240)."
+      },
+      "popoverSm": {
+        "$type": "dimension",
+        "$value": { "value": 240, "unit": "px" },
+        "$description": "Width of a small menu."
+      },
+      "submenu": {
+        "$type": "dimension",
+        "$value": { "value": 200, "unit": "px" },
+        "$description": "Width of a menu's submenu, the list that opens beside a row such as Move to workspace (Workbench D1 105:473). Not for a menu a button opens, which is at least popoverSm (240)."
+      },
+      "popoverPhone": {
+        "$type": "dimension",
+        "$value": { "value": 220, "unit": "px" },
+        "$description": "Width of the phone's New menu, the short menu that + at the top of the Workspaces list opens (M15 208:515), so it leaves the end of the row title under it clear. Use it through Menu width phone. Not for a desktop or tablet menu, which is at least popoverSm (240), or a submenu, which takes submenu (200)."
+      },
+      "popoverSort": {
+        "$type": "dimension",
+        "$value": { "value": 280, "unit": "px" },
+        "$description": "Width of a menu whose choices have a description line, such as the Inbox Sort menu (D9 346:4000). Not for a popover of controls, which takes popover (320)."
+      },
+      "popoverFilter": {
+        "$type": "dimension",
+        "$value": { "value": 300, "unit": "px" },
+        "$description": "Width of the Inbox Filter menu (D4 346:1737). Other filter and snooze popovers take popover (320)."
+      },
+      "popover": {
+        "$type": "dimension",
+        "$value": { "value": 320, "unit": "px" },
+        "$description": "Width of a filter or snooze popover."
+      },
+      "searchField": {
+        "$type": "dimension",
+        "$value": { "value": 320, "unit": "px" },
+        "$description": "Width of the search field in a desktop DataTableToolbar, beside its filter chips (Projects Ideas D08 262:143, QA D06). Not for a search that takes the row's free width, such as the Inbox list tools or a tablet or phone toolbar."
+      },
+      "rowAction": {
+        "$type": "dimension",
+        "$value": { "value": 92, "unit": "px" },
+        "$description": "Width of the button at the end of a DataTable row with a pointer, such as Launch, Stop or Open (Projects QA D06 256:222, 256:396). Not for a touch layout, which takes rowActionTouch, or for other buttons, which are as wide as their label."
+      },
+      "rowActionTouch": {
+        "$type": "dimension",
+        "$value": { "value": 108, "unit": "px" },
+        "$description": "Width of the button at the end of a DataTable row on a tablet or phone (Projects QA T06b 257:171). Not for a pointer layout, which takes rowAction."
+      },
+      "pagerRows": {
+        "$type": "dimension",
+        "$value": { "value": 120, "unit": "px" },
+        "$description": "Width of the Pager's Rows picker on a desktop or tablet (Projects QA D06, T06 and T06b, and the Overview pager frames)."
+      },
+      "popoverLg": {
+        "$type": "dimension",
+        "$value": { "value": 360, "unit": "px" },
+        "$description": "Width of the skill picker."
+      },
+      "popoverPicker": {
+        "$type": "dimension",
+        "$value": { "value": 380, "unit": "px" },
+        "$description": "Width of the Run in picker (Inbox D3 346:1234). Not for the Workbench side chat, which takes sidePane."
+      },
+      "pickerMin": {
+        "$type": "dimension",
+        "$value": { "value": 240, "unit": "px" },
+        "$description": "Least width of a composer's picker list, such as the skill list after \"/\": Popover width composer is 40% of the composer's width, at least this and at most pickerMax (screen review R8). Not for a popover of a fixed width, such as a menu (popoverSm) or the Run in picker (popoverPicker), or for the phone, whose list takes the composer's whole width (Popover width trigger)."
+      },
+      "pickerMax": {
+        "$type": "dimension",
+        "$value": { "value": 400, "unit": "px" },
+        "$description": "Most width of a composer's picker list, such as the skill list after \"/\": Popover width composer is 40% of the composer's width, at least pickerMin and at most this, so it stays a list and not a pane on a wide screen (screen review R8). Not for a popover of a fixed width, such as the Run in picker (popoverPicker), or for the phone, whose list takes the composer's whole width (Popover width trigger)."
+      },
+      "pickerHeight": {
+        "$type": "dimension",
+        "$value": { "value": 288, "unit": "px" },
+        "$description": "Most height of a composer's picker list, such as the skill list after \"/\" (review R34: a chat with 60 skills covered the phone's chat header): Popover maxHeight picker caps the box at this, or less where the room beside the trigger is less, and the list scrolls inside. At Popover density compact it holds the label row and five and a half 44 px rows, so the cut row shows the list goes on. Not for a menu or a filter popover, which keep the room beside the trigger (maxHeight available), or for a width."
+      },
+      "dialog": {
+        "$type": "dimension",
+        "$value": { "value": 440, "unit": "px" },
+        "$description": "Width of a confirm dialog."
+      },
+      "dialogLg": {
+        "$type": "dimension",
+        "$value": { "value": 540, "unit": "px" },
+        "$description": "Width of the New chat dialog."
+      },
+      "dialogWide": {
+        "$type": "dimension",
+        "$value": { "value": 720, "unit": "px" },
+        "$description": "Width of a dialog that shows a long text to read, such as the Inbox suggested prompt (D8 346:3543). Not for a confirm dialog or a form."
+      },
+      "detail": {
+        "$type": "dimension",
+        "$value": { "value": 748, "unit": "px" },
+        "$description": "Most content width of a detail column, such as the Inbox task (D1 346:306). Use it through Container size detail; not for a pane or a dialog."
+      },
+      "safeAreaBottom": {
+        "$type": "dimension",
+        "$value": { "value": 34, "unit": "px" },
+        "$description": "Bottom padding for the phone home indicator."
+      },
+      "keyboard": {
+        "$type": "dimension",
+        "$value": { "value": 380, "unit": "px" },
+        "$description": "The phone's on-screen keyboard with Safari's form bar (Workbench M10 147:97): the inset AppShell expects before a first keyboard is measured. Not a layout size; never size a page or a pane with it."
+      }
+    }
+  }
+}

@@ -1,0 +1,3125 @@
+{
+  "dark": {
+    "color": {
+      "bg": {
+        "canvas": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0275, 0.0431, 0.0784],
+            "alpha": 1,
+            "hex": "#070b14"
+          },
+          "$description": "Page background behind everything. Never use it for a pane or a control."
+        }
+      },
+      "surface": {
+        "chrome": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0588, 0.0863, 0.149],
+            "alpha": 0.96,
+            "hex": "#0f1626"
+          },
+          "$description": "The nav rail and the tab bar."
+        },
+        "pane": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0588, 0.0863, 0.149],
+            "alpha": 0.85,
+            "hex": "#0f1626"
+          },
+          "$description": "Panes, sidebars, side panels, split panes and cards that sit on the canvas."
+        },
+        "overlay": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0588, 0.0863, 0.149],
+            "alpha": 0.98,
+            "hex": "#0f1626"
+          },
+          "$description": "Menus, popovers, pickers, sheets, dialogs and the drawer, and the minimap that floats over a MapGraph's drawing (Toolkit M11 461:1255)."
+        },
+        "raised": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0902, 0.1294, 0.2275],
+            "alpha": 1,
+            "hex": "#17213a"
+          },
+          "$description": "Secondary buttons, inputs, message bubbles, the composer and step cards, and the opaque fill of a MetaChip with surface raised (the Inbox task chips) and of a Popover with surface raised (the Inbox popovers, which Figma fills opaque). Text on it uses fg.default or fg.muted, never fg.subtle."
+        },
+        "inset": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0902, 0.1294, 0.2275],
+            "alpha": 0.7,
+            "hex": "#17213a"
+          },
+          "$description": "Fields and chips set into a pane: search, filter chips, meta chips, the prompt box, and the fill of a Badge with variant monoPill (where a search matched, Artifacts D4 403:8241)."
+        },
+        "well": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0275, 0.0431, 0.0784],
+            "alpha": 0.6,
+            "hex": "#070b14"
+          },
+          "$description": "Recessed areas: the file tree column, a focused prompt, command blocks."
+        },
+        "selected": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0784, 0.149, 0.2471],
+            "alpha": 1,
+            "hex": "#14263f"
+          },
+          "$description": "The selected rail item, row, chip, tab, segment or menu item. Text on it uses fg.default, fg.muted or fg.accent, never fg.subtle."
+        },
+        "discuss": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6196, 0.5608, 1.0],
+            "alpha": 0.3,
+            "hex": "#9e8fff"
+          },
+          "$description": "The fill of a pressed Button with pressedBorder discuss: the Discuss toggle while its discussion is open (Inbox 403:943, Artifacts 452:2341 in D7 and 452:2951 in D8), Figma's violet at 30 %. Its label stays fg.default (7.9:1 or more over it on bg.canvas, surface.pane and surface.raised in both themes) and its border accent.discuss (3.4:1 or more). Not for text, a selected row or chip (surface.selected), or a primary Button, which keeps its own fill; not for a violet label, since accent.discuss over it gives under 4.5:1."
+        }
+      },
+      "skeleton": {
+        "base": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.5412, 0.5922, 0.7216],
+            "alpha": 0.2,
+            "hex": "#8a97b8"
+          },
+          "$description": "The fill of a Skeleton (line, block or circle) where content is still loading, on any surface. Not for a disabled control, a divider or an empty state."
+        },
+        "shine": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.5412, 0.5922, 0.7216],
+            "alpha": 0.28,
+            "hex": "#8a97b8"
+          },
+          "$description": "The band that moves across a Skeleton as it shimmers, over skeleton.base. Not for a highlight or a selected state, and not shown with prefers-reduced-motion."
+        }
+      },
+      "fg": {
+        "default": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.902, 0.9255, 1.0],
+            "alpha": 1,
+            "hex": "#e6ecff"
+          },
+          "$description": "Primary text."
+        },
+        "muted": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.5412, 0.5922, 0.7216],
+            "alpha": 1,
+            "hex": "#8a97b8"
+          },
+          "$description": "Secondary text: meta, descriptions, idle labels."
+        },
+        "subtle": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.4745, 0.5255, 0.651],
+            "alpha": 1,
+            "hex": "#7986a6"
+          },
+          "$description": "Third-level text: counts, placeholders, section labels, ages. Only on bg.canvas, surface.pane, surface.chrome, surface.overlay, surface.inset or surface.well."
+        },
+        "accent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 1,
+            "hex": "#5ee1ff"
+          },
+          "$description": "Links and selected labels, and the icon of a highlighted row in a compact menu (Workbench D1 105:449, D2b)."
+        },
+        "onAccent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0275, 0.0431, 0.0784],
+            "alpha": 1,
+            "hex": "#070b14"
+          },
+          "$description": "Text and icons on accent.default, a solid status.danger fill, or the needs-you count badge on status.needsYou.fg, and the thumb of a Switch, on or off."
+        }
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.1412, 0.1922, 0.3098],
+            "alpha": 1,
+            "hex": "#24314f"
+          },
+          "$description": "Every 1px border and divider, and empty meter segments."
+        },
+        "selected": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 0.5,
+            "hex": "#5ee1ff"
+          },
+          "$description": "The border of a selected or running item, and of a pressed Button with pressedBorder=\"selected\" (a selected toggle chip). Not for an open menu trigger or a pressed Sort or Filter, which use border.active. Laid over surface.selected it keeps 3:1 against bg.canvas, surface.pane and surface.raised (WCAG 1.4.11), which is why the light value is 0.75 alpha (Figma's 0.5 gives 2.13 on light bg.canvas); dark keeps Figma's 0.5."
+        },
+        "active": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 0.7,
+            "hex": "#5ee1ff"
+          },
+          "$description": "The border of an open menu trigger, a pressed Button, a drop target or a lifted row. Laid over surface.selected it keeps 3:1 against bg.canvas, surface.pane and surface.raised (WCAG 1.4.11), which is why the light value is 0.75 alpha."
+        },
+        "focus": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 1,
+            "hex": "#5ee1ff"
+          },
+          "$description": "The keyboard focus ring, drawn at borderWidths.strong."
+        },
+        "control": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.5412, 0.5922, 0.7216],
+            "alpha": 0.7,
+            "hex": "#8a97b8"
+          },
+          "$description": "The border of an unchecked checkbox or other small control, and the track of a Switch that is off. Not for pane or card borders, which use border.default."
+        },
+        "accent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 0.5,
+            "hex": "#5ee1ff"
+          },
+          "$description": "The border of a toast that confirms an action, such as a move with Undo (Workbench D20 417:2135). Not for selected items, which use border.selected."
+        },
+        "discuss": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6196, 0.5608, 1.0],
+            "alpha": 0.5,
+            "hex": "#9e8fff"
+          },
+          "$description": "The border of a toast that confirms an action taken from a discussion, such as tasks created from one (Inbox D18 403:2943). Not for text, and not for the border of a pressed Discuss button, which needs 3:1 and uses accent.discuss."
+        }
+      },
+      "accent": {
+        "default": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 1,
+            "hex": "#5ee1ff"
+          },
+          "$description": "Fill of the primary button, checked checkboxes, the track of a Switch that is on, and meter fills. Text on it uses fg.onAccent."
+        },
+        "subtle": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 0.14,
+            "hex": "#5ee1ff"
+          },
+          "$description": "Tint behind an accent item."
+        },
+        "faint": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 0.08,
+            "hex": "#5ee1ff"
+          },
+          "$description": "The faintest accent tint, behind hovered or highlighted rows."
+        },
+        "discuss": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6196, 0.5608, 1.0],
+            "alpha": 1,
+            "hex": "#9e8fff"
+          },
+          "$description": "The Discuss action, update proposals, the composer caret, the checked box of a Checkbox with tone discuss (the new tasks a discussion proposes) and the border of a pressed Button with pressedBorder discuss (the Discuss toggle while its discussion is open, Inbox 403:943, Artifacts 452:2341), drawn over its surface.discuss fill."
+        }
+      },
+      "overlay": {
+        "scrim": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0275, 0.0431, 0.0784],
+            "alpha": 0.65,
+            "hex": "#070b14"
+          },
+          "$description": "Scrim behind dialogs, sheets and drawers."
+        }
+      },
+      "backdrop": {
+        "glow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.1059, 0.1647, 0.3333],
+            "alpha": 0.85,
+            "hex": "#1b2a55"
+          },
+          "$description": "Centre colour of the page backdrop's radial glow."
+        },
+        "glowEdge": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0667, 0.1059, 0.2078],
+            "alpha": 0.425,
+            "hex": "#111b35"
+          },
+          "$description": "Edge colour of the page backdrop's radial glow."
+        },
+        "star": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.902, 0.9255, 1.0],
+            "alpha": 0.6,
+            "hex": "#e6ecff"
+          },
+          "$description": "Stars on the page backdrop."
+        }
+      },
+      "status": {
+        "working": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.3686, 0.8824, 1.0],
+              "alpha": 1,
+              "hex": "#5ee1ff"
+            },
+            "$description": "Text, icons and solid fills for this status. An agent is working."
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.3686, 0.8824, 1.0],
+              "alpha": 0.14,
+              "hex": "#5ee1ff"
+            },
+            "$description": "Tint behind this status, as on a pill. An agent is working."
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.3686, 0.8824, 1.0],
+              "alpha": 0.5,
+              "hex": "#5ee1ff"
+            },
+            "$description": "Border for this status. An agent is working."
+          }
+        },
+        "running": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6196, 0.5608, 1.0],
+              "alpha": 1,
+              "hex": "#9e8fff"
+            },
+            "$description": "Text, icons and solid fills for this status. A run is in progress."
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6196, 0.5608, 1.0],
+              "alpha": 0.14,
+              "hex": "#9e8fff"
+            },
+            "$description": "Tint behind this status, as on a pill. A run is in progress."
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6196, 0.5608, 1.0],
+              "alpha": 0.5,
+              "hex": "#9e8fff"
+            },
+            "$description": "Border for this status. A run is in progress."
+          }
+        },
+        "needsYou": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.7216, 0.4196],
+              "alpha": 1,
+              "hex": "#ffb86b"
+            },
+            "$description": "Text, icons and solid fills for this status. Something waits for the owner: an approval, a question."
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.7216, 0.4196],
+              "alpha": 0.14,
+              "hex": "#ffb86b"
+            },
+            "$description": "Tint behind this status, as on a pill. Something waits for the owner: an approval, a question."
+          },
+          "faint": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.7216, 0.4196],
+              "alpha": 0.08,
+              "hex": "#ffb86b"
+            },
+            "$description": "A faint tint over a whole box that waits for the owner: Panel with tone needsYou (Inbox D2 346:772, 0.08 in Figma). Not for pills, tiles or rows, which use bg."
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.7216, 0.4196],
+              "alpha": 0.5,
+              "hex": "#ffb86b"
+            },
+            "$description": "Border for this status. Something waits for the owner: an approval, a question."
+          }
+        },
+        "idle": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6078, 0.6549, 0.7765],
+              "alpha": 1,
+              "hex": "#9ba7c6"
+            },
+            "$description": "Text, icons and solid fills for this status. Nothing is happening."
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.5412, 0.5922, 0.7216],
+              "alpha": 0.14,
+              "hex": "#8a97b8"
+            },
+            "$description": "Tint behind this status, as on a pill. Nothing is happening."
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.5412, 0.5922, 0.7216],
+              "alpha": 0.5,
+              "hex": "#8a97b8"
+            },
+            "$description": "Border for this status. Nothing is happening."
+          }
+        },
+        "done": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.4314, 0.9059, 0.6588],
+              "alpha": 1,
+              "hex": "#6ee7a8"
+            },
+            "$description": "Text, icons and solid fills for this status. Finished or passed."
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.4314, 0.9059, 0.6588],
+              "alpha": 0.14,
+              "hex": "#6ee7a8"
+            },
+            "$description": "Tint behind this status, as on a pill. Finished or passed."
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.4314, 0.9059, 0.6588],
+              "alpha": 0.5,
+              "hex": "#6ee7a8"
+            },
+            "$description": "Border for this status. Finished or passed."
+          }
+        },
+        "danger": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.4196, 0.502],
+              "alpha": 1,
+              "hex": "#ff6b80"
+            },
+            "$description": "Text, icons and solid fills for this status. Failed, denied or destructive."
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.4196, 0.502],
+              "alpha": 0.14,
+              "hex": "#ff6b80"
+            },
+            "$description": "Tint behind this status, as on a pill. Failed, denied or destructive."
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.4196, 0.502],
+              "alpha": 0.5,
+              "hex": "#ff6b80"
+            },
+            "$description": "Border for this status. Failed, denied or destructive."
+          }
+        }
+      },
+      "callout": {
+        "note": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.3686, 0.8824, 1], "alpha": 1, "hex": "#5ee1ff" },
+            "$description": "The icon and title of a Markdown callout for a note: background or context worth knowing (GitHub's > [!NOTE]). Only in Callout; today the same value as status.working.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.3686, 0.8824, 1], "alpha": 0.5, "hex": "#5ee1ff" },
+            "$description": "The 1 px border of a Markdown callout for a note: background or context worth knowing. Only in Callout; today the same value as status.working.border, so a theme can change it alone."
+          }
+        },
+        "tip": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.4314, 0.9059, 0.6588], "alpha": 1, "hex": "#6ee7a8" },
+            "$description": "The icon and title of a Markdown callout for a tip: advice that helps but is optional (GitHub's > [!TIP]). Only in Callout; today the same value as status.done.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.4314, 0.9059, 0.6588], "alpha": 0.5, "hex": "#6ee7a8" },
+            "$description": "The 1 px border of a Markdown callout for a tip: advice that helps but is optional. Only in Callout; today the same value as status.done.border, so a theme can change it alone."
+          }
+        },
+        "important": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.6196, 0.5608, 1], "alpha": 1, "hex": "#9e8fff" },
+            "$description": "The icon and title of a Markdown callout for important: what the reader must know to succeed (GitHub's > [!IMPORTANT]). Only in Callout; today the same value as status.running.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.6196, 0.5608, 1], "alpha": 0.5, "hex": "#9e8fff" },
+            "$description": "The 1 px border of a Markdown callout for important: what the reader must know to succeed. Only in Callout; today the same value as status.running.border, so a theme can change it alone."
+          }
+        },
+        "warning": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [1, 0.7216, 0.4196], "alpha": 1, "hex": "#ffb86b" },
+            "$description": "The icon and title of a Markdown callout for a warning: a risk that needs the reader's attention (GitHub's > [!WARNING]). Only in Callout; today the same value as status.needsYou.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [1, 0.7216, 0.4196], "alpha": 0.5, "hex": "#ffb86b" },
+            "$description": "The 1 px border of a Markdown callout for a warning: a risk that needs the reader's attention. Only in Callout; today the same value as status.needsYou.border, so a theme can change it alone."
+          }
+        },
+        "caution": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [1, 0.4196, 0.502], "alpha": 1, "hex": "#ff6b80" },
+            "$description": "The icon and title of a Markdown callout for caution: an action with a bad or destructive outcome (GitHub's > [!CAUTION]). Only in Callout; today the same value as status.danger.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [1, 0.4196, 0.502], "alpha": 0.5, "hex": "#ff6b80" },
+            "$description": "The 1 px border of a Markdown callout for caution: an action with a bad or destructive outcome. Only in Callout; today the same value as status.danger.border, so a theme can change it alone."
+          }
+        }
+      },
+      "diff": {
+        "added": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.4314, 0.9059, 0.6588],
+              "alpha": 1,
+              "hex": "#6ee7a8"
+            },
+            "$description": "Added lines in a diff."
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.4314, 0.9059, 0.6588],
+              "alpha": 0.1,
+              "hex": "#6ee7a8"
+            },
+            "$description": "Tint behind added lines."
+          }
+        },
+        "removed": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.6039, 0.6706],
+              "alpha": 1,
+              "hex": "#ff9aab"
+            },
+            "$description": "Removed lines in a diff."
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [1.0, 0.4196, 0.502],
+              "alpha": 0.1,
+              "hex": "#ff6b80"
+            },
+            "$description": "Tint behind removed lines."
+          }
+        }
+      },
+      "kind": {
+        "skill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 1,
+            "hex": "#5ee1ff"
+          },
+          "$description": "Mark and tile colour for a toolkit skill."
+        },
+        "agent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6196, 0.5608, 1.0],
+            "alpha": 1,
+            "hex": "#9e8fff"
+          },
+          "$description": "Mark and tile colour for a toolkit agent."
+        },
+        "rule": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.7216, 0.4196],
+            "alpha": 1,
+            "hex": "#ffb86b"
+          },
+          "$description": "Mark and tile colour for a toolkit rule."
+        },
+        "workflow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.4314, 0.9059, 0.6588],
+            "alpha": 1,
+            "hex": "#6ee7a8"
+          },
+          "$description": "Mark and tile colour for a toolkit workflow."
+        },
+        "hook": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.6039, 0.6706],
+            "alpha": 1,
+            "hex": "#ff9aab"
+          },
+          "$description": "Mark and tile colour for a toolkit hook."
+        }
+      },
+      "kindTint": {
+        "skill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 0.12,
+            "hex": "#5ee1ff"
+          },
+          "$description": "Tint behind a toolkit skill mark, as on a kind tile or kind badge."
+        },
+        "agent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6196, 0.5608, 1.0],
+            "alpha": 0.12,
+            "hex": "#9e8fff"
+          },
+          "$description": "Tint behind a toolkit agent mark, as on a kind tile or kind badge."
+        },
+        "rule": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.7216, 0.4196],
+            "alpha": 0.12,
+            "hex": "#ffb86b"
+          },
+          "$description": "Tint behind a toolkit rule mark, as on a kind tile or kind badge."
+        },
+        "workflow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.4314, 0.9059, 0.6588],
+            "alpha": 0.12,
+            "hex": "#6ee7a8"
+          },
+          "$description": "Tint behind a toolkit workflow mark, as on a kind tile or kind badge."
+        },
+        "hook": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.6039, 0.6706],
+            "alpha": 0.12,
+            "hex": "#ff9aab"
+          },
+          "$description": "Tint behind a toolkit hook mark, as on a kind tile or kind badge."
+        }
+      },
+      "kindBorder": {
+        "skill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 0.6,
+            "hex": "#5ee1ff"
+          },
+          "$description": "Border of a toolkit skill node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.skill); its icon keeps kind.skill. Not for the toolkit map (D2), whose nodes use kind.skill, and not for text or icons."
+        },
+        "agent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6196, 0.5608, 1.0],
+            "alpha": 0.6,
+            "hex": "#9e8fff"
+          },
+          "$description": "Border of a toolkit agent node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.agent); its icon keeps kind.agent. Not for the toolkit map (D2), whose nodes use kind.agent, and not for text or icons."
+        },
+        "rule": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.7216, 0.4196],
+            "alpha": 0.6,
+            "hex": "#ffb86b"
+          },
+          "$description": "Border of a toolkit rule node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.rule); its icon keeps kind.rule. Not for the toolkit map (D2), whose nodes use kind.rule, and not for text or icons."
+        },
+        "workflow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.4314, 0.9059, 0.6588],
+            "alpha": 0.6,
+            "hex": "#6ee7a8"
+          },
+          "$description": "Border of a toolkit workflow node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.workflow); its icon keeps kind.workflow. Not for the toolkit map (D2), whose nodes use kind.workflow, and not for text or icons."
+        },
+        "hook": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.6039, 0.6706],
+            "alpha": 0.6,
+            "hex": "#ff9aab"
+          },
+          "$description": "Border of a toolkit hook node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.hook); its icon keeps kind.hook. Not for the toolkit map (D2), whose nodes use kind.hook, and not for text or icons."
+        }
+      },
+      "kindBorderFaint": {
+        "skill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 0.45,
+            "hex": "#5ee1ff"
+          },
+          "$description": "Border of a toolkit skill node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.skill), a step fainter than kindBorder.skill. Not for graph nodes, text or icons."
+        },
+        "agent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6196, 0.5608, 1.0],
+            "alpha": 0.45,
+            "hex": "#9e8fff"
+          },
+          "$description": "Border of a toolkit agent node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.agent), a step fainter than kindBorder.agent. Not for graph nodes, text or icons."
+        },
+        "rule": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.7216, 0.4196],
+            "alpha": 0.45,
+            "hex": "#ffb86b"
+          },
+          "$description": "Border of a toolkit rule node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.rule), a step fainter than kindBorder.rule. Not for graph nodes, text or icons."
+        },
+        "workflow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.4314, 0.9059, 0.6588],
+            "alpha": 0.45,
+            "hex": "#6ee7a8"
+          },
+          "$description": "Border of a toolkit workflow node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.workflow), a step fainter than kindBorder.workflow. Not for graph nodes, text or icons."
+        },
+        "hook": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.6039, 0.6706],
+            "alpha": 0.45,
+            "hex": "#ff9aab"
+          },
+          "$description": "Border of a toolkit hook node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.hook), a step fainter than kindBorder.hook. Not for graph nodes, text or icons."
+        }
+      },
+      "agent": {
+        "claude": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.851, 0.4667, 0.3412],
+            "alpha": 1,
+            "hex": "#d97757"
+          },
+          "$description": "The Claude kind mark."
+        },
+        "codex": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.902, 0.9255, 1.0],
+            "alpha": 1,
+            "hex": "#e6ecff"
+          },
+          "$description": "The Codex kind mark."
+        },
+        "shell": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.5412, 0.5922, 0.7216],
+            "alpha": 1,
+            "hex": "#8a97b8"
+          },
+          "$description": "The shell kind mark."
+        }
+      },
+      "code": {
+        "keyword": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6196, 0.5608, 1.0],
+            "alpha": 1,
+            "hex": "#9e8fff"
+          },
+          "$description": "Syntax colour for keywords in CodeLines (if, return, import). Only for code text, never for labels or marks."
+        },
+        "string": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.7216, 0.4196],
+            "alpha": 1,
+            "hex": "#ffb86b"
+          },
+          "$description": "Syntax colour for string literals in CodeLines. Only for code text, never for labels or marks."
+        },
+        "comment": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.4314, 0.9059, 0.6588],
+            "alpha": 1,
+            "hex": "#6ee7a8"
+          },
+          "$description": "Syntax colour for comments and the shebang line in CodeLines (Toolkit D6 432:2307). Only for code text, never for labels or marks."
+        },
+        "number": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 0.6039, 0.6706],
+            "alpha": 1,
+            "hex": "#ff9aab"
+          },
+          "$description": "Syntax colour for numbers and constants in CodeLines. Only for code text, never for labels or marks."
+        },
+        "function": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3686, 0.8824, 1.0],
+            "alpha": 1,
+            "hex": "#5ee1ff"
+          },
+          "$description": "Syntax colour for function and command names in CodeLines. Only for code text, never for labels or marks."
+        }
+      }
+    },
+    "shadow": {
+      "overlay": {
+        "$type": "shadow",
+        "$value": {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.0, 0.0],
+            "alpha": 0.55,
+            "hex": "#000000"
+          },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 12, "unit": "px" },
+          "blur": { "value": 32, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        "$description": "Popovers, menus, pickers and sheets."
+      },
+      "dialog": {
+        "$type": "shadow",
+        "$value": {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.0, 0.0],
+            "alpha": 0.6,
+            "hex": "#000000"
+          },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 20, "unit": "px" },
+          "blur": { "value": 48, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        "$description": "Dialogs."
+      },
+      "lift": {
+        "$type": "shadow",
+        "$value": {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.0, 0.0],
+            "alpha": 0.6,
+            "hex": "#000000"
+          },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 8, "unit": "px" },
+          "blur": { "value": 20, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        "$description": "A dragged or long-pressed row."
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "bg": {
+        "canvas": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9529, 0.9608, 0.9804],
+            "alpha": 1,
+            "hex": "#f3f5fa"
+          }
+        }
+      },
+      "surface": {
+        "chrome": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 1.0, 1.0],
+            "alpha": 0.96,
+            "hex": "#ffffff"
+          }
+        },
+        "pane": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 1.0, 1.0],
+            "alpha": 0.85,
+            "hex": "#ffffff"
+          }
+        },
+        "overlay": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 1.0, 1.0],
+            "alpha": 0.98,
+            "hex": "#ffffff"
+          }
+        },
+        "raised": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 1.0, 1.0],
+            "alpha": 1,
+            "hex": "#ffffff"
+          }
+        },
+        "inset": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.902, 0.9216, 0.9608],
+            "alpha": 0.7,
+            "hex": "#e6ebf5"
+          }
+        },
+        "well": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9137, 0.9294, 0.9608],
+            "alpha": 0.6,
+            "hex": "#e9edf5"
+          }
+        },
+        "selected": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.8627, 0.9529, 0.9804],
+            "alpha": 1,
+            "hex": "#dcf3fa"
+          }
+        },
+        "discuss": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2941, 0.8392],
+            "alpha": 0.3,
+            "hex": "#5b4bd6"
+          }
+        }
+      },
+      "skeleton": {
+        "base": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2902, 0.3373, 0.4588],
+            "alpha": 0.14,
+            "hex": "#4a5675"
+          },
+          "$description": "The fill of a Skeleton (line, block or circle) where content is still loading, on any surface. Not for a disabled control, a divider or an empty state."
+        },
+        "shine": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2902, 0.3373, 0.4588],
+            "alpha": 0.07,
+            "hex": "#4a5675"
+          },
+          "$description": "The band that moves across a Skeleton as it shimmers, over skeleton.base. Not for a highlight or a selected state, and not shown with prefers-reduced-motion."
+        }
+      },
+      "fg": {
+        "default": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0431, 0.0706, 0.1333],
+            "alpha": 1,
+            "hex": "#0b1222"
+          }
+        },
+        "muted": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2902, 0.3373, 0.4588],
+            "alpha": 1,
+            "hex": "#4a5675"
+          }
+        },
+        "subtle": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3647, 0.4078, 0.5255],
+            "alpha": 1,
+            "hex": "#5d6886"
+          }
+        },
+        "accent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4157, 0.5216],
+            "alpha": 1,
+            "hex": "#0e6a85"
+          }
+        },
+        "onAccent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1.0, 1.0, 1.0],
+            "alpha": 1,
+            "hex": "#ffffff"
+          }
+        }
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.8275, 0.851, 0.902],
+            "alpha": 1,
+            "hex": "#d3d9e6"
+          }
+        },
+        "selected": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4549, 0.5647],
+            "alpha": 0.75,
+            "hex": "#0e7490"
+          }
+        },
+        "active": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4549, 0.5647],
+            "alpha": 0.75,
+            "hex": "#0e7490"
+          }
+        },
+        "focus": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4549, 0.5647],
+            "alpha": 1,
+            "hex": "#0e7490"
+          }
+        },
+        "control": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2902, 0.3373, 0.4588],
+            "alpha": 0.7,
+            "hex": "#4a5675"
+          }
+        },
+        "accent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4549, 0.5647],
+            "alpha": 0.5,
+            "hex": "#0e7490"
+          }
+        },
+        "discuss": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2941, 0.8392],
+            "alpha": 0.5,
+            "hex": "#5b4bd6"
+          }
+        }
+      },
+      "accent": {
+        "default": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4549, 0.5647],
+            "alpha": 1,
+            "hex": "#0e7490"
+          }
+        },
+        "subtle": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4549, 0.5647],
+            "alpha": 0.12,
+            "hex": "#0e7490"
+          }
+        },
+        "faint": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4549, 0.5647],
+            "alpha": 0.06,
+            "hex": "#0e7490"
+          }
+        },
+        "discuss": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2941, 0.8392],
+            "alpha": 1,
+            "hex": "#5b4bd6"
+          }
+        }
+      },
+      "overlay": {
+        "scrim": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0431, 0.0706, 0.1333],
+            "alpha": 0.35,
+            "hex": "#0b1222"
+          }
+        }
+      },
+      "backdrop": {
+        "glow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.8118, 0.9137, 0.9686],
+            "alpha": 0,
+            "hex": "#cfe9f7"
+          }
+        },
+        "glowEdge": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9529, 0.9608, 0.9804],
+            "alpha": 0,
+            "hex": "#f3f5fa"
+          }
+        },
+        "star": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0431, 0.0706, 0.1333],
+            "alpha": 0,
+            "hex": "#0b1222"
+          }
+        }
+      },
+      "status": {
+        "working": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.0549, 0.4157, 0.5216],
+              "alpha": 1,
+              "hex": "#0e6a85"
+            }
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.0549, 0.4157, 0.5216],
+              "alpha": 0.12,
+              "hex": "#0e6a85"
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.0549, 0.4157, 0.5216],
+              "alpha": 0.5,
+              "hex": "#0e6a85"
+            }
+          }
+        },
+        "running": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.3569, 0.2941, 0.8392],
+              "alpha": 1,
+              "hex": "#5b4bd6"
+            }
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.3569, 0.2941, 0.8392],
+              "alpha": 0.12,
+              "hex": "#5b4bd6"
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.3569, 0.2941, 0.8392],
+              "alpha": 0.5,
+              "hex": "#5b4bd6"
+            }
+          }
+        },
+        "needsYou": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6039, 0.2902, 0.0235],
+              "alpha": 1,
+              "hex": "#9a4a06"
+            }
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6039, 0.2902, 0.0235],
+              "alpha": 0.12,
+              "hex": "#9a4a06"
+            }
+          },
+          "faint": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6039, 0.2902, 0.0235],
+              "alpha": 0.06,
+              "hex": "#9a4a06"
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6039, 0.2902, 0.0235],
+              "alpha": 0.5,
+              "hex": "#9a4a06"
+            }
+          }
+        },
+        "idle": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.2902, 0.3373, 0.4588],
+              "alpha": 1,
+              "hex": "#4a5675"
+            }
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.2902, 0.3373, 0.4588],
+              "alpha": 0.12,
+              "hex": "#4a5675"
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.2902, 0.3373, 0.4588],
+              "alpha": 0.5,
+              "hex": "#4a5675"
+            }
+          }
+        },
+        "done": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.0863, 0.451, 0.2471],
+              "alpha": 1,
+              "hex": "#16733f"
+            }
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.0863, 0.451, 0.2471],
+              "alpha": 0.12,
+              "hex": "#16733f"
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.0863, 0.451, 0.2471],
+              "alpha": 0.5,
+              "hex": "#16733f"
+            }
+          }
+        },
+        "danger": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.7373, 0.1529, 0.2431],
+              "alpha": 1,
+              "hex": "#bc273e"
+            }
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.7373, 0.1529, 0.2431],
+              "alpha": 0.12,
+              "hex": "#bc273e"
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.7373, 0.1529, 0.2431],
+              "alpha": 0.5,
+              "hex": "#bc273e"
+            }
+          }
+        }
+      },
+      "callout": {
+        "note": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.0549, 0.4157, 0.5216], "alpha": 1, "hex": "#0e6a85" },
+            "$description": "The icon and title of a Markdown callout for a note: background or context worth knowing (GitHub's > [!NOTE]). Only in Callout; today the same value as status.working.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.0549, 0.4157, 0.5216], "alpha": 0.5, "hex": "#0e6a85" },
+            "$description": "The 1 px border of a Markdown callout for a note: background or context worth knowing. Only in Callout; today the same value as status.working.border, so a theme can change it alone."
+          }
+        },
+        "tip": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.0863, 0.451, 0.2471], "alpha": 1, "hex": "#16733f" },
+            "$description": "The icon and title of a Markdown callout for a tip: advice that helps but is optional (GitHub's > [!TIP]). Only in Callout; today the same value as status.done.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.0863, 0.451, 0.2471], "alpha": 0.5, "hex": "#16733f" },
+            "$description": "The 1 px border of a Markdown callout for a tip: advice that helps but is optional. Only in Callout; today the same value as status.done.border, so a theme can change it alone."
+          }
+        },
+        "important": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.3569, 0.2941, 0.8392], "alpha": 1, "hex": "#5b4bd6" },
+            "$description": "The icon and title of a Markdown callout for important: what the reader must know to succeed (GitHub's > [!IMPORTANT]). Only in Callout; today the same value as status.running.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.3569, 0.2941, 0.8392], "alpha": 0.5, "hex": "#5b4bd6" },
+            "$description": "The 1 px border of a Markdown callout for important: what the reader must know to succeed. Only in Callout; today the same value as status.running.border, so a theme can change it alone."
+          }
+        },
+        "warning": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.6039, 0.2902, 0.0235], "alpha": 1, "hex": "#9a4a06" },
+            "$description": "The icon and title of a Markdown callout for a warning: a risk that needs the reader's attention (GitHub's > [!WARNING]). Only in Callout; today the same value as status.needsYou.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.6039, 0.2902, 0.0235], "alpha": 0.5, "hex": "#9a4a06" },
+            "$description": "The 1 px border of a Markdown callout for a warning: a risk that needs the reader's attention. Only in Callout; today the same value as status.needsYou.border, so a theme can change it alone."
+          }
+        },
+        "caution": {
+          "fg": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.7373, 0.1529, 0.2431], "alpha": 1, "hex": "#bc273e" },
+            "$description": "The icon and title of a Markdown callout for caution: an action with a bad or destructive outcome (GitHub's > [!CAUTION]). Only in Callout; today the same value as status.danger.fg, so a theme can change it alone."
+          },
+          "border": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.7373, 0.1529, 0.2431], "alpha": 0.5, "hex": "#bc273e" },
+            "$description": "The 1 px border of a Markdown callout for caution: an action with a bad or destructive outcome. Only in Callout; today the same value as status.danger.border, so a theme can change it alone."
+          }
+        }
+      },
+      "diff": {
+        "added": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.0863, 0.451, 0.2471],
+              "alpha": 1,
+              "hex": "#16733f"
+            }
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.0863, 0.451, 0.2471],
+              "alpha": 0.1,
+              "hex": "#16733f"
+            }
+          }
+        },
+        "removed": {
+          "fg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.6902, 0.1294, 0.2235],
+              "alpha": 1,
+              "hex": "#b02139"
+            }
+          },
+          "bg": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.7529, 0.1569, 0.2471],
+              "alpha": 0.1,
+              "hex": "#c0283f"
+            }
+          }
+        }
+      },
+      "kind": {
+        "skill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4157, 0.5216],
+            "alpha": 1,
+            "hex": "#0e6a85"
+          }
+        },
+        "agent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2941, 0.8392],
+            "alpha": 1,
+            "hex": "#5b4bd6"
+          }
+        },
+        "rule": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6039, 0.2902, 0.0235],
+            "alpha": 1,
+            "hex": "#9a4a06"
+          }
+        },
+        "workflow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0863, 0.451, 0.2471],
+            "alpha": 1,
+            "hex": "#16733f"
+          }
+        },
+        "hook": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6902, 0.1294, 0.2235],
+            "alpha": 1,
+            "hex": "#b02139"
+          }
+        }
+      },
+      "kindTint": {
+        "skill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4157, 0.5216],
+            "alpha": 0.08,
+            "hex": "#0e6a85"
+          }
+        },
+        "agent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2941, 0.8392],
+            "alpha": 0.08,
+            "hex": "#5b4bd6"
+          }
+        },
+        "rule": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6039, 0.2902, 0.0235],
+            "alpha": 0.08,
+            "hex": "#9a4a06"
+          }
+        },
+        "workflow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0863, 0.451, 0.2471],
+            "alpha": 0.08,
+            "hex": "#16733f"
+          }
+        },
+        "hook": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6902, 0.1294, 0.2235],
+            "alpha": 0.08,
+            "hex": "#b02139"
+          }
+        }
+      },
+      "kindBorder": {
+        "skill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4157, 0.5216],
+            "alpha": 0.6,
+            "hex": "#0e6a85"
+          }
+        },
+        "agent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2941, 0.8392],
+            "alpha": 0.6,
+            "hex": "#5b4bd6"
+          }
+        },
+        "rule": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6039, 0.2902, 0.0235],
+            "alpha": 0.6,
+            "hex": "#9a4a06"
+          }
+        },
+        "workflow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0863, 0.451, 0.2471],
+            "alpha": 0.6,
+            "hex": "#16733f"
+          }
+        },
+        "hook": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6902, 0.1294, 0.2235],
+            "alpha": 0.6,
+            "hex": "#b02139"
+          }
+        }
+      },
+      "kindBorderFaint": {
+        "skill": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4157, 0.5216],
+            "alpha": 0.45,
+            "hex": "#0e6a85"
+          }
+        },
+        "agent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2941, 0.8392],
+            "alpha": 0.45,
+            "hex": "#5b4bd6"
+          }
+        },
+        "rule": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6039, 0.2902, 0.0235],
+            "alpha": 0.45,
+            "hex": "#9a4a06"
+          }
+        },
+        "workflow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0863, 0.451, 0.2471],
+            "alpha": 0.45,
+            "hex": "#16733f"
+          }
+        },
+        "hook": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6902, 0.1294, 0.2235],
+            "alpha": 0.45,
+            "hex": "#b02139"
+          }
+        }
+      },
+      "agent": {
+        "claude": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6902, 0.3333, 0.1843],
+            "alpha": 1,
+            "hex": "#b0552f"
+          }
+        },
+        "codex": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0431, 0.0706, 0.1333],
+            "alpha": 1,
+            "hex": "#0b1222"
+          }
+        },
+        "shell": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2902, 0.3373, 0.4588],
+            "alpha": 1,
+            "hex": "#4a5675"
+          }
+        }
+      },
+      "code": {
+        "keyword": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2941, 0.8392],
+            "alpha": 1,
+            "hex": "#5b4bd6"
+          },
+          "$description": "Syntax colour for keywords in CodeLines (if, return, import). Only for code text, never for labels or marks."
+        },
+        "string": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6039, 0.2902, 0.0235],
+            "alpha": 1,
+            "hex": "#9a4a06"
+          },
+          "$description": "Syntax colour for string literals in CodeLines. Only for code text, never for labels or marks."
+        },
+        "comment": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0863, 0.451, 0.2471],
+            "alpha": 1,
+            "hex": "#16733f"
+          },
+          "$description": "Syntax colour for comments and the shebang line in CodeLines (Toolkit D6 432:2307). Only for code text, never for labels or marks."
+        },
+        "number": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.6902, 0.1294, 0.2235],
+            "alpha": 1,
+            "hex": "#b02139"
+          },
+          "$description": "Syntax colour for numbers and constants in CodeLines. Only for code text, never for labels or marks."
+        },
+        "function": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0549, 0.4157, 0.5216],
+            "alpha": 1,
+            "hex": "#0e6a85"
+          },
+          "$description": "Syntax colour for function and command names in CodeLines. Only for code text, never for labels or marks."
+        }
+      }
+    },
+    "shadow": {
+      "overlay": {
+        "$type": "shadow",
+        "$value": {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.0, 0.0],
+            "alpha": 0.14,
+            "hex": "#000000"
+          },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 12, "unit": "px" },
+          "blur": { "value": 32, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      },
+      "dialog": {
+        "$type": "shadow",
+        "$value": {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.0, 0.0],
+            "alpha": 0.18,
+            "hex": "#000000"
+          },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 20, "unit": "px" },
+          "blur": { "value": 48, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      },
+      "lift": {
+        "$type": "shadow",
+        "$value": {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [0.0, 0.0, 0.0],
+            "alpha": 0.16,
+            "hex": "#000000"
+          },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 8, "unit": "px" },
+          "blur": { "value": 20, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": ["Geist Variable", "Geist", "ui-sans-serif", "system-ui", "sans-serif"],
+        "$description": "Text font for every style except mono, monoCaps, code and eyebrow."
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Geist Mono Variable", "Geist Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+        "$description": "Monospace font for the mono, monoCaps, code and eyebrow styles."
+      }
+    }
+  },
+  "text": {
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 28, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.4286,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Page titles on tablet and phone, and the toolkit item title. Not for the title of an open artifact on desktop, which uses headingSm."
+    },
+    "headingSm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 26, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.3847,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "SemiBold 26/36, one step under heading, for the title of the object a page shows on desktop, as the title of an open artifact draws it (D2 403:465, D7 452:2354, D8 452:2964, D9 452:3582: Geist SemiBold 26 on an auto line in a 34 px box, 36 on the 4 px grid, d-100; the ratio rounds up to 1.3847 because 1.3846 lays out 35.98 px in Chromium). Not for page titles, which use title on desktop and heading on tablet and phone, or for the tablet and phone artifact title, which uses heading."
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 20, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.4,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "The desktop page title, the drawer header and KPI values."
+    },
+    "subtitle": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 17, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.4118,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Dialog and sheet titles."
+    },
+    "paneTitle": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 15, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.3334,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Pane and panel titles."
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 14, "unit": "px" },
+        "fontWeight": 500,
+        "lineHeight": 1.4286,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Buttons, tabs, chips and row titles, and the titles of the phone More drawer items (Figma Medium 15/20, Toolkit M4 424:6950), where the 20 px line keeps each item 62 high, the name of the open item on the Links graph (MapNode labelStyle label, Toolkit D19 493:81), and the label of a TextField with labelStyle label (the Artifacts Add a link fields, D5 403:7551, M6 408:716), and the label of a Switch with layout inline (the Notifications row of the More drawer, d-118)."
+    },
+    "labelLg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 16, "unit": "px" },
+        "fontWeight": 500,
+        "lineHeight": 1.5,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Touch rows and back buttons on phone and tablet, such as back row labels. Not for the More drawer items, which use label for their 20 px line."
+    },
+    "labelSm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 13, "unit": "px" },
+        "fontWeight": 500,
+        "lineHeight": 1.2308,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Compact titles at 13 px, as Inbox draws them: a ListRow with density compact, and the labels of an OptionList with size sm (the Run in picker and the question cards), and the label of a Button with textSize sm (Newest, Filter and Keep it). Not for other buttons, tabs or chips, which use label."
+    },
+    "labelSmStrong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 13, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.2308,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "SemiBold 13/16 for the main action of a compact Inbox pair: a Button with textSize smStrong, such as Start and Remove task (D16 403:3928, D21). Not for other buttons, which use label, labelSm or labelXs."
+    },
+    "labelXs": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": 500,
+        "lineHeight": 1.3334,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Medium 12/16 for the labels of small Inbox buttons: a Button with textSize xs, such as Reset, Edit, Change, Snooze, Dismiss, Allow once, Deny and Open chat (D16 403:1848, 403:1875). Not for row titles or tabs, which use label or labelSm."
+    },
+    "labelXsStrong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.3334,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "SemiBold 12/16 for the author name over a reply in the Inbox discussion, such as Discussion (T20 402:11858, T22 402:12372). Not for buttons or body text."
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 14, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.4286,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Descriptions, messages and the prompt, and the label of a BackRow with size sm (the phone back row over the subagents, Workspaces M6 105:3180). The Inbox dialog prompt and large menu rows use bodyLg. Not for the Artifacts page count, which uses pageCount."
+    },
+    "pageCount": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 16, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.25,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Regular 16/20 for the count after a page title in a PageHeader with countSize lg, as the Artifacts header draws it (D1 402:15373 and D4 403:7774, 21 high in Figma, 20 on the 4 px grid, d-100). Not for other counts, which use body or mono, or for body text."
+    },
+    "bodyLg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 15, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.6,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Regular 15/24 for large reading text and large menu rows: the prompt in the Inbox Read the whole prompt dialog (D08 346:3548, 15/23 in Figma) and the labels of a Menu with size lg (the Snooze menu, D12 346:5303). Not for chat messages or detail text, which use body or bodySm."
+    },
+    "bodySm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 13, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.5385,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Compact body text: the Inbox detail sections and their suggested prompt, a MarkdownView with size sm, and a TextField or TextArea with textSize sm (the prompt editor), a SearchField with textSize sm (the Inbox search fields), and the label of a Checkbox with size compact (a new task in a discussion proposal), as Figma draws them at 13 px. Not for chat messages or the composer, which use body."
+    },
+    "small": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.3334,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Captions, helper text and diff lines, the text label of a Checkbox with size sm (the Inbox Filter menu, 12 px), the meta line of a ListRow with metaStyle small (the time and place in the Toolkit Activity list), and the hint of a Switch with layout inline (d-118). Not for the descriptions and note of a RadioMenu with density compact, which use smallXs."
+    },
+    "smallXs": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 11, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.4546,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Regular 11/16 for the choice descriptions and the note of a RadioMenu with density compact, as the Artifacts Sort menu (D6 403:8884, 403:8907; Regular 11 on 14 px lines in Figma, 16 on the 4 px grid, d-100). Not for captions or helper text, which use small, or for meta lines and counts, which use monoSm."
+    },
+    "mono": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.3334,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Meta, paths, counts, code lines and axis labels, the lines of a TerminalLines, the names of an OptionList with labelStyle mono (the Workbench skill picker's /names), the value of a TextField with valueStyle mono, such as a link (Artifacts D5 403:7553, M6 408:718), and the value of a SelectField with mono, such as a project (Artifacts D5 403:7580)."
+    },
+    "monoCaps": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.3334,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "The mono style in capitals: map graph column labels and the chat path title. Not for group headers, which use eyebrow.",
+      "$extensions": {
+        "com.eshelton328.textTransform": "uppercase"
+      }
+    },
+    "monoSm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": { "value": 11, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.4546,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Compact meta lines at 11 px, as Inbox draws them: the meta line of a ListRow with density compact, a MetaChip with size sm, a TagsLine with size sm, the mono description of an OptionList with size sm, the trailing count and description of a Checkbox with size sm or compact, the percentage of a ContextMeter, and the typed query after a PopoverSection label, in its own case (\"SKILLS MATCHING /wri\"). Not for group headers (eyebrow) or other meta (mono)."
+    },
+    "code": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": { "value": 14, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.4286,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Code in rendered Markdown."
+    },
+    "eyebrow": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": { "value": 11, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.4546,
+        "letterSpacing": { "value": 0.44, "unit": "px" }
+      },
+      "$description": "Group headers and section labels, in capitals.",
+      "$extensions": {
+        "com.eshelton328.textTransform": "uppercase"
+      }
+    },
+    "navLabel": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 10, "unit": "px" },
+        "fontWeight": 500,
+        "lineHeight": 1.2,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Rail and tab bar labels."
+    },
+    "railLabel": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 9, "unit": "px" },
+        "fontWeight": 500,
+        "lineHeight": 1.3334,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Labels under the icons of the desktop nav rail, as Figma draws them at 9 px, and the label and hint of a Switch with layout stacked in the footer of the rail (d-118)."
+    },
+    "badge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 10, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.2,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "The digit in a needs-you badge."
+    },
+    "pill": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 11, "unit": "px" },
+        "fontWeight": 500,
+        "lineHeight": 1.4546,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$description": "Status pill labels. Not for counts or chip labels, which use mono and label."
+    }
+  },
+  "default": {
+    "$description": "The text styles of the Default text size, which the text-default class on <html> picks (d-122). Each has the size and line height of the Default column in tokens/sizes/AGENTS.md; the family, weight and letter spacing are those of text.",
+    "text": {
+      "heading": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 32,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.375,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "headingSm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 30,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.3334,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "title": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 23,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.3914,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "subtitle": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 19,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4737,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "paneTitle": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 17,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4118,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "label": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.5,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelLg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 18,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.5556,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelSm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 15,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.3334,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelSmStrong": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 15,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.3334,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelXs": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelXsStrong": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.5,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "pageCount": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 18,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.3334,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "bodyLg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 17,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.6471,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "bodySm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 15,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.6,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "small": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "smallXs": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 13,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.5385,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "mono": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "monoCaps": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "monoSm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 13,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.5385,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "code": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.5,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "eyebrow": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 13,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.5385,
+          "letterSpacing": {
+            "value": 0.44,
+            "unit": "px"
+          }
+        }
+      },
+      "navLabel": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 11,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.4546,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "railLabel": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 10,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.2,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "badge": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 11,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4546,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "pill": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 13,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.5385,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      }
+    }
+  },
+  "large": {
+    "$description": "The text styles of the Large text size, which the text-large class on <html> picks (d-122). Each has the size and line height of the Large column in tokens/sizes/AGENTS.md; the family, weight and letter spacing are those of text.",
+    "text": {
+      "heading": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 37,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4055,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "headingSm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 34,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4118,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "title": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 26,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.3847,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "subtitle": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 22,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4546,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "paneTitle": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 20,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "label": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 18,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.3334,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelLg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 21,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.5239,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelSm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 17,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.4118,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelSmStrong": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 17,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.4118,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelXs": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.25,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "labelXsStrong": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.25,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 18,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.5556,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "pageCount": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 21,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.3334,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "bodyLg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 20,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.6,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "bodySm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 17,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.6471,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "small": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.25,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "smallXs": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "mono": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.25,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "monoCaps": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 16,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.25,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "monoSm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "code": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 18,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.5556,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "eyebrow": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 400,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0.44,
+            "unit": "px"
+          }
+        }
+      },
+      "navLabel": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 13,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.2308,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "railLabel": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 12,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.3334,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "badge": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 13,
+            "unit": "px"
+          },
+          "fontWeight": 600,
+          "lineHeight": 1.2308,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "pill": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": {
+            "value": 14,
+            "unit": "px"
+          },
+          "fontWeight": 500,
+          "lineHeight": 1.4286,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      }
+    }
+  },
+  "radius": {
+    "hair": {
+      "$type": "dimension",
+      "$value": { "value": 2, "unit": "px" },
+      "$description": "Meter segments, chart bars and grabbers."
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": { "value": 4, "unit": "px" },
+      "$description": "Checkboxes, the box of a MapGraph minimap that shows the window's part of the drawing (Toolkit M11 461:1256), and the focus ring of a BareIconButton (the 12 px copy icon of a path badge or a viewer bar)."
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": { "value": 6, "unit": "px" },
+      "$description": "Meta chips, path badges, segments, tree rows and diff lines."
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": { "value": 8, "unit": "px" },
+      "$description": "Buttons, inputs, kind tiles and desktop tabs."
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": { "value": 10, "unit": "px" },
+      "$description": "Rows, cards, menu items and sheet items."
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": { "value": 12, "unit": "px" },
+      "$description": "Panels, popovers, menus, the composer, bubbles and split panes."
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": { "value": 16, "unit": "px" },
+      "$description": "Dialogs, and the top corners of sheets and drawers."
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": { "value": 999, "unit": "px" },
+      "$description": "Pills, round chips, badges and number circles."
+    }
+  },
+  "borderWidth": {
+    "default": {
+      "$type": "dimension",
+      "$value": { "value": 1, "unit": "px" },
+      "$description": "Every border not listed below."
+    },
+    "strong": {
+      "$type": "dimension",
+      "$value": { "value": 1.5, "unit": "px" },
+      "$description": "Checkbox outlines, the focus ring, and the lines and arrow heads of the flow connectors FlowLine, FlowBranch and FlowLoop (Toolkit D13 447:74, T08 502:3, M09 464:559). Not for a box border, which takes default."
+    },
+    "ring": {
+      "$type": "dimension",
+      "$value": { "value": 2, "unit": "px" },
+      "$description": "The badge ring and a selected map node."
+    }
+  },
+  "blur": {
+    "glass": {
+      "$type": "dimension",
+      "$value": { "value": 12, "unit": "px" },
+      "$description": "Backdrop blur on every pane and overlay (d-044)."
+    }
+  },
+  "opacity": {
+    "disabled": {
+      "$type": "number",
+      "$value": 0.45,
+      "$description": "Disabled items."
+    },
+    "snoozed": {
+      "$type": "number",
+      "$value": 0.85,
+      "$description": "A snoozed inbox row."
+    },
+    "finished": {
+      "$type": "number",
+      "$value": 0.75,
+      "$description": "The kind tile of a finished row that is not open (ListRow finished, Inbox D07 346:2940). Figma fades it to 0.6, which leaves kind icons under 3:1 on their tile (2.4 in light mode); at 0.75 every kind icon keeps 3:1 in both modes with a margin. Not for text or a whole row."
+    }
+  }
+}

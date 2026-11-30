@@ -7,6 +7,48 @@ import { TimedSequencer } from './scripts/testSequencer.ts'
 // The web tests that run in the `web-motion` project, not in `web`.
 const motionTests = 'src/**/*.motion.test.{ts,tsx}'
 
+// Pure `.test.ts` files in web/src that touch DOM or browser globals stay in the
+// Playwright `web` project; all other `.test.ts` files run in Node (`web-node`).
+const webDomTsTests = [
+  'src/app/colorMode.test.ts',
+  'src/app/headerShift.test.ts',
+  'src/app/headerTrace.test.ts',
+  'src/app/keyboardChatTrace.test.ts',
+  'src/app/keyboardProxy.test.ts',
+  'src/app/keyboardTrace.test.ts',
+  'src/app/keyboardTraceSwitch.test.ts',
+  'src/app/launchEnd.test.ts',
+  'src/app/launchImages.test.ts',
+  'src/app/manifest.test.ts',
+  'src/app/mountApp.test.ts',
+  'src/app/pageZoom.test.ts',
+  'src/app/pendingSkeletons.test.ts',
+  'src/app/push/sw.test.ts',
+  'src/app/router.test.ts',
+  'src/app/textSize.test.ts',
+  'src/app/viewport.test.ts',
+  'src/blocks/imageUrl.test.ts',
+  'src/design/states.test.ts',
+  'src/errors/clientErrorSender.test.ts',
+  'src/errors/globalHandlers.test.ts',
+  'src/errors/reporter.test.ts',
+  'src/errors/trayPlace.test.ts',
+  'src/lib/inboxClient.test.ts',
+  'src/lib/loadFonts.test.ts',
+  'src/lib/mermaidSvg.test.ts',
+  'src/lib/pageResume.test.ts',
+  'src/lib/pushSwitch.test.ts',
+  'src/lib/testRender.test.ts',
+  'src/pages/projects/liveProjectChats.test.ts',
+  'src/pages/workspaces/livePending.test.ts',
+  'src/pages/workspaces/liveTranscript.test.ts',
+  'src/pages/workspaces/liveTranscriptReport.test.ts',
+  'src/pages/workspaces/liveWorkspaces.test.ts',
+  'src/pages/workspaces/liveWorkspacesRetry.test.ts',
+  'src/pages/workspaces/rewrittenReplies.test.ts',
+  'src/state/pushStore.test.ts',
+]
+
 // Each project names its Chromium instance, so the names stay unique.
 const browser = (name: string) => ({
   enabled: true,
@@ -15,12 +57,11 @@ const browser = (name: string) => ({
   instances: [{ browser: 'chromium' as const, name }],
 })
 
-// One config for the repository (d-080). `shared`, `contract` and `server`
-// run in Node; `web` runs web/src tests in Chromium; `storybook` runs every
-// story's play test in Chromium. Run one with `pnpm test --project=web`.
+// One config for the repository. `shared`, `contract`, `server`, and `web-node`
+// run fast in Node (`pnpm test:fast`); `web`, `web-motion`, and `storybook` run
+// in Chromium on demand.
 export default defineConfig({
   test: {
-    // With --shard (CI's test-unit shards), files split by measured time.
     sequence: { sequencer: TimedSequencer },
     projects: [
       {
@@ -33,18 +74,25 @@ export default defineConfig({
         test: { name: 'server', root: './server', include: ['src/**/*.test.ts'], environment: 'node' },
       },
       {
+        test: {
+          name: 'web-node',
+          root: './web',
+          include: ['src/**/*.test.ts'],
+          exclude: [...configDefaults.exclude, motionTests, ...webDomTsTests],
+          environment: 'node',
+        },
+      },
+      {
         extends: './web/vite.config.ts',
         test: {
           name: 'web',
           root: './web',
-          include: ['src/**/*.test.{ts,tsx}'],
+          include: ['src/**/*.test.tsx', ...webDomTsTests],
           exclude: [...configDefaults.exclude, motionTests],
           setupFiles: [fileURLToPath(new URL('./web/src/lib/testSetup.ts', import.meta.url))],
           browser: browser('web'),
         },
       },
-      // The motion cases, which read one sample per rendering step, run alone with one worker (`pnpm test:motion`):
-      // beside other test files a CI runner draws too few frames for them to judge a glide (NCC-174).
       {
         extends: './web/vite.config.ts',
         test: {
@@ -58,10 +106,6 @@ export default defineConfig({
       {
         extends: './web/vite.config.ts',
         plugins: [storybookTest({ configDir: './web/.storybook' })],
-        // The code fence loads its highlighter with a lazy import. Vite
-        // transforms that file on its first request and only then sees its
-        // grammar imports, so on a busy machine the colours came after the
-        // story's 10 s wait (NCC-55). Warmup transforms it at server start.
         server: { warmup: { clientFiles: ['./src/blocks/highlightCode.ts'] } },
         test: { name: 'storybook', root: './web', browser: browser('storybook') },
       },
