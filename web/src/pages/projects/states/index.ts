@@ -16,6 +16,10 @@ import { qaTab } from './qaTab.ts'
 import { qaTabTablet } from './qaTabTablet.ts'
 import { qaTabTabletWide } from './qaTabTabletWide.ts'
 import { qaTabPhone } from './qaTabPhone.ts'
+import { ideaPage } from './ideaPage.ts'
+import { ideaPageTabletWide } from './ideaPageTabletWide.ts'
+import { ideaPageTablet } from './ideaPageTablet.ts'
+import { ideaPagePhone } from './ideaPagePhone.ts'
 
 export const projectsStates = {
   menuOpen,
@@ -34,4 +38,8 @@ export const projectsStates = {
   qaTabTablet,
   qaTabTabletWide,
   qaTabPhone,
+  ideaPage,
+  ideaPageTabletWide,
+  ideaPageTablet,
+  ideaPagePhone,
 }

@@ -32,4 +32,11 @@ export const projectsScreens = {
   },
   qa: { title: "A project's QA tab", desktop: 'qaTab', tablet: 'qaTabTablet', phone: 'qaTabPhone' },
   qaWide: { title: "A project's QA tab on an iPad in landscape", landscape: true, tablet: 'qaTabTabletWide' },
+  idea: {
+    title: "An idea's page",
+    desktop: 'ideaPage',
+    tablet: 'ideaPageTablet',
+    phone: 'ideaPagePhone',
+  },
+  ideaWide: { title: "An idea's page on an iPad in landscape", landscape: true, tablet: 'ideaPageTabletWide' },
 } as const satisfies ScreenMap<keyof typeof projectsStates>

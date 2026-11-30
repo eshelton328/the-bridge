@@ -336,3 +336,50 @@ export const QaTabPhone: Story = {
     await expect(canvas.getByText(/thinking, learning, managing projects and directing AI agents, plus/)).toBeVisible()
   },
 }
+
+/** What every idea page state shows: the head, the text, the action card, the questions and the links. */
+async function expectIdea(canvas: Canvas) {
+  await expect(canvas.getByRole('heading', { name: 'Speech to text in the-bridge', level: 2 })).toBeVisible()
+  await expect(canvas.getByText('from your chat on 23 Nov')).toBeVisible()
+  await expect(canvas.getByText('area/the-bridge')).toBeVisible()
+  await expect(canvas.getByRole('heading', { name: 'Requirements from the owner' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: 'Chat about this idea' })).toBeVisible()
+  await expect(canvas.getByRole('button', { name: 'Make a feature' })).toBeDisabled()
+  await expect(canvas.getByText('Make a feature (NCC-199) and Park (NCC-200) are not built yet.')).toBeVisible()
+  await expect(canvas.getByRole('region', { name: 'Open questions' })).toHaveTextContent('Where the word list')
+  await expect(canvas.getByText('Rapid prototype lab')).toBeVisible()
+  await expect(canvas.getByText('d-112 Push and machine load')).toBeVisible()
+  await expect(canvas.getAllByText('Decision · no page yet (NCC-201)')).toHaveLength(2)
+}
+
+export const IdeaPage: Story = {
+  name: 'D09: The page of the idea "Speech to text in the-bridge" on the desktop',
+  args: { data: projectsStates.ideaPage.data, ui: projectsStates.ideaPage.ui, viewport: 'desktop' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
+
+export const IdeaPageTabletWide: Story = {
+  name: 'T09b: The page of the idea "Speech to text in the-bridge" on an iPad in landscape',
+  args: { data: projectsStates.ideaPageTabletWide.data, ui: projectsStates.ideaPageTabletWide.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
+
+export const IdeaPageTablet: Story = {
+  name: 'T09: The page of the idea "Speech to text in the-bridge" on an iPad in portrait',
+  args: { data: projectsStates.ideaPageTablet.data, ui: projectsStates.ideaPageTablet.ui, viewport: 'tablet' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
+
+export const IdeaPagePhone: Story = {
+  name: 'M09: The page of the idea "Speech to text in the-bridge" on the phone',
+  args: { data: projectsStates.ideaPagePhone.data, ui: projectsStates.ideaPagePhone.ui, viewport: 'phone' },
+  play: async ({ canvas }) => {
+    await expectIdea(canvas)
+  },
+}
