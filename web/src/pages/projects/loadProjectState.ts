@@ -8,8 +8,11 @@
 // (R10, R11; an idea the server does not know, or an ID IdeaId refuses
 // (no read), is not found), `?tab=repositories` the live Repositories tab
 // (increment two), `?tab=architecture` the live Architecture tab on `?scope=`
-// (increment two, R9) and `?tab=qa` the live QA tab (increment three).
-import { IdeaId, ProjectSlug } from '@bridge/contract'
+// (increment two, R9) and `?tab=qa` the live QA tab (increment three), with
+// `?qa=` the live QA item's page (d-135; an issue the server does not list
+// is not found; the search drops a key QaIssueId refuses, and a call with
+// one here is not found, with no read).
+import { IdeaId, ProjectSlug, QaIssueId } from '@bridge/contract'
 import { notFound } from '@tanstack/react-router'
 import { parseState } from '../../errors/parseState.ts'
 import { type DataSourceOptions, readsLiveServer, readState } from '../../lib/dataSource.ts'
@@ -29,6 +32,8 @@ function shown(state: State, name: string): State {
   if (parsed.data.notice === undefined && !parsed.data.projects.some((p) => p.slug === parsed.ui.open))
     throw notFound({ data: `no project ${String(parsed.ui.open)}` })
   if (parsed.ui.idea !== undefined && parsed.data.idea === undefined) throw notFound({ data: 'no such idea' })
+  if (parsed.ui.qa !== undefined && parsed.data.qaItem === undefined && parsed.data.qa?.notRead === undefined)
+    throw notFound({ data: 'no such QA item' })
   return parsed
 }
 
@@ -41,10 +46,12 @@ export function loadProjectState(
     readonly tab?: ProjectTab | undefined
     readonly idea?: string | undefined
     readonly scope?: string | undefined
+    readonly qa?: string | undefined
   } = {},
 ): State | Promise<State> {
   if (!ProjectSlug.safeParse(slug).success) throw notFound({ data: 'not a project slug' })
   if (view.idea !== undefined && !IdeaId.safeParse(view.idea).success) throw notFound({ data: 'not an idea ID' })
+  if (view.qa !== undefined && !QaIssueId.safeParse(view.qa).success) throw notFound({ data: 'not a QA issue key' })
   const read = readState<State>(
     projectsStates,
     { state: requested, source },
@@ -56,8 +63,8 @@ export function loadProjectState(
   if (readsLiveServer() && read.value.live)
     return import('./liveProjects.ts')
       .then(async (live) => {
-        // An idea's page shows on the Ideas tab, whatever `?tab=` says.
-        const tab = view.idea === undefined ? view.tab : 'ideas'
+        // An idea's page shows on the Ideas tab and a QA item's on the QA tab, whatever `?tab=` says.
+        const tab = view.idea !== undefined ? 'ideas' : view.qa !== undefined ? 'qa' : view.tab
         const project = await live.withLiveProject(read.value.state, slug, {
           signal,
           chats: tab === undefined || tab === 'overview',
@@ -66,6 +73,7 @@ export function loadProjectState(
         const shownTab = { ...project, ui: { ...project.ui, tab } }
         if (tab === 'ideas') return live.withLiveIdeas(shownTab, slug, view.idea, { signal })
         if (tab === 'architecture') return live.withLiveArchitecture(shownTab, slug, view.scope, { signal })
+        if (tab === 'qa' && view.qa !== undefined) return live.withLiveQaItem(shownTab, slug, view.qa, { signal })
         return tab === 'qa'
           ? live.withLiveQa(shownTab, slug, { signal })
           : live.withLiveRepositories(shownTab, slug, { signal })

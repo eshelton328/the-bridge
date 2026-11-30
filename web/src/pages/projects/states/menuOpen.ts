@@ -130,6 +130,14 @@ export const menuOpen = {
         failed: 'Failed',
         servedApp: 'Served app',
       },
+      qaItem: {
+        back: 'Back to QA',
+        backLabel: 'Back to QA',
+        steps: 'What to check',
+        noSteps: 'No steps yet',
+        review: 'Review',
+        noComments: 'No comments yet',
+      },
       arch: {
         chips: 'Diagram scope',
         system: 'System',

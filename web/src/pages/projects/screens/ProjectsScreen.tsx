@@ -54,6 +54,8 @@ export type ProjectsScreenProps = {
   onArchitecture?: ((repo: string) => void) | undefined
   /** Run check of a repository card's Context drift panel (R7). Without it Run check does nothing. */
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
+  /** Back to QA on a QA item's page (d-135). */
+  onQaBack?: (() => void) | undefined
 }
 
 export function ProjectsScreen({
@@ -77,6 +79,7 @@ export function ProjectsScreen({
   onIdeaChat,
   onArchitecture,
   onRunRepositoryDrift,
+  onQaBack,
 }: ProjectsScreenProps) {
   // The project page of `ui.open` (R4); the home when it names no card.
   const open = data.projects.find((p) => p.slug === ui.open)
@@ -156,6 +159,7 @@ export function ProjectsScreen({
                     onIdeaChat={onIdeaChat}
                     onArchitecture={onArchitecture}
                     onRunRepositoryDrift={onRunRepositoryDrift}
+                    onQaBack={onQaBack}
                     onQuickChat={() => {
                       onUiChange?.({ quickChat: {} })
                     }}

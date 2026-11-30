@@ -80,6 +80,8 @@ moves to `web/src/blocks/`.
   `<repository>#<pr>` in the meta, the status and worktree at the end, or
   after the meta on the phone). The frames' tables, search, chips and pager
   are later PRs'.
+- `QaItemView` is a QA item's page: `BackRow`, the title as an `h2`, the
+  steps (or No steps yet) and the threads, each text with `MarkdownText`. The frames' panels are later PRs'.
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
   ("Diagram scope") over a `Panel` with the scope's title and the
   library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack

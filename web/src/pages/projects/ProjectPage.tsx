@@ -5,8 +5,8 @@
 // live project only (liveQuickChat.ts): each send is a new start, Retry the last.
 // The Inbox panel loads again on each `inbox.changed` burst (no timer, NCC-138),
 // and the Chats panel too while the Overview tab is open (NCC-130).
-// The tab and the open idea are in the address (`?tab=ideas`, `?idea=`), so a
-// reload and the browser's Back keep them (R10, R11). A repository card's
+// The tab, the open idea and the open QA item are in the address (`?tab=ideas`,
+// `?idea=`, `?tab=qa&qa=`), so a reload and the browser's Back keep them (R10, R11, d-135). A repository card's
 // Architecture opens `?tab=architecture&scope=<repository>` (d-135).
 // Run check (R9), and a repository card's (R7), keeps its busy state and its answer here, as the server keeps no
 // busy state, by project and repository, so a loader read during a check keeps both.
@@ -61,16 +61,18 @@ export function ProjectPage() {
   const ui = {
     ...state.ui,
     ...(changed.of === search.state ? changed.ui : {}),
-    tab: search.tab ?? state.ui.tab,
+    // A QA item shows on the QA tab whatever `?tab=` says, as the loader reads it there.
+    tab: search.qa !== undefined ? 'qa' : (search.tab ?? state.ui.tab),
     scope: search.scope ?? state.ui.scope,
   }
-  // The search with `tab`, `idea` and `scope` as given; a key with no value is left out, so the address has none.
-  const view = (tab: ProjectsUi['tab'], idea?: string, scope?: string) => ({
+  // The search with `tab`, `idea`, `scope` and `qa` as given; a key with no value is left out, so the address has none.
+  const view = (tab: ProjectsUi['tab'], idea?: string, scope?: string, qa?: string) => ({
     ...(search.state === undefined ? {} : { state: search.state }),
     ...(search.source === undefined ? {} : { source: search.source }),
     ...(tab === undefined || tab === 'overview' ? {} : { tab }),
     ...(idea === undefined ? {} : { idea }),
     ...(scope === undefined ? {} : { scope }),
+    ...(qa === undefined ? {} : { qa }),
   })
   const live = state.data.live !== undefined
   // The owner's rich text settings, for an idea's page (Settings → Rich text).
@@ -325,6 +327,7 @@ export function ProjectPage() {
             }
       }
       onArchitecture={(repo) => void navigate({ search: view('architecture', undefined, repo) })}
+      onQaBack={() => void navigate({ search: view('qa') })}
       onQuickChatRetry={() => {
         if (attemptRef.current !== undefined) void run(attemptRef.current)
       }}

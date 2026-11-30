@@ -4,7 +4,7 @@
 // Repositories tab each repository and the Architecture tab its scopes
 // (increment two), the QA tab the items that wait for the
 // owner's check (increment three) and the Ideas tab the idea records (R10);
-// an open idea's page shows in place of the tabs (R11).
+// an open idea's page (R11) or QA item's page (d-135) shows in place of the tabs.
 // The Overview's other panels are later issues'. Props only.
 import { BulbIcon, FolderIcon, GridIcon, ItemTabs, LinksIcon, PlayIcon } from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
@@ -13,6 +13,7 @@ import { ArchitectureView } from '../blocks/ArchitectureView.tsx'
 import { IdeasList } from '../blocks/IdeasList.tsx'
 import { IdeaView } from '../blocks/IdeaView.tsx'
 import { OverviewPanels } from '../blocks/OverviewPanels.tsx'
+import { QaItemView } from '../blocks/QaItemView.tsx'
 import { QaList } from '../blocks/QaList.tsx'
 import { RepositoriesList } from '../blocks/RepositoriesList.tsx'
 import { ProjectHeader } from '../blocks/ProjectHeader.tsx'
@@ -50,6 +51,8 @@ export type ProjectDetailProps = {
   onArchitecture?: ((repo: string) => void) | undefined
   /** Run check of a repository card's Context drift panel (R7). */
   onRunRepositoryDrift?: ((repo: string) => void) | undefined
+  /** Goes back from a QA item's page to the QA tab (d-135). */
+  onQaBack?: (() => void) | undefined
 }
 
 export function ProjectDetail(props: ProjectDetailProps) {
@@ -69,6 +72,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onIdeaChat,
     onArchitecture,
     onRunRepositoryDrift,
+    onQaBack,
   } = props
   const words = data.page
   // The panels are the Overview tab's content, so its tab controls them; the tabs' 12 gap and the panels' own
@@ -121,6 +125,12 @@ export function ProjectDetail(props: ProjectDetailProps) {
     return (
       <div className={page[layout]}>
         <IdeaView idea={data.idea} words={words} chat={ui.ideaChat} onBack={onIdeaBack} onChat={onIdeaChat} />
+      </div>
+    )
+  if (ui.qa !== undefined && data.qaItem !== undefined)
+    return (
+      <div className={page[layout]}>
+        <QaItemView item={data.qaItem} words={words} onBack={onQaBack} />
       </div>
     )
   return (

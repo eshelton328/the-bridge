@@ -10,6 +10,7 @@ export const Route = createFileRoute('/projects_/$slug')({
     tab: search.tab,
     idea: search.idea,
     scope: search.scope,
+    qa: search.qa,
   }),
   loader: ({ params, deps, abortController }) =>
     loadProjectState(params.slug, deps.state, deps.source, abortController.signal, deps),

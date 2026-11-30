@@ -13,7 +13,9 @@
 // last drift run of the repository, none by default; `setRepositoryDrift`
 // changes it; 404 as the CI route; a POST is a clean run now on the last
 // run's commit, kept as the last), `GET /api/projects/:slug/qa` (the test's QA
-// items of the project, none by default), `GET /api/projects/:slug/architecture` and
+// items of the project, none by default), `.../qa/:issue` (the test's item
+// pages, `QaItemDetailResponse`; an issue with none is 404),
+// `GET /api/projects/:slug/architecture` and
 // `.../architecture/:scope` (the test's scopes and kept diagrams, `setArchitecture` changes them; a
 // regenerate's POST sets its scope running and answers 202; by default
 // System alone with no diagram, as the server answers; an unknown scope is 404), `GET /api/projects/:slug/drift` (the test's last
@@ -39,6 +41,7 @@ import {
   ProjectDetailResponse,
   ProjectsResponse,
   ProjectSummary,
+  QaItemDetailResponse,
   QaListResponse,
   RepositoriesResponse,
   RepositoryCiResponse,
@@ -60,6 +63,7 @@ export type ProjectsCall =
   | 'repositoryDrift'
   | 'runRepositoryDrift'
   | 'qa'
+  | 'qaItem'
   | 'drift'
   | 'runDrift'
   | 'architecture'
@@ -116,6 +120,8 @@ type FakeProjectsOptions = {
   readonly repositoryDrift?: Readonly<Record<string, unknown>>
   /** Each project's QA items (`QaItem`) by its slug, in the list's order; none by default. */
   readonly qa?: Readonly<Record<string, readonly unknown[]>>
+  /** Each project's QA item pages (`QaItemDetailResponse`) by its slug; none by default. */
+  readonly qaItems?: Readonly<Record<string, readonly unknown[]>>
   /** Each project's last drift run (`DriftRun`) by its slug; none (never checked) by default. */
   readonly drift?: Readonly<Record<string, unknown>>
   /**
@@ -146,6 +152,7 @@ export function fakeProjectsServer(
     repositoryDrift = {},
     detailRepositories = {},
     qa = {},
+    qaItems = {},
     drift = {},
     architecture = {},
   }: FakeProjectsOptions = {},
@@ -175,6 +182,9 @@ export function fakeProjectsServer(
     Object.entries(repositoryDrift).map(([key, answer]) => [key, RepositoryDriftResponse.parse(answer)]),
   )
   const qaOf = new Map(Object.entries(qa).map(([slug, list]) => [slug, QaListResponse.parse({ items: list })]))
+  const qaItemsOf = new Map(
+    Object.entries(qaItems).map(([slug, list]) => [slug, list.map((i) => QaItemDetailResponse.parse(i))]),
+  )
   const ideasOf = new Map(
     Object.entries(ideas).map(([slug, list]) => [slug, list.map((i) => IdeaDetailResponse.parse(i))]),
   )
@@ -260,6 +270,7 @@ export function fakeProjectsServer(
       const ciPath = /^\/api\/projects\/([^/]+)\/repositories\/([^/]+)\/ci$/.exec(path)
       const repoDriftPath = /^\/api\/projects\/([^/]+)\/repositories\/([^/]+)\/drift$/.exec(path)
       const qaPath = /^\/api\/projects\/([^/]+)\/qa$/.exec(path)
+      const qaItemPath = /^\/api\/projects\/([^/]+)\/qa\/([^/]+)$/.exec(path)
       const ideaPath = /^\/api\/projects\/([^/]+)\/ideas\/([^/]+)$/.exec(path)
       const driftPath = /^\/api\/projects\/([^/]+)\/drift$/.exec(path)
       const archPath = /^\/api\/projects\/([^/]+)\/architecture$/.exec(path)
@@ -298,7 +309,9 @@ export function fakeProjectsServer(
                                       ? 'diagram'
                                       : regenPath !== null && method === 'POST'
                                         ? 'regenerate'
-                                        : undefined
+                                        : qaItemPath !== null && method === 'GET'
+                                          ? 'qaItem'
+                                          : undefined
       if (call === undefined) return undefined
       requests.push({ call, path, body: bodyOf(init) })
       const next = answers.get(call)
@@ -349,6 +362,14 @@ export function fakeProjectsServer(
         if (!stored.has(slug))
           return errorAnswer({ kind: 'not-found', path, message: 'no project has this slug', requestId: 'r-404' }, 404)
         return json(qaOf.get(slug) ?? { items: [] })
+      }
+      if (call === 'qaItem') {
+        const slug = decodeURIComponent(qaItemPath?.[1] ?? '')
+        const issue = decodeURIComponent(qaItemPath?.[2] ?? '')
+        const found = qaItemsOf.get(slug)?.find((i) => i.item.issue === issue)
+        if (!stored.has(slug) || found === undefined)
+          return errorAnswer({ kind: 'not-found', path, message: 'no QA item has this name', requestId: 'r-404' }, 404)
+        return json(found)
       }
       if (call === 'regenerate') {
         // A run starts and stays running until the test sets the scope's state again (setArchitecture).
