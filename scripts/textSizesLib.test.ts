@@ -13,6 +13,11 @@ import {
   shownBox,
   splitAccepted,
   problemsOf,
+  mergeShards,
+  parseShard,
+  shardOf,
+  type ShardResult,
+  verdictOf,
   type SizeCounts,
   type TextMeasure,
   type TopRun,
@@ -363,4 +368,123 @@ void test('a full run names an entry place of a state or a page that the app no 
     'removedPage/someState large truncated chat-sourced-first-person/',
     'toolkit/renamedState large truncated chat-sourced-first-person/',
   ])
+})
+
+void test('parseShard reads k/n with 1 <= k <= n, and nothing else', () => {
+  assert.deepEqual(parseShard('2/4'), { index: 2, total: 4 })
+  assert.deepEqual(parseShard('4/4'), { index: 4, total: 4 })
+  for (const bad of ['0/4', '5/4', '2', '2/', 'a/4', '2/4/1', ' 2/4']) assert.equal(parseShard(bad), undefined, bad)
+})
+
+void test('shardOf gives each item to one shard, and the shards differ by one item at most', () => {
+  const all = Array.from({ length: 10 }, (_, i) => i)
+  const parts = [1, 2, 3, 4].map((index) => shardOf(all, { index, total: 4 }))
+  assert.deepEqual(parts, [
+    [0, 4, 8],
+    [1, 5, 9],
+    [2, 6],
+    [3, 7],
+  ])
+  assert.deepEqual(
+    parts.flat().sort((a, b) => a - b),
+    all,
+  )
+})
+
+const shardResult = (index: number, total: number, over: Partial<ShardResult> = {}): ShardResult => ({
+  shard: { index, total },
+  all: over.all ?? [],
+  states: over.states ?? [],
+  checked: over.checked ?? over.states?.length ?? 0,
+  counts: over.counts ?? {},
+  problems: over.problems ?? [],
+  errors: over.errors ?? [],
+})
+
+const whole = ['inbox/chat', 'inbox/done', 'inbox/list', 'toolkit/map']
+
+void test('mergeShards adds the counts, joins the problems and errors, and finds no error in a whole split', () => {
+  const cut = {
+    key: 'k',
+    match: 'm',
+    text: 'Retry',
+    kind: 'clipped' as const,
+    by: 3,
+    state: 'inbox/list',
+    size: 'large' as const,
+  }
+  const merged = mergeShards([
+    shardResult(1, 2, {
+      all: whole,
+      states: ['inbox/list', 'inbox/chat'],
+      counts: { inbox: { small: 1, default: 0, large: 1 } },
+      problems: [cut],
+    }),
+    shardResult(2, 2, {
+      all: whole,
+      states: ['inbox/done', 'toolkit/map'],
+      checked: 1,
+      counts: { inbox: { small: 2, default: 1, large: 0 }, toolkit: { small: 0, default: 0, large: 0 } },
+      errors: ['toolkit/map: no story'],
+    }),
+  ])
+  assert.deepEqual(merged, {
+    checked: 3,
+    counts: { inbox: { small: 3, default: 1, large: 1 }, toolkit: { small: 0, default: 0, large: 0 } },
+    problems: [cut],
+    errors: ['toolkit/map: no story'],
+  })
+})
+
+void test('mergeShards fails a missing or repeated shard, a lost or repeated state, a state the run does not have and shards that list different states', () => {
+  const all = ['a/1', 'a/2', 'b/1']
+  assert.deepEqual(mergeShards([]).errors, ['no shard results'])
+  assert.deepEqual(
+    mergeShards([
+      shardResult(1, 3, { all, states: ['a/1', 'a/2'] }),
+      shardResult(1, 3, { all, states: ['a/2', 'c/1'] }),
+    ]).errors,
+    [
+      'shard 1/3: repeated',
+      'shard 2/3: missing',
+      'shard 3/3: missing',
+      'b/1: no shard ran it',
+      'a/2: 2 shards ran it',
+      'c/1: not a state of this run',
+    ],
+  )
+  assert.deepEqual(
+    mergeShards([shardResult(1, 2, { all, states: ['a/1'] }), shardResult(2, 3, { all, states: ['a/2', 'b/1'] })])
+      .errors,
+    ['the shards split the run in different ways: 2, 3'],
+  )
+  assert.deepEqual(
+    mergeShards([
+      shardResult(1, 2, { all, states: ['a/1', 'b/1'] }),
+      shardResult(2, 2, { all: ['a/1', 'a/2'], states: ['a/2'] }),
+    ]).errors,
+    ['the shards list different states'],
+  )
+})
+
+void test('verdictOf passes only with a checked state and no open cut, unused entry or error', () => {
+  const cut = {
+    key: 'k',
+    match: 'm',
+    text: 'Retry',
+    kind: 'clipped' as const,
+    by: 3,
+    state: 'inbox/list',
+    size: 'large' as const,
+  }
+  const run = { checked: 1, counts: {}, problems: [cut], errors: [] }
+  const accepts = [
+    { states: ['inbox/list'], sizes: ['large' as const], kind: 'clipped' as const, text: 'Retry', reason: 'd-131' },
+  ]
+  assert.equal(verdictOf(run, accepts).ok, true)
+  assert.deepEqual(verdictOf(run, []).problems, [cut])
+  assert.equal(verdictOf(run, []).ok, false)
+  assert.equal(verdictOf({ ...run, problems: [] }, accepts).ok, false)
+  assert.equal(verdictOf({ ...run, errors: ['x'] }, accepts).ok, false)
+  assert.equal(verdictOf({ ...run, checked: 0 }, accepts).ok, false)
 })

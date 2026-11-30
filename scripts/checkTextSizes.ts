@@ -8,9 +8,11 @@
 // Prints one JSON line, with each page's counts at Small (every problem)
 // and at Default and Large (the new ones), and exits 1 on a new problem
 // that scripts/textSizesAccepted.ts does not accept, or on an entry place
-// of that file that no longer has its cut (NCC-143).
+// of that file that no longer has its cut (NCC-143). In CI, --shard k/n
+// --out <file> renders every n-th state and writes what it found with no
+// verdict; mergeTextSizes.ts merges the files and judges the whole run.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium, type BrowserContext, type Page } from 'playwright'
@@ -25,18 +27,40 @@ import {
   newProblems,
   overlapPairs,
   overlapsOf,
+  parseShard,
   problemsOf,
+  shardOf,
+  type ShardResult,
   type SizeCounts,
-  splitAccepted,
   type StateProblem,
   type TextMeasure,
   type TextProblem,
   type TopRun,
+  verdictOf,
   windows,
 } from './textSizesLib.ts'
 import { accepted } from './textSizesAccepted.ts'
 
-const { values } = parseArgs({ options: { 'skip-build': { type: 'boolean' }, page: { type: 'string' } } })
+const { values } = parseArgs({
+  options: {
+    'skip-build': { type: 'boolean' },
+    page: { type: 'string' },
+    shard: { type: 'string' },
+    out: { type: 'string' },
+  },
+})
+const shard = values.shard === undefined ? undefined : parseShard(values.shard)
+if (
+  (values.shard !== undefined) !== (values.out !== undefined) ||
+  (values.shard !== undefined && shard === undefined)
+) {
+  console.error('--shard k/n (as 2/4) and --out <file> go together')
+  process.exit(2)
+}
+if (shard !== undefined && values.page !== undefined) {
+  console.error('--shard takes no --page')
+  process.exit(2)
+}
 const pagesDir = join(repoRoot, 'web', 'src', 'pages')
 
 // The library's textSizeClass (d-122): Small has no class. Kept here as plain names, as this script runs in Node
@@ -293,8 +317,10 @@ const problems: StateProblem[] = []
 const errors: string[] = []
 const counts: Record<string, SizeCounts> = {}
 let checked = 0
+const all = states()
+const list = shard === undefined ? all : shardOf(all, shard)
 try {
-  for (const { page, state, layout } of states()) {
+  for (const { page, state, layout } of list) {
     const story = storyForState(page, state, indexJson)
     if (story === undefined) {
       errors.push(`${page}/${state}: no story`)
@@ -338,17 +364,15 @@ try {
   await browser.close()
   await server.close()
 }
-const split = splitAccepted(problems, accepted, values.page)
-const ok = split.open.length === 0 && split.unused.length === 0 && errors.length === 0 && checked > 0
-console.log(
-  JSON.stringify({
-    ok,
-    checked,
-    counts,
-    accepted: split.accepted,
-    problems: split.open,
-    unused: split.unused,
-    errors,
-  }),
-)
-process.exitCode = ok ? 0 : 1
+const result = { checked, counts, problems, errors }
+const name = (s: { page: string; state: string }) => `${s.page}/${s.state}`
+if (shard !== undefined && values.out !== undefined) {
+  // A shard does not judge: the accepted cuts and the unused entries need every state, so the merge decides.
+  const out: ShardResult = { ...result, shard, all: all.map(name), states: list.map(name) }
+  writeFileSync(values.out, JSON.stringify(out))
+  console.log(JSON.stringify({ shard: values.shard, checked, problems: problems.length, errors: errors.length }))
+} else {
+  const verdict = verdictOf(result, accepted, values.page)
+  console.log(JSON.stringify(verdict))
+  process.exitCode = verdict.ok ? 0 : 1
+}

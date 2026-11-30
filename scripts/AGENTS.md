@@ -23,6 +23,9 @@ camelCase (the lint's file-name rule).
   `textSizesAccepted.ts` does not accept, and on an entry place there
   that no longer has its cut. An entry cites the decision that accepts
   the cut (d-131); a cut that we plan to fix never goes in the file.
+  CI runs it as four shards (`--shard k/4 --out <file>`) and
+  `mergeTextSizes.ts`, which judges the whole run and fails on a missing
+  shard or state; a local run without `--shard` is the full check.
 - `keyboardTracePlugin.ts` is a dev-server plugin (`apply: 'serve'`); a
   build must never include it. No client text may reach a trace file's
   path (`keyboardTracePlugin.test.ts`). Its build read (git, the

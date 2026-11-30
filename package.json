@@ -41,6 +41,7 @@
     "check:reviews": "node scripts/fidelity/checkReviews.ts",
     "check:seal-graph": "node scripts/fidelity/checkSealGraph.ts",
     "check:text-sizes": "node scripts/checkTextSizes.ts",
+    "check:text-sizes:merge": "node scripts/mergeTextSizes.ts",
     "shard:times": "node scripts/shardTimes.ts",
     "keyboard:served": "node scripts/keyboardCheck.ts",
     "keyboard:slide": "node scripts/keyboardSlide.ts",
