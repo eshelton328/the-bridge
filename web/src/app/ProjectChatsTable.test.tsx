@@ -33,7 +33,13 @@ afterEach(async () => {
 
 // 12 chats of area/bridge and 6 of area/library; chat 7 is the only one named "loading".
 const chats = Array.from({ length: 18 }, (_, i) => ({
-  ...{ id: `test-box/c${String(i + 1)}`, kind: 'claude', model: null, contextUsed: null, status: 'idle' },
+  ...{
+    id: `test-box/c${String(i + 1)}`,
+    kind: 'claude',
+    model: 'claude-opus-5-5',
+    contextUsed: i / 20,
+    status: 'idle',
+  },
   ...{ title: i === 6 ? 'Sample loading chat' : `Sample chat ${String(i + 1)}`, pane: `test-box/p${String(i + 1)}` },
   workspace: { id: 'test-box/w1', label: 'alpha' },
   tags: [
@@ -68,7 +74,10 @@ async function openAlpha(width = 1440, height = 900) {
 
 const panel = () => page.getByRole('region', { name: 'Chats' })
 const rows = () =>
-  [...document.querySelectorAll('section[aria-label="Chats"] .list-row__title')].map((el) => el.textContent)
+  [...document.querySelectorAll('section[aria-label="Chats"] tbody tr')].map((el) => {
+    const cell = el.firstElementChild
+    return cell instanceof HTMLElement ? cell.innerText : cell?.textContent
+  })
 
 describe("A project's Chats table (R7)", () => {
   it('shows 10 rows a page and the other 8 on page 2 (AC3)', async () => {
@@ -90,6 +99,35 @@ describe("A project's Chats table (R7)", () => {
     await userEvent.click(panel().getByRole('button', { name: /area\/library/ }))
     await userEvent.fill(panel().getByRole('searchbox', { name: 'Search chats' }), 'loading')
     await expect.poll(rows).toEqual(['Sample loading chat'])
+  })
+
+  it.each([
+    [1440, ['Chat', 'Model', 'Context', 'Tags', 'Status']],
+    [1024, ['Chat', 'Context', 'Tags', 'Status']],
+  ])('draws the columns at %i px with the model and the context meter', async (width, heads) => {
+    withServer()
+    await openAlpha(width)
+    await expect.poll(rows).toHaveLength(10)
+    const shown = [...document.querySelectorAll('section[aria-label="Chats"] thead th')].map((el) =>
+      el instanceof HTMLElement ? el.innerText : el.textContent,
+    )
+    expect(shown.filter((h) => h !== '')).toEqual(heads)
+    await expect.element(panel().getByText('Tags come from herdr ncc-tags')).toBeVisible()
+    await expect.element(panel().getByRole('meter').first()).toBeVisible()
+    // With no Model column on a tablet, the mark alone names the agent.
+    await expect.element(panel().getByRole('img', { name: 'Claude' }).first()).toBeInTheDocument()
+  })
+
+  it('draws a card for each chat at 390 px and its pager works', async () => {
+    withServer()
+    await openAlpha(390, 844)
+    await expect.element(panel().getByText('Sample chat 1', { exact: true })).toBeVisible()
+    expect(document.querySelector('section[aria-label="Chats"] table')).toBeNull()
+    await userEvent.click(panel().getByRole('button', { name: 'Next page' }))
+    await expect.element(panel().getByText('11–18 of 18')).toBeVisible()
+    // The chips row scrolls sideways on the phone (M01's exceptions.json); a tap still filters and goes to page 1.
+    await userEvent.click(panel().getByRole('button', { name: /area\/library/ }))
+    await expect.element(panel().getByText('1–6 of 6')).toBeVisible()
   })
 
   it('shows no count when the chats were not read', async () => {

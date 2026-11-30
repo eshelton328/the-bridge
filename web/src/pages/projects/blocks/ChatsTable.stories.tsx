@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, userEvent } from 'storybook/test'
-import { ChatsPanel } from './ChatsPanel.tsx'
+import { ChatsTable } from './ChatsTable.tsx'
 
 const words = {
   title: 'Chats',
@@ -10,6 +10,10 @@ const words = {
   search: 'Search chats',
   chips: 'Filter by area',
   noMatch: 'No chat matches',
+  clear: 'Clear the search',
+  note: 'Tags come from herdr ncc-tags',
+  columns: { chat: 'Chat', model: 'Model', context: 'Context', tags: 'Tags', status: 'Status' },
+  agents: { claude: 'Claude', codex: 'Codex' },
 }
 // 12 chats of area/bridge and 6 of area/library.
 const rows = Array.from({ length: 18 }, (_, i) => ({
@@ -21,10 +25,10 @@ const rows = Array.from({ length: 18 }, (_, i) => ({
 }))
 
 const meta = {
-  title: 'Pages/Projects/Blocks/ChatsPanel',
-  component: ChatsPanel,
+  title: 'Pages/Projects/Blocks/ChatsTable',
+  component: ChatsTable,
   args: { words, layout: 'desktop', chats: { rows } },
-} satisfies Meta<typeof ChatsPanel>
+} satisfies Meta<typeof ChatsTable>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -48,7 +52,7 @@ export const Filtered: Story = {
 }
 
 /** A refresh that drops the picked area's last chat clears that chip's filter (Codex P2 on #595). */
-function Refreshed(props: Parameters<typeof ChatsPanel>[0]) {
+function Refreshed(props: Parameters<typeof ChatsTable>[0]) {
   const [list, setList] = useState(rows)
   return (
     <>
@@ -60,7 +64,7 @@ function Refreshed(props: Parameters<typeof ChatsPanel>[0]) {
       >
         Refresh
       </button>
-      <ChatsPanel {...props} chats={{ rows: list }} />
+      <ChatsTable {...props} chats={{ rows: list }} />
     </>
   )
 }

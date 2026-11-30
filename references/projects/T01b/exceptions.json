@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {
+      "rule": "hiddenOverflow",
+      "selector": "div > div.backdrop > div.backdrop > div.app-shell__root > main.app-shell__detail",
+      "reason": "The page scrolls 3 px (scrollHeight 1623 against 1620): the Chats panel ends 18 px higher than the frame's (frame.png), and the 3 px are the detail's bottom padding over the tab bar, so no content is hidden. The frame draws its Chats panel to 10 px over the tab bar, with no room for that padding."
+    }
+  ]
+}
