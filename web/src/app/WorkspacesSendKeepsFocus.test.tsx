@@ -357,3 +357,23 @@ describe('a press on Send keeps the focus in the message box, so the phone keybo
     expect(document.activeElement).toBe(area())
   })
 })
+
+describe('a send that throws before its post (NCC-213)', () => {
+  it('puts the text back, turns Send on again and reports the error, and a second Enter sends', async () => {
+    const fake = withChat()
+    await openAndType(desktop, 'ship it')
+    // The send ID's random bytes fail: the page's send throws before any request, after the box emptied.
+    const broken = new Error('no random values')
+    vi.spyOn(crypto, 'getRandomValues').mockImplementationOnce(() => {
+      throw broken
+    })
+    await userEvent.keyboard('{Enter}')
+    await expect.element(box()).toHaveValue('ship it')
+    await expect.element(sendButton()).toBeEnabled()
+    expect(fake.posts).toEqual([])
+    expect(getReports().map((r) => r.error)).toContain(broken)
+    await userEvent.keyboard('{Enter}')
+    await expect.poll(() => fake.prompts).toEqual([{ chat: plan, text: 'ship it' }])
+    await expect.element(box()).toHaveValue('')
+  })
+})
