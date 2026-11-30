@@ -535,6 +535,25 @@ describe('New chat on the live page (W3)', () => {
     await expect.poll(() => fakes.list.starts).toHaveLength(1)
     await expect.poll(() => fakes.chats.prompts).toEqual([{ chat: 'mac-mini/new1', text: 'typed on the phone' }])
   })
+
+  it('starts an Antigravity chat without a Claude model alias and delivers the first message', async () => {
+    const fakes = withChats()
+    await tapWorkspaces(phone)
+    await openPhoneForm()
+    await userEvent.click(page.getByRole('button', { name: 'Antigravity' }))
+    await expect.element(page.getByRole('button', { name: 'Antigravity' })).toHaveAttribute('aria-pressed', 'true')
+    await expect.element(page.getByLabelText('MODEL')).not.toBeInTheDocument()
+    await fill('agy-check', 'hello antigravity')
+    await expect.element(page.getByRole('heading', { name: 'agy-check' })).toBeVisible()
+    expect(fakes.list.starts).toHaveLength(1)
+    expect(fakes.list.starts[0]).toMatchObject({
+      kind: 'agy',
+      name: 'agy-check',
+      place: { in: 'tab', workspace: live },
+    })
+    expect(fakes.list.starts[0]).not.toHaveProperty('model')
+    await expect.poll(() => fakes.chats.prompts).toEqual([{ chat: 'mac-mini/new1', text: 'hello antigravity' }])
+  })
 })
 
 // A stand-in for window.visualViewport that the test moves as iOS Safari does when its keyboard opens: the layout keeps

@@ -348,8 +348,8 @@ const paneGone = (failure: SocketFailure) => failure.kind === 'herdrError' && fa
 /** How long the adapter waits for more list events before it opens the stream again. */
 const settleMs = 100
 
-const isChat = (agent: HerdrAgent): agent is HerdrAgent & { agent: 'claude' | 'codex' } =>
-  agent.agent === 'claude' || agent.agent === 'codex'
+const isChat = (agent: HerdrAgent): agent is HerdrAgent & { agent: 'claude' | 'codex' | 'agy' } =>
+  agent.agent === 'claude' || agent.agent === 'codex' || agent.agent === 'agy'
 
 export type HerdrAgentsOptions = {
   readonly socket: string
@@ -544,7 +544,7 @@ export function createHerdrAgents({
 
   const chatOf = async (
     agent: HerdrAgent,
-    kind: 'claude' | 'codex',
+    kind: 'claude' | 'codex' | 'agy',
     shared: ReadonlySet<string>,
     label?: string | null,
   ): Promise<ChatSummary> => {
@@ -1025,8 +1025,13 @@ export function createHerdrAgents({
    * still starting: `agent_pane_busy`), then waits for it as a start does: `agent` is undefined when herdr's wait
    * timed out, and `waitFailed` holds herdr's code of any other wait failure (the agent or its pane ended).
    */
-  const launchClaude = async (pane: string, name: string, args: readonly string[]): Promise<Launched> => {
-    const start = { name, kind: 'claude', pane_id: pane, args, timeout_ms: startWaitMs }
+  const launchAgent = async (
+    pane: string,
+    name: string,
+    kind: 'claude' | 'agy',
+    args: readonly string[],
+  ): Promise<Launched> => {
+    const start = { name, kind, pane_id: pane, args, timeout_ms: startWaitMs }
     let started = await herdrRequest(socket, 'agent.start', start)
     for (
       let tries = 0;
@@ -1226,7 +1231,7 @@ export function createHerdrAgents({
     return ok({ agent, session, file, agents: agents.value.agents })
   }
   const startIn = async (
-    { name, model, place }: Omit<StartChatRequest, 'createId'>,
+    { kind, name, model, place }: Omit<StartChatRequest, 'createId'>,
     extra: readonly string[],
   ): ReturnType<AgentPort['startChat']> => {
     // The new pane's place: beside the chat in its folder, or a new tab in the folder of the workspace's first pane.
@@ -1300,15 +1305,18 @@ export function createHerdrAgents({
         log.warn('chat tags not written', { code })
       }
     }
-    // An argument list, never a shell line: the name, model alias and fork flags only; no flag that skips a permission.
-    const args = ['-n', chatName, ...(model === undefined ? [] : ['--model', model]), ...extra]
-    const launched = await launchClaude(pane.pane_id, chatName, args)
+    // An argument list, never a shell line: for Claude, the name, model alias and fork flags only; for agy, no flags
+    // (herdr names the agent itself, and agy does not take Claude's -n or --model aliases); never a permission-skip flag.
+    const args =
+      kind === 'claude' ? ['-n', chatName, ...(model === undefined ? [] : ['--model', model]), ...extra] : [...extra]
+    const launched = await launchAgent(pane.pane_id, chatName, kind, args)
     if (!launched.started) return writeFailed('agent.start', launched.error)
     if (launched.waitFailed !== undefined) return err(badReply(`herdr agent.wait: ${launched.waitFailed}`))
     const paneId = paneIdOf(pane.terminal_id)
     if (launched.agent === undefined) return ok({ pane: paneId, state: 'starting' })
     const state = startStateOf(launched.agent)
-    const chat = sessionOf(launched.agent) === undefined ? undefined : chatIdOf(launched.agent, new Set())
+    const chat =
+      kind === 'claude' && sessionOf(launched.agent) === undefined ? undefined : chatIdOf(launched.agent, new Set())
     return ok({ pane: paneId, ...(chat === undefined ? {} : { chat }), state })
   }
 
@@ -1508,7 +1516,7 @@ export function createHerdrAgents({
       const failed = { state: 'failed', session: old.data } satisfies RestartModelResponse
       const herdrName = agent.name ?? undefined
       const name = launch.name ?? herdrName ?? `chat-${randomBytes(3).toString('hex')}`
-      const launched = await launchClaude(pane, name, restartArgs(launch, herdrName, old.data, model))
+      const launched = await launchAgent(pane, name, 'claude', restartArgs(launch, herdrName, old.data, model))
       log.info('chat restarted', {
         flags: launch.kept.filter((token) => token.startsWith('-')),
         started: launched.started && launched.waitFailed === undefined,

@@ -89,7 +89,7 @@ import type {
 
 type WorkspacesScreenState = ScreenState<WorkspacesData, WorkspacesUi>
 
-const kindLabels = { claude: 'Claude Code', codex: 'Codex', shell: 'shell' } as const
+const kindLabels = { claude: 'Claude Code', agy: 'Antigravity', codex: 'Codex', shell: 'shell' } as const
 
 /** The label of an idle chat; an `unknown` one has the idle tone too, with its own label. */
 const idleLabel = 'Idle'
@@ -210,7 +210,11 @@ export function livePanes(workspaces: readonly Workspace[], machine: string): Wo
         head,
         entries: [],
         composer: {
-          placeholder: claude ? 'Message, or / for a skill' : 'Reply to Codex',
+          placeholder: claude
+            ? 'Message, or / for a skill'
+            : chat.kind === 'agy'
+              ? 'Message Antigravity'
+              : 'Reply to Codex',
           text: '',
           attachments: [],
           // The server's `working` status: "Working", or "Running" for a chat another chat started (statusOf).

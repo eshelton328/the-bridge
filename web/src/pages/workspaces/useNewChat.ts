@@ -102,7 +102,11 @@ export function useNewChat(enabled: boolean, deps: NewChatDeps): NewChatStarter 
       return
     }
     if (message === '') return
-    void send(hit.chat.id, message).then((answer) => {
+    const deliver =
+      hit.chat.kind === 'claude'
+        ? send(hit.chat.id, message)
+        : import('../../lib/chatSend.ts').then((live) => live.sendPrompt(liveChat, message, [], newSendId(), report))
+    void deliver.then((answer) => {
       if (answer === true) return
       drafts.restore(hit.chat.id, message)
       if (typeof answer === 'object') showNotice(liveChat, { line: answer.line, retry: false })
@@ -185,10 +189,11 @@ export function useNewChat(enabled: boolean, deps: NewChatDeps): NewChatStarter 
         now.newChatBeside !== null && now.newChatBeside !== undefined && values.workspace === now.newChatWorkspace
           ? now.newChatBeside
           : undefined
+      const kind = values.kind === 'agy' ? 'agy' : 'claude'
       const request = StartChatRequest.safeParse({
-        kind: 'claude',
+        kind,
         name,
-        ...(values.model === 'default' ? {} : { model: values.model }),
+        ...(kind === 'claude' && values.model !== 'default' ? { model: values.model } : {}),
         place:
           beside === undefined
             ? { in: 'tab', workspace: `${machine}/${values.workspace}` }

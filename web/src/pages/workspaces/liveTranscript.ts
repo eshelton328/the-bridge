@@ -787,7 +787,7 @@ export function retryTranscript(chat: string): void {
   sessions.get(chat)?.retry()
 }
 
-const agentNames: Record<AgentKind, string> = { claude: 'Claude', codex: 'Codex', shell: 'Shell' }
+const agentNames: Record<AgentKind, string> = { claude: 'Claude', agy: 'Antigravity', codex: 'Codex', shell: 'Shell' }
 
 /**
  * One transcript entry as the page draws it, in a chat of `kind`: the agent's name and Copy on a reply, and on a reply

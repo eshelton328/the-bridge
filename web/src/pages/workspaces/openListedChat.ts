@@ -36,7 +36,8 @@ export function openListedChat(
 ): ListedOpen | undefined {
   const pane = data.panes.find((p) => p.id === hit.chat.id)
   const needsYou = hit.chat.status.tone === 'needsYou'
-  const takes = !needsYou && (ready || (pane?.type === 'chat' && pane.takesCommands === true))
+  const agyReady = hit.chat.kind === 'agy' && (hit.chat.status.tone === 'idle' || hit.chat.status.tone === 'done')
+  const takes = !needsYou && (ready || (pane?.type === 'chat' && (pane.takesCommands === true || agyReady)))
   if (!takes && !needsYou) return undefined
   const tabs = herdrTabs?.[hit.workspace]
   const tab = tabs?.find((t) => t.chats.includes(hit.chat.id))

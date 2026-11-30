@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { ChatId, MachineId, PaneId, WorkspaceId } from './ids.ts'
 
 /** What runs in the chat. */
-export const ChatKind = z.enum(['claude', 'codex', 'shell'])
+export const ChatKind = z.enum(['claude', 'agy', 'codex', 'shell'])
 export type ChatKind = z.infer<typeof ChatKind>
 
 /**

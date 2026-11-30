@@ -64,6 +64,7 @@ export function NewChatFields({ form, workspaces, messageRef, nameRef, layers, l
   const { labels } = form
   const name = live === undefined ? form.name.value : live.values.name
   const typed = name !== undefined && name !== ''
+  const kind = live === undefined ? form.runsIn.value : live.values.kind
   const workspace = live?.values.workspace ?? form.workspace
   return (
     <>
@@ -100,13 +101,20 @@ export function NewChatFields({ form, workspaces, messageRef, nameRef, layers, l
               key={o.kind}
               size="xl"
               className={choice}
-              pressed={o.kind === form.runsIn.value}
+              pressed={o.kind === kind}
               disabled={o.disabled}
+              onClick={
+                live !== undefined && o.disabled !== true
+                  ? () => {
+                      live.onChange({ kind: o.kind })
+                    }
+                  : undefined
+              }
               data-figma={layers?.runsIn[o.kind]}
             >
               <KindMark kind={o.kind} size="16" />
-              <span className={o.kind === form.runsIn.value ? chosenLabel : choiceLabel}>{o.label}</span>
-              {o.kind === form.runsIn.value ? (
+              <span className={o.kind === kind ? chosenLabel : choiceLabel}>{o.label}</span>
+              {o.kind === kind ? (
                 <span className={check}>
                   <CheckIcon size="16" />
                 </span>
@@ -179,21 +187,23 @@ export function NewChatFields({ form, workspaces, messageRef, nameRef, layers, l
           )}
         </FormField>
       )}
-      <FormField label={labels.model} figma={layers?.fields.model}>
-        <SelectField
-          label={labels.model}
-          options={form.model.options}
-          value={live?.values.model ?? form.model.value}
-          onValueChange={
-            live &&
-            ((next) => {
-              live.onChange({ model: next })
-            })
-          }
-          size="xl"
-          figma={layers?.boxes.model}
-        />
-      </FormField>
+      {live !== undefined && kind !== 'claude' ? null : (
+        <FormField label={labels.model} figma={layers?.fields.model}>
+          <SelectField
+            label={labels.model}
+            options={form.model.options}
+            value={live?.values.model ?? form.model.value}
+            onValueChange={
+              live &&
+              ((next) => {
+                live.onChange({ model: next })
+              })
+            }
+            size="xl"
+            figma={layers?.boxes.model}
+          />
+        </FormField>
+      )}
       <FormField label={labels.message} figma={layers?.fields.message}>
         <div ref={messageRef} className={wide} data-figma={layers?.boxes.message}>
           {live === undefined ? (

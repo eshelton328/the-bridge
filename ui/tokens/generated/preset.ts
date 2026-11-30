@@ -3,2321 +3,2219 @@
 import { definePreset } from '@pandacss/dev'
 
 export default definePreset({
-  name: 'component-library-1701',
-  conditions: {
-    extend: {
-      textDefault: '.text-default &',
-      textLarge: '.text-large &',
-      textFixed: '[data-text-fixed] &',
-    },
+  "name": "component-library-1701",
+  "conditions": {
+    "extend": {
+      "textDefault": ".text-default &",
+      "textLarge": ".text-large &",
+      "textFixed": "[data-text-fixed] &"
+    }
   },
-  theme: {
-    extend: {
-      tokens: {
-        durations: {
-          fade: {
-            value: '250ms',
-            description:
-              'How long a view that is done takes to fade out, such as the launch view of the-bridge when the app draws (screen review R66). Use with easing.fade. Not for a sheet; use duration.sheetClose.',
+  "theme": {
+    "extend": {
+      "tokens": {
+        "durations": {
+          "fade": {
+            "value": "250ms",
+            "description": "How long a view that is done takes to fade out, such as the launch view of the-bridge when the app draws (screen review R66). Use with easing.fade. Not for a sheet; use duration.sheetClose."
           },
-          keyboard: {
-            value: '300ms',
-            description:
-              "How long the composer dock takes to follow the on-screen keyboard up or down: the iOS 26 keyboard's own motion, measured at 60 fps on the iPad mini (screen review R37). Use with easing.keyboard. Not for sheets or other overlays.",
+          "keyboard": {
+            "value": "300ms",
+            "description": "How long the composer dock takes to follow the on-screen keyboard up or down: the iOS 26 keyboard's own motion, measured at 60 fps on the iPad mini (screen review R37). Use with easing.keyboard. Not for sheets or other overlays."
           },
-          sheetClose: {
-            value: '250ms',
-            description:
-              'How long a bottom sheet takes to slide down and its scrim to fade out (screen review R13). Use with easing.sheet. Not for opening; use duration.sheetOpen.',
+          "sheetClose": {
+            "value": "250ms",
+            "description": "How long a bottom sheet takes to slide down and its scrim to fade out (screen review R13). Use with easing.sheet. Not for opening; use duration.sheetOpen."
           },
-          sheetOpen: {
-            value: '300ms',
-            description:
-              'How long a bottom sheet takes to slide up and its scrim to fade in (screen review R13). Use with easing.sheet. Not for closing; use duration.sheetClose.',
+          "sheetOpen": {
+            "value": "300ms",
+            "description": "How long a bottom sheet takes to slide up and its scrim to fade in (screen review R13). Use with easing.sheet. Not for closing; use duration.sheetClose."
           },
-          shimmer: {
-            value: '1600ms',
-            description:
-              'How long the shimmer band of a Skeleton takes to cross it once; it repeats while the content loads, slowly, so a wait looks calm. Use with easing.shimmer. Not for a one-time motion such as a sheet.',
-          },
+          "shimmer": {
+            "value": "1600ms",
+            "description": "How long the shimmer band of a Skeleton takes to cross it once; it repeats while the content loads, slowly, so a wait looks calm. Use with easing.shimmer. Not for a one-time motion such as a sheet."
+          }
         },
-        easings: {
-          fade: {
-            value: 'cubic-bezier(0.4, 0, 0.2, 1)',
-            description:
-              'The curve of a view that fades out when it is done, such as the launch view: it leaves fast and settles. Use with duration.fade. Not for sheets or the keyboard dock.',
+        "easings": {
+          "fade": {
+            "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+            "description": "The curve of a view that fades out when it is done, such as the launch view: it leaves fast and settles. Use with duration.fade. Not for sheets or the keyboard dock."
           },
-          keyboard: {
-            value: 'cubic-bezier(0.22, 0.17, 0.15, 1)',
-            description:
-              "The curve of the composer dock as it follows the on-screen keyboard: the iOS 26 keyboard's spring (1 - (1 + wt) e^(-wt), w about 23.5/s), fitted within 1.1 % over duration.keyboard (screen review R37). Use with duration.keyboard. Not for sheets; use easing.sheet.",
+          "keyboard": {
+            "value": "cubic-bezier(0.22, 0.17, 0.15, 1)",
+            "description": "The curve of the composer dock as it follows the on-screen keyboard: the iOS 26 keyboard's spring (1 - (1 + wt) e^(-wt), w about 23.5/s), fitted within 1.1 % over duration.keyboard (screen review R37). Use with duration.keyboard. Not for sheets; use easing.sheet."
           },
-          sheet: {
-            value: 'cubic-bezier(0.38, 0.7, 0.125, 1)',
-            description:
-              'The curve of a bottom sheet and its scrim as they open and close (screen review R13). Use with duration.sheetOpen or duration.sheetClose. Not for the keyboard dock; use easing.keyboard.',
+          "sheet": {
+            "value": "cubic-bezier(0.38, 0.7, 0.125, 1)",
+            "description": "The curve of a bottom sheet and its scrim as they open and close (screen review R13). Use with duration.sheetOpen or duration.sheetClose. Not for the keyboard dock; use easing.keyboard."
           },
-          shimmer: {
-            value: 'cubic-bezier(0.4, 0, 0.6, 1)',
-            description:
-              'The curve of the band that moves across a Skeleton as it shimmers: slow at both ends, so the band eases in and out of view. Use with duration.shimmer. Not for sheets or the keyboard dock.',
-          },
+          "shimmer": {
+            "value": "cubic-bezier(0.4, 0, 0.6, 1)",
+            "description": "The curve of the band that moves across a Skeleton as it shimmers: slow at both ends, so the band eases in and out of view. Use with duration.shimmer. Not for sheets or the keyboard dock."
+          }
         },
-        sizes: {
-          control: {
-            form: {
-              value: '40px',
-              description:
-                "The text fields of a desktop form in a dialog: a TextField with size form, such as the Add a link dialog's fields (Artifacts D5 403:7552, 403:7571, 403:7580). Not for buttons, rows or phone fields, which use md, lg or xl.",
+        "sizes": {
+          "control": {
+            "form": {
+              "value": "40px",
+              "description": "The text fields of a desktop form in a dialog: a TextField with size form, such as the Add a link dialog's fields (Artifacts D5 403:7552, 403:7571, 403:7580). Not for buttons, rows or phone fields, which use md, lg or xl."
             },
-            lg: {
-              value: '36px',
-              description: 'Tablet and phone controls, and the width of a Switch track.',
+            "lg": {
+              "value": "36px",
+              "description": "Tablet and phone controls, and the width of a Switch track."
             },
-            md: {
-              value: '32px',
-              description: 'Desktop buttons, inputs and chips.',
+            "md": {
+              "value": "32px",
+              "description": "Desktop buttons, inputs and chips."
             },
-            sm: {
-              value: '28px',
-              description: 'Icon buttons.',
+            "sm": {
+              "value": "28px",
+              "description": "Icon buttons."
             },
-            xl: {
-              value: '44px',
-              description:
-                'Sheet rows, full-width phone buttons and the rows of a large menu, such as the Inbox Snooze menu (D12 346:5303), and the least height of a Switch row, for touch.',
+            "xl": {
+              "value": "44px",
+              "description": "Sheet rows, full-width phone buttons and the rows of a large menu, such as the Inbox Snooze menu (D12 346:5303), and the least height of a Switch row, for touch."
             },
-            xs: {
-              value: '24px',
-              description:
-                'The smallest buttons: a Button with size xs, such as Copy under a reply (Inbox T5 346:6404, 22 in Figma, on the 4 px grid). Not for inputs or touch targets on phone and tablet.',
-            },
+            "xs": {
+              "value": "24px",
+              "description": "The smallest buttons: a Button with size xs, such as Copy under a reply (Inbox T5 346:6404, 22 in Figma, on the 4 px grid). Not for inputs or touch targets on phone and tablet."
+            }
           },
-          grabber: {
-            height: {
-              value: '5px',
-              description: 'Height of the grabber bar at the top of a bottom sheet or drawer.',
+          "grabber": {
+            "height": {
+              "value": "5px",
+              "description": "Height of the grabber bar at the top of a bottom sheet or drawer."
             },
-            width: {
-              value: '36px',
-              description: 'Width of the grabber bar at the top of a bottom sheet or drawer.',
-            },
+            "width": {
+              "value": "36px",
+              "description": "Width of the grabber bar at the top of a bottom sheet or drawer."
+            }
           },
-          icon: {
-            '8': {
-              value: '8px',
-              description:
-                "Only the icon of a Badge size xs, the 16 px New pill of the phone's artifact rows (Artifacts M1 406:145, Figma's 9 px star on the 4 px grid, d-100); the Badge sets it on the icon it is given. Not for an icon that stands alone or in a control, which takes icon.12 or more.",
+          "icon": {
+            "8": {
+              "value": "8px",
+              "description": "Only the icon of a Badge size xs, the 16 px New pill of the phone's artifact rows (Artifacts M1 406:145, Figma's 9 px star on the 4 px grid, d-100); the Badge sets it on the icon it is given. Not for an icon that stands alone or in a control, which takes icon.12 or more."
             },
-            '12': {
-              value: '12px',
-              description: 'A 12px icon.',
+            "12": {
+              "value": "12px",
+              "description": "A 12px icon."
             },
-            '16': {
-              value: '16px',
-              description: 'A 16px icon.',
+            "16": {
+              "value": "16px",
+              "description": "A 16px icon."
             },
-            '20': {
-              value: '20px',
-              description: 'A 20px icon, and the height of a Switch track.',
+            "20": {
+              "value": "20px",
+              "description": "A 20px icon, and the height of a Switch track."
             },
-            '24': {
-              value: '24px',
-              description: 'A 24px icon.',
-            },
+            "24": {
+              "value": "24px",
+              "description": "A 24px icon."
+            }
           },
-          kindTile: {
-            lg: {
-              value: '36px',
-              description: 'A kind tile in a header.',
+          "kindTile": {
+            "lg": {
+              "value": "36px",
+              "description": "A kind tile in a header."
             },
-            sm: {
-              value: '28px',
-              description: 'A kind tile in a row.',
-            },
+            "sm": {
+              "value": "28px",
+              "description": "A kind tile in a row."
+            }
           },
-          shell: {
-            detail: {
-              value: '748px',
-              description:
-                'Most content width of a detail column, such as the Inbox task (D1 346:306). Use it through Container size detail; not for a pane or a dialog.',
+          "shell": {
+            "detail": {
+              "value": "748px",
+              "description": "Most content width of a detail column, such as the Inbox task (D1 346:306). Use it through Container size detail; not for a pane or a dialog."
             },
-            detailWide: {
-              value: '1024px',
-              description:
-                'Largest content width of a detail column (Container size detail) when its space is at least detailWideFrom wide; the column then sits in the middle. Below that it is shell.detail (748), as every Figma frame draws it.',
+            "detailWide": {
+              "value": "1024px",
+              "description": "Largest content width of a detail column (Container size detail) when its space is at least detailWideFrom wide; the column then sits in the middle. Below that it is shell.detail (748), as every Figma frame draws it."
             },
-            detailWideFrom: {
-              value: '1600px',
-              description:
-                'The width of the space (the AppShell detail) from which a detail column takes shell.detailWide and centres itself, and a Toolkit item or full page (Container size item or page) stops at shell.itemWide or shell.pageWide and centres itself. Wider than the 1448 px detail of the 1512 px Figma frames, so no frame changes. Only for that container query; not a width of a box.',
+            "detailWideFrom": {
+              "value": "1600px",
+              "description": "The width of the space (the AppShell detail) from which a detail column takes shell.detailWide and centres itself, and a Toolkit item or full page (Container size item or page) stops at shell.itemWide or shell.pageWide and centres itself. Wider than the 1448 px detail of the 1512 px Figma frames, so no frame changes. Only for that container query; not a width of a box."
             },
-            dialog: {
-              value: '440px',
-              description: 'Width of a confirm dialog.',
+            "dialog": {
+              "value": "440px",
+              "description": "Width of a confirm dialog."
             },
-            dialogLg: {
-              value: '540px',
-              description: 'Width of the New chat dialog.',
+            "dialogLg": {
+              "value": "540px",
+              "description": "Width of the New chat dialog."
             },
-            dialogWide: {
-              value: '720px',
-              description:
-                'Width of a dialog that shows a long text to read, such as the Inbox suggested prompt (D8 346:3543). Not for a confirm dialog or a form.',
+            "dialogWide": {
+              "value": "720px",
+              "description": "Width of a dialog that shows a long text to read, such as the Inbox suggested prompt (D8 346:3543). Not for a confirm dialog or a form."
             },
-            discussionPane: {
-              value: '800px',
-              description:
-                "Largest width of the side pane beside an open item (DetailSplit side), such as the Inbox and Artifacts discussion: shell.thread (768) plus the panel's 12 start and 20 end padding (Inbox D14 403:947), so its chat column fills it. A literal value, not derived from shell.thread: change both together. Below it the pane takes what the item leaves, 628 in the 1512 px frames. Not for the AppShell side slot, which takes sidePane or widePane.",
+            "discussionPane": {
+              "value": "800px",
+              "description": "Largest width of the side pane beside an open item (DetailSplit side), such as the Inbox and Artifacts discussion: shell.thread (768) plus the panel's 12 start and 20 end padding (Inbox D14 403:947), so its chat column fills it. A literal value, not derived from shell.thread: change both together. Below it the pane takes what the item leaves, 628 in the 1512 px frames. Not for the AppShell side slot, which takes sidePane or widePane."
             },
-            itemWide: {
-              value: '1028px',
-              description:
-                "Largest width of an open Toolkit item (Container size item), padding included: 948 of content and the desktop's 40 sides, as the 1512 px Figma frames draw it (D03 427:250, D17 474:393, D19 482:349). It applies only when the space (the AppShell detail) is at least detailWideFrom wide; the item then sits in the middle. Below that the item fills its space. Not for the Inbox task column, which takes detail and detailWide, or for a pane or a dialog.",
+            "itemWide": {
+              "value": "1028px",
+              "description": "Largest width of an open Toolkit item (Container size item), padding included: 948 of content and the desktop's 40 sides, as the 1512 px Figma frames draw it (D03 427:250, D17 474:393, D19 482:349). It applies only when the space (the AppShell detail) is at least detailWideFrom wide; the item then sits in the middle. Below that the item fills its space. Not for the Inbox task column, which takes detail and detailWide, or for a pane or a dialog."
             },
-            keyboard: {
-              value: '380px',
-              description:
-                "The phone's on-screen keyboard with Safari's form bar (Workbench M10 147:97): the inset AppShell expects before a first keyboard is measured. Not a layout size; never size a page or a pane with it.",
+            "keyboard": {
+              "value": "380px",
+              "description": "The phone's on-screen keyboard with Safari's form bar (Workbench M10 147:97): the inset AppShell expects before a first keyboard is measured. Not a layout size; never size a page or a pane with it."
             },
-            listPane: {
-              value: '420px',
-              description: 'Width of a list pane: Inbox, Artifacts and Toolkit.',
+            "listPane": {
+              "value": "420px",
+              "description": "Width of a list pane: Inbox, Artifacts and Toolkit."
             },
-            pagerRows: {
-              value: '120px',
-              description:
-                "Width of the Pager's Rows picker on a desktop or tablet (Projects QA D06, T06 and T06b, and the Overview pager frames).",
+            "pagerRows": {
+              "value": "120px",
+              "description": "Width of the Pager's Rows picker on a desktop or tablet (Projects QA D06, T06 and T06b, and the Overview pager frames)."
             },
-            pageWide: {
-              value: '1448px',
-              description:
-                'Largest width of a Toolkit full page (Container size page), padding included: 1384 of content and 32 sides, the whole detail of the 1512 px Figma frames (map D02 426:53, Activity D11 444:153, workflow D13 446:153). It applies only when the space (the AppShell detail) is at least detailWideFrom wide; the page then sits in the middle. Below that the page fills its space. Not for an open item, which takes itemWide, or for a pane or a dialog.',
+            "pageWide": {
+              "value": "1448px",
+              "description": "Largest width of a Toolkit full page (Container size page), padding included: 1384 of content and 32 sides, the whole detail of the 1512 px Figma frames (map D02 426:53, Activity D11 444:153, workflow D13 446:153). It applies only when the space (the AppShell detail) is at least detailWideFrom wide; the page then sits in the middle. Below that the page fills its space. Not for an open item, which takes itemWide, or for a pane or a dialog."
             },
-            pickerHeight: {
-              value: '288px',
-              description:
-                'Most height of a composer\'s picker list, such as the skill list after "/" (review R34: a chat with 60 skills covered the phone\'s chat header): Popover maxHeight picker caps the box at this, or less where the room beside the trigger is less, and the list scrolls inside. At Popover density compact it holds the label row and five and a half 44 px rows, so the cut row shows the list goes on. Not for a menu or a filter popover, which keep the room beside the trigger (maxHeight available), or for a width.',
+            "pickerHeight": {
+              "value": "288px",
+              "description": "Most height of a composer's picker list, such as the skill list after \"/\" (review R34: a chat with 60 skills covered the phone's chat header): Popover maxHeight picker caps the box at this, or less where the room beside the trigger is less, and the list scrolls inside. At Popover density compact it holds the label row and five and a half 44 px rows, so the cut row shows the list goes on. Not for a menu or a filter popover, which keep the room beside the trigger (maxHeight available), or for a width."
             },
-            pickerMax: {
-              value: '400px',
-              description:
-                "Most width of a composer's picker list, such as the skill list after \"/\": Popover width composer is 40% of the composer's width, at least pickerMin and at most this, so it stays a list and not a pane on a wide screen (screen review R8). Not for a popover of a fixed width, such as the Run in picker (popoverPicker), or for the phone, whose list takes the composer's whole width (Popover width trigger).",
+            "pickerMax": {
+              "value": "400px",
+              "description": "Most width of a composer's picker list, such as the skill list after \"/\": Popover width composer is 40% of the composer's width, at least pickerMin and at most this, so it stays a list and not a pane on a wide screen (screen review R8). Not for a popover of a fixed width, such as the Run in picker (popoverPicker), or for the phone, whose list takes the composer's whole width (Popover width trigger)."
             },
-            pickerMin: {
-              value: '240px',
-              description:
-                "Least width of a composer's picker list, such as the skill list after \"/\": Popover width composer is 40% of the composer's width, at least this and at most pickerMax (screen review R8). Not for a popover of a fixed width, such as a menu (popoverSm) or the Run in picker (popoverPicker), or for the phone, whose list takes the composer's whole width (Popover width trigger).",
+            "pickerMin": {
+              "value": "240px",
+              "description": "Least width of a composer's picker list, such as the skill list after \"/\": Popover width composer is 40% of the composer's width, at least this and at most pickerMax (screen review R8). Not for a popover of a fixed width, such as a menu (popoverSm) or the Run in picker (popoverPicker), or for the phone, whose list takes the composer's whole width (Popover width trigger)."
             },
-            popover: {
-              value: '320px',
-              description: 'Width of a filter or snooze popover.',
+            "popover": {
+              "value": "320px",
+              "description": "Width of a filter or snooze popover."
             },
-            popoverFilter: {
-              value: '300px',
-              description:
-                'Width of the Inbox Filter menu (D4 346:1737). Other filter and snooze popovers take popover (320).',
+            "popoverFilter": {
+              "value": "300px",
+              "description": "Width of the Inbox Filter menu (D4 346:1737). Other filter and snooze popovers take popover (320)."
             },
-            popoverLg: {
-              value: '360px',
-              description: 'Width of the skill picker.',
+            "popoverLg": {
+              "value": "360px",
+              "description": "Width of the skill picker."
             },
-            popoverPhone: {
-              value: '220px',
-              description:
-                "Width of the phone's New menu, the short menu that + at the top of the Workspaces list opens (M15 208:515), so it leaves the end of the row title under it clear. Use it through Menu width phone. Not for a desktop or tablet menu, which is at least popoverSm (240), or a submenu, which takes submenu (200).",
+            "popoverPhone": {
+              "value": "220px",
+              "description": "Width of the phone's New menu, the short menu that + at the top of the Workspaces list opens (M15 208:515), so it leaves the end of the row title under it clear. Use it through Menu width phone. Not for a desktop or tablet menu, which is at least popoverSm (240), or a submenu, which takes submenu (200)."
             },
-            popoverPicker: {
-              value: '380px',
-              description:
-                'Width of the Run in picker (Inbox D3 346:1234). Not for the Workbench side chat, which takes sidePane.',
+            "popoverPicker": {
+              "value": "380px",
+              "description": "Width of the Run in picker (Inbox D3 346:1234). Not for the Workbench side chat, which takes sidePane."
             },
-            popoverSm: {
-              value: '240px',
-              description: 'Width of a small menu.',
+            "popoverSm": {
+              "value": "240px",
+              "description": "Width of a small menu."
             },
-            popoverSort: {
-              value: '280px',
-              description:
-                'Width of a menu whose choices have a description line, such as the Inbox Sort menu (D9 346:4000). Not for a popover of controls, which takes popover (320).',
+            "popoverSort": {
+              "value": "280px",
+              "description": "Width of a menu whose choices have a description line, such as the Inbox Sort menu (D9 346:4000). Not for a popover of controls, which takes popover (320)."
             },
-            popoverXs: {
-              value: '160px',
-              description:
-                'Width of the Workbench skill picker, the short list of skills a composer opens after "/" (Workbench D1 105:406). Not for a menu or a filter, which is at least popoverSm (240).',
+            "popoverXs": {
+              "value": "160px",
+              "description": "Width of the Workbench skill picker, the short list of skills a composer opens after \"/\" (Workbench D1 105:406). Not for a menu or a filter, which is at least popoverSm (240)."
             },
-            rail: {
-              value: '64px',
-              description: 'Width of the desktop nav rail.',
+            "rail": {
+              "value": "64px",
+              "description": "Width of the desktop nav rail."
             },
-            rowAction: {
-              value: '92px',
-              description:
-                'Width of the button at the end of a DataTable row with a pointer, such as Launch, Stop or Open (Projects QA D06 256:222, 256:396). Not for a touch layout, which takes rowActionTouch, or for other buttons, which are as wide as their label.',
+            "rowAction": {
+              "value": "92px",
+              "description": "Width of the button at the end of a DataTable row with a pointer, such as Launch, Stop or Open (Projects QA D06 256:222, 256:396). Not for a touch layout, which takes rowActionTouch, or for other buttons, which are as wide as their label."
             },
-            rowActionTouch: {
-              value: '108px',
-              description:
-                'Width of the button at the end of a DataTable row on a tablet or phone (Projects QA T06b 257:171). Not for a pointer layout, which takes rowAction.',
+            "rowActionTouch": {
+              "value": "108px",
+              "description": "Width of the button at the end of a DataTable row on a tablet or phone (Projects QA T06b 257:171). Not for a pointer layout, which takes rowAction."
             },
-            safeAreaBottom: {
-              value: '34px',
-              description: 'Bottom padding for the phone home indicator.',
+            "safeAreaBottom": {
+              "value": "34px",
+              "description": "Bottom padding for the phone home indicator."
             },
-            searchField: {
-              value: '320px',
-              description:
-                "Width of the search field in a desktop DataTableToolbar, beside its filter chips (Projects Ideas D08 262:143, QA D06). Not for a search that takes the row's free width, such as the Inbox list tools or a tablet or phone toolbar.",
+            "searchField": {
+              "value": "320px",
+              "description": "Width of the search field in a desktop DataTableToolbar, beside its filter chips (Projects Ideas D08 262:143, QA D06). Not for a search that takes the row's free width, such as the Inbox list tools or a tablet or phone toolbar."
             },
-            sidebar: {
-              value: '328px',
-              description: 'Width of the Workbench sidebar and the file tree.',
+            "sidebar": {
+              "value": "328px",
+              "description": "Width of the Workbench sidebar and the file tree."
             },
-            sidePane: {
-              value: '380px',
-              description: 'Width of the Workbench side chat.',
+            "sidePane": {
+              "value": "380px",
+              "description": "Width of the Workbench side chat."
             },
-            submenu: {
-              value: '200px',
-              description:
-                "Width of a menu's submenu, the list that opens beside a row such as Move to workspace (Workbench D1 105:473). Not for a menu a button opens, which is at least popoverSm (240).",
+            "submenu": {
+              "value": "200px",
+              "description": "Width of a menu's submenu, the list that opens beside a row such as Move to workspace (Workbench D1 105:473). Not for a menu a button opens, which is at least popoverSm (240)."
             },
-            tabBar: {
-              value: '77px',
-              description: 'Height of the tablet and phone tab bar, with the home-indicator area.',
+            "tabBar": {
+              "value": "77px",
+              "description": "Height of the tablet and phone tab bar, with the home-indicator area."
             },
-            tabGroup: {
-              value: '456px',
-              description:
-                'Width of the centred tab group of the tablet tab bar (TabBar size tablet): Toolkit T01 424:3864 to 424:3899 and Inbox T1 346:5575 to 346:5605, x 150 to 606 of the 756 px frame, shared equally by five or six tabs. Not for the phone tab bar, whose tabs share the whole width, or for a pane or a dialog.',
+            "tabGroup": {
+              "value": "456px",
+              "description": "Width of the centred tab group of the tablet tab bar (TabBar size tablet): Toolkit T01 424:3864 to 424:3899 and Inbox T1 346:5575 to 346:5605, x 150 to 606 of the 756 px frame, shared equally by five or six tabs. Not for the phone tab bar, whose tabs share the whole width, or for a pane or a dialog."
             },
-            thread: {
-              value: '768px',
-              description:
-                "Largest width of a chat column, its messages and its reply box (ChatColumn). 768 is the owner's choice, ChatGPT's 48rem, so the lines stay short enough to read. The 1512 px Figma frames draw the column 1074 wide (Workspaces D06 158:914 and 158:934, D15 to D21); the pages record that as a known difference. On a wider screen the column stops here, centred. It is also the Narrow choice of the-bridge's Chat width setting (d-119). Not for a pane or a dialog.",
+            "thread": {
+              "value": "768px",
+              "description": "Largest width of a chat column, its messages and its reply box (ChatColumn). 768 is the owner's choice, ChatGPT's 48rem, so the lines stay short enough to read. The 1512 px Figma frames draw the column 1074 wide (Workspaces D06 158:914 and 158:934, D15 to D21); the pages record that as a known difference. On a wider screen the column stops here, centred. It is also the Narrow choice of the-bridge's Chat width setting (d-119). Not for a pane or a dialog."
             },
-            threadWide: {
-              value: '1040px',
-              description:
-                "Largest width of a chat's transcript and reply box together when the owner picks Chat width Wide in the-bridge's Settings (d-119, bridge-coord 2026-11-23); the column sits in the middle of a wider chat pane and fills a narrower one. Narrow is shell.thread (768); Full has no largest width. Not for ChatColumn's default, a pane or a dialog.",
+            "threadWide": {
+              "value": "1040px",
+              "description": "Largest width of a chat's transcript and reply box together when the owner picks Chat width Wide in the-bridge's Settings (d-119, bridge-coord 2026-11-23); the column sits in the middle of a wider chat pane and fills a narrower one. Narrow is shell.thread (768); Full has no largest width. Not for ChatColumn's default, a pane or a dialog."
             },
-            widePane: {
-              value: '420px',
-              description: 'Width of the Workbench subagents pane.',
-            },
+            "widePane": {
+              "value": "420px",
+              "description": "Width of the Workbench subagents pane."
+            }
           },
-          thumbnail: {
-            lg: {
-              value: '128px',
-              description:
-                "Width of the preview of an artifact row in the desktop list view and search results, 128 × 72 at 16:9 (Artifacts D4 403:8217). Use it through Thumbnail size lg; not for a card or the open artifact's preview, which fill their column.",
+          "thumbnail": {
+            "lg": {
+              "value": "128px",
+              "description": "Width of the preview of an artifact row in the desktop list view and search results, 128 × 72 at 16:9 (Artifacts D4 403:8217). Use it through Thumbnail size lg; not for a card or the open artifact's preview, which fill their column."
             },
-            md: {
-              value: '76px',
-              description:
-                'Width of the framed preview at the start of a phone artifact row, 76 × 48 (Artifacts M1 406:122). Use it through Thumbnail size md; not for a desktop row, which takes thumbnail.sm.',
+            "md": {
+              "value": "76px",
+              "description": "Width of the framed preview at the start of a phone artifact row, 76 × 48 (Artifacts M1 406:122). Use it through Thumbnail size md; not for a desktop row, which takes thumbnail.sm."
             },
-            sm: {
-              value: '64px',
-              description:
-                "Width of the framed preview at the start of a desktop artifact row, 64 × 40 (Artifacts D2 403:194). Use it through Thumbnail size sm; not for a card's preview, which fills the card, or for the nav rail, which takes shell.rail.",
+            "sm": {
+              "value": "64px",
+              "description": "Width of the framed preview at the start of a desktop artifact row, 64 × 40 (Artifacts D2 403:194). Use it through Thumbnail size sm; not for a card's preview, which fills the card, or for the nav rail, which takes shell.rail."
             },
-            xs: {
-              value: '56px',
-              description:
-                "Width and height of a project's square picture on a project's page on an iPad in portrait and on the phone, 56 × 56 (Projects T01 179:31, M01 180:31). Use it for that picture's box; not for an artifact preview, which takes Thumbnail size sm, md or lg, or for the desktop and iPad landscape picture, which takes thumbnail.sm.",
-            },
-          },
+            "xs": {
+              "value": "56px",
+              "description": "Width and height of a project's square picture on a project's page on an iPad in portrait and on the phone, 56 × 56 (Projects T01 179:31, M01 180:31). Use it for that picture's box; not for an artifact preview, which takes Thumbnail size sm, md or lg, or for the desktop and iPad landscape picture, which takes thumbnail.sm."
+            }
+          }
         },
-        spacing: {
-          '0': {
-            value: '0px',
-            description: '0px of padding, gap or margin.',
+        "spacing": {
+          "0": {
+            "value": "0px",
+            "description": "0px of padding, gap or margin."
           },
-          '2': {
-            value: '2px',
-            description: '2px of padding, gap or margin.',
+          "2": {
+            "value": "2px",
+            "description": "2px of padding, gap or margin."
           },
-          '4': {
-            value: '4px',
-            description: '4px of padding, gap or margin.',
+          "4": {
+            "value": "4px",
+            "description": "4px of padding, gap or margin."
           },
-          '6': {
-            value: '6px',
-            description: '6px of padding, gap or margin.',
+          "6": {
+            "value": "6px",
+            "description": "6px of padding, gap or margin."
           },
-          '8': {
-            value: '8px',
-            description: '8px of padding, gap or margin.',
+          "8": {
+            "value": "8px",
+            "description": "8px of padding, gap or margin."
           },
-          '10': {
-            value: '10px',
-            description: '10px of padding, gap or margin.',
+          "10": {
+            "value": "10px",
+            "description": "10px of padding, gap or margin."
           },
-          '12': {
-            value: '12px',
-            description: '12px of padding, gap or margin.',
+          "12": {
+            "value": "12px",
+            "description": "12px of padding, gap or margin."
           },
-          '16': {
-            value: '16px',
-            description: '16px of padding, gap or margin.',
+          "16": {
+            "value": "16px",
+            "description": "16px of padding, gap or margin."
           },
-          '20': {
-            value: '20px',
-            description: '20px of padding, gap or margin.',
+          "20": {
+            "value": "20px",
+            "description": "20px of padding, gap or margin."
           },
-          '24': {
-            value: '24px',
-            description:
-              '24px of padding, gap or margin, such as the padding of a Dialog with padding form (the Artifacts Add a link dialog, D5 403:7542).',
+          "24": {
+            "value": "24px",
+            "description": "24px of padding, gap or margin, such as the padding of a Dialog with padding form (the Artifacts Add a link dialog, D5 403:7542)."
           },
-          '32': {
-            value: '32px',
-            description: '32px of padding, gap or margin.',
+          "32": {
+            "value": "32px",
+            "description": "32px of padding, gap or margin."
           },
-          '40': {
-            value: '40px',
-            description:
-              "40px of padding, gap or margin. Also the least width of the key column in ScriptExplanation's facts (Toolkit D10 440:1428, M08 440:1635); not a width for other boxes.",
-          },
-        },
+          "40": {
+            "value": "40px",
+            "description": "40px of padding, gap or margin. Also the least width of the key column in ScriptExplanation's facts (Toolkit D10 440:1428, M08 440:1635); not a width for other boxes."
+          }
+        }
       },
-      semanticTokens: {
-        blurs: {
-          glass: {
-            value: '12px',
-            description: 'Backdrop blur on every pane and overlay (d-044).',
-          },
+      "semanticTokens": {
+        "blurs": {
+          "glass": {
+            "value": "12px",
+            "description": "Backdrop blur on every pane and overlay (d-044)."
+          }
         },
-        borderWidths: {
-          default: {
-            value: '1px',
-            description: 'Every border not listed below.',
+        "borderWidths": {
+          "default": {
+            "value": "1px",
+            "description": "Every border not listed below."
           },
-          ring: {
-            value: '2px',
-            description: 'The badge ring and a selected map node.',
+          "ring": {
+            "value": "2px",
+            "description": "The badge ring and a selected map node."
           },
-          strong: {
-            value: '1.5px',
-            description:
-              'Checkbox outlines, the focus ring, and the lines and arrow heads of the flow connectors FlowLine, FlowBranch and FlowLoop (Toolkit D13 447:74, T08 502:3, M09 464:559). Not for a box border, which takes default.',
-          },
+          "strong": {
+            "value": "1.5px",
+            "description": "Checkbox outlines, the focus ring, and the lines and arrow heads of the flow connectors FlowLine, FlowBranch and FlowLoop (Toolkit D13 447:74, T08 502:3, M09 464:559). Not for a box border, which takes default."
+          }
         },
-        colors: {
-          accent: {
-            default: {
-              value: {
-                base: '#0e7490',
-                _dark: '#5ee1ff',
+        "colors": {
+          "accent": {
+            "default": {
+              "value": {
+                "base": "#0e7490",
+                "_dark": "#5ee1ff"
               },
-              description:
-                'Fill of the primary button, checked checkboxes, the track of a Switch that is on, and meter fills. Text on it uses fg.onAccent.',
+              "description": "Fill of the primary button, checked checkboxes, the track of a Switch that is on, and meter fills. Text on it uses fg.onAccent."
             },
-            discuss: {
-              value: {
-                base: '#5b4bd6',
-                _dark: '#9e8fff',
+            "discuss": {
+              "value": {
+                "base": "#5b4bd6",
+                "_dark": "#9e8fff"
               },
-              description:
-                'The Discuss action, update proposals, the composer caret, the checked box of a Checkbox with tone discuss (the new tasks a discussion proposes) and the border of a pressed Button with pressedBorder discuss (the Discuss toggle while its discussion is open, Inbox 403:943, Artifacts 452:2341), drawn over its surface.discuss fill.',
+              "description": "The Discuss action, update proposals, the composer caret, the checked box of a Checkbox with tone discuss (the new tasks a discussion proposes) and the border of a pressed Button with pressedBorder discuss (the Discuss toggle while its discussion is open, Inbox 403:943, Artifacts 452:2341), drawn over its surface.discuss fill."
             },
-            faint: {
-              value: {
-                base: 'rgba(14, 116, 144, 0.06)',
-                _dark: 'rgba(94, 225, 255, 0.08)',
+            "faint": {
+              "value": {
+                "base": "rgba(14, 116, 144, 0.06)",
+                "_dark": "rgba(94, 225, 255, 0.08)"
               },
-              description: 'The faintest accent tint, behind hovered or highlighted rows.',
+              "description": "The faintest accent tint, behind hovered or highlighted rows."
             },
-            subtle: {
-              value: {
-                base: 'rgba(14, 116, 144, 0.12)',
-                _dark: 'rgba(94, 225, 255, 0.14)',
+            "subtle": {
+              "value": {
+                "base": "rgba(14, 116, 144, 0.12)",
+                "_dark": "rgba(94, 225, 255, 0.14)"
               },
-              description: 'Tint behind an accent item.',
-            },
+              "description": "Tint behind an accent item."
+            }
           },
-          agent: {
-            claude: {
-              value: {
-                base: '#b0552f',
-                _dark: '#d97757',
+          "agent": {
+            "agy": {
+              "value": {
+                "base": "#0e7490",
+                "_dark": "#5ee1ff"
               },
-              description: 'The Claude kind mark.',
+              "description": "The Antigravity kind mark."
             },
-            codex: {
-              value: {
-                base: '#0b1222',
-                _dark: '#e6ecff',
+            "claude": {
+              "value": {
+                "base": "#b0552f",
+                "_dark": "#d97757"
               },
-              description: 'The Codex kind mark.',
+              "description": "The Claude kind mark."
             },
-            shell: {
-              value: {
-                base: '#4a5675',
-                _dark: '#8a97b8',
+            "codex": {
+              "value": {
+                "base": "#0b1222",
+                "_dark": "#e6ecff"
               },
-              description: 'The shell kind mark.',
+              "description": "The Codex kind mark."
             },
+            "shell": {
+              "value": {
+                "base": "#4a5675",
+                "_dark": "#8a97b8"
+              },
+              "description": "The shell kind mark."
+            }
           },
-          backdrop: {
-            glow: {
-              value: {
-                base: 'rgba(207, 233, 247, 0)',
-                _dark: 'rgba(27, 42, 85, 0.85)',
+          "backdrop": {
+            "glow": {
+              "value": {
+                "base": "rgba(207, 233, 247, 0)",
+                "_dark": "rgba(27, 42, 85, 0.85)"
               },
-              description: "Centre colour of the page backdrop's radial glow.",
+              "description": "Centre colour of the page backdrop's radial glow."
             },
-            glowEdge: {
-              value: {
-                base: 'rgba(243, 245, 250, 0)',
-                _dark: 'rgba(17, 27, 53, 0.425)',
+            "glowEdge": {
+              "value": {
+                "base": "rgba(243, 245, 250, 0)",
+                "_dark": "rgba(17, 27, 53, 0.425)"
               },
-              description: "Edge colour of the page backdrop's radial glow.",
+              "description": "Edge colour of the page backdrop's radial glow."
             },
-            star: {
-              value: {
-                base: 'rgba(11, 18, 34, 0)',
-                _dark: 'rgba(230, 236, 255, 0.6)',
+            "star": {
+              "value": {
+                "base": "rgba(11, 18, 34, 0)",
+                "_dark": "rgba(230, 236, 255, 0.6)"
               },
-              description: 'Stars on the page backdrop.',
-            },
+              "description": "Stars on the page backdrop."
+            }
           },
-          bg: {
-            canvas: {
-              value: {
-                base: '#f3f5fa',
-                _dark: '#070b14',
+          "bg": {
+            "canvas": {
+              "value": {
+                "base": "#f3f5fa",
+                "_dark": "#070b14"
               },
-              description: 'Page background behind everything. Never use it for a pane or a control.',
-            },
+              "description": "Page background behind everything. Never use it for a pane or a control."
+            }
           },
-          border: {
-            accent: {
-              value: {
-                base: 'rgba(14, 116, 144, 0.5)',
-                _dark: 'rgba(94, 225, 255, 0.5)',
+          "border": {
+            "accent": {
+              "value": {
+                "base": "rgba(14, 116, 144, 0.5)",
+                "_dark": "rgba(94, 225, 255, 0.5)"
               },
-              description:
-                'The border of a toast that confirms an action, such as a move with Undo (Workbench D20 417:2135). Not for selected items, which use border.selected.',
+              "description": "The border of a toast that confirms an action, such as a move with Undo (Workbench D20 417:2135). Not for selected items, which use border.selected."
             },
-            active: {
-              value: {
-                base: 'rgba(14, 116, 144, 0.75)',
-                _dark: 'rgba(94, 225, 255, 0.7)',
+            "active": {
+              "value": {
+                "base": "rgba(14, 116, 144, 0.75)",
+                "_dark": "rgba(94, 225, 255, 0.7)"
               },
-              description:
-                'The border of an open menu trigger, a pressed Button, a drop target or a lifted row. Laid over surface.selected it keeps 3:1 against bg.canvas, surface.pane and surface.raised (WCAG 1.4.11), which is why the light value is 0.75 alpha.',
+              "description": "The border of an open menu trigger, a pressed Button, a drop target or a lifted row. Laid over surface.selected it keeps 3:1 against bg.canvas, surface.pane and surface.raised (WCAG 1.4.11), which is why the light value is 0.75 alpha."
             },
-            control: {
-              value: {
-                base: 'rgba(74, 86, 117, 0.7)',
-                _dark: 'rgba(138, 151, 184, 0.7)',
+            "control": {
+              "value": {
+                "base": "rgba(74, 86, 117, 0.7)",
+                "_dark": "rgba(138, 151, 184, 0.7)"
               },
-              description:
-                'The border of an unchecked checkbox or other small control, and the track of a Switch that is off. Not for pane or card borders, which use border.default.',
+              "description": "The border of an unchecked checkbox or other small control, and the track of a Switch that is off. Not for pane or card borders, which use border.default."
             },
-            default: {
-              value: {
-                base: '#d3d9e6',
-                _dark: '#24314f',
+            "default": {
+              "value": {
+                "base": "#d3d9e6",
+                "_dark": "#24314f"
               },
-              description: 'Every 1px border and divider, and empty meter segments.',
+              "description": "Every 1px border and divider, and empty meter segments."
             },
-            discuss: {
-              value: {
-                base: 'rgba(91, 75, 214, 0.5)',
-                _dark: 'rgba(158, 143, 255, 0.5)',
+            "discuss": {
+              "value": {
+                "base": "rgba(91, 75, 214, 0.5)",
+                "_dark": "rgba(158, 143, 255, 0.5)"
               },
-              description:
-                'The border of a toast that confirms an action taken from a discussion, such as tasks created from one (Inbox D18 403:2943). Not for text, and not for the border of a pressed Discuss button, which needs 3:1 and uses accent.discuss.',
+              "description": "The border of a toast that confirms an action taken from a discussion, such as tasks created from one (Inbox D18 403:2943). Not for text, and not for the border of a pressed Discuss button, which needs 3:1 and uses accent.discuss."
             },
-            focus: {
-              value: {
-                base: '#0e7490',
-                _dark: '#5ee1ff',
+            "focus": {
+              "value": {
+                "base": "#0e7490",
+                "_dark": "#5ee1ff"
               },
-              description: 'The keyboard focus ring, drawn at borderWidths.strong.',
+              "description": "The keyboard focus ring, drawn at borderWidths.strong."
             },
-            selected: {
-              value: {
-                base: 'rgba(14, 116, 144, 0.75)',
-                _dark: 'rgba(94, 225, 255, 0.5)',
+            "selected": {
+              "value": {
+                "base": "rgba(14, 116, 144, 0.75)",
+                "_dark": "rgba(94, 225, 255, 0.5)"
               },
-              description:
-                'The border of a selected or running item, and of a pressed Button with pressedBorder="selected" (a selected toggle chip). Not for an open menu trigger or a pressed Sort or Filter, which use border.active. Laid over surface.selected it keeps 3:1 against bg.canvas, surface.pane and surface.raised (WCAG 1.4.11), which is why the light value is 0.75 alpha (Figma\'s 0.5 gives 2.13 on light bg.canvas); dark keeps Figma\'s 0.5.',
-            },
+              "description": "The border of a selected or running item, and of a pressed Button with pressedBorder=\"selected\" (a selected toggle chip). Not for an open menu trigger or a pressed Sort or Filter, which use border.active. Laid over surface.selected it keeps 3:1 against bg.canvas, surface.pane and surface.raised (WCAG 1.4.11), which is why the light value is 0.75 alpha (Figma's 0.5 gives 2.13 on light bg.canvas); dark keeps Figma's 0.5."
+            }
           },
-          callout: {
-            caution: {
-              border: {
-                value: {
-                  base: 'rgba(188, 39, 62, 0.5)',
-                  _dark: 'rgba(255, 107, 128, 0.5)',
+          "callout": {
+            "caution": {
+              "border": {
+                "value": {
+                  "base": "rgba(188, 39, 62, 0.5)",
+                  "_dark": "rgba(255, 107, 128, 0.5)"
                 },
-                description:
-                  'The 1 px border of a Markdown callout for caution: an action with a bad or destructive outcome. Only in Callout; today the same value as status.danger.border, so a theme can change it alone.',
+                "description": "The 1 px border of a Markdown callout for caution: an action with a bad or destructive outcome. Only in Callout; today the same value as status.danger.border, so a theme can change it alone."
               },
-              fg: {
-                value: {
-                  base: '#bc273e',
-                  _dark: '#ff6b80',
+              "fg": {
+                "value": {
+                  "base": "#bc273e",
+                  "_dark": "#ff6b80"
                 },
-                description:
-                  "The icon and title of a Markdown callout for caution: an action with a bad or destructive outcome (GitHub's > [!CAUTION]). Only in Callout; today the same value as status.danger.fg, so a theme can change it alone.",
-              },
+                "description": "The icon and title of a Markdown callout for caution: an action with a bad or destructive outcome (GitHub's > [!CAUTION]). Only in Callout; today the same value as status.danger.fg, so a theme can change it alone."
+              }
             },
-            important: {
-              border: {
-                value: {
-                  base: 'rgba(91, 75, 214, 0.5)',
-                  _dark: 'rgba(158, 143, 255, 0.5)',
+            "important": {
+              "border": {
+                "value": {
+                  "base": "rgba(91, 75, 214, 0.5)",
+                  "_dark": "rgba(158, 143, 255, 0.5)"
                 },
-                description:
-                  'The 1 px border of a Markdown callout for important: what the reader must know to succeed. Only in Callout; today the same value as status.running.border, so a theme can change it alone.',
+                "description": "The 1 px border of a Markdown callout for important: what the reader must know to succeed. Only in Callout; today the same value as status.running.border, so a theme can change it alone."
               },
-              fg: {
-                value: {
-                  base: '#5b4bd6',
-                  _dark: '#9e8fff',
+              "fg": {
+                "value": {
+                  "base": "#5b4bd6",
+                  "_dark": "#9e8fff"
                 },
-                description:
-                  "The icon and title of a Markdown callout for important: what the reader must know to succeed (GitHub's > [!IMPORTANT]). Only in Callout; today the same value as status.running.fg, so a theme can change it alone.",
-              },
+                "description": "The icon and title of a Markdown callout for important: what the reader must know to succeed (GitHub's > [!IMPORTANT]). Only in Callout; today the same value as status.running.fg, so a theme can change it alone."
+              }
             },
-            note: {
-              border: {
-                value: {
-                  base: 'rgba(14, 106, 133, 0.5)',
-                  _dark: 'rgba(94, 225, 255, 0.5)',
+            "note": {
+              "border": {
+                "value": {
+                  "base": "rgba(14, 106, 133, 0.5)",
+                  "_dark": "rgba(94, 225, 255, 0.5)"
                 },
-                description:
-                  'The 1 px border of a Markdown callout for a note: background or context worth knowing. Only in Callout; today the same value as status.working.border, so a theme can change it alone.',
+                "description": "The 1 px border of a Markdown callout for a note: background or context worth knowing. Only in Callout; today the same value as status.working.border, so a theme can change it alone."
               },
-              fg: {
-                value: {
-                  base: '#0e6a85',
-                  _dark: '#5ee1ff',
+              "fg": {
+                "value": {
+                  "base": "#0e6a85",
+                  "_dark": "#5ee1ff"
                 },
-                description:
-                  "The icon and title of a Markdown callout for a note: background or context worth knowing (GitHub's > [!NOTE]). Only in Callout; today the same value as status.working.fg, so a theme can change it alone.",
-              },
+                "description": "The icon and title of a Markdown callout for a note: background or context worth knowing (GitHub's > [!NOTE]). Only in Callout; today the same value as status.working.fg, so a theme can change it alone."
+              }
             },
-            tip: {
-              border: {
-                value: {
-                  base: 'rgba(22, 115, 63, 0.5)',
-                  _dark: 'rgba(110, 231, 168, 0.5)',
+            "tip": {
+              "border": {
+                "value": {
+                  "base": "rgba(22, 115, 63, 0.5)",
+                  "_dark": "rgba(110, 231, 168, 0.5)"
                 },
-                description:
-                  'The 1 px border of a Markdown callout for a tip: advice that helps but is optional. Only in Callout; today the same value as status.done.border, so a theme can change it alone.',
+                "description": "The 1 px border of a Markdown callout for a tip: advice that helps but is optional. Only in Callout; today the same value as status.done.border, so a theme can change it alone."
               },
-              fg: {
-                value: {
-                  base: '#16733f',
-                  _dark: '#6ee7a8',
+              "fg": {
+                "value": {
+                  "base": "#16733f",
+                  "_dark": "#6ee7a8"
                 },
-                description:
-                  "The icon and title of a Markdown callout for a tip: advice that helps but is optional (GitHub's > [!TIP]). Only in Callout; today the same value as status.done.fg, so a theme can change it alone.",
-              },
+                "description": "The icon and title of a Markdown callout for a tip: advice that helps but is optional (GitHub's > [!TIP]). Only in Callout; today the same value as status.done.fg, so a theme can change it alone."
+              }
             },
-            warning: {
-              border: {
-                value: {
-                  base: 'rgba(154, 74, 6, 0.5)',
-                  _dark: 'rgba(255, 184, 107, 0.5)',
+            "warning": {
+              "border": {
+                "value": {
+                  "base": "rgba(154, 74, 6, 0.5)",
+                  "_dark": "rgba(255, 184, 107, 0.5)"
                 },
-                description:
-                  "The 1 px border of a Markdown callout for a warning: a risk that needs the reader's attention. Only in Callout; today the same value as status.needsYou.border, so a theme can change it alone.",
+                "description": "The 1 px border of a Markdown callout for a warning: a risk that needs the reader's attention. Only in Callout; today the same value as status.needsYou.border, so a theme can change it alone."
               },
-              fg: {
-                value: {
-                  base: '#9a4a06',
-                  _dark: '#ffb86b',
+              "fg": {
+                "value": {
+                  "base": "#9a4a06",
+                  "_dark": "#ffb86b"
                 },
-                description:
-                  "The icon and title of a Markdown callout for a warning: a risk that needs the reader's attention (GitHub's > [!WARNING]). Only in Callout; today the same value as status.needsYou.fg, so a theme can change it alone.",
-              },
-            },
+                "description": "The icon and title of a Markdown callout for a warning: a risk that needs the reader's attention (GitHub's > [!WARNING]). Only in Callout; today the same value as status.needsYou.fg, so a theme can change it alone."
+              }
+            }
           },
-          code: {
-            comment: {
-              value: {
-                base: '#16733f',
-                _dark: '#6ee7a8',
+          "code": {
+            "comment": {
+              "value": {
+                "base": "#16733f",
+                "_dark": "#6ee7a8"
               },
-              description:
-                'Syntax colour for comments and the shebang line in CodeLines (Toolkit D6 432:2307). Only for code text, never for labels or marks.',
+              "description": "Syntax colour for comments and the shebang line in CodeLines (Toolkit D6 432:2307). Only for code text, never for labels or marks."
             },
-            function: {
-              value: {
-                base: '#0e6a85',
-                _dark: '#5ee1ff',
+            "function": {
+              "value": {
+                "base": "#0e6a85",
+                "_dark": "#5ee1ff"
               },
-              description:
-                'Syntax colour for function and command names in CodeLines. Only for code text, never for labels or marks.',
+              "description": "Syntax colour for function and command names in CodeLines. Only for code text, never for labels or marks."
             },
-            keyword: {
-              value: {
-                base: '#5b4bd6',
-                _dark: '#9e8fff',
+            "keyword": {
+              "value": {
+                "base": "#5b4bd6",
+                "_dark": "#9e8fff"
               },
-              description:
-                'Syntax colour for keywords in CodeLines (if, return, import). Only for code text, never for labels or marks.',
+              "description": "Syntax colour for keywords in CodeLines (if, return, import). Only for code text, never for labels or marks."
             },
-            number: {
-              value: {
-                base: '#b02139',
-                _dark: '#ff9aab',
+            "number": {
+              "value": {
+                "base": "#b02139",
+                "_dark": "#ff9aab"
               },
-              description:
-                'Syntax colour for numbers and constants in CodeLines. Only for code text, never for labels or marks.',
+              "description": "Syntax colour for numbers and constants in CodeLines. Only for code text, never for labels or marks."
             },
-            string: {
-              value: {
-                base: '#9a4a06',
-                _dark: '#ffb86b',
+            "string": {
+              "value": {
+                "base": "#9a4a06",
+                "_dark": "#ffb86b"
               },
-              description:
-                'Syntax colour for string literals in CodeLines. Only for code text, never for labels or marks.',
-            },
+              "description": "Syntax colour for string literals in CodeLines. Only for code text, never for labels or marks."
+            }
           },
-          diff: {
-            added: {
-              bg: {
-                value: {
-                  base: 'rgba(22, 115, 63, 0.1)',
-                  _dark: 'rgba(110, 231, 168, 0.1)',
+          "diff": {
+            "added": {
+              "bg": {
+                "value": {
+                  "base": "rgba(22, 115, 63, 0.1)",
+                  "_dark": "rgba(110, 231, 168, 0.1)"
                 },
-                description: 'Tint behind added lines.',
+                "description": "Tint behind added lines."
               },
-              fg: {
-                value: {
-                  base: '#16733f',
-                  _dark: '#6ee7a8',
+              "fg": {
+                "value": {
+                  "base": "#16733f",
+                  "_dark": "#6ee7a8"
                 },
-                description: 'Added lines in a diff.',
-              },
+                "description": "Added lines in a diff."
+              }
             },
-            removed: {
-              bg: {
-                value: {
-                  base: 'rgba(192, 40, 63, 0.1)',
-                  _dark: 'rgba(255, 107, 128, 0.1)',
+            "removed": {
+              "bg": {
+                "value": {
+                  "base": "rgba(192, 40, 63, 0.1)",
+                  "_dark": "rgba(255, 107, 128, 0.1)"
                 },
-                description: 'Tint behind removed lines.',
+                "description": "Tint behind removed lines."
               },
-              fg: {
-                value: {
-                  base: '#b02139',
-                  _dark: '#ff9aab',
+              "fg": {
+                "value": {
+                  "base": "#b02139",
+                  "_dark": "#ff9aab"
                 },
-                description: 'Removed lines in a diff.',
-              },
-            },
+                "description": "Removed lines in a diff."
+              }
+            }
           },
-          fg: {
-            accent: {
-              value: {
-                base: '#0e6a85',
-                _dark: '#5ee1ff',
+          "fg": {
+            "accent": {
+              "value": {
+                "base": "#0e6a85",
+                "_dark": "#5ee1ff"
               },
-              description:
-                'Links and selected labels, and the icon of a highlighted row in a compact menu (Workbench D1 105:449, D2b).',
+              "description": "Links and selected labels, and the icon of a highlighted row in a compact menu (Workbench D1 105:449, D2b)."
             },
-            default: {
-              value: {
-                base: '#0b1222',
-                _dark: '#e6ecff',
+            "default": {
+              "value": {
+                "base": "#0b1222",
+                "_dark": "#e6ecff"
               },
-              description: 'Primary text.',
+              "description": "Primary text."
             },
-            muted: {
-              value: {
-                base: '#4a5675',
-                _dark: '#8a97b8',
+            "muted": {
+              "value": {
+                "base": "#4a5675",
+                "_dark": "#8a97b8"
               },
-              description: 'Secondary text: meta, descriptions, idle labels.',
+              "description": "Secondary text: meta, descriptions, idle labels."
             },
-            onAccent: {
-              value: {
-                base: '#ffffff',
-                _dark: '#070b14',
+            "onAccent": {
+              "value": {
+                "base": "#ffffff",
+                "_dark": "#070b14"
               },
-              description:
-                'Text and icons on accent.default, a solid status.danger fill, or the needs-you count badge on status.needsYou.fg, and the thumb of a Switch, on or off.',
+              "description": "Text and icons on accent.default, a solid status.danger fill, or the needs-you count badge on status.needsYou.fg, and the thumb of a Switch, on or off."
             },
-            subtle: {
-              value: {
-                base: '#5d6886',
-                _dark: '#7986a6',
+            "subtle": {
+              "value": {
+                "base": "#5d6886",
+                "_dark": "#7986a6"
               },
-              description:
-                'Third-level text: counts, placeholders, section labels, ages. Only on bg.canvas, surface.pane, surface.chrome, surface.overlay, surface.inset or surface.well.',
-            },
+              "description": "Third-level text: counts, placeholders, section labels, ages. Only on bg.canvas, surface.pane, surface.chrome, surface.overlay, surface.inset or surface.well."
+            }
           },
-          kind: {
-            agent: {
-              value: {
-                base: '#5b4bd6',
-                _dark: '#9e8fff',
+          "kind": {
+            "agent": {
+              "value": {
+                "base": "#5b4bd6",
+                "_dark": "#9e8fff"
               },
-              description: 'Mark and tile colour for a toolkit agent.',
+              "description": "Mark and tile colour for a toolkit agent."
             },
-            hook: {
-              value: {
-                base: '#b02139',
-                _dark: '#ff9aab',
+            "hook": {
+              "value": {
+                "base": "#b02139",
+                "_dark": "#ff9aab"
               },
-              description: 'Mark and tile colour for a toolkit hook.',
+              "description": "Mark and tile colour for a toolkit hook."
             },
-            rule: {
-              value: {
-                base: '#9a4a06',
-                _dark: '#ffb86b',
+            "rule": {
+              "value": {
+                "base": "#9a4a06",
+                "_dark": "#ffb86b"
               },
-              description: 'Mark and tile colour for a toolkit rule.',
+              "description": "Mark and tile colour for a toolkit rule."
             },
-            skill: {
-              value: {
-                base: '#0e6a85',
-                _dark: '#5ee1ff',
+            "skill": {
+              "value": {
+                "base": "#0e6a85",
+                "_dark": "#5ee1ff"
               },
-              description: 'Mark and tile colour for a toolkit skill.',
+              "description": "Mark and tile colour for a toolkit skill."
             },
-            workflow: {
-              value: {
-                base: '#16733f',
-                _dark: '#6ee7a8',
+            "workflow": {
+              "value": {
+                "base": "#16733f",
+                "_dark": "#6ee7a8"
               },
-              description: 'Mark and tile colour for a toolkit workflow.',
-            },
+              "description": "Mark and tile colour for a toolkit workflow."
+            }
           },
-          kindBorder: {
-            agent: {
-              value: {
-                base: 'rgba(91, 75, 214, 0.6)',
-                _dark: 'rgba(158, 143, 255, 0.6)',
+          "kindBorder": {
+            "agent": {
+              "value": {
+                "base": "rgba(91, 75, 214, 0.6)",
+                "_dark": "rgba(158, 143, 255, 0.6)"
               },
-              description:
-                'Border of a toolkit agent node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.agent); its icon keeps kind.agent. Not for the toolkit map (D2), whose nodes use kind.agent, and not for text or icons.',
+              "description": "Border of a toolkit agent node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.agent); its icon keeps kind.agent. Not for the toolkit map (D2), whose nodes use kind.agent, and not for text or icons."
             },
-            hook: {
-              value: {
-                base: 'rgba(176, 33, 57, 0.6)',
-                _dark: 'rgba(255, 154, 171, 0.6)',
+            "hook": {
+              "value": {
+                "base": "rgba(176, 33, 57, 0.6)",
+                "_dark": "rgba(255, 154, 171, 0.6)"
               },
-              description:
-                'Border of a toolkit hook node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.hook); its icon keeps kind.hook. Not for the toolkit map (D2), whose nodes use kind.hook, and not for text or icons.',
+              "description": "Border of a toolkit hook node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.hook); its icon keeps kind.hook. Not for the toolkit map (D2), whose nodes use kind.hook, and not for text or icons."
             },
-            rule: {
-              value: {
-                base: 'rgba(154, 74, 6, 0.6)',
-                _dark: 'rgba(255, 184, 107, 0.6)',
+            "rule": {
+              "value": {
+                "base": "rgba(154, 74, 6, 0.6)",
+                "_dark": "rgba(255, 184, 107, 0.6)"
               },
-              description:
-                'Border of a toolkit rule node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.rule); its icon keeps kind.rule. Not for the toolkit map (D2), whose nodes use kind.rule, and not for text or icons.',
+              "description": "Border of a toolkit rule node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.rule); its icon keeps kind.rule. Not for the toolkit map (D2), whose nodes use kind.rule, and not for text or icons."
             },
-            skill: {
-              value: {
-                base: 'rgba(14, 106, 133, 0.6)',
-                _dark: 'rgba(94, 225, 255, 0.6)',
+            "skill": {
+              "value": {
+                "base": "rgba(14, 106, 133, 0.6)",
+                "_dark": "rgba(94, 225, 255, 0.6)"
               },
-              description:
-                'Border of a toolkit skill node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.skill); its icon keeps kind.skill. Not for the toolkit map (D2), whose nodes use kind.skill, and not for text or icons.',
+              "description": "Border of a toolkit skill node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.skill); its icon keeps kind.skill. Not for the toolkit map (D2), whose nodes use kind.skill, and not for text or icons."
             },
-            workflow: {
-              value: {
-                base: 'rgba(22, 115, 63, 0.6)',
-                _dark: 'rgba(110, 231, 168, 0.6)',
+            "workflow": {
+              "value": {
+                "base": "rgba(22, 115, 63, 0.6)",
+                "_dark": "rgba(110, 231, 168, 0.6)"
               },
-              description:
-                'Border of a toolkit workflow node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.workflow); its icon keeps kind.workflow. Not for the toolkit map (D2), whose nodes use kind.workflow, and not for text or icons.',
-            },
+              "description": "Border of a toolkit workflow node that is not the open item, on the Links graph (Toolkit D19 493:84, about 60 % of kind.workflow); its icon keeps kind.workflow. Not for the toolkit map (D2), whose nodes use kind.workflow, and not for text or icons."
+            }
           },
-          kindBorderFaint: {
-            agent: {
-              value: {
-                base: 'rgba(91, 75, 214, 0.45)',
-                _dark: 'rgba(158, 143, 255, 0.45)',
+          "kindBorderFaint": {
+            "agent": {
+              "value": {
+                "base": "rgba(91, 75, 214, 0.45)",
+                "_dark": "rgba(158, 143, 255, 0.45)"
               },
-              description:
-                'Border of a toolkit agent node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.agent), a step fainter than kindBorder.agent. Not for graph nodes, text or icons.',
+              "description": "Border of a toolkit agent node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.agent), a step fainter than kindBorder.agent. Not for graph nodes, text or icons."
             },
-            hook: {
-              value: {
-                base: 'rgba(176, 33, 57, 0.45)',
-                _dark: 'rgba(255, 154, 171, 0.45)',
+            "hook": {
+              "value": {
+                "base": "rgba(176, 33, 57, 0.45)",
+                "_dark": "rgba(255, 154, 171, 0.45)"
               },
-              description:
-                'Border of a toolkit hook node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.hook), a step fainter than kindBorder.hook. Not for graph nodes, text or icons.',
+              "description": "Border of a toolkit hook node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.hook), a step fainter than kindBorder.hook. Not for graph nodes, text or icons."
             },
-            rule: {
-              value: {
-                base: 'rgba(154, 74, 6, 0.45)',
-                _dark: 'rgba(255, 184, 107, 0.45)',
+            "rule": {
+              "value": {
+                "base": "rgba(154, 74, 6, 0.45)",
+                "_dark": "rgba(255, 184, 107, 0.45)"
               },
-              description:
-                'Border of a toolkit rule node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.rule), a step fainter than kindBorder.rule. Not for graph nodes, text or icons.',
+              "description": "Border of a toolkit rule node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.rule), a step fainter than kindBorder.rule. Not for graph nodes, text or icons."
             },
-            skill: {
-              value: {
-                base: 'rgba(14, 106, 133, 0.45)',
-                _dark: 'rgba(94, 225, 255, 0.45)',
+            "skill": {
+              "value": {
+                "base": "rgba(14, 106, 133, 0.45)",
+                "_dark": "rgba(94, 225, 255, 0.45)"
               },
-              description:
-                'Border of a toolkit skill node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.skill), a step fainter than kindBorder.skill. Not for graph nodes, text or icons.',
+              "description": "Border of a toolkit skill node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.skill), a step fainter than kindBorder.skill. Not for graph nodes, text or icons."
             },
-            workflow: {
-              value: {
-                base: 'rgba(22, 115, 63, 0.45)',
-                _dark: 'rgba(110, 231, 168, 0.45)',
+            "workflow": {
+              "value": {
+                "base": "rgba(22, 115, 63, 0.45)",
+                "_dark": "rgba(110, 231, 168, 0.45)"
               },
-              description:
-                'Border of a toolkit workflow node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.workflow), a step fainter than kindBorder.workflow. Not for graph nodes, text or icons.',
-            },
+              "description": "Border of a toolkit workflow node in a link row of the Links panels (Toolkit D19 482:549, about 45 % of kind.workflow), a step fainter than kindBorder.workflow. Not for graph nodes, text or icons."
+            }
           },
-          kindTint: {
-            agent: {
-              value: {
-                base: 'rgba(91, 75, 214, 0.08)',
-                _dark: 'rgba(158, 143, 255, 0.12)',
+          "kindTint": {
+            "agent": {
+              "value": {
+                "base": "rgba(91, 75, 214, 0.08)",
+                "_dark": "rgba(158, 143, 255, 0.12)"
               },
-              description: 'Tint behind a toolkit agent mark, as on a kind tile or kind badge.',
+              "description": "Tint behind a toolkit agent mark, as on a kind tile or kind badge."
             },
-            hook: {
-              value: {
-                base: 'rgba(176, 33, 57, 0.08)',
-                _dark: 'rgba(255, 154, 171, 0.12)',
+            "hook": {
+              "value": {
+                "base": "rgba(176, 33, 57, 0.08)",
+                "_dark": "rgba(255, 154, 171, 0.12)"
               },
-              description: 'Tint behind a toolkit hook mark, as on a kind tile or kind badge.',
+              "description": "Tint behind a toolkit hook mark, as on a kind tile or kind badge."
             },
-            rule: {
-              value: {
-                base: 'rgba(154, 74, 6, 0.08)',
-                _dark: 'rgba(255, 184, 107, 0.12)',
+            "rule": {
+              "value": {
+                "base": "rgba(154, 74, 6, 0.08)",
+                "_dark": "rgba(255, 184, 107, 0.12)"
               },
-              description: 'Tint behind a toolkit rule mark, as on a kind tile or kind badge.',
+              "description": "Tint behind a toolkit rule mark, as on a kind tile or kind badge."
             },
-            skill: {
-              value: {
-                base: 'rgba(14, 106, 133, 0.08)',
-                _dark: 'rgba(94, 225, 255, 0.12)',
+            "skill": {
+              "value": {
+                "base": "rgba(14, 106, 133, 0.08)",
+                "_dark": "rgba(94, 225, 255, 0.12)"
               },
-              description: 'Tint behind a toolkit skill mark, as on a kind tile or kind badge.',
+              "description": "Tint behind a toolkit skill mark, as on a kind tile or kind badge."
             },
-            workflow: {
-              value: {
-                base: 'rgba(22, 115, 63, 0.08)',
-                _dark: 'rgba(110, 231, 168, 0.12)',
+            "workflow": {
+              "value": {
+                "base": "rgba(22, 115, 63, 0.08)",
+                "_dark": "rgba(110, 231, 168, 0.12)"
               },
-              description: 'Tint behind a toolkit workflow mark, as on a kind tile or kind badge.',
-            },
+              "description": "Tint behind a toolkit workflow mark, as on a kind tile or kind badge."
+            }
           },
-          overlay: {
-            scrim: {
-              value: {
-                base: 'rgba(11, 18, 34, 0.35)',
-                _dark: 'rgba(7, 11, 20, 0.65)',
+          "overlay": {
+            "scrim": {
+              "value": {
+                "base": "rgba(11, 18, 34, 0.35)",
+                "_dark": "rgba(7, 11, 20, 0.65)"
               },
-              description: 'Scrim behind dialogs, sheets and drawers.',
-            },
+              "description": "Scrim behind dialogs, sheets and drawers."
+            }
           },
-          skeleton: {
-            base: {
-              value: {
-                base: 'rgba(74, 86, 117, 0.14)',
-                _dark: 'rgba(138, 151, 184, 0.2)',
+          "skeleton": {
+            "base": {
+              "value": {
+                "base": "rgba(74, 86, 117, 0.14)",
+                "_dark": "rgba(138, 151, 184, 0.2)"
               },
-              description:
-                'The fill of a Skeleton (line, block or circle) where content is still loading, on any surface. Not for a disabled control, a divider or an empty state.',
+              "description": "The fill of a Skeleton (line, block or circle) where content is still loading, on any surface. Not for a disabled control, a divider or an empty state."
             },
-            shine: {
-              value: {
-                base: 'rgba(74, 86, 117, 0.07)',
-                _dark: 'rgba(138, 151, 184, 0.28)',
+            "shine": {
+              "value": {
+                "base": "rgba(74, 86, 117, 0.07)",
+                "_dark": "rgba(138, 151, 184, 0.28)"
               },
-              description:
-                'The band that moves across a Skeleton as it shimmers, over skeleton.base. Not for a highlight or a selected state, and not shown with prefers-reduced-motion.',
-            },
+              "description": "The band that moves across a Skeleton as it shimmers, over skeleton.base. Not for a highlight or a selected state, and not shown with prefers-reduced-motion."
+            }
           },
-          status: {
-            danger: {
-              bg: {
-                value: {
-                  base: 'rgba(188, 39, 62, 0.12)',
-                  _dark: 'rgba(255, 107, 128, 0.14)',
+          "status": {
+            "danger": {
+              "bg": {
+                "value": {
+                  "base": "rgba(188, 39, 62, 0.12)",
+                  "_dark": "rgba(255, 107, 128, 0.14)"
                 },
-                description: 'Tint behind this status, as on a pill. Failed, denied or destructive.',
+                "description": "Tint behind this status, as on a pill. Failed, denied or destructive."
               },
-              border: {
-                value: {
-                  base: 'rgba(188, 39, 62, 0.5)',
-                  _dark: 'rgba(255, 107, 128, 0.5)',
+              "border": {
+                "value": {
+                  "base": "rgba(188, 39, 62, 0.5)",
+                  "_dark": "rgba(255, 107, 128, 0.5)"
                 },
-                description: 'Border for this status. Failed, denied or destructive.',
+                "description": "Border for this status. Failed, denied or destructive."
               },
-              fg: {
-                value: {
-                  base: '#bc273e',
-                  _dark: '#ff6b80',
+              "fg": {
+                "value": {
+                  "base": "#bc273e",
+                  "_dark": "#ff6b80"
                 },
-                description: 'Text, icons and solid fills for this status. Failed, denied or destructive.',
-              },
+                "description": "Text, icons and solid fills for this status. Failed, denied or destructive."
+              }
             },
-            done: {
-              bg: {
-                value: {
-                  base: 'rgba(22, 115, 63, 0.12)',
-                  _dark: 'rgba(110, 231, 168, 0.14)',
+            "done": {
+              "bg": {
+                "value": {
+                  "base": "rgba(22, 115, 63, 0.12)",
+                  "_dark": "rgba(110, 231, 168, 0.14)"
                 },
-                description: 'Tint behind this status, as on a pill. Finished or passed.',
+                "description": "Tint behind this status, as on a pill. Finished or passed."
               },
-              border: {
-                value: {
-                  base: 'rgba(22, 115, 63, 0.5)',
-                  _dark: 'rgba(110, 231, 168, 0.5)',
+              "border": {
+                "value": {
+                  "base": "rgba(22, 115, 63, 0.5)",
+                  "_dark": "rgba(110, 231, 168, 0.5)"
                 },
-                description: 'Border for this status. Finished or passed.',
+                "description": "Border for this status. Finished or passed."
               },
-              fg: {
-                value: {
-                  base: '#16733f',
-                  _dark: '#6ee7a8',
+              "fg": {
+                "value": {
+                  "base": "#16733f",
+                  "_dark": "#6ee7a8"
                 },
-                description: 'Text, icons and solid fills for this status. Finished or passed.',
-              },
+                "description": "Text, icons and solid fills for this status. Finished or passed."
+              }
             },
-            idle: {
-              bg: {
-                value: {
-                  base: 'rgba(74, 86, 117, 0.12)',
-                  _dark: 'rgba(138, 151, 184, 0.14)',
+            "idle": {
+              "bg": {
+                "value": {
+                  "base": "rgba(74, 86, 117, 0.12)",
+                  "_dark": "rgba(138, 151, 184, 0.14)"
                 },
-                description: 'Tint behind this status, as on a pill. Nothing is happening.',
+                "description": "Tint behind this status, as on a pill. Nothing is happening."
               },
-              border: {
-                value: {
-                  base: 'rgba(74, 86, 117, 0.5)',
-                  _dark: 'rgba(138, 151, 184, 0.5)',
+              "border": {
+                "value": {
+                  "base": "rgba(74, 86, 117, 0.5)",
+                  "_dark": "rgba(138, 151, 184, 0.5)"
                 },
-                description: 'Border for this status. Nothing is happening.',
+                "description": "Border for this status. Nothing is happening."
               },
-              fg: {
-                value: {
-                  base: '#4a5675',
-                  _dark: '#9ba7c6',
+              "fg": {
+                "value": {
+                  "base": "#4a5675",
+                  "_dark": "#9ba7c6"
                 },
-                description: 'Text, icons and solid fills for this status. Nothing is happening.',
-              },
+                "description": "Text, icons and solid fills for this status. Nothing is happening."
+              }
             },
-            needsYou: {
-              bg: {
-                value: {
-                  base: 'rgba(154, 74, 6, 0.12)',
-                  _dark: 'rgba(255, 184, 107, 0.14)',
+            "needsYou": {
+              "bg": {
+                "value": {
+                  "base": "rgba(154, 74, 6, 0.12)",
+                  "_dark": "rgba(255, 184, 107, 0.14)"
                 },
-                description:
-                  'Tint behind this status, as on a pill. Something waits for the owner: an approval, a question.',
+                "description": "Tint behind this status, as on a pill. Something waits for the owner: an approval, a question."
               },
-              border: {
-                value: {
-                  base: 'rgba(154, 74, 6, 0.5)',
-                  _dark: 'rgba(255, 184, 107, 0.5)',
+              "border": {
+                "value": {
+                  "base": "rgba(154, 74, 6, 0.5)",
+                  "_dark": "rgba(255, 184, 107, 0.5)"
                 },
-                description: 'Border for this status. Something waits for the owner: an approval, a question.',
+                "description": "Border for this status. Something waits for the owner: an approval, a question."
               },
-              faint: {
-                value: {
-                  base: 'rgba(154, 74, 6, 0.06)',
-                  _dark: 'rgba(255, 184, 107, 0.08)',
+              "faint": {
+                "value": {
+                  "base": "rgba(154, 74, 6, 0.06)",
+                  "_dark": "rgba(255, 184, 107, 0.08)"
                 },
-                description:
-                  'A faint tint over a whole box that waits for the owner: Panel with tone needsYou (Inbox D2 346:772, 0.08 in Figma). Not for pills, tiles or rows, which use bg.',
+                "description": "A faint tint over a whole box that waits for the owner: Panel with tone needsYou (Inbox D2 346:772, 0.08 in Figma). Not for pills, tiles or rows, which use bg."
               },
-              fg: {
-                value: {
-                  base: '#9a4a06',
-                  _dark: '#ffb86b',
+              "fg": {
+                "value": {
+                  "base": "#9a4a06",
+                  "_dark": "#ffb86b"
                 },
-                description:
-                  'Text, icons and solid fills for this status. Something waits for the owner: an approval, a question.',
-              },
+                "description": "Text, icons and solid fills for this status. Something waits for the owner: an approval, a question."
+              }
             },
-            running: {
-              bg: {
-                value: {
-                  base: 'rgba(91, 75, 214, 0.12)',
-                  _dark: 'rgba(158, 143, 255, 0.14)',
+            "running": {
+              "bg": {
+                "value": {
+                  "base": "rgba(91, 75, 214, 0.12)",
+                  "_dark": "rgba(158, 143, 255, 0.14)"
                 },
-                description: 'Tint behind this status, as on a pill. A run is in progress.',
+                "description": "Tint behind this status, as on a pill. A run is in progress."
               },
-              border: {
-                value: {
-                  base: 'rgba(91, 75, 214, 0.5)',
-                  _dark: 'rgba(158, 143, 255, 0.5)',
+              "border": {
+                "value": {
+                  "base": "rgba(91, 75, 214, 0.5)",
+                  "_dark": "rgba(158, 143, 255, 0.5)"
                 },
-                description: 'Border for this status. A run is in progress.',
+                "description": "Border for this status. A run is in progress."
               },
-              fg: {
-                value: {
-                  base: '#5b4bd6',
-                  _dark: '#9e8fff',
+              "fg": {
+                "value": {
+                  "base": "#5b4bd6",
+                  "_dark": "#9e8fff"
                 },
-                description: 'Text, icons and solid fills for this status. A run is in progress.',
-              },
+                "description": "Text, icons and solid fills for this status. A run is in progress."
+              }
             },
-            working: {
-              bg: {
-                value: {
-                  base: 'rgba(14, 106, 133, 0.12)',
-                  _dark: 'rgba(94, 225, 255, 0.14)',
+            "working": {
+              "bg": {
+                "value": {
+                  "base": "rgba(14, 106, 133, 0.12)",
+                  "_dark": "rgba(94, 225, 255, 0.14)"
                 },
-                description: 'Tint behind this status, as on a pill. An agent is working.',
+                "description": "Tint behind this status, as on a pill. An agent is working."
               },
-              border: {
-                value: {
-                  base: 'rgba(14, 106, 133, 0.5)',
-                  _dark: 'rgba(94, 225, 255, 0.5)',
+              "border": {
+                "value": {
+                  "base": "rgba(14, 106, 133, 0.5)",
+                  "_dark": "rgba(94, 225, 255, 0.5)"
                 },
-                description: 'Border for this status. An agent is working.',
+                "description": "Border for this status. An agent is working."
               },
-              fg: {
-                value: {
-                  base: '#0e6a85',
-                  _dark: '#5ee1ff',
+              "fg": {
+                "value": {
+                  "base": "#0e6a85",
+                  "_dark": "#5ee1ff"
                 },
-                description: 'Text, icons and solid fills for this status. An agent is working.',
-              },
-            },
+                "description": "Text, icons and solid fills for this status. An agent is working."
+              }
+            }
           },
-          surface: {
-            chrome: {
-              value: {
-                base: 'rgba(255, 255, 255, 0.96)',
-                _dark: 'rgba(15, 22, 38, 0.96)',
+          "surface": {
+            "chrome": {
+              "value": {
+                "base": "rgba(255, 255, 255, 0.96)",
+                "_dark": "rgba(15, 22, 38, 0.96)"
               },
-              description: 'The nav rail and the tab bar.',
+              "description": "The nav rail and the tab bar."
             },
-            discuss: {
-              value: {
-                base: 'rgba(91, 75, 214, 0.3)',
-                _dark: 'rgba(158, 143, 255, 0.3)',
+            "discuss": {
+              "value": {
+                "base": "rgba(91, 75, 214, 0.3)",
+                "_dark": "rgba(158, 143, 255, 0.3)"
               },
-              description:
-                "The fill of a pressed Button with pressedBorder discuss: the Discuss toggle while its discussion is open (Inbox 403:943, Artifacts 452:2341 in D7 and 452:2951 in D8), Figma's violet at 30 %. Its label stays fg.default (7.9:1 or more over it on bg.canvas, surface.pane and surface.raised in both themes) and its border accent.discuss (3.4:1 or more). Not for text, a selected row or chip (surface.selected), or a primary Button, which keeps its own fill; not for a violet label, since accent.discuss over it gives under 4.5:1.",
+              "description": "The fill of a pressed Button with pressedBorder discuss: the Discuss toggle while its discussion is open (Inbox 403:943, Artifacts 452:2341 in D7 and 452:2951 in D8), Figma's violet at 30 %. Its label stays fg.default (7.9:1 or more over it on bg.canvas, surface.pane and surface.raised in both themes) and its border accent.discuss (3.4:1 or more). Not for text, a selected row or chip (surface.selected), or a primary Button, which keeps its own fill; not for a violet label, since accent.discuss over it gives under 4.5:1."
             },
-            inset: {
-              value: {
-                base: 'rgba(230, 235, 245, 0.7)',
-                _dark: 'rgba(23, 33, 58, 0.7)',
+            "inset": {
+              "value": {
+                "base": "rgba(230, 235, 245, 0.7)",
+                "_dark": "rgba(23, 33, 58, 0.7)"
               },
-              description:
-                'Fields and chips set into a pane: search, filter chips, meta chips, the prompt box, and the fill of a Badge with variant monoPill (where a search matched, Artifacts D4 403:8241).',
+              "description": "Fields and chips set into a pane: search, filter chips, meta chips, the prompt box, and the fill of a Badge with variant monoPill (where a search matched, Artifacts D4 403:8241)."
             },
-            overlay: {
-              value: {
-                base: 'rgba(255, 255, 255, 0.98)',
-                _dark: 'rgba(15, 22, 38, 0.98)',
+            "overlay": {
+              "value": {
+                "base": "rgba(255, 255, 255, 0.98)",
+                "_dark": "rgba(15, 22, 38, 0.98)"
               },
-              description:
-                "Menus, popovers, pickers, sheets, dialogs and the drawer, and the minimap that floats over a MapGraph's drawing (Toolkit M11 461:1255).",
+              "description": "Menus, popovers, pickers, sheets, dialogs and the drawer, and the minimap that floats over a MapGraph's drawing (Toolkit M11 461:1255)."
             },
-            pane: {
-              value: {
-                base: 'rgba(255, 255, 255, 0.85)',
-                _dark: 'rgba(15, 22, 38, 0.85)',
+            "pane": {
+              "value": {
+                "base": "rgba(255, 255, 255, 0.85)",
+                "_dark": "rgba(15, 22, 38, 0.85)"
               },
-              description: 'Panes, sidebars, side panels, split panes and cards that sit on the canvas.',
+              "description": "Panes, sidebars, side panels, split panes and cards that sit on the canvas."
             },
-            raised: {
-              value: {
-                base: '#ffffff',
-                _dark: '#17213a',
+            "raised": {
+              "value": {
+                "base": "#ffffff",
+                "_dark": "#17213a"
               },
-              description:
-                'Secondary buttons, inputs, message bubbles, the composer and step cards, and the opaque fill of a MetaChip with surface raised (the Inbox task chips) and of a Popover with surface raised (the Inbox popovers, which Figma fills opaque). Text on it uses fg.default or fg.muted, never fg.subtle.',
+              "description": "Secondary buttons, inputs, message bubbles, the composer and step cards, and the opaque fill of a MetaChip with surface raised (the Inbox task chips) and of a Popover with surface raised (the Inbox popovers, which Figma fills opaque). Text on it uses fg.default or fg.muted, never fg.subtle."
             },
-            selected: {
-              value: {
-                base: '#dcf3fa',
-                _dark: '#14263f',
+            "selected": {
+              "value": {
+                "base": "#dcf3fa",
+                "_dark": "#14263f"
               },
-              description:
-                'The selected rail item, row, chip, tab, segment or menu item. Text on it uses fg.default, fg.muted or fg.accent, never fg.subtle.',
+              "description": "The selected rail item, row, chip, tab, segment or menu item. Text on it uses fg.default, fg.muted or fg.accent, never fg.subtle."
             },
-            well: {
-              value: {
-                base: 'rgba(233, 237, 245, 0.6)',
-                _dark: 'rgba(7, 11, 20, 0.6)',
+            "well": {
+              "value": {
+                "base": "rgba(233, 237, 245, 0.6)",
+                "_dark": "rgba(7, 11, 20, 0.6)"
               },
-              description: 'Recessed areas: the file tree column, a focused prompt, command blocks.',
-            },
-          },
+              "description": "Recessed areas: the file tree column, a focused prompt, command blocks."
+            }
+          }
         },
-        fonts: {
-          mono: {
-            value: '"Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace',
-            description: 'Monospace font for the mono, monoCaps, code and eyebrow styles.',
+        "fonts": {
+          "mono": {
+            "value": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, monospace",
+            "description": "Monospace font for the mono, monoCaps, code and eyebrow styles."
           },
-          sans: {
-            value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-            description: 'Text font for every style except mono, monoCaps, code and eyebrow.',
+          "sans": {
+            "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+            "description": "Text font for every style except mono, monoCaps, code and eyebrow."
           },
-          text: {
-            badge: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the badge text style. Use textStyle: 'badge', not this token.",
+          "text": {
+            "badge": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the badge text style. Use textStyle: 'badge', not this token."
             },
-            body: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the body text style. Use textStyle: 'body', not this token.",
+            "body": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the body text style. Use textStyle: 'body', not this token."
             },
-            bodyLg: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token.",
+            "bodyLg": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token."
             },
-            bodySm: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the bodySm text style. Use textStyle: 'bodySm', not this token.",
+            "bodySm": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the bodySm text style. Use textStyle: 'bodySm', not this token."
             },
-            code: {
-              value: '"Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace',
-              description: "Part of the code text style. Use textStyle: 'code', not this token.",
+            "code": {
+              "value": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, monospace",
+              "description": "Part of the code text style. Use textStyle: 'code', not this token."
             },
-            eyebrow: {
-              value: '"Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace',
-              description: "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token.",
+            "eyebrow": {
+              "value": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, monospace",
+              "description": "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token."
             },
-            heading: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the heading text style. Use textStyle: 'heading', not this token.",
+            "heading": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the heading text style. Use textStyle: 'heading', not this token."
             },
-            headingSm: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the headingSm text style. Use textStyle: 'headingSm', not this token.",
+            "headingSm": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the headingSm text style. Use textStyle: 'headingSm', not this token."
             },
-            label: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the label text style. Use textStyle: 'label', not this token.",
+            "label": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the label text style. Use textStyle: 'label', not this token."
             },
-            labelLg: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the labelLg text style. Use textStyle: 'labelLg', not this token.",
+            "labelLg": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the labelLg text style. Use textStyle: 'labelLg', not this token."
             },
-            labelSm: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the labelSm text style. Use textStyle: 'labelSm', not this token.",
+            "labelSm": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the labelSm text style. Use textStyle: 'labelSm', not this token."
             },
-            labelSmStrong: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token.",
+            "labelSmStrong": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token."
             },
-            labelXs: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the labelXs text style. Use textStyle: 'labelXs', not this token.",
+            "labelXs": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the labelXs text style. Use textStyle: 'labelXs', not this token."
             },
-            labelXsStrong: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token.",
+            "labelXsStrong": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token."
             },
-            mono: {
-              value: '"Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace',
-              description: "Part of the mono text style. Use textStyle: 'mono', not this token.",
+            "mono": {
+              "value": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, monospace",
+              "description": "Part of the mono text style. Use textStyle: 'mono', not this token."
             },
-            monoCaps: {
-              value: '"Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace',
-              description: "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token.",
+            "monoCaps": {
+              "value": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, monospace",
+              "description": "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token."
             },
-            monoSm: {
-              value: '"Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace',
-              description: "Part of the monoSm text style. Use textStyle: 'monoSm', not this token.",
+            "monoSm": {
+              "value": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, SFMono-Regular, monospace",
+              "description": "Part of the monoSm text style. Use textStyle: 'monoSm', not this token."
             },
-            navLabel: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the navLabel text style. Use textStyle: 'navLabel', not this token.",
+            "navLabel": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the navLabel text style. Use textStyle: 'navLabel', not this token."
             },
-            pageCount: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the pageCount text style. Use textStyle: 'pageCount', not this token.",
+            "pageCount": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the pageCount text style. Use textStyle: 'pageCount', not this token."
             },
-            paneTitle: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token.",
+            "paneTitle": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token."
             },
-            pill: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the pill text style. Use textStyle: 'pill', not this token.",
+            "pill": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the pill text style. Use textStyle: 'pill', not this token."
             },
-            railLabel: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the railLabel text style. Use textStyle: 'railLabel', not this token.",
+            "railLabel": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the railLabel text style. Use textStyle: 'railLabel', not this token."
             },
-            small: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the small text style. Use textStyle: 'small', not this token.",
+            "small": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the small text style. Use textStyle: 'small', not this token."
             },
-            smallXs: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the smallXs text style. Use textStyle: 'smallXs', not this token.",
+            "smallXs": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the smallXs text style. Use textStyle: 'smallXs', not this token."
             },
-            subtitle: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the subtitle text style. Use textStyle: 'subtitle', not this token.",
+            "subtitle": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the subtitle text style. Use textStyle: 'subtitle', not this token."
             },
-            title: {
-              value: '"Geist Variable", Geist, ui-sans-serif, system-ui, sans-serif',
-              description: "Part of the title text style. Use textStyle: 'title', not this token.",
-            },
-          },
+            "title": {
+              "value": "\"Geist Variable\", Geist, ui-sans-serif, system-ui, sans-serif",
+              "description": "Part of the title text style. Use textStyle: 'title', not this token."
+            }
+          }
         },
-        opacity: {
-          disabled: {
-            value: '0.45',
-            description: 'Disabled items.',
+        "opacity": {
+          "disabled": {
+            "value": "0.45",
+            "description": "Disabled items."
           },
-          finished: {
-            value: '0.75',
-            description:
-              'The kind tile of a finished row that is not open (ListRow finished, Inbox D07 346:2940). Figma fades it to 0.6, which leaves kind icons under 3:1 on their tile (2.4 in light mode); at 0.75 every kind icon keeps 3:1 in both modes with a margin. Not for text or a whole row.',
+          "finished": {
+            "value": "0.75",
+            "description": "The kind tile of a finished row that is not open (ListRow finished, Inbox D07 346:2940). Figma fades it to 0.6, which leaves kind icons under 3:1 on their tile (2.4 in light mode); at 0.75 every kind icon keeps 3:1 in both modes with a margin. Not for text or a whole row."
           },
-          snoozed: {
-            value: '0.85',
-            description: 'A snoozed inbox row.',
-          },
+          "snoozed": {
+            "value": "0.85",
+            "description": "A snoozed inbox row."
+          }
         },
-        radii: {
-          '2xl': {
-            value: '16px',
-            description: 'Dialogs, and the top corners of sheets and drawers.',
+        "radii": {
+          "2xl": {
+            "value": "16px",
+            "description": "Dialogs, and the top corners of sheets and drawers."
           },
-          full: {
-            value: '999px',
-            description: 'Pills, round chips, badges and number circles.',
+          "full": {
+            "value": "999px",
+            "description": "Pills, round chips, badges and number circles."
           },
-          hair: {
-            value: '2px',
-            description: 'Meter segments, chart bars and grabbers.',
+          "hair": {
+            "value": "2px",
+            "description": "Meter segments, chart bars and grabbers."
           },
-          lg: {
-            value: '10px',
-            description: 'Rows, cards, menu items and sheet items.',
+          "lg": {
+            "value": "10px",
+            "description": "Rows, cards, menu items and sheet items."
           },
-          md: {
-            value: '8px',
-            description: 'Buttons, inputs, kind tiles and desktop tabs.',
+          "md": {
+            "value": "8px",
+            "description": "Buttons, inputs, kind tiles and desktop tabs."
           },
-          sm: {
-            value: '6px',
-            description: 'Meta chips, path badges, segments, tree rows and diff lines.',
+          "sm": {
+            "value": "6px",
+            "description": "Meta chips, path badges, segments, tree rows and diff lines."
           },
-          xl: {
-            value: '12px',
-            description: 'Panels, popovers, menus, the composer, bubbles and split panes.',
+          "xl": {
+            "value": "12px",
+            "description": "Panels, popovers, menus, the composer, bubbles and split panes."
           },
-          xs: {
-            value: '4px',
-            description:
-              "Checkboxes, the box of a MapGraph minimap that shows the window's part of the drawing (Toolkit M11 461:1256), and the focus ring of a BareIconButton (the 12 px copy icon of a path badge or a viewer bar).",
-          },
+          "xs": {
+            "value": "4px",
+            "description": "Checkboxes, the box of a MapGraph minimap that shows the window's part of the drawing (Toolkit M11 461:1256), and the focus ring of a BareIconButton (the 12 px copy icon of a path badge or a viewer bar)."
+          }
         },
-        shadows: {
-          dialog: {
-            value: {
-              base: '0px 20px 48px 0px rgba(0, 0, 0, 0.18)',
-              _dark: '0px 20px 48px 0px rgba(0, 0, 0, 0.6)',
+        "shadows": {
+          "dialog": {
+            "value": {
+              "base": "0px 20px 48px 0px rgba(0, 0, 0, 0.18)",
+              "_dark": "0px 20px 48px 0px rgba(0, 0, 0, 0.6)"
             },
-            description: 'Dialogs.',
+            "description": "Dialogs."
           },
-          lift: {
-            value: {
-              base: '0px 8px 20px 0px rgba(0, 0, 0, 0.16)',
-              _dark: '0px 8px 20px 0px rgba(0, 0, 0, 0.6)',
+          "lift": {
+            "value": {
+              "base": "0px 8px 20px 0px rgba(0, 0, 0, 0.16)",
+              "_dark": "0px 8px 20px 0px rgba(0, 0, 0, 0.6)"
             },
-            description: 'A dragged or long-pressed row.',
+            "description": "A dragged or long-pressed row."
           },
-          overlay: {
-            value: {
-              base: '0px 12px 32px 0px rgba(0, 0, 0, 0.14)',
-              _dark: '0px 12px 32px 0px rgba(0, 0, 0, 0.55)',
+          "overlay": {
+            "value": {
+              "base": "0px 12px 32px 0px rgba(0, 0, 0, 0.14)",
+              "_dark": "0px 12px 32px 0px rgba(0, 0, 0, 0.55)"
             },
-            description: 'Popovers, menus, pickers and sheets.',
-          },
+            "description": "Popovers, menus, pickers and sheets."
+          }
         },
-        fontSizes: {
-          text: {
-            badge: {
-              value: {
-                base: '10px',
-                _textDefault: '11px',
-                _textLarge: '13px',
-                _textFixed: '10px',
+        "fontSizes": {
+          "text": {
+            "badge": {
+              "value": {
+                "base": "10px",
+                "_textDefault": "11px",
+                "_textLarge": "13px",
+                "_textFixed": "10px"
               },
-              description: "Part of the badge text style. Use textStyle: 'badge', not this token.",
+              "description": "Part of the badge text style. Use textStyle: 'badge', not this token."
             },
-            body: {
-              value: {
-                base: '14px',
-                _textDefault: '16px',
-                _textLarge: '18px',
-                _textFixed: '14px',
+            "body": {
+              "value": {
+                "base": "14px",
+                "_textDefault": "16px",
+                "_textLarge": "18px",
+                "_textFixed": "14px"
               },
-              description: "Part of the body text style. Use textStyle: 'body', not this token.",
+              "description": "Part of the body text style. Use textStyle: 'body', not this token."
             },
-            bodyLg: {
-              value: {
-                base: '15px',
-                _textDefault: '17px',
-                _textLarge: '20px',
-                _textFixed: '15px',
+            "bodyLg": {
+              "value": {
+                "base": "15px",
+                "_textDefault": "17px",
+                "_textLarge": "20px",
+                "_textFixed": "15px"
               },
-              description: "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token.",
+              "description": "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token."
             },
-            bodySm: {
-              value: {
-                base: '13px',
-                _textDefault: '15px',
-                _textLarge: '17px',
-                _textFixed: '13px',
+            "bodySm": {
+              "value": {
+                "base": "13px",
+                "_textDefault": "15px",
+                "_textLarge": "17px",
+                "_textFixed": "13px"
               },
-              description: "Part of the bodySm text style. Use textStyle: 'bodySm', not this token.",
+              "description": "Part of the bodySm text style. Use textStyle: 'bodySm', not this token."
             },
-            code: {
-              value: {
-                base: '14px',
-                _textDefault: '16px',
-                _textLarge: '18px',
-                _textFixed: '14px',
+            "code": {
+              "value": {
+                "base": "14px",
+                "_textDefault": "16px",
+                "_textLarge": "18px",
+                "_textFixed": "14px"
               },
-              description: "Part of the code text style. Use textStyle: 'code', not this token.",
+              "description": "Part of the code text style. Use textStyle: 'code', not this token."
             },
-            eyebrow: {
-              value: {
-                base: '11px',
-                _textDefault: '13px',
-                _textLarge: '14px',
-                _textFixed: '11px',
+            "eyebrow": {
+              "value": {
+                "base": "11px",
+                "_textDefault": "13px",
+                "_textLarge": "14px",
+                "_textFixed": "11px"
               },
-              description: "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token.",
+              "description": "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token."
             },
-            heading: {
-              value: {
-                base: '28px',
-                _textDefault: '32px',
-                _textLarge: '37px',
-                _textFixed: '28px',
+            "heading": {
+              "value": {
+                "base": "28px",
+                "_textDefault": "32px",
+                "_textLarge": "37px",
+                "_textFixed": "28px"
               },
-              description: "Part of the heading text style. Use textStyle: 'heading', not this token.",
+              "description": "Part of the heading text style. Use textStyle: 'heading', not this token."
             },
-            headingSm: {
-              value: {
-                base: '26px',
-                _textDefault: '30px',
-                _textLarge: '34px',
-                _textFixed: '26px',
+            "headingSm": {
+              "value": {
+                "base": "26px",
+                "_textDefault": "30px",
+                "_textLarge": "34px",
+                "_textFixed": "26px"
               },
-              description: "Part of the headingSm text style. Use textStyle: 'headingSm', not this token.",
+              "description": "Part of the headingSm text style. Use textStyle: 'headingSm', not this token."
             },
-            label: {
-              value: {
-                base: '14px',
-                _textDefault: '16px',
-                _textLarge: '18px',
-                _textFixed: '14px',
+            "label": {
+              "value": {
+                "base": "14px",
+                "_textDefault": "16px",
+                "_textLarge": "18px",
+                "_textFixed": "14px"
               },
-              description: "Part of the label text style. Use textStyle: 'label', not this token.",
+              "description": "Part of the label text style. Use textStyle: 'label', not this token."
             },
-            labelLg: {
-              value: {
-                base: '16px',
-                _textDefault: '18px',
-                _textLarge: '21px',
-                _textFixed: '16px',
+            "labelLg": {
+              "value": {
+                "base": "16px",
+                "_textDefault": "18px",
+                "_textLarge": "21px",
+                "_textFixed": "16px"
               },
-              description: "Part of the labelLg text style. Use textStyle: 'labelLg', not this token.",
+              "description": "Part of the labelLg text style. Use textStyle: 'labelLg', not this token."
             },
-            labelSm: {
-              value: {
-                base: '13px',
-                _textDefault: '15px',
-                _textLarge: '17px',
-                _textFixed: '13px',
+            "labelSm": {
+              "value": {
+                "base": "13px",
+                "_textDefault": "15px",
+                "_textLarge": "17px",
+                "_textFixed": "13px"
               },
-              description: "Part of the labelSm text style. Use textStyle: 'labelSm', not this token.",
+              "description": "Part of the labelSm text style. Use textStyle: 'labelSm', not this token."
             },
-            labelSmStrong: {
-              value: {
-                base: '13px',
-                _textDefault: '15px',
-                _textLarge: '17px',
-                _textFixed: '13px',
+            "labelSmStrong": {
+              "value": {
+                "base": "13px",
+                "_textDefault": "15px",
+                "_textLarge": "17px",
+                "_textFixed": "13px"
               },
-              description: "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token.",
+              "description": "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token."
             },
-            labelXs: {
-              value: {
-                base: '12px',
-                _textDefault: '14px',
-                _textLarge: '16px',
-                _textFixed: '12px',
+            "labelXs": {
+              "value": {
+                "base": "12px",
+                "_textDefault": "14px",
+                "_textLarge": "16px",
+                "_textFixed": "12px"
               },
-              description: "Part of the labelXs text style. Use textStyle: 'labelXs', not this token.",
+              "description": "Part of the labelXs text style. Use textStyle: 'labelXs', not this token."
             },
-            labelXsStrong: {
-              value: {
-                base: '12px',
-                _textDefault: '14px',
-                _textLarge: '16px',
-                _textFixed: '12px',
+            "labelXsStrong": {
+              "value": {
+                "base": "12px",
+                "_textDefault": "14px",
+                "_textLarge": "16px",
+                "_textFixed": "12px"
               },
-              description: "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token.",
+              "description": "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token."
             },
-            mono: {
-              value: {
-                base: '12px',
-                _textDefault: '14px',
-                _textLarge: '16px',
-                _textFixed: '12px',
+            "mono": {
+              "value": {
+                "base": "12px",
+                "_textDefault": "14px",
+                "_textLarge": "16px",
+                "_textFixed": "12px"
               },
-              description: "Part of the mono text style. Use textStyle: 'mono', not this token.",
+              "description": "Part of the mono text style. Use textStyle: 'mono', not this token."
             },
-            monoCaps: {
-              value: {
-                base: '12px',
-                _textDefault: '14px',
-                _textLarge: '16px',
-                _textFixed: '12px',
+            "monoCaps": {
+              "value": {
+                "base": "12px",
+                "_textDefault": "14px",
+                "_textLarge": "16px",
+                "_textFixed": "12px"
               },
-              description: "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token.",
+              "description": "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token."
             },
-            monoSm: {
-              value: {
-                base: '11px',
-                _textDefault: '13px',
-                _textLarge: '14px',
-                _textFixed: '11px',
+            "monoSm": {
+              "value": {
+                "base": "11px",
+                "_textDefault": "13px",
+                "_textLarge": "14px",
+                "_textFixed": "11px"
               },
-              description: "Part of the monoSm text style. Use textStyle: 'monoSm', not this token.",
+              "description": "Part of the monoSm text style. Use textStyle: 'monoSm', not this token."
             },
-            navLabel: {
-              value: {
-                base: '10px',
-                _textDefault: '11px',
-                _textLarge: '13px',
-                _textFixed: '10px',
+            "navLabel": {
+              "value": {
+                "base": "10px",
+                "_textDefault": "11px",
+                "_textLarge": "13px",
+                "_textFixed": "10px"
               },
-              description: "Part of the navLabel text style. Use textStyle: 'navLabel', not this token.",
+              "description": "Part of the navLabel text style. Use textStyle: 'navLabel', not this token."
             },
-            pageCount: {
-              value: {
-                base: '16px',
-                _textDefault: '18px',
-                _textLarge: '21px',
-                _textFixed: '16px',
+            "pageCount": {
+              "value": {
+                "base": "16px",
+                "_textDefault": "18px",
+                "_textLarge": "21px",
+                "_textFixed": "16px"
               },
-              description: "Part of the pageCount text style. Use textStyle: 'pageCount', not this token.",
+              "description": "Part of the pageCount text style. Use textStyle: 'pageCount', not this token."
             },
-            paneTitle: {
-              value: {
-                base: '15px',
-                _textDefault: '17px',
-                _textLarge: '20px',
-                _textFixed: '15px',
+            "paneTitle": {
+              "value": {
+                "base": "15px",
+                "_textDefault": "17px",
+                "_textLarge": "20px",
+                "_textFixed": "15px"
               },
-              description: "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token.",
+              "description": "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token."
             },
-            pill: {
-              value: {
-                base: '11px',
-                _textDefault: '13px',
-                _textLarge: '14px',
-                _textFixed: '11px',
+            "pill": {
+              "value": {
+                "base": "11px",
+                "_textDefault": "13px",
+                "_textLarge": "14px",
+                "_textFixed": "11px"
               },
-              description: "Part of the pill text style. Use textStyle: 'pill', not this token.",
+              "description": "Part of the pill text style. Use textStyle: 'pill', not this token."
             },
-            railLabel: {
-              value: {
-                base: '9px',
-                _textDefault: '10px',
-                _textLarge: '12px',
-                _textFixed: '9px',
+            "railLabel": {
+              "value": {
+                "base": "9px",
+                "_textDefault": "10px",
+                "_textLarge": "12px",
+                "_textFixed": "9px"
               },
-              description: "Part of the railLabel text style. Use textStyle: 'railLabel', not this token.",
+              "description": "Part of the railLabel text style. Use textStyle: 'railLabel', not this token."
             },
-            small: {
-              value: {
-                base: '12px',
-                _textDefault: '14px',
-                _textLarge: '16px',
-                _textFixed: '12px',
+            "small": {
+              "value": {
+                "base": "12px",
+                "_textDefault": "14px",
+                "_textLarge": "16px",
+                "_textFixed": "12px"
               },
-              description: "Part of the small text style. Use textStyle: 'small', not this token.",
+              "description": "Part of the small text style. Use textStyle: 'small', not this token."
             },
-            smallXs: {
-              value: {
-                base: '11px',
-                _textDefault: '13px',
-                _textLarge: '14px',
-                _textFixed: '11px',
+            "smallXs": {
+              "value": {
+                "base": "11px",
+                "_textDefault": "13px",
+                "_textLarge": "14px",
+                "_textFixed": "11px"
               },
-              description: "Part of the smallXs text style. Use textStyle: 'smallXs', not this token.",
+              "description": "Part of the smallXs text style. Use textStyle: 'smallXs', not this token."
             },
-            subtitle: {
-              value: {
-                base: '17px',
-                _textDefault: '19px',
-                _textLarge: '22px',
-                _textFixed: '17px',
+            "subtitle": {
+              "value": {
+                "base": "17px",
+                "_textDefault": "19px",
+                "_textLarge": "22px",
+                "_textFixed": "17px"
               },
-              description: "Part of the subtitle text style. Use textStyle: 'subtitle', not this token.",
+              "description": "Part of the subtitle text style. Use textStyle: 'subtitle', not this token."
             },
-            title: {
-              value: {
-                base: '20px',
-                _textDefault: '23px',
-                _textLarge: '26px',
-                _textFixed: '20px',
+            "title": {
+              "value": {
+                "base": "20px",
+                "_textDefault": "23px",
+                "_textLarge": "26px",
+                "_textFixed": "20px"
               },
-              description: "Part of the title text style. Use textStyle: 'title', not this token.",
-            },
-          },
+              "description": "Part of the title text style. Use textStyle: 'title', not this token."
+            }
+          }
         },
-        lineHeights: {
-          text: {
-            badge: {
-              value: {
-                base: '1.2',
-                _textDefault: '1.4546',
-                _textLarge: '1.2308',
-                _textFixed: '1.2',
+        "lineHeights": {
+          "text": {
+            "badge": {
+              "value": {
+                "base": "1.2",
+                "_textDefault": "1.4546",
+                "_textLarge": "1.2308",
+                "_textFixed": "1.2"
               },
-              description: "Part of the badge text style. Use textStyle: 'badge', not this token.",
+              "description": "Part of the badge text style. Use textStyle: 'badge', not this token."
             },
-            body: {
-              value: {
-                base: '1.4286',
-                _textDefault: '1.5',
-                _textLarge: '1.5556',
-                _textFixed: '1.4286',
+            "body": {
+              "value": {
+                "base": "1.4286",
+                "_textDefault": "1.5",
+                "_textLarge": "1.5556",
+                "_textFixed": "1.4286"
               },
-              description: "Part of the body text style. Use textStyle: 'body', not this token.",
+              "description": "Part of the body text style. Use textStyle: 'body', not this token."
             },
-            bodyLg: {
-              value: {
-                base: '1.6',
-                _textDefault: '1.6471',
-                _textFixed: '1.6',
+            "bodyLg": {
+              "value": {
+                "base": "1.6",
+                "_textDefault": "1.6471",
+                "_textFixed": "1.6"
               },
-              description: "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token.",
+              "description": "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token."
             },
-            bodySm: {
-              value: {
-                base: '1.5385',
-                _textDefault: '1.6',
-                _textLarge: '1.6471',
-                _textFixed: '1.5385',
+            "bodySm": {
+              "value": {
+                "base": "1.5385",
+                "_textDefault": "1.6",
+                "_textLarge": "1.6471",
+                "_textFixed": "1.5385"
               },
-              description: "Part of the bodySm text style. Use textStyle: 'bodySm', not this token.",
+              "description": "Part of the bodySm text style. Use textStyle: 'bodySm', not this token."
             },
-            code: {
-              value: {
-                base: '1.4286',
-                _textDefault: '1.5',
-                _textLarge: '1.5556',
-                _textFixed: '1.4286',
+            "code": {
+              "value": {
+                "base": "1.4286",
+                "_textDefault": "1.5",
+                "_textLarge": "1.5556",
+                "_textFixed": "1.4286"
               },
-              description: "Part of the code text style. Use textStyle: 'code', not this token.",
+              "description": "Part of the code text style. Use textStyle: 'code', not this token."
             },
-            eyebrow: {
-              value: {
-                base: '1.4546',
-                _textDefault: '1.5385',
-                _textLarge: '1.4286',
-                _textFixed: '1.4546',
+            "eyebrow": {
+              "value": {
+                "base": "1.4546",
+                "_textDefault": "1.5385",
+                "_textLarge": "1.4286",
+                "_textFixed": "1.4546"
               },
-              description: "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token.",
+              "description": "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token."
             },
-            heading: {
-              value: {
-                base: '1.4286',
-                _textDefault: '1.375',
-                _textLarge: '1.4055',
-                _textFixed: '1.4286',
+            "heading": {
+              "value": {
+                "base": "1.4286",
+                "_textDefault": "1.375",
+                "_textLarge": "1.4055",
+                "_textFixed": "1.4286"
               },
-              description: "Part of the heading text style. Use textStyle: 'heading', not this token.",
+              "description": "Part of the heading text style. Use textStyle: 'heading', not this token."
             },
-            headingSm: {
-              value: {
-                base: '1.3847',
-                _textDefault: '1.3334',
-                _textLarge: '1.4118',
-                _textFixed: '1.3847',
+            "headingSm": {
+              "value": {
+                "base": "1.3847",
+                "_textDefault": "1.3334",
+                "_textLarge": "1.4118",
+                "_textFixed": "1.3847"
               },
-              description: "Part of the headingSm text style. Use textStyle: 'headingSm', not this token.",
+              "description": "Part of the headingSm text style. Use textStyle: 'headingSm', not this token."
             },
-            label: {
-              value: {
-                base: '1.4286',
-                _textDefault: '1.5',
-                _textLarge: '1.3334',
-                _textFixed: '1.4286',
+            "label": {
+              "value": {
+                "base": "1.4286",
+                "_textDefault": "1.5",
+                "_textLarge": "1.3334",
+                "_textFixed": "1.4286"
               },
-              description: "Part of the label text style. Use textStyle: 'label', not this token.",
+              "description": "Part of the label text style. Use textStyle: 'label', not this token."
             },
-            labelLg: {
-              value: {
-                base: '1.5',
-                _textDefault: '1.5556',
-                _textLarge: '1.5239',
-                _textFixed: '1.5',
+            "labelLg": {
+              "value": {
+                "base": "1.5",
+                "_textDefault": "1.5556",
+                "_textLarge": "1.5239",
+                "_textFixed": "1.5"
               },
-              description: "Part of the labelLg text style. Use textStyle: 'labelLg', not this token.",
+              "description": "Part of the labelLg text style. Use textStyle: 'labelLg', not this token."
             },
-            labelSm: {
-              value: {
-                base: '1.2308',
-                _textDefault: '1.3334',
-                _textLarge: '1.4118',
-                _textFixed: '1.2308',
+            "labelSm": {
+              "value": {
+                "base": "1.2308",
+                "_textDefault": "1.3334",
+                "_textLarge": "1.4118",
+                "_textFixed": "1.2308"
               },
-              description: "Part of the labelSm text style. Use textStyle: 'labelSm', not this token.",
+              "description": "Part of the labelSm text style. Use textStyle: 'labelSm', not this token."
             },
-            labelSmStrong: {
-              value: {
-                base: '1.2308',
-                _textDefault: '1.3334',
-                _textLarge: '1.4118',
-                _textFixed: '1.2308',
+            "labelSmStrong": {
+              "value": {
+                "base": "1.2308",
+                "_textDefault": "1.3334",
+                "_textLarge": "1.4118",
+                "_textFixed": "1.2308"
               },
-              description: "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token.",
+              "description": "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token."
             },
-            labelXs: {
-              value: {
-                base: '1.3334',
-                _textDefault: '1.4286',
-                _textLarge: '1.25',
-                _textFixed: '1.3334',
+            "labelXs": {
+              "value": {
+                "base": "1.3334",
+                "_textDefault": "1.4286",
+                "_textLarge": "1.25",
+                "_textFixed": "1.3334"
               },
-              description: "Part of the labelXs text style. Use textStyle: 'labelXs', not this token.",
+              "description": "Part of the labelXs text style. Use textStyle: 'labelXs', not this token."
             },
-            labelXsStrong: {
-              value: {
-                base: '1.3334',
-                _textDefault: '1.4286',
-                _textLarge: '1.25',
-                _textFixed: '1.3334',
+            "labelXsStrong": {
+              "value": {
+                "base": "1.3334",
+                "_textDefault": "1.4286",
+                "_textLarge": "1.25",
+                "_textFixed": "1.3334"
               },
-              description: "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token.",
+              "description": "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token."
             },
-            mono: {
-              value: {
-                base: '1.3334',
-                _textDefault: '1.4286',
-                _textLarge: '1.25',
-                _textFixed: '1.3334',
+            "mono": {
+              "value": {
+                "base": "1.3334",
+                "_textDefault": "1.4286",
+                "_textLarge": "1.25",
+                "_textFixed": "1.3334"
               },
-              description: "Part of the mono text style. Use textStyle: 'mono', not this token.",
+              "description": "Part of the mono text style. Use textStyle: 'mono', not this token."
             },
-            monoCaps: {
-              value: {
-                base: '1.3334',
-                _textDefault: '1.4286',
-                _textLarge: '1.25',
-                _textFixed: '1.3334',
+            "monoCaps": {
+              "value": {
+                "base": "1.3334",
+                "_textDefault": "1.4286",
+                "_textLarge": "1.25",
+                "_textFixed": "1.3334"
               },
-              description: "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token.",
+              "description": "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token."
             },
-            monoSm: {
-              value: {
-                base: '1.4546',
-                _textDefault: '1.5385',
-                _textLarge: '1.4286',
-                _textFixed: '1.4546',
+            "monoSm": {
+              "value": {
+                "base": "1.4546",
+                "_textDefault": "1.5385",
+                "_textLarge": "1.4286",
+                "_textFixed": "1.4546"
               },
-              description: "Part of the monoSm text style. Use textStyle: 'monoSm', not this token.",
+              "description": "Part of the monoSm text style. Use textStyle: 'monoSm', not this token."
             },
-            navLabel: {
-              value: {
-                base: '1.2',
-                _textDefault: '1.4546',
-                _textLarge: '1.2308',
-                _textFixed: '1.2',
+            "navLabel": {
+              "value": {
+                "base": "1.2",
+                "_textDefault": "1.4546",
+                "_textLarge": "1.2308",
+                "_textFixed": "1.2"
               },
-              description: "Part of the navLabel text style. Use textStyle: 'navLabel', not this token.",
+              "description": "Part of the navLabel text style. Use textStyle: 'navLabel', not this token."
             },
-            pageCount: {
-              value: {
-                base: '1.25',
-                _textDefault: '1.3334',
-                _textLarge: '1.3334',
-                _textFixed: '1.25',
+            "pageCount": {
+              "value": {
+                "base": "1.25",
+                "_textDefault": "1.3334",
+                "_textLarge": "1.3334",
+                "_textFixed": "1.25"
               },
-              description: "Part of the pageCount text style. Use textStyle: 'pageCount', not this token.",
+              "description": "Part of the pageCount text style. Use textStyle: 'pageCount', not this token."
             },
-            paneTitle: {
-              value: {
-                base: '1.3334',
-                _textDefault: '1.4118',
-                _textLarge: '1.4',
-                _textFixed: '1.3334',
+            "paneTitle": {
+              "value": {
+                "base": "1.3334",
+                "_textDefault": "1.4118",
+                "_textLarge": "1.4",
+                "_textFixed": "1.3334"
               },
-              description: "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token.",
+              "description": "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token."
             },
-            pill: {
-              value: {
-                base: '1.4546',
-                _textDefault: '1.5385',
-                _textLarge: '1.4286',
-                _textFixed: '1.4546',
+            "pill": {
+              "value": {
+                "base": "1.4546",
+                "_textDefault": "1.5385",
+                "_textLarge": "1.4286",
+                "_textFixed": "1.4546"
               },
-              description: "Part of the pill text style. Use textStyle: 'pill', not this token.",
+              "description": "Part of the pill text style. Use textStyle: 'pill', not this token."
             },
-            railLabel: {
-              value: {
-                base: '1.3334',
-                _textDefault: '1.2',
-                _textFixed: '1.3334',
+            "railLabel": {
+              "value": {
+                "base": "1.3334",
+                "_textDefault": "1.2",
+                "_textFixed": "1.3334"
               },
-              description: "Part of the railLabel text style. Use textStyle: 'railLabel', not this token.",
+              "description": "Part of the railLabel text style. Use textStyle: 'railLabel', not this token."
             },
-            small: {
-              value: {
-                base: '1.3334',
-                _textDefault: '1.4286',
-                _textLarge: '1.25',
-                _textFixed: '1.3334',
+            "small": {
+              "value": {
+                "base": "1.3334",
+                "_textDefault": "1.4286",
+                "_textLarge": "1.25",
+                "_textFixed": "1.3334"
               },
-              description: "Part of the small text style. Use textStyle: 'small', not this token.",
+              "description": "Part of the small text style. Use textStyle: 'small', not this token."
             },
-            smallXs: {
-              value: {
-                base: '1.4546',
-                _textDefault: '1.5385',
-                _textLarge: '1.4286',
-                _textFixed: '1.4546',
+            "smallXs": {
+              "value": {
+                "base": "1.4546",
+                "_textDefault": "1.5385",
+                "_textLarge": "1.4286",
+                "_textFixed": "1.4546"
               },
-              description: "Part of the smallXs text style. Use textStyle: 'smallXs', not this token.",
+              "description": "Part of the smallXs text style. Use textStyle: 'smallXs', not this token."
             },
-            subtitle: {
-              value: {
-                base: '1.4118',
-                _textDefault: '1.4737',
-                _textLarge: '1.4546',
-                _textFixed: '1.4118',
+            "subtitle": {
+              "value": {
+                "base": "1.4118",
+                "_textDefault": "1.4737",
+                "_textLarge": "1.4546",
+                "_textFixed": "1.4118"
               },
-              description: "Part of the subtitle text style. Use textStyle: 'subtitle', not this token.",
+              "description": "Part of the subtitle text style. Use textStyle: 'subtitle', not this token."
             },
-            title: {
-              value: {
-                base: '1.4',
-                _textDefault: '1.3914',
-                _textLarge: '1.3847',
-                _textFixed: '1.4',
+            "title": {
+              "value": {
+                "base": "1.4",
+                "_textDefault": "1.3914",
+                "_textLarge": "1.3847",
+                "_textFixed": "1.4"
               },
-              description: "Part of the title text style. Use textStyle: 'title', not this token.",
-            },
-          },
+              "description": "Part of the title text style. Use textStyle: 'title', not this token."
+            }
+          }
         },
-        fontWeights: {
-          text: {
-            badge: {
-              value: '600',
-              description: "Part of the badge text style. Use textStyle: 'badge', not this token.",
+        "fontWeights": {
+          "text": {
+            "badge": {
+              "value": "600",
+              "description": "Part of the badge text style. Use textStyle: 'badge', not this token."
             },
-            body: {
-              value: '400',
-              description: "Part of the body text style. Use textStyle: 'body', not this token.",
+            "body": {
+              "value": "400",
+              "description": "Part of the body text style. Use textStyle: 'body', not this token."
             },
-            bodyLg: {
-              value: '400',
-              description: "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token.",
+            "bodyLg": {
+              "value": "400",
+              "description": "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token."
             },
-            bodySm: {
-              value: '400',
-              description: "Part of the bodySm text style. Use textStyle: 'bodySm', not this token.",
+            "bodySm": {
+              "value": "400",
+              "description": "Part of the bodySm text style. Use textStyle: 'bodySm', not this token."
             },
-            code: {
-              value: '400',
-              description: "Part of the code text style. Use textStyle: 'code', not this token.",
+            "code": {
+              "value": "400",
+              "description": "Part of the code text style. Use textStyle: 'code', not this token."
             },
-            eyebrow: {
-              value: '400',
-              description: "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token.",
+            "eyebrow": {
+              "value": "400",
+              "description": "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token."
             },
-            heading: {
-              value: '600',
-              description: "Part of the heading text style. Use textStyle: 'heading', not this token.",
+            "heading": {
+              "value": "600",
+              "description": "Part of the heading text style. Use textStyle: 'heading', not this token."
             },
-            headingSm: {
-              value: '600',
-              description: "Part of the headingSm text style. Use textStyle: 'headingSm', not this token.",
+            "headingSm": {
+              "value": "600",
+              "description": "Part of the headingSm text style. Use textStyle: 'headingSm', not this token."
             },
-            label: {
-              value: '500',
-              description: "Part of the label text style. Use textStyle: 'label', not this token.",
+            "label": {
+              "value": "500",
+              "description": "Part of the label text style. Use textStyle: 'label', not this token."
             },
-            labelLg: {
-              value: '500',
-              description: "Part of the labelLg text style. Use textStyle: 'labelLg', not this token.",
+            "labelLg": {
+              "value": "500",
+              "description": "Part of the labelLg text style. Use textStyle: 'labelLg', not this token."
             },
-            labelSm: {
-              value: '500',
-              description: "Part of the labelSm text style. Use textStyle: 'labelSm', not this token.",
+            "labelSm": {
+              "value": "500",
+              "description": "Part of the labelSm text style. Use textStyle: 'labelSm', not this token."
             },
-            labelSmStrong: {
-              value: '600',
-              description: "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token.",
+            "labelSmStrong": {
+              "value": "600",
+              "description": "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token."
             },
-            labelXs: {
-              value: '500',
-              description: "Part of the labelXs text style. Use textStyle: 'labelXs', not this token.",
+            "labelXs": {
+              "value": "500",
+              "description": "Part of the labelXs text style. Use textStyle: 'labelXs', not this token."
             },
-            labelXsStrong: {
-              value: '600',
-              description: "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token.",
+            "labelXsStrong": {
+              "value": "600",
+              "description": "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token."
             },
-            mono: {
-              value: '400',
-              description: "Part of the mono text style. Use textStyle: 'mono', not this token.",
+            "mono": {
+              "value": "400",
+              "description": "Part of the mono text style. Use textStyle: 'mono', not this token."
             },
-            monoCaps: {
-              value: '400',
-              description: "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token.",
+            "monoCaps": {
+              "value": "400",
+              "description": "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token."
             },
-            monoSm: {
-              value: '400',
-              description: "Part of the monoSm text style. Use textStyle: 'monoSm', not this token.",
+            "monoSm": {
+              "value": "400",
+              "description": "Part of the monoSm text style. Use textStyle: 'monoSm', not this token."
             },
-            navLabel: {
-              value: '500',
-              description: "Part of the navLabel text style. Use textStyle: 'navLabel', not this token.",
+            "navLabel": {
+              "value": "500",
+              "description": "Part of the navLabel text style. Use textStyle: 'navLabel', not this token."
             },
-            pageCount: {
-              value: '400',
-              description: "Part of the pageCount text style. Use textStyle: 'pageCount', not this token.",
+            "pageCount": {
+              "value": "400",
+              "description": "Part of the pageCount text style. Use textStyle: 'pageCount', not this token."
             },
-            paneTitle: {
-              value: '600',
-              description: "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token.",
+            "paneTitle": {
+              "value": "600",
+              "description": "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token."
             },
-            pill: {
-              value: '500',
-              description: "Part of the pill text style. Use textStyle: 'pill', not this token.",
+            "pill": {
+              "value": "500",
+              "description": "Part of the pill text style. Use textStyle: 'pill', not this token."
             },
-            railLabel: {
-              value: '500',
-              description: "Part of the railLabel text style. Use textStyle: 'railLabel', not this token.",
+            "railLabel": {
+              "value": "500",
+              "description": "Part of the railLabel text style. Use textStyle: 'railLabel', not this token."
             },
-            small: {
-              value: '400',
-              description: "Part of the small text style. Use textStyle: 'small', not this token.",
+            "small": {
+              "value": "400",
+              "description": "Part of the small text style. Use textStyle: 'small', not this token."
             },
-            smallXs: {
-              value: '400',
-              description: "Part of the smallXs text style. Use textStyle: 'smallXs', not this token.",
+            "smallXs": {
+              "value": "400",
+              "description": "Part of the smallXs text style. Use textStyle: 'smallXs', not this token."
             },
-            subtitle: {
-              value: '600',
-              description: "Part of the subtitle text style. Use textStyle: 'subtitle', not this token.",
+            "subtitle": {
+              "value": "600",
+              "description": "Part of the subtitle text style. Use textStyle: 'subtitle', not this token."
             },
-            title: {
-              value: '600',
-              description: "Part of the title text style. Use textStyle: 'title', not this token.",
-            },
-          },
+            "title": {
+              "value": "600",
+              "description": "Part of the title text style. Use textStyle: 'title', not this token."
+            }
+          }
         },
-        letterSpacings: {
-          text: {
-            badge: {
-              value: '0px',
-              description: "Part of the badge text style. Use textStyle: 'badge', not this token.",
+        "letterSpacings": {
+          "text": {
+            "badge": {
+              "value": "0px",
+              "description": "Part of the badge text style. Use textStyle: 'badge', not this token."
             },
-            body: {
-              value: '0px',
-              description: "Part of the body text style. Use textStyle: 'body', not this token.",
+            "body": {
+              "value": "0px",
+              "description": "Part of the body text style. Use textStyle: 'body', not this token."
             },
-            bodyLg: {
-              value: '0px',
-              description: "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token.",
+            "bodyLg": {
+              "value": "0px",
+              "description": "Part of the bodyLg text style. Use textStyle: 'bodyLg', not this token."
             },
-            bodySm: {
-              value: '0px',
-              description: "Part of the bodySm text style. Use textStyle: 'bodySm', not this token.",
+            "bodySm": {
+              "value": "0px",
+              "description": "Part of the bodySm text style. Use textStyle: 'bodySm', not this token."
             },
-            code: {
-              value: '0px',
-              description: "Part of the code text style. Use textStyle: 'code', not this token.",
+            "code": {
+              "value": "0px",
+              "description": "Part of the code text style. Use textStyle: 'code', not this token."
             },
-            eyebrow: {
-              value: '0.44px',
-              description: "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token.",
+            "eyebrow": {
+              "value": "0.44px",
+              "description": "Part of the eyebrow text style. Use textStyle: 'eyebrow', not this token."
             },
-            heading: {
-              value: '0px',
-              description: "Part of the heading text style. Use textStyle: 'heading', not this token.",
+            "heading": {
+              "value": "0px",
+              "description": "Part of the heading text style. Use textStyle: 'heading', not this token."
             },
-            headingSm: {
-              value: '0px',
-              description: "Part of the headingSm text style. Use textStyle: 'headingSm', not this token.",
+            "headingSm": {
+              "value": "0px",
+              "description": "Part of the headingSm text style. Use textStyle: 'headingSm', not this token."
             },
-            label: {
-              value: '0px',
-              description: "Part of the label text style. Use textStyle: 'label', not this token.",
+            "label": {
+              "value": "0px",
+              "description": "Part of the label text style. Use textStyle: 'label', not this token."
             },
-            labelLg: {
-              value: '0px',
-              description: "Part of the labelLg text style. Use textStyle: 'labelLg', not this token.",
+            "labelLg": {
+              "value": "0px",
+              "description": "Part of the labelLg text style. Use textStyle: 'labelLg', not this token."
             },
-            labelSm: {
-              value: '0px',
-              description: "Part of the labelSm text style. Use textStyle: 'labelSm', not this token.",
+            "labelSm": {
+              "value": "0px",
+              "description": "Part of the labelSm text style. Use textStyle: 'labelSm', not this token."
             },
-            labelSmStrong: {
-              value: '0px',
-              description: "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token.",
+            "labelSmStrong": {
+              "value": "0px",
+              "description": "Part of the labelSmStrong text style. Use textStyle: 'labelSmStrong', not this token."
             },
-            labelXs: {
-              value: '0px',
-              description: "Part of the labelXs text style. Use textStyle: 'labelXs', not this token.",
+            "labelXs": {
+              "value": "0px",
+              "description": "Part of the labelXs text style. Use textStyle: 'labelXs', not this token."
             },
-            labelXsStrong: {
-              value: '0px',
-              description: "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token.",
+            "labelXsStrong": {
+              "value": "0px",
+              "description": "Part of the labelXsStrong text style. Use textStyle: 'labelXsStrong', not this token."
             },
-            mono: {
-              value: '0px',
-              description: "Part of the mono text style. Use textStyle: 'mono', not this token.",
+            "mono": {
+              "value": "0px",
+              "description": "Part of the mono text style. Use textStyle: 'mono', not this token."
             },
-            monoCaps: {
-              value: '0px',
-              description: "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token.",
+            "monoCaps": {
+              "value": "0px",
+              "description": "Part of the monoCaps text style. Use textStyle: 'monoCaps', not this token."
             },
-            monoSm: {
-              value: '0px',
-              description: "Part of the monoSm text style. Use textStyle: 'monoSm', not this token.",
+            "monoSm": {
+              "value": "0px",
+              "description": "Part of the monoSm text style. Use textStyle: 'monoSm', not this token."
             },
-            navLabel: {
-              value: '0px',
-              description: "Part of the navLabel text style. Use textStyle: 'navLabel', not this token.",
+            "navLabel": {
+              "value": "0px",
+              "description": "Part of the navLabel text style. Use textStyle: 'navLabel', not this token."
             },
-            pageCount: {
-              value: '0px',
-              description: "Part of the pageCount text style. Use textStyle: 'pageCount', not this token.",
+            "pageCount": {
+              "value": "0px",
+              "description": "Part of the pageCount text style. Use textStyle: 'pageCount', not this token."
             },
-            paneTitle: {
-              value: '0px',
-              description: "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token.",
+            "paneTitle": {
+              "value": "0px",
+              "description": "Part of the paneTitle text style. Use textStyle: 'paneTitle', not this token."
             },
-            pill: {
-              value: '0px',
-              description: "Part of the pill text style. Use textStyle: 'pill', not this token.",
+            "pill": {
+              "value": "0px",
+              "description": "Part of the pill text style. Use textStyle: 'pill', not this token."
             },
-            railLabel: {
-              value: '0px',
-              description: "Part of the railLabel text style. Use textStyle: 'railLabel', not this token.",
+            "railLabel": {
+              "value": "0px",
+              "description": "Part of the railLabel text style. Use textStyle: 'railLabel', not this token."
             },
-            small: {
-              value: '0px',
-              description: "Part of the small text style. Use textStyle: 'small', not this token.",
+            "small": {
+              "value": "0px",
+              "description": "Part of the small text style. Use textStyle: 'small', not this token."
             },
-            smallXs: {
-              value: '0px',
-              description: "Part of the smallXs text style. Use textStyle: 'smallXs', not this token.",
+            "smallXs": {
+              "value": "0px",
+              "description": "Part of the smallXs text style. Use textStyle: 'smallXs', not this token."
             },
-            subtitle: {
-              value: '0px',
-              description: "Part of the subtitle text style. Use textStyle: 'subtitle', not this token.",
+            "subtitle": {
+              "value": "0px",
+              "description": "Part of the subtitle text style. Use textStyle: 'subtitle', not this token."
             },
-            title: {
-              value: '0px',
-              description: "Part of the title text style. Use textStyle: 'title', not this token.",
-            },
-          },
-        },
+            "title": {
+              "value": "0px",
+              "description": "Part of the title text style. Use textStyle: 'title', not this token."
+            }
+          }
+        }
       },
-      textStyles: {
-        badge: {
-          description: 'The digit in a needs-you badge.',
-          value: {
-            fontFamily: 'text.badge',
-            fontSize: 'text.badge',
-            lineHeight: 'text.badge',
-            fontWeight: 'text.badge',
-            letterSpacing: 'text.badge',
-          },
+      "textStyles": {
+        "badge": {
+          "description": "The digit in a needs-you badge.",
+          "value": {
+            "fontFamily": "text.badge",
+            "fontSize": "text.badge",
+            "lineHeight": "text.badge",
+            "fontWeight": "text.badge",
+            "letterSpacing": "text.badge"
+          }
         },
-        body: {
-          description:
-            'Descriptions, messages and the prompt, and the label of a BackRow with size sm (the phone back row over the subagents, Workspaces M6 105:3180). The Inbox dialog prompt and large menu rows use bodyLg. Not for the Artifacts page count, which uses pageCount.',
-          value: {
-            fontFamily: 'text.body',
-            fontSize: 'text.body',
-            lineHeight: 'text.body',
-            fontWeight: 'text.body',
-            letterSpacing: 'text.body',
-          },
+        "body": {
+          "description": "Descriptions, messages and the prompt, and the label of a BackRow with size sm (the phone back row over the subagents, Workspaces M6 105:3180). The Inbox dialog prompt and large menu rows use bodyLg. Not for the Artifacts page count, which uses pageCount.",
+          "value": {
+            "fontFamily": "text.body",
+            "fontSize": "text.body",
+            "lineHeight": "text.body",
+            "fontWeight": "text.body",
+            "letterSpacing": "text.body"
+          }
         },
-        bodyLg: {
-          description:
-            'Regular 15/24 for large reading text and large menu rows: the prompt in the Inbox Read the whole prompt dialog (D08 346:3548, 15/23 in Figma) and the labels of a Menu with size lg (the Snooze menu, D12 346:5303). Not for chat messages or detail text, which use body or bodySm.',
-          value: {
-            fontFamily: 'text.bodyLg',
-            fontSize: 'text.bodyLg',
-            lineHeight: 'text.bodyLg',
-            fontWeight: 'text.bodyLg',
-            letterSpacing: 'text.bodyLg',
-          },
+        "bodyLg": {
+          "description": "Regular 15/24 for large reading text and large menu rows: the prompt in the Inbox Read the whole prompt dialog (D08 346:3548, 15/23 in Figma) and the labels of a Menu with size lg (the Snooze menu, D12 346:5303). Not for chat messages or detail text, which use body or bodySm.",
+          "value": {
+            "fontFamily": "text.bodyLg",
+            "fontSize": "text.bodyLg",
+            "lineHeight": "text.bodyLg",
+            "fontWeight": "text.bodyLg",
+            "letterSpacing": "text.bodyLg"
+          }
         },
-        bodySm: {
-          description:
-            'Compact body text: the Inbox detail sections and their suggested prompt, a MarkdownView with size sm, and a TextField or TextArea with textSize sm (the prompt editor), a SearchField with textSize sm (the Inbox search fields), and the label of a Checkbox with size compact (a new task in a discussion proposal), as Figma draws them at 13 px. Not for chat messages or the composer, which use body.',
-          value: {
-            fontFamily: 'text.bodySm',
-            fontSize: 'text.bodySm',
-            lineHeight: 'text.bodySm',
-            fontWeight: 'text.bodySm',
-            letterSpacing: 'text.bodySm',
-          },
+        "bodySm": {
+          "description": "Compact body text: the Inbox detail sections and their suggested prompt, a MarkdownView with size sm, and a TextField or TextArea with textSize sm (the prompt editor), a SearchField with textSize sm (the Inbox search fields), and the label of a Checkbox with size compact (a new task in a discussion proposal), as Figma draws them at 13 px. Not for chat messages or the composer, which use body.",
+          "value": {
+            "fontFamily": "text.bodySm",
+            "fontSize": "text.bodySm",
+            "lineHeight": "text.bodySm",
+            "fontWeight": "text.bodySm",
+            "letterSpacing": "text.bodySm"
+          }
         },
-        code: {
-          description: 'Code in rendered Markdown.',
-          value: {
-            fontFamily: 'text.code',
-            fontSize: 'text.code',
-            lineHeight: 'text.code',
-            fontWeight: 'text.code',
-            letterSpacing: 'text.code',
-          },
+        "code": {
+          "description": "Code in rendered Markdown.",
+          "value": {
+            "fontFamily": "text.code",
+            "fontSize": "text.code",
+            "lineHeight": "text.code",
+            "fontWeight": "text.code",
+            "letterSpacing": "text.code"
+          }
         },
-        eyebrow: {
-          description: 'Group headers and section labels, in capitals.',
-          value: {
-            fontFamily: 'text.eyebrow',
-            fontSize: 'text.eyebrow',
-            lineHeight: 'text.eyebrow',
-            fontWeight: 'text.eyebrow',
-            letterSpacing: 'text.eyebrow',
-            textTransform: 'uppercase',
-          },
+        "eyebrow": {
+          "description": "Group headers and section labels, in capitals.",
+          "value": {
+            "fontFamily": "text.eyebrow",
+            "fontSize": "text.eyebrow",
+            "lineHeight": "text.eyebrow",
+            "fontWeight": "text.eyebrow",
+            "letterSpacing": "text.eyebrow",
+            "textTransform": "uppercase"
+          }
         },
-        heading: {
-          description:
-            'Page titles on tablet and phone, and the toolkit item title. Not for the title of an open artifact on desktop, which uses headingSm.',
-          value: {
-            fontFamily: 'text.heading',
-            fontSize: 'text.heading',
-            lineHeight: 'text.heading',
-            fontWeight: 'text.heading',
-            letterSpacing: 'text.heading',
-          },
+        "heading": {
+          "description": "Page titles on tablet and phone, and the toolkit item title. Not for the title of an open artifact on desktop, which uses headingSm.",
+          "value": {
+            "fontFamily": "text.heading",
+            "fontSize": "text.heading",
+            "lineHeight": "text.heading",
+            "fontWeight": "text.heading",
+            "letterSpacing": "text.heading"
+          }
         },
-        headingSm: {
-          description:
-            'SemiBold 26/36, one step under heading, for the title of the object a page shows on desktop, as the title of an open artifact draws it (D2 403:465, D7 452:2354, D8 452:2964, D9 452:3582: Geist SemiBold 26 on an auto line in a 34 px box, 36 on the 4 px grid, d-100; the ratio rounds up to 1.3847 because 1.3846 lays out 35.98 px in Chromium). Not for page titles, which use title on desktop and heading on tablet and phone, or for the tablet and phone artifact title, which uses heading.',
-          value: {
-            fontFamily: 'text.headingSm',
-            fontSize: 'text.headingSm',
-            lineHeight: 'text.headingSm',
-            fontWeight: 'text.headingSm',
-            letterSpacing: 'text.headingSm',
-          },
+        "headingSm": {
+          "description": "SemiBold 26/36, one step under heading, for the title of the object a page shows on desktop, as the title of an open artifact draws it (D2 403:465, D7 452:2354, D8 452:2964, D9 452:3582: Geist SemiBold 26 on an auto line in a 34 px box, 36 on the 4 px grid, d-100; the ratio rounds up to 1.3847 because 1.3846 lays out 35.98 px in Chromium). Not for page titles, which use title on desktop and heading on tablet and phone, or for the tablet and phone artifact title, which uses heading.",
+          "value": {
+            "fontFamily": "text.headingSm",
+            "fontSize": "text.headingSm",
+            "lineHeight": "text.headingSm",
+            "fontWeight": "text.headingSm",
+            "letterSpacing": "text.headingSm"
+          }
         },
-        label: {
-          description:
-            'Buttons, tabs, chips and row titles, and the titles of the phone More drawer items (Figma Medium 15/20, Toolkit M4 424:6950), where the 20 px line keeps each item 62 high, the name of the open item on the Links graph (MapNode labelStyle label, Toolkit D19 493:81), and the label of a TextField with labelStyle label (the Artifacts Add a link fields, D5 403:7551, M6 408:716), and the label of a Switch with layout inline (the Notifications row of the More drawer, d-118).',
-          value: {
-            fontFamily: 'text.label',
-            fontSize: 'text.label',
-            lineHeight: 'text.label',
-            fontWeight: 'text.label',
-            letterSpacing: 'text.label',
-          },
+        "label": {
+          "description": "Buttons, tabs, chips and row titles, and the titles of the phone More drawer items (Figma Medium 15/20, Toolkit M4 424:6950), where the 20 px line keeps each item 62 high, the name of the open item on the Links graph (MapNode labelStyle label, Toolkit D19 493:81), and the label of a TextField with labelStyle label (the Artifacts Add a link fields, D5 403:7551, M6 408:716), and the label of a Switch with layout inline (the Notifications row of the More drawer, d-118).",
+          "value": {
+            "fontFamily": "text.label",
+            "fontSize": "text.label",
+            "lineHeight": "text.label",
+            "fontWeight": "text.label",
+            "letterSpacing": "text.label"
+          }
         },
-        labelLg: {
-          description:
-            'Touch rows and back buttons on phone and tablet, such as back row labels. Not for the More drawer items, which use label for their 20 px line.',
-          value: {
-            fontFamily: 'text.labelLg',
-            fontSize: 'text.labelLg',
-            lineHeight: 'text.labelLg',
-            fontWeight: 'text.labelLg',
-            letterSpacing: 'text.labelLg',
-          },
+        "labelLg": {
+          "description": "Touch rows and back buttons on phone and tablet, such as back row labels. Not for the More drawer items, which use label for their 20 px line.",
+          "value": {
+            "fontFamily": "text.labelLg",
+            "fontSize": "text.labelLg",
+            "lineHeight": "text.labelLg",
+            "fontWeight": "text.labelLg",
+            "letterSpacing": "text.labelLg"
+          }
         },
-        labelSm: {
-          description:
-            'Compact titles at 13 px, as Inbox draws them: a ListRow with density compact, and the labels of an OptionList with size sm (the Run in picker and the question cards), and the label of a Button with textSize sm (Newest, Filter and Keep it). Not for other buttons, tabs or chips, which use label.',
-          value: {
-            fontFamily: 'text.labelSm',
-            fontSize: 'text.labelSm',
-            lineHeight: 'text.labelSm',
-            fontWeight: 'text.labelSm',
-            letterSpacing: 'text.labelSm',
-          },
+        "labelSm": {
+          "description": "Compact titles at 13 px, as Inbox draws them: a ListRow with density compact, and the labels of an OptionList with size sm (the Run in picker and the question cards), and the label of a Button with textSize sm (Newest, Filter and Keep it). Not for other buttons, tabs or chips, which use label.",
+          "value": {
+            "fontFamily": "text.labelSm",
+            "fontSize": "text.labelSm",
+            "lineHeight": "text.labelSm",
+            "fontWeight": "text.labelSm",
+            "letterSpacing": "text.labelSm"
+          }
         },
-        labelSmStrong: {
-          description:
-            'SemiBold 13/16 for the main action of a compact Inbox pair: a Button with textSize smStrong, such as Start and Remove task (D16 403:3928, D21). Not for other buttons, which use label, labelSm or labelXs.',
-          value: {
-            fontFamily: 'text.labelSmStrong',
-            fontSize: 'text.labelSmStrong',
-            lineHeight: 'text.labelSmStrong',
-            fontWeight: 'text.labelSmStrong',
-            letterSpacing: 'text.labelSmStrong',
-          },
+        "labelSmStrong": {
+          "description": "SemiBold 13/16 for the main action of a compact Inbox pair: a Button with textSize smStrong, such as Start and Remove task (D16 403:3928, D21). Not for other buttons, which use label, labelSm or labelXs.",
+          "value": {
+            "fontFamily": "text.labelSmStrong",
+            "fontSize": "text.labelSmStrong",
+            "lineHeight": "text.labelSmStrong",
+            "fontWeight": "text.labelSmStrong",
+            "letterSpacing": "text.labelSmStrong"
+          }
         },
-        labelXs: {
-          description:
-            'Medium 12/16 for the labels of small Inbox buttons: a Button with textSize xs, such as Reset, Edit, Change, Snooze, Dismiss, Allow once, Deny and Open chat (D16 403:1848, 403:1875). Not for row titles or tabs, which use label or labelSm.',
-          value: {
-            fontFamily: 'text.labelXs',
-            fontSize: 'text.labelXs',
-            lineHeight: 'text.labelXs',
-            fontWeight: 'text.labelXs',
-            letterSpacing: 'text.labelXs',
-          },
+        "labelXs": {
+          "description": "Medium 12/16 for the labels of small Inbox buttons: a Button with textSize xs, such as Reset, Edit, Change, Snooze, Dismiss, Allow once, Deny and Open chat (D16 403:1848, 403:1875). Not for row titles or tabs, which use label or labelSm.",
+          "value": {
+            "fontFamily": "text.labelXs",
+            "fontSize": "text.labelXs",
+            "lineHeight": "text.labelXs",
+            "fontWeight": "text.labelXs",
+            "letterSpacing": "text.labelXs"
+          }
         },
-        labelXsStrong: {
-          description:
-            'SemiBold 12/16 for the author name over a reply in the Inbox discussion, such as Discussion (T20 402:11858, T22 402:12372). Not for buttons or body text.',
-          value: {
-            fontFamily: 'text.labelXsStrong',
-            fontSize: 'text.labelXsStrong',
-            lineHeight: 'text.labelXsStrong',
-            fontWeight: 'text.labelXsStrong',
-            letterSpacing: 'text.labelXsStrong',
-          },
+        "labelXsStrong": {
+          "description": "SemiBold 12/16 for the author name over a reply in the Inbox discussion, such as Discussion (T20 402:11858, T22 402:12372). Not for buttons or body text.",
+          "value": {
+            "fontFamily": "text.labelXsStrong",
+            "fontSize": "text.labelXsStrong",
+            "lineHeight": "text.labelXsStrong",
+            "fontWeight": "text.labelXsStrong",
+            "letterSpacing": "text.labelXsStrong"
+          }
         },
-        mono: {
-          description:
-            "Meta, paths, counts, code lines and axis labels, the lines of a TerminalLines, the names of an OptionList with labelStyle mono (the Workbench skill picker's /names), the value of a TextField with valueStyle mono, such as a link (Artifacts D5 403:7553, M6 408:718), and the value of a SelectField with mono, such as a project (Artifacts D5 403:7580).",
-          value: {
-            fontFamily: 'text.mono',
-            fontSize: 'text.mono',
-            lineHeight: 'text.mono',
-            fontWeight: 'text.mono',
-            letterSpacing: 'text.mono',
-          },
+        "mono": {
+          "description": "Meta, paths, counts, code lines and axis labels, the lines of a TerminalLines, the names of an OptionList with labelStyle mono (the Workbench skill picker's /names), the value of a TextField with valueStyle mono, such as a link (Artifacts D5 403:7553, M6 408:718), and the value of a SelectField with mono, such as a project (Artifacts D5 403:7580).",
+          "value": {
+            "fontFamily": "text.mono",
+            "fontSize": "text.mono",
+            "lineHeight": "text.mono",
+            "fontWeight": "text.mono",
+            "letterSpacing": "text.mono"
+          }
         },
-        monoCaps: {
-          description:
-            'The mono style in capitals: map graph column labels and the chat path title. Not for group headers, which use eyebrow.',
-          value: {
-            fontFamily: 'text.monoCaps',
-            fontSize: 'text.monoCaps',
-            lineHeight: 'text.monoCaps',
-            fontWeight: 'text.monoCaps',
-            letterSpacing: 'text.monoCaps',
-            textTransform: 'uppercase',
-          },
+        "monoCaps": {
+          "description": "The mono style in capitals: map graph column labels and the chat path title. Not for group headers, which use eyebrow.",
+          "value": {
+            "fontFamily": "text.monoCaps",
+            "fontSize": "text.monoCaps",
+            "lineHeight": "text.monoCaps",
+            "fontWeight": "text.monoCaps",
+            "letterSpacing": "text.monoCaps",
+            "textTransform": "uppercase"
+          }
         },
-        monoSm: {
-          description:
-            'Compact meta lines at 11 px, as Inbox draws them: the meta line of a ListRow with density compact, a MetaChip with size sm, a TagsLine with size sm, the mono description of an OptionList with size sm, the trailing count and description of a Checkbox with size sm or compact, the percentage of a ContextMeter, and the typed query after a PopoverSection label, in its own case ("SKILLS MATCHING /wri"). Not for group headers (eyebrow) or other meta (mono).',
-          value: {
-            fontFamily: 'text.monoSm',
-            fontSize: 'text.monoSm',
-            lineHeight: 'text.monoSm',
-            fontWeight: 'text.monoSm',
-            letterSpacing: 'text.monoSm',
-          },
+        "monoSm": {
+          "description": "Compact meta lines at 11 px, as Inbox draws them: the meta line of a ListRow with density compact, a MetaChip with size sm, a TagsLine with size sm, the mono description of an OptionList with size sm, the trailing count and description of a Checkbox with size sm or compact, the percentage of a ContextMeter, and the typed query after a PopoverSection label, in its own case (\"SKILLS MATCHING /wri\"). Not for group headers (eyebrow) or other meta (mono).",
+          "value": {
+            "fontFamily": "text.monoSm",
+            "fontSize": "text.monoSm",
+            "lineHeight": "text.monoSm",
+            "fontWeight": "text.monoSm",
+            "letterSpacing": "text.monoSm"
+          }
         },
-        navLabel: {
-          description: 'Rail and tab bar labels.',
-          value: {
-            fontFamily: 'text.navLabel',
-            fontSize: 'text.navLabel',
-            lineHeight: 'text.navLabel',
-            fontWeight: 'text.navLabel',
-            letterSpacing: 'text.navLabel',
-          },
+        "navLabel": {
+          "description": "Rail and tab bar labels.",
+          "value": {
+            "fontFamily": "text.navLabel",
+            "fontSize": "text.navLabel",
+            "lineHeight": "text.navLabel",
+            "fontWeight": "text.navLabel",
+            "letterSpacing": "text.navLabel"
+          }
         },
-        pageCount: {
-          description:
-            'Regular 16/20 for the count after a page title in a PageHeader with countSize lg, as the Artifacts header draws it (D1 402:15373 and D4 403:7774, 21 high in Figma, 20 on the 4 px grid, d-100). Not for other counts, which use body or mono, or for body text.',
-          value: {
-            fontFamily: 'text.pageCount',
-            fontSize: 'text.pageCount',
-            lineHeight: 'text.pageCount',
-            fontWeight: 'text.pageCount',
-            letterSpacing: 'text.pageCount',
-          },
+        "pageCount": {
+          "description": "Regular 16/20 for the count after a page title in a PageHeader with countSize lg, as the Artifacts header draws it (D1 402:15373 and D4 403:7774, 21 high in Figma, 20 on the 4 px grid, d-100). Not for other counts, which use body or mono, or for body text.",
+          "value": {
+            "fontFamily": "text.pageCount",
+            "fontSize": "text.pageCount",
+            "lineHeight": "text.pageCount",
+            "fontWeight": "text.pageCount",
+            "letterSpacing": "text.pageCount"
+          }
         },
-        paneTitle: {
-          description: 'Pane and panel titles.',
-          value: {
-            fontFamily: 'text.paneTitle',
-            fontSize: 'text.paneTitle',
-            lineHeight: 'text.paneTitle',
-            fontWeight: 'text.paneTitle',
-            letterSpacing: 'text.paneTitle',
-          },
+        "paneTitle": {
+          "description": "Pane and panel titles.",
+          "value": {
+            "fontFamily": "text.paneTitle",
+            "fontSize": "text.paneTitle",
+            "lineHeight": "text.paneTitle",
+            "fontWeight": "text.paneTitle",
+            "letterSpacing": "text.paneTitle"
+          }
         },
-        pill: {
-          description: 'Status pill labels. Not for counts or chip labels, which use mono and label.',
-          value: {
-            fontFamily: 'text.pill',
-            fontSize: 'text.pill',
-            lineHeight: 'text.pill',
-            fontWeight: 'text.pill',
-            letterSpacing: 'text.pill',
-          },
+        "pill": {
+          "description": "Status pill labels. Not for counts or chip labels, which use mono and label.",
+          "value": {
+            "fontFamily": "text.pill",
+            "fontSize": "text.pill",
+            "lineHeight": "text.pill",
+            "fontWeight": "text.pill",
+            "letterSpacing": "text.pill"
+          }
         },
-        railLabel: {
-          description:
-            'Labels under the icons of the desktop nav rail, as Figma draws them at 9 px, and the label and hint of a Switch with layout stacked in the footer of the rail (d-118).',
-          value: {
-            fontFamily: 'text.railLabel',
-            fontSize: 'text.railLabel',
-            lineHeight: 'text.railLabel',
-            fontWeight: 'text.railLabel',
-            letterSpacing: 'text.railLabel',
-          },
+        "railLabel": {
+          "description": "Labels under the icons of the desktop nav rail, as Figma draws them at 9 px, and the label and hint of a Switch with layout stacked in the footer of the rail (d-118).",
+          "value": {
+            "fontFamily": "text.railLabel",
+            "fontSize": "text.railLabel",
+            "lineHeight": "text.railLabel",
+            "fontWeight": "text.railLabel",
+            "letterSpacing": "text.railLabel"
+          }
         },
-        small: {
-          description:
-            'Captions, helper text and diff lines, the text label of a Checkbox with size sm (the Inbox Filter menu, 12 px), the meta line of a ListRow with metaStyle small (the time and place in the Toolkit Activity list), and the hint of a Switch with layout inline (d-118). Not for the descriptions and note of a RadioMenu with density compact, which use smallXs.',
-          value: {
-            fontFamily: 'text.small',
-            fontSize: 'text.small',
-            lineHeight: 'text.small',
-            fontWeight: 'text.small',
-            letterSpacing: 'text.small',
-          },
+        "small": {
+          "description": "Captions, helper text and diff lines, the text label of a Checkbox with size sm (the Inbox Filter menu, 12 px), the meta line of a ListRow with metaStyle small (the time and place in the Toolkit Activity list), and the hint of a Switch with layout inline (d-118). Not for the descriptions and note of a RadioMenu with density compact, which use smallXs.",
+          "value": {
+            "fontFamily": "text.small",
+            "fontSize": "text.small",
+            "lineHeight": "text.small",
+            "fontWeight": "text.small",
+            "letterSpacing": "text.small"
+          }
         },
-        smallXs: {
-          description:
-            'Regular 11/16 for the choice descriptions and the note of a RadioMenu with density compact, as the Artifacts Sort menu (D6 403:8884, 403:8907; Regular 11 on 14 px lines in Figma, 16 on the 4 px grid, d-100). Not for captions or helper text, which use small, or for meta lines and counts, which use monoSm.',
-          value: {
-            fontFamily: 'text.smallXs',
-            fontSize: 'text.smallXs',
-            lineHeight: 'text.smallXs',
-            fontWeight: 'text.smallXs',
-            letterSpacing: 'text.smallXs',
-          },
+        "smallXs": {
+          "description": "Regular 11/16 for the choice descriptions and the note of a RadioMenu with density compact, as the Artifacts Sort menu (D6 403:8884, 403:8907; Regular 11 on 14 px lines in Figma, 16 on the 4 px grid, d-100). Not for captions or helper text, which use small, or for meta lines and counts, which use monoSm.",
+          "value": {
+            "fontFamily": "text.smallXs",
+            "fontSize": "text.smallXs",
+            "lineHeight": "text.smallXs",
+            "fontWeight": "text.smallXs",
+            "letterSpacing": "text.smallXs"
+          }
         },
-        subtitle: {
-          description: 'Dialog and sheet titles.',
-          value: {
-            fontFamily: 'text.subtitle',
-            fontSize: 'text.subtitle',
-            lineHeight: 'text.subtitle',
-            fontWeight: 'text.subtitle',
-            letterSpacing: 'text.subtitle',
-          },
+        "subtitle": {
+          "description": "Dialog and sheet titles.",
+          "value": {
+            "fontFamily": "text.subtitle",
+            "fontSize": "text.subtitle",
+            "lineHeight": "text.subtitle",
+            "fontWeight": "text.subtitle",
+            "letterSpacing": "text.subtitle"
+          }
         },
-        title: {
-          description: 'The desktop page title, the drawer header and KPI values.',
-          value: {
-            fontFamily: 'text.title',
-            fontSize: 'text.title',
-            lineHeight: 'text.title',
-            fontWeight: 'text.title',
-            letterSpacing: 'text.title',
-          },
-        },
-      },
-    },
+        "title": {
+          "description": "The desktop page title, the drawer header and KPI values.",
+          "value": {
+            "fontFamily": "text.title",
+            "fontSize": "text.title",
+            "lineHeight": "text.title",
+            "fontWeight": "text.title",
+            "letterSpacing": "text.title"
+          }
+        }
+      }
+    }
   },
-  themes: {},
+  "themes": {}
 })

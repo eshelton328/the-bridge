@@ -2623,6 +2623,71 @@ describe('herdr agents: a new chat (slice W3)', () => {
       expect(sent(method)).toEqual([])
   })
 
+  it('starts Antigravity (agy) without Claude flags and returns its chat ID even with no agent_session', async () => {
+    const { socket, adapter, sent } = await setup()
+    socket.set('agent.wait', {
+      agent: {
+        agent: 'agy',
+        agent_session: null,
+        agent_status: 'idle',
+        interactive_ready: true,
+        cwd: repo,
+        name: 'agy-check',
+        pane_id: 'w17:p9',
+        terminal_id: 't9',
+        terminal_title_stripped: null,
+        workspace_id: 'w17',
+      },
+    })
+    const started = await adapter.startChat({
+      kind: 'agy',
+      name: 'agy-check',
+      place: { in: 'tab', workspace: WorkspaceId.parse('test-mac/w17') },
+    })
+    expect(started).toMatchObject({ ok: true, value: { chat: 'test-mac/t9', state: 'ready' } })
+    expect(sent('agent.start')).toEqual([
+      {
+        name: 'agy-check',
+        kind: 'agy',
+        pane_id: 'w17:p9',
+        args: [],
+        timeout_ms: 30000,
+      },
+    ])
+    // Listing an agy agent maps it as kind 'agy' rather than a shell.
+    socket.set('agent.list', {
+      agents: [
+        {
+          agent: 'agy',
+          agent_session: null,
+          agent_status: 'idle',
+          cwd: repo,
+          name: 'agy-check',
+          pane_id: 'w17:p9',
+          terminal_id: 't9',
+          terminal_title_stripped: null,
+          workspace_id: 'w17',
+        },
+      ],
+    })
+    socket.set('pane.list', {
+      panes: [
+        {
+          pane_id: 'w17:p9',
+          terminal_id: 't9',
+          workspace_id: 'w17',
+          cwd: repo,
+          agent_status: 'idle',
+        },
+      ],
+    })
+    const listed = await adapter.listWorkspaces()
+    await socket.close()
+    expect(listed.ok && listed.value.flatMap((w) => w.chats)).toEqual([
+      expect.objectContaining({ id: 'test-mac/t9', kind: 'agy', title: 'agy-check', status: 'idle' }),
+    ])
+  })
+
   it("opens a new tab in the folder of the workspace's first pane, and keeps a chat that waits for the owner as needsYou", async () => {
     const { socket, adapter, sent } = await setup()
     socket.set('agent.wait', waited('blocked'))
