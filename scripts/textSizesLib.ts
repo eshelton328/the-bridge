@@ -318,3 +318,89 @@ export function splitAccepted(
     unused: [...places].filter((at) => !used.has(at)).sort(),
   }
 }
+
+/** One shard of a split run, as `--shard` gives it: shard `index` of `total`, counted from 1. */
+export type Shard = { index: number; total: number }
+
+/** Reads `k/n` (`2/4`), with 1 ≤ k ≤ n; undefined for any other text. */
+export function parseShard(value: string): Shard | undefined {
+  const m = /^(\d+)\/(\d+)$/.exec(value)
+  if (m === null) return undefined
+  const index = Number(m[1])
+  const total = Number(m[2])
+  return index >= 1 && index <= total ? { index, total } : undefined
+}
+
+/** The items of one shard: every `total`-th item from `index` - 1, so no two shards differ by more than one item. */
+export function shardOf<T>(all: readonly T[], shard: Shard): T[] {
+  return all.filter((_, i) => i % shard.total === shard.index - 1)
+}
+
+/** What one run measured, before the accepted cuts are applied: a full run, a shard or the merge of the shards. */
+export type RunResult = {
+  checked: number
+  counts: Record<string, SizeCounts>
+  problems: StateProblem[]
+  errors: string[]
+}
+
+/**
+ * One shard's result, which `--out` writes and `pnpm check:text-sizes:merge` reads: its shard, every state of the run
+ * (`all`), the states it ran and what it found.
+ */
+export type ShardResult = RunResult & { shard: Shard; all: string[]; states: string[] }
+
+/**
+ * Merges the shards of one split run into the result of a full run. A missing or repeated shard, shards that list
+ * different states, a state that no shard ran, a state two shards ran and a state that is not in the run are each an
+ * error, so a lost shard or a changed state list fails the check instead of passing with fewer states.
+ */
+export function mergeShards(parts: readonly ShardResult[]): RunResult {
+  const errors: string[] = []
+  const expected = parts[0]?.all ?? []
+  if (parts.some((p) => p.all.join('\n') !== expected.join('\n'))) errors.push('the shards list different states')
+  const totals = [...new Set(parts.map((p) => p.shard.total))]
+  if (parts.length === 0) errors.push('no shard results')
+  else if (totals.length > 1) errors.push(`the shards split the run in different ways: ${totals.join(', ')}`)
+  else {
+    const total = totals[0] ?? 0
+    for (let index = 1; index <= total; index += 1) {
+      const n = parts.filter((p) => p.shard.index === index).length
+      if (n !== 1) errors.push(`shard ${String(index)}/${String(total)}: ${n === 0 ? 'missing' : 'repeated'}`)
+    }
+  }
+  const ran = new Map<string, number>()
+  for (const p of parts) for (const state of p.states) ran.set(state, (ran.get(state) ?? 0) + 1)
+  const wanted = new Set(expected)
+  for (const state of expected) if (!ran.has(state)) errors.push(`${state}: no shard ran it`)
+  for (const [state, n] of ran) {
+    if (n > 1) errors.push(`${state}: ${String(n)} shards ran it`)
+    if (!wanted.has(state)) errors.push(`${state}: not a state of this run`)
+  }
+  const counts: Record<string, SizeCounts> = {}
+  for (const p of parts)
+    for (const [page, c] of Object.entries(p.counts)) {
+      const sum = counts[page] ?? { small: 0, default: 0, large: 0 }
+      counts[page] = { small: sum.small + c.small, default: sum.default + c.default, large: sum.large + c.large }
+    }
+  return {
+    checked: parts.reduce((n, p) => n + p.checked, 0),
+    counts,
+    problems: parts.flatMap((p) => p.problems),
+    errors: [...errors, ...parts.flatMap((p) => p.errors)],
+  }
+}
+
+/** The check's verdict and JSON line: the accepted cuts applied, and `ok` only with no open cut, unused entry or error. */
+export function verdictOf(result: RunResult, cuts: readonly AcceptedCut[], page?: string) {
+  const split = splitAccepted(result.problems, cuts, page)
+  return {
+    ok: split.open.length === 0 && split.unused.length === 0 && result.errors.length === 0 && result.checked > 0,
+    checked: result.checked,
+    counts: result.counts,
+    accepted: split.accepted,
+    problems: split.open,
+    unused: split.unused,
+    errors: result.errors,
+  }
+}

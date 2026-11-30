@@ -281,9 +281,43 @@ jobs:
   # and Large, failing on a new cut that scripts/textSizesAccepted.ts does
   # not accept (NCC-143). It runs when fidelity does, as the same inputs
   # change its result: the plan job counts scripts/checkTextSizes.ts and
-  # its imports as fidelity inputs.
-  text-sizes:
+  # its imports as fidelity inputs. Four shards render every fourth state
+  # each (--shard k/4) and upload what they found without a verdict; the
+  # text-sizes job merges them and judges the whole run, so a lost shard or
+  # state fails it (scripts/mergeTextSizes.ts). As one job it took 650
+  # to 1075 s in 8 PR runs, the longest job of the run.
+  text-sizes-shard:
+    name: text-sizes (${{ matrix.shard }}/4)
     needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.skip != 'true' && needs.plan.outputs.fidelity != 'false' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        timeout-minutes: 10
+        with:
+          packages-token: ${{ secrets.GITHUB_TOKEN }}
+          browser: "true"
+      - run: pnpm codegen
+      - run: pnpm build-storybook
+      - run: mkdir -p reports/text-sizes
+      - run: pnpm check:text-sizes --skip-build --shard ${{ matrix.shard }}/4 --out reports/text-sizes/shard-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: text-sizes-${{ matrix.shard }}
+          path: reports/text-sizes/shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # The text-sizes check: it merges the four shards and fails as one full
+  # run would, on a new cut, an unused entry, an error or a missing shard.
+  text-sizes:
+    needs: [plan, text-sizes-shard]
     if: ${{ !cancelled() && needs.plan.outputs.skip != 'true' }}
     runs-on: ${{ needs.plan.outputs.fidelity == 'false' && 'ubuntu-slim' || 'ubuntu-24.04' }}
     timeout-minutes: 30
@@ -291,19 +325,29 @@ jobs:
       - if: needs.plan.outputs.fidelity == 'false'
         run: echo "::notice::No changed file can change the text size result (plan job); the check passes without a run."
       - if: needs.plan.outputs.fidelity != 'false'
+        name: Require every text-sizes shard to pass
+        env:
+          RESULT: ${{ needs.text-sizes-shard.result }}
+        run: |
+          if [ "$RESULT" != success ]; then
+            echo "::error::A text-sizes shard did not pass (result: $RESULT)."
+            exit 1
+          fi
+      - if: needs.plan.outputs.fidelity != 'false'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - if: needs.plan.outputs.fidelity != 'false'
         uses: ./.github/actions/setup
         timeout-minutes: 10
         with:
           packages-token: ${{ secrets.GITHUB_TOKEN }}
-          browser: "true"
       - if: needs.plan.outputs.fidelity != 'false'
-        run: pnpm codegen
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: text-sizes-*
+          path: reports/text-sizes
+          merge-multiple: true
       - if: needs.plan.outputs.fidelity != 'false'
-        run: pnpm build-storybook
-      - if: needs.plan.outputs.fidelity != 'false'
-        run: pnpm check:text-sizes --skip-build
+        run: pnpm check:text-sizes:merge reports/text-sizes
 
   build:
     needs: plan
