@@ -148,6 +148,7 @@ export const menuOpen = {
         regenerate: 'Regenerate',
         stack: 'Stack',
         stackSource: 'From package.json',
+        parts: 'Parts',
         running: 'Making the diagram',
         failed: 'Last run failed — {code}, {date}',
       },

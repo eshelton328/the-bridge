@@ -98,12 +98,21 @@ moves to `web/src/blocks/`.
 - `QaItemView` is a QA item's page: `BackRow`, the title as an `h2`, the
   steps (or No steps yet) and the threads, each text with `MarkdownText`. The frames' panels are later PRs'.
 - `ArchitectureView` is the Architecture tab: single-choice `FilterChips`
-  ("Diagram scope") over a `Panel` with the scope's title and the
-  library `ArchitectureDiagram` (`lib/architectureLayout.ts`), and a Stack
-  `Panel` of `Badge` groups beside it on the desktop, under it on a
-  tablet or phone. With `onRegenerate` the panel's actions hold the
+  ("Diagram scope") over the scope's `ArchitectureSection` (an h2 head,
+  `PageHeader` at its pane size, over a `Panel` with no title, as D03,
+  D04 and M03 draw it) with the library `ArchitectureDiagram`
+  (`lib/architectureLayout.ts`), and a repository's Stack
+  (`ArchitectureStack`: "Stack" with "From package.json" at the head's
+  end over `Badge` groups) beside it on the desktop, under it on a
+  tablet or phone. With `onRegenerate` the head's end holds the
   secondary Regenerate with its `RefreshIcon` (off while `running`), and a
-  `role="status"` line shows a miss or the scope's last failed run. The Parts panel is a later PR's.
+  `role="status"` line shows a miss or the scope's last failed run. On
+  the System scope `ArchitectureParts` stands where the Stack does: a
+  section "Parts" with the count and a `ListRow` per part of the
+  diagram (its name over its `where` line in mono, compact on the
+  desktop). A part of a repository (`<repo>/<folder>`, `repo.<repo>`)
+  has a chevron and opens that repository's scope; a part of no
+  repository has none and opens nothing (NCC-221).
 - `ContextDrift` is the Context drift panel (R9): `PageHeader` with the
   secondary Run check and its `RefreshIcon` (off while `busy`) over a
   `Panel` with the check's time and scope; `OverviewPanels` draws it under

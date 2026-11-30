@@ -3,19 +3,19 @@
 // caption and drawn diagram: the library's ArchitectureDiagram with the boxes
 // of `layoutOf`, its legend and the hidden lists of its parts, boundaries and
 // arrows. Regenerate (R12) starts a run, off while one goes. A repository's
-// Stack groups its package.json badges. The Parts panel is a later PR's. Props only.
-import {
-  ArchitectureDiagram,
-  Badge,
-  Button,
-  FilterChips,
-  Panel,
-  RefreshIcon,
-} from '@eshelton328/component-library-1701'
+// Stack groups its package.json badges; the System scope's Parts panel lists the
+// diagram's parts (`ArchitectureParts`). Each column is an `ArchitectureSection`:
+// an h2 head (the scope's title with Regenerate, Parts with its count, Stack with
+// its source) over its panel. Props only.
+import { ArchitectureDiagram, Button, FilterChips, RefreshIcon } from '@eshelton328/component-library-1701'
+import { systemScope } from '@bridge/contract'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import { layoutOf } from '../../../lib/architectureLayout.ts'
 import type { ProjectArchitecture, ProjectPageWords } from '../types.ts'
+import { ArchitectureParts } from './ArchitectureParts.tsx'
+import { ArchitectureSection } from './ArchitectureSection.tsx'
+import { ArchitectureStack } from './ArchitectureStack.tsx'
 
 const tab = css({ display: 'flex', flexDirection: 'column', gap: '20', pt: '12' })
 const body = {
@@ -30,8 +30,6 @@ const body = {
   phone: css({ display: 'flex', flexDirection: 'column', gap: '20' }),
 } as const satisfies Record<Viewport, string>
 const line = css({ textStyle: 'small', color: 'fg.muted', px: '10', py: '6' })
-const group = css({ display: 'flex', flexDirection: 'column', gap: '6', px: '10', py: '6' })
-const badges = css({ display: 'flex', flexWrap: 'wrap', gap: '4' })
 
 /** The words the tab draws. */
 type ArchitectureWords = Pick<ProjectPageWords, 'arch'>
@@ -73,13 +71,16 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange, o
       </div>
     )
   const stack = model?.stack ?? []
+  const system = architecture.scope === systemScope
+  const repositories = architecture.chips.flatMap((c) => (c.value === systemScope ? [] : [c.value]))
   return (
     <div className={tab}>
       {chips}
       <div className={body[layout]}>
-        <Panel
+        <ArchitectureSection
           title={architecture.title}
-          actions={
+          layout={layout}
+          action={
             onRegenerate === undefined ? undefined : (
               <Button
                 variant="secondary"
@@ -122,20 +123,19 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange, o
               scrollHint={arch.scrollHint}
             />
           )}
-        </Panel>
+        </ArchitectureSection>
         {stack.length === 0 ? null : (
-          <Panel title={arch.stack} meta={arch.stackSource}>
-            {stack.map((g) => (
-              <section key={g.name} className={group} aria-label={g.name}>
-                <span className={css({ textStyle: 'small', color: 'fg.muted' })}>{g.name}</span>
-                <div className={badges}>
-                  {g.badges.map((b) => (
-                    <Badge key={b} label={b} />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </Panel>
+          <ArchitectureStack stack={stack} title={arch.stack} source={arch.stackSource} layout={layout} />
+        )}
+        {!system || model === null ? null : (
+          <ArchitectureSection title={arch.parts} count={model.parts.length} layout={layout}>
+            <ArchitectureParts
+              parts={model.parts}
+              repositories={repositories}
+              layout={layout}
+              onScopeChange={onScopeChange}
+            />
+          </ArchitectureSection>
         )}
       </div>
     </div>
