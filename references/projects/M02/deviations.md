@@ -37,7 +37,9 @@ values below come from that node's Figma record, not the picture.
   count in mono) in a 44 px row, where the frame has an 18/24 heading and a
   13 px count (node 222:141; `LIBRARY_GAPS.md`: Section heading 18/24). The
   panels' inner padding is the library `Panel`'s, so each panel ends a few
-  px from the frame's and the page runs a little longer.
+  px from the frame's and the page runs a little longer. In each CI jobs
+  panel the line sits 4 under the last bar (the panel's phone gap), about
+  21 px from the last bar row to the line where the frame has about 26.
 - **PR pills.** Passing (the contract's `inReview`) is the library's
   `done` tone, the frame's green; Failing is `danger` and Draft `idle`.
 - **PR titles.** The second PR of the-bridge reads "Open a chat's actions
@@ -65,8 +67,10 @@ values below come from that node's Figma record, not the picture.
 - **Tabs.** The tab row shows Overview, Repositories, Architecture, QA and
   Ideas, where the frame has no Ideas: Ideas is a shipped increment (d-133),
   as in M01. The selected tab is the library's large item tab, a little
-  wider than the frame's (`LIBRARY_GAPS.md`: Phone item tabs). Both rows
-  run past the right edge and scroll.
+  wider than the frame's, and the row starts about 5 px further right
+  (`LIBRARY_GAPS.md`: Phone item tabs: `ItemTabs` size `lg` has 14 px
+  inline padding and starts 2 px in). Both rows run past the right edge and
+  scroll, so QA and Ideas show only after a scroll.
 - **Spacing.** The page keeps the home's 24 top, where the project page's
   frames have 28, which no spacing token has (`LIBRARY_GAPS.md`: Spacing 28
   and 36, as in D02).

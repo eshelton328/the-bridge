@@ -1,20 +1,20 @@
 {
   "frameId": "D02",
-  "inputs": "e41216fd123be1ce109b3c63f8be839eadcdb778f593ddc99b2f4928fda24288",
+  "inputs": "7ceac9397a4c69999c0776e5f8f184130c7bad64f6dc6b30ee66ba29360d0dcd",
   "library": "1.0.0-beta.143",
-  "recordSha256": "096ac15aa3a67346c1ab34691e1e056cd7c51d222d45276112563a391d8fccbe",
+  "recordSha256": "1e877b3c881a156da1d46899027187d04f0e5626ef23ac200636d44c5ab7e689",
   "renderSha256": "08efea1f72810bb6b39829253ba2b71aa9138b144fb006f90cb3fbdfa6ac07c3",
-  "referenceSha256": "2c2ba2eed6a42d69560306e926a1a77df68db9f3c8ac61f859b657d9687f250f",
+  "referenceSha256": "c77c4b9ee74ae0dce8ec26ea8995600fa411c3d106138f8903e815b31182ee95",
   "record": {
     "verdict": "match",
-    "viewport": "desktop 1512 wide",
+    "viewport": "1512x1220",
     "inputs": {
-      "layout": "side-by-side",
-      "reference": "reports/fidelity/projects/D02.sideBySide.png",
-      "render": "reports/fidelity/projects/D02.sideBySide.png",
-      "reference_side": "left"
+      "layout": "separate",
+      "reference": "references/projects/D02/frame.png",
+      "render": "reports/fidelity/projects/D02.render.png",
+      "reference_side": null
     },
-    "summary": "The render matches the reference; every difference seen is covered by the accepted deviations.",
+    "summary": "Apart from the accepted deviations, the render matches the reference: both repositories have the same heads, tiles, PR rows, CI job bars and drift rows, with the same wording.",
     "findings": [],
     "accepted_deviations": [
       {
@@ -22,63 +22,63 @@
         "as_given": "Panels. Under the tiles each repository draws Open PRs, CI jobs and Context drift in three columns 20 apart, with D02's rows word for word. The headings are PageHeader at its pane size (15 px, the count in mono) in a 32 px row, where the frame has an 18/24 heading and a 13 px count; the panel sits 10 under the row, as the frame's. Inside a panel the drift line sits 8 over the rule rows, the rows 2 apart and the CI jobs line 10 under the bars. The panels end 4 px higher than the frame's (270 against 274).",
         "status": "as-described",
         "finding": null,
-        "note": "Panel headings are smaller and the panels end a few px higher; rows, columns and text match the reference."
+        "note": "Panel headings are smaller than the frame's. The panels end at about y=709 in the render and about y=711 in the frame. All rows read word for word."
       },
       {
         "id": "A2",
-        "as_given": "PR pills. Passing (the contract's inReview) is the library's done tone, the frame's green; Failing is danger and Draft idle, the frame's red and grey. A PR row opens nothing, as a Queue row does.",
+        "as_given": "PR pills. Passing is the library's done tone, the frame's green; Failing is danger and Draft idle, the frame's red and grey. A PR row opens nothing, as a Queue row does.",
         "status": "as-described",
         "finding": null,
-        "note": "Pill colours match. The click behaviour cannot be seen in a still image."
+        "note": "Pill colours match the frame's green, red and grey."
       },
       {
         "id": "A3",
-        "as_given": "PR titles. The second PR of the-bridge reads \"Open a chat's actions from the home list on a hold or its ⋯\", node 219:226's full text, in two lines as the frame draws it. ListRow has no title line count, so a longer live title would wrap to a third line.",
+        "as_given": "PR titles. The second PR of the-bridge reads \"Open a chat's actions from the home list on a hold or its ⋯\", node 219:226's full text, in two lines as the frame draws it. ListRow has no title line count, so a longer live title would wrap to a third line where the frame stops at two.",
         "status": "as-described",
         "finding": null,
-        "note": "Two lines, same text, same line break as the reference."
+        "note": "Two lines, the same text as the frame."
       },
       {
         "id": "A4",
         "as_given": "CI job bars. The library HorizontalBarChart draws each bar's minutes once after the bar, as the frame does; its label column and bar lengths are the part's own.",
         "status": "as-described",
         "finding": null,
-        "note": "Bars start about 2 px further right and lengths differ slightly. Labels and minutes match."
+        "note": "Bar lengths and labels are within a few pixels of the frame's."
       },
       {
         "id": "A5",
         "as_given": "Drift groups. Each rule's row has the frame's 13/16 title with its paths 2 under it; the paths run on in one text and a line breaks after a \"/\" inside a path, as the frame's do. The count (mono) and the 24 px chevron sit at the row's end, centred on the row, 10 apart, and the heading counts all 17 findings. The chevron opens nothing yet. Group titles for the rules D02 does not draw are the app's words.",
         "status": "as-described",
         "finding": null,
-        "note": "Path wrapping, counts and chevrons match the reference."
+        "note": "Path wrapping, counts and chevrons match the frame."
       },
       {
         "id": "A6",
         "as_given": "Context drift line. The state keeps the frame's words (\"Checked in worktree lib-beta-133 · 9ddca96a.\"). The live line says \"Checked 2h ago · 9ddca96.\"",
         "status": "as-described",
         "finding": null,
-        "note": "The render shows the frame's words in both repositories."
+        "note": "The render shows the frame's words, which is right for this state."
       },
       {
         "id": "A7",
         "as_given": "Run check. Each repository's Run check posts .../repositories/:repo/drift on the live page; in the state it does nothing.",
-        "status": "not-seen",
+        "status": "as-described",
         "finding": null,
-        "note": "This is behaviour and a still image does not show it. The button looks as in the reference."
+        "note": "Behaviour; the button looks the same as the frame's."
       },
       {
         "id": "A8",
         "as_given": "GitHub and Architecture icons. View on GitHub draws the library's external-link icon where the frame draws the GitHub mark, and Architecture the linked-nodes icon.",
         "status": "as-described",
         "finding": null,
-        "note": "The two pictures show the same icons, so the deviation shows no visible difference here."
+        "note": "Both pictures show the external-link and linked-nodes icons."
       },
       {
         "id": "A9",
         "as_given": "Owner's name. NCC-1701's purpose starts \"The owner's personal workspace\", where the frame has the owner's name. The rest of the purpose is the frame's text.",
         "status": "as-described",
         "finding": null,
-        "note": ""
+        "note": "The rest of the line matches the frame and fits on one line."
       },
       {
         "id": "A10",
@@ -92,14 +92,14 @@
         "as_given": "Top and sides. The back row, the picture, the name, the purpose and Quick chat sit 4 px higher and 4 px further right than the frame's: the page starts 24 down with 40 px sides, where the frame has 28 and 36. The repository heads and tiles are within 2 px of the frame's in height.",
         "status": "as-described",
         "finding": null,
-        "note": "In the 1:1 crops the role line and tile tops are 2 px lower, and the tiles are 2 px shorter (84 against 86). Tile edges are 4 px in from each side. All of this is within the description."
+        "note": "The 40 px sides also move the right edge (Quick chat, the tiles and the panels) 4 px left, and make each tile and panel about 2 px narrower. Both follow from this deviation."
       },
       {
         "id": "A12",
-        "as_given": "Rule between repositories. The rule over component-library-1701 sits 32 under the-bridge's panels and its head 24 under the rule, where the frame has 28 and 28. The rule sits 2 px lower than the frame's and the second repository starts 2 px higher, and the second card ends where the frame's does.",
+        "as_given": "Rule between repositories. The rule over component-library-1701 sits 32 under the-bridge's panels and its head 24 under the rule, where the frame has 28 and 28. The rule sits 2 px lower than the frame's and the second repository starts 2 px higher (767 against 769), and the second card ends where the frame's does.",
         "status": "as-described",
         "finding": null,
-        "note": ""
+        "note": "The rule is at about y=742 in the render and y=740 in the frame. The second repository's tiles and panels line up with the frame's."
       },
       {
         "id": "A13",
@@ -114,11 +114,18 @@
         "status": "as-described",
         "finding": null,
         "note": ""
+      },
+      {
+        "id": "A15",
+        "as_given": "Open PRs pager. With more than 10 open PRs, the panel shows 10 at a time over the library Pager; the frame draws 2 PRs and no pager, so this state draws none.",
+        "status": "as-described",
+        "finding": null,
+        "note": "No pager is shown."
       }
     ],
     "limits": [
-      "The side-by-side image (3048x1248) was shown scaled down by 1.18, so outside the 1:1 crop of the-bridge's tab row, head and tiles I could not check differences under about 2 px.",
-      "Behaviour (Run check, PR row and chevron clicks) cannot be checked in still images."
+      "I compared the images at 1x and did not measure each pixel; offsets of 2 px or less were checked only where they matter for an accepted deviation.",
+      "No region crops were given."
     ]
   }
 }

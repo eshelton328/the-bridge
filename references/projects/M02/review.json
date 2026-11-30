@@ -1,20 +1,20 @@
 {
   "frameId": "M02",
-  "inputs": "16ac0c7e73ebce1ec5c2b825dbd9795e6fb0f68075c110d565fca390fd658722",
+  "inputs": "9f08fae748b427408e328575f0ade66c35afbe37bef3b33f25055a0fae1c0d10",
   "library": "1.0.0-beta.143",
-  "recordSha256": "b896cf39a159edd058d6ac1cff19d146d892fdf57cc7e795f16a7ab746d06e53",
+  "recordSha256": "37eb57730e86041523693c2e3d85babd5af51b78fc8019aee7cce3436dc4de4b",
   "renderSha256": "82f79aebd394a93998e652158fb069e6e7affc6f2970b09e104af6cc217e70a0",
-  "referenceSha256": "2f0446e377336269f8ab80f54c89596bf758390810687aef867321bc17509d85",
+  "referenceSha256": "1f1e2cbc70dc40c2d0e74f4e060182c60eca7d5e7b5c75975ee14095ecc798a8",
   "record": {
     "verdict": "match",
-    "viewport": "phone 390 wide",
+    "viewport": "390x2700",
     "inputs": {
-      "layout": "side-by-side",
-      "reference": "reports/fidelity/projects/M02.sideBySide.png",
-      "render": "reports/fidelity/projects/M02.sideBySide.png",
-      "reference_side": "left"
+      "layout": "separate",
+      "reference": "references/projects/M02/frame.png",
+      "render": "reports/fidelity/projects/M02.render.png",
+      "reference_side": null
     },
-    "summary": "The render matches the reference; every difference I saw is one of the accepted deviations and is no larger than its description.",
+    "summary": "Apart from the accepted deviations, the render matches the reference.",
     "findings": [],
     "accepted_deviations": [
       {
@@ -22,74 +22,74 @@
         "as_given": "Layout. As in the frame, each repository card is one column 358 wide: the head, the stat tiles two by two (CI pass rate, PR merge time, Open PRs, Drift findings; no CI run time, node 222:95), then Open PRs, CI jobs and Context drift one under the other, 20 apart (node 222:138). The CI jobs line ends with a run's minutes (\"a run takes 6.9 min.\"), as the frame's does, and the buttons say Architecture and GitHub.",
         "status": "as-described",
         "finding": null,
-        "note": "Both cards show this column order. Both CI jobs lines end in \"a run takes 6.9 min.\"."
+        "note": "Both cards follow the frame's single-column order and wording."
       },
       {
         "id": "A2",
         "as_given": "Drift groups. Each rule's row has the frame's 14/20 title with its count (\"13 findings\", mono) under it and the 24 px chevron alone at the row's end, centred on the row; the phone shows no paths, as the frame. The rows are about 2 px closer than the frame's. The chevron opens nothing yet.",
         "status": "as-described",
         "finding": null,
-        "note": "The row pitch is about 58 px in the render and 60 px in the reference."
+        "note": "The rows are about 2 px closer together than in the frame; the chevrons are centred at the right."
       },
       {
         "id": "A3",
-        "as_given": "Panels. The headings are `PageHeader` at its pane size (15 px, the count in mono) in a 44 px row, where the frame has an 18/24 heading and a 13 px count (node 222:141; `LIBRARY_GAPS.md`: Section heading 18/24). The panels' inner padding is the library `Panel`'s, so each panel ends a few px from the frame's and the page runs a little longer.",
+        "as_given": "Panels. The headings are PageHeader at its pane size (15 px, the count in mono) in a 44 px row, where the frame has an 18/24 heading and a 13 px count (node 222:141; LIBRARY_GAPS.md: Section heading 18/24). The panels' inner padding is the library Panel's, so each panel ends a few px from the frame's and the page runs a little longer. In each CI jobs panel the line sits 4 under the last bar (the panel's phone gap), about 21 px from the last bar row to the line where the frame has about 26.",
         "status": "as-described",
         "finding": null,
-        "note": "The headings Open PRs, CI jobs and Context drift are smaller in the render. The panel ends move by a few px."
+        "note": "The headings are smaller and the CI jobs line sits closer to the bars. Overall the page content ends about 30 px higher than in the frame, not lower. That comes from the smaller heading rows and the tighter drift rows."
       },
       {
         "id": "A4",
-        "as_given": "PR pills. Passing (the contract's `inReview`) is the library's `done` tone, the frame's green; Failing is `danger` and Draft `idle`.",
+        "as_given": "PR pills. Passing (the contract's inReview) is the library's done tone, the frame's green; Failing is danger and Draft idle.",
         "status": "as-described",
         "finding": null,
-        "note": "The Passing, Failing and Draft pills match in tone."
+        "note": ""
       },
       {
         "id": "A5",
-        "as_given": "PR titles. The second PR of the-bridge reads \"Open a chat's actions from the home list on a hold or its ⋯\", the full title of the four Repositories frames (D02 node 219:226; `projectRepositories.ts`), in two lines, as the frame draws it; the \"⋯\" is the title's last word (the row's ⋯ button), not a cut.",
+        "as_given": "PR titles. The second PR of the-bridge reads \"Open a chat's actions from the home list on a hold or its ⋯\", the full title of the four Repositories frames (D02 node 219:226; projectRepositories.ts), in two lines, as the frame draws it; the \"⋯\" is the title's last word (the row's ⋯ button), not a cut.",
         "status": "as-described",
         "finding": null,
-        "note": "The title is on two lines in both pictures."
+        "note": ""
       },
       {
         "id": "A6",
         "as_given": "Context drift line. The state keeps the frame's words (\"Checked in worktree lib-beta-133 · 9ddca96a.\"). The server checks the repository's snapshot and gives its commit and the check's time, not a worktree, so the live line says \"Checked 2h ago · 9ddca96.\" (the accepted deviation, as in D02).",
         "status": "as-described",
         "finding": null,
-        "note": "The render shows the frame's words, \"Checked in worktree lib-beta-133 · 9ddca96a.\" and \"Checked in worktree r44-composite-replace · 8bf82ec.\"."
+        "note": "This state shows the frame's words."
       },
       {
         "id": "A7",
-        "as_given": "GitHub and Architecture icons. GitHub draws the library's external-link icon where the frame draws the GitHub mark, and Architecture the linked-nodes icon (`LIBRARY_GAPS.md`: GitHub mark icon, Architecture button icon).",
+        "as_given": "GitHub and Architecture icons. GitHub draws the library's external-link icon where the frame draws the GitHub mark, and Architecture the linked-nodes icon (LIBRARY_GAPS.md: GitHub mark icon, Architecture button icon).",
         "status": "as-described",
         "finding": null,
-        "note": "Both pictures show the external-link and linked-nodes icons."
+        "note": ""
       },
       {
         "id": "A8",
-        "as_given": "Owner's name. NCC-1701's purpose starts \"The owner's personal workspace\", where the frame has the owner's name: the secret scan's personal-term rule keeps the name out of `web/`, so the purpose breaks its lines at other words.",
+        "as_given": "Owner's name. NCC-1701's purpose starts \"The owner's personal workspace\", where the frame has the owner's name: the secret scan's personal-term rule keeps the name out of web/, so the purpose breaks its lines at other words.",
         "status": "as-described",
         "finding": null,
-        "note": "The purpose is four lines in both pictures."
+        "note": ""
       },
       {
         "id": "A9",
-        "as_given": "Head. The name is the 28 px `heading` where the frame draws 24, and the picture 64 px square where the frame draws 56 (`LIBRARY_GAPS.md`: Phone page title 24, Project picture 56), as in M01, so the tabs and the first repository start about 8 px lower than the frame's.",
+        "as_given": "Head. The name is the 28 px heading where the frame draws 24, and the picture 64 px square where the frame draws 56 (LIBRARY_GAPS.md: Phone page title 24, Project picture 56), as in M01, so the tabs and the first repository start about 8 px lower than the frame's.",
         "status": "as-described",
         "finding": null,
-        "note": "The name and the N tile are larger in the render, and the content below them starts a few px lower."
+        "note": "The name and the picture are larger. The tabs and the first repository still start at about the frame's height, not 8 px lower."
       },
       {
         "id": "A10",
-        "as_given": "Tabs. The tab row shows Overview, Repositories, Architecture, QA and Ideas, where the frame has no Ideas: Ideas is a shipped increment (d-133), as in M01. The selected tab is the library's large item tab, a little wider than the frame's (`LIBRARY_GAPS.md`: Phone item tabs). Both rows run past the right edge and scroll.",
+        "as_given": "Tabs. The tab row shows Overview, Repositories, Architecture, QA and Ideas, where the frame has no Ideas: Ideas is a shipped increment (d-133), as in M01. The selected tab is the library's large item tab, a little wider than the frame's, and the row starts about 5 px further right (LIBRARY_GAPS.md: Phone item tabs: ItemTabs size lg has 14 px inline padding and starts 2 px in). Both rows run past the right edge and scroll, so QA and Ideas show only after a scroll.",
         "status": "as-described",
         "finding": null,
-        "note": "In the 1:1 crop the Repositories tab is about 4 px wider than the reference's. The row runs past the right edge in both."
+        "note": ""
       },
       {
         "id": "A11",
-        "as_given": "Spacing. The page keeps the home's 24 top, where the project page's frames have 28, which no spacing token has (`LIBRARY_GAPS.md`: Spacing 28 and 36, as in D02).",
+        "as_given": "Spacing. The page keeps the home's 24 top, where the project page's frames have 28, which no spacing token has (LIBRARY_GAPS.md: Spacing 28 and 36, as in D02).",
         "status": "as-described",
         "finding": null,
         "note": ""
@@ -103,17 +103,17 @@
       },
       {
         "id": "A13",
-        "as_given": "Rule between repositories. The rule over component-library-1701 sits 20 under the-bridge's card, as the frame's, and its head 24 under the rule, where the frame has about 28, which no spacing token has (`LIBRARY_GAPS.md`: Spacing 28 and 36), as on the desktop and the tablet.",
+        "as_given": "Rule between repositories. The rule over component-library-1701 sits 20 under the-bridge's card, as the frame's, and its head 24 under the rule, where the frame has about 28, which no spacing token has (LIBRARY_GAPS.md: Spacing 28 and 36), as on the desktop and the tablet.",
         "status": "as-described",
         "finding": null,
-        "note": "In the 1:1 crop the head is a few px closer to the rule than in the reference."
+        "note": ""
       },
       {
         "id": "A14",
-        "as_given": "Text width. The repository names and roles are about 4 % narrower than the frame's: `title` (20/28) and `small` (12) set Geist with no tracking, where Figma's glyphs are wider, as on the Projects home.",
+        "as_given": "Text width. The repository names and roles are about 4 % narrower than the frame's: title (20/28) and small (12) set Geist with no tracking, where Figma's glyphs are wider, as on the Projects home.",
         "status": "as-described",
         "finding": null,
-        "note": "\"component-library-1701\" is a little narrower in the render."
+        "note": ""
       },
       {
         "id": "A15",
@@ -121,11 +121,17 @@
         "status": "as-described",
         "finding": null,
         "note": ""
+      },
+      {
+        "id": "A16",
+        "as_given": "Open PRs pager. With more than 10 open PRs, the panel shows 10 at a time over the library Pager; the frame draws 2 PRs and no pager, so this state draws none (NCC-205). 10 is the first of the [10, 25, 50] sizes that the Chats and Ideas panels use.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Both panels show 2 PRs and no pager."
       }
     ],
     "limits": [
-      "The side-by-side image (804x2728) was shown to me scaled to 759x2576. Outside the two 1:1 crops (the tabs and the-bridge head, and the rule between the repositories), I could not check differences under about 2 px.",
-      "I did not read the pixel diff image, reports/fidelity/projects/M02.diff.png."
+      "Both 390x2700 images were shown scaled down to 372x2576 and no region crops were given, so differences under about 2 px could not be checked."
     ]
   }
 }

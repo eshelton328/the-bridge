@@ -82,11 +82,16 @@ layout values below come from that node's Figma record, not the picture.
   higher than the frame's: the page starts 24 down, where the frame has 28,
   which no spacing token has (`LIBRARY_GAPS.md`: Spacing 28 and 36, as in
   D01 and D02).
+- **Picture.** The picture is 64 px square, as on T02b and D02, where
+  this frame draws 56, which no size token has (`LIBRARY_GAPS.md`, Project
+  picture 56; NCC-207 adds the 56 px size). The name and the purpose keep
+  the frame's 16 px gap, so they start 8 px right of the frame's.
 - **Background.** The star dots of the page's background differ from the
   frame's in number, size and place: the background is the app's shared
   random one, so no render draws the frame's dots.
-- **Text width.** The repository names and roles are about 4 % narrower
-  than the frame's: `title` (20/28) and `small` (12) set Geist with no
+- **Text width.** The page title, the repository names and roles, the CI
+  jobs lines and the Context drift lines are about 4 to 6 % narrower than
+  the frame's: `title` (20/28) and `small` (12) set Geist with no
   tracking, where Figma's glyphs are wider, as on the Projects home.
 - **Tab bar.** The tab bar is the app's shared one in the default order
   (d-105, d-119), with Home and Artifacts, where the frame draws an older bar
