@@ -11,7 +11,7 @@
 // (T02); only when the buttons do not fit beside the name (a 430 px tablet
 // layout, the phone) do they wrap under the role.
 // Props only; the entry opens the Architecture tab.
-import { Badge, Button, ExternalLinkIcon, LinksIcon } from '@eshelton328/component-library-1701'
+import { Badge, Button, GitHubIcon, LinksIcon } from '@eshelton328/component-library-1701'
 import { css, cx } from '../../../../styled-system/css/index.js'
 import { button } from '../../../../styled-system/recipes/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
@@ -89,7 +89,7 @@ export function RepositoryHead({ row, words, layout, nameId, onArchitecture }: R
             target="_blank"
             rel="noopener noreferrer"
           >
-            <ExternalLinkIcon size="16" />
+            <GitHubIcon size="16" />
             {layout === 'phone' ? words.repository.githubShort : words.repository.github}
           </a>
         )}

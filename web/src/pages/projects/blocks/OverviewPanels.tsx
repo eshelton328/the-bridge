@@ -9,6 +9,8 @@
 import {
   Badge,
   Button,
+  ChevronDownIcon,
+  ChevronRightIcon,
   GroupHeader,
   KindTile,
   ListRow,
@@ -332,6 +334,11 @@ export function OverviewPanels(props: OverviewPanelsProps) {
                           title={proj.name}
                           meta={`${proj.status} · ${openCount}`}
                           leading={priorityControl(proj.id, proj.priority, `Change priority for ${proj.name}`)}
+                          trailing={
+                            <span className={trailingRow} aria-hidden="true">
+                              {expanded ? <ChevronDownIcon size="16" /> : <ChevronRightIcon size="16" />}
+                            </span>
+                          }
                           selected={expanded}
                           onSelect={() => toggleProject(proj.id)}
                         />

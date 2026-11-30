@@ -4,7 +4,7 @@
 // on a pinned card), which goes out through `onPin`, and Edit details, which
 // the frames draw and increment four builds (d-133), so it does nothing yet.
 // A click on the card opens its project's page through `onOpen` (R4). Props only.
-import { Badge, Button, Card, Clamp, Menu, MoreIcon } from '@eshelton328/component-library-1701'
+import { Button, Card, Clamp, Menu, MoreIcon, PinIcon } from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectCard, ProjectMenuWords } from '../types.ts'
@@ -20,6 +20,7 @@ const corner = css({ position: 'absolute', top: '8', right: '8', zIndex: '1' })
 // The purpose in the frames' 13/20 text. Card's description shows one line at Small, or two, and D10 shows the
 // whole purpose, so it goes in the meta row until the library's Card has it (LIBRARY_GAPS.md).
 const purpose = css({ flex: '1', minW: '[0]', textStyle: 'bodySm', color: 'fg.muted' })
+const pinMark = css({ display: 'inline-flex', alignItems: 'center', color: 'fg.muted', flexShrink: '0' })
 
 export type ProjectCardViewProps = {
   project: ProjectCard
@@ -84,9 +85,14 @@ export function ProjectCardView({
             </div>
           </div>
         }
-        // The pin after a pinned name (D10 NCC-1701); the library has no pin icon yet (LIBRARY_GAPS.md). The 16 px
-        // pill fits inside the name's line, so a pinned card's name and purpose sit level with the others' (T10b).
-        badge={project.pinned ? <Badge variant="pill" size="xs" label="Pinned" /> : undefined}
+        // The pin icon after a pinned project's name (D10, T10, T10b, M10).
+        badge={
+          project.pinned ? (
+            <span className={pinMark} role="img" aria-label="Pinned" title="Pinned">
+              <PinIcon size="16" />
+            </span>
+          ) : undefined
+        }
         meta={
           // M10 cuts the purpose at two lines; the desktop and the tablet show it whole. A div, not a p: the phone's
           // Clamp is a div, which a p may not hold (NCC-146).

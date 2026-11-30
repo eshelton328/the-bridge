@@ -123,6 +123,16 @@ export const filterChips = defineSlotRecipe({
         root: { '&[data-overflow-start], &[data-overflow-end]': { maskImage: 'none', _rtl: { maskImage: 'none' } } },
       },
     },
+    wrap: {
+      false: {},
+      true: {
+        root: {
+          flexWrap: 'wrap',
+          overflowX: 'visible',
+          '&[data-overflow-start], &[data-overflow-end]': { maskImage: 'none', _rtl: { maskImage: 'none' } },
+        },
+      },
+    },
   },
-  defaultVariants: { size: 'md', padding: 'default', fade: 'edges' },
+  defaultVariants: { size: 'md', padding: 'default', fade: 'edges', wrap: false },
 })

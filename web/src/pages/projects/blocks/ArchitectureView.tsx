@@ -16,6 +16,7 @@ import type { ProjectArchitecture, ProjectPageWords } from '../types.ts'
 import { ArchitectureParts } from './ArchitectureParts.tsx'
 import { ArchitectureSection } from './ArchitectureSection.tsx'
 import { ArchitectureStack } from './ArchitectureStack.tsx'
+import { useWideCards } from './useWideCards.ts'
 
 const tab = css({ display: 'flex', flexDirection: 'column', gap: '20', pt: '12' })
 const body = {
@@ -45,6 +46,7 @@ export type ArchitectureViewProps = {
 }
 
 export function ArchitectureView({ architecture, words, layout, onScopeChange, onRegenerate }: ArchitectureViewProps) {
+  const [ref, wide] = useWideCards()
   const { arch } = words
   const { model } = architecture
   const drawing = model === null ? null : layoutOf(model)
@@ -56,6 +58,7 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange, o
         value={[architecture.scope]}
         multiple={false}
         size={layout === 'phone' ? 'phone' : 'compact'}
+        wrap={layout === 'phone'}
         onValueChange={([next]) => {
           if (next !== undefined && next !== architecture.scope) onScopeChange?.(next)
         }}
@@ -63,7 +66,7 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange, o
     )
   if (architecture.notRead !== undefined)
     return (
-      <div className={tab}>
+      <div ref={ref} className={tab}>
         {chips}
         <p role="status" className={line}>
           {architecture.notRead}
@@ -73,10 +76,11 @@ export function ArchitectureView({ architecture, words, layout, onScopeChange, o
   const stack = model?.stack ?? []
   const system = architecture.scope === systemScope
   const repositories = architecture.chips.flatMap((c) => (c.value === systemScope ? [] : [c.value]))
+  const bodyLayout: Viewport = layout === 'tablet' && wide ? 'desktop' : layout
   return (
-    <div className={tab}>
+    <div ref={ref} className={tab} data-figma="architecture tab">
       {chips}
-      <div className={body[layout]}>
+      <div className={body[bodyLayout]}>
         <ArchitectureSection
           title={architecture.title}
           layout={layout}
