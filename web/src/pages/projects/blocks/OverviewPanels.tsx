@@ -75,6 +75,8 @@ const prioTrigger = css({
   _focusVisible: { outlineWidth: '[2px]', outlineStyle: 'solid', outlineColor: 'border.focus', outlineOffset: '[2px]' },
 })
 const trailingRow = css({ display: 'inline-flex', alignItems: 'center', gap: '6' })
+// Sits above ListRow's stretched TitleButton (::after inset 0) so clicks hit the menu trigger instead of the row.
+const menuSlot = css({ position: 'relative', zIndex: '1', display: 'inline-flex' })
 
 const priorityOptions = [
   { value: '1', label: 'Urgent' },
@@ -164,7 +166,11 @@ export function OverviewPanels(props: OverviewPanelsProps) {
     if (itemId === undefined || onQueuePriority === undefined) return pill
     return (
       <span
+        className={menuSlot}
         onClick={(e) => {
+          e.stopPropagation()
+        }}
+        onPointerDown={(e) => {
           e.stopPropagation()
         }}
       >
@@ -265,7 +271,11 @@ export function OverviewPanels(props: OverviewPanelsProps) {
               const localMenu =
                 p.local === true && p.id !== undefined && onQueueMoveToLinear !== undefined ? (
                   <span
+                    className={menuSlot}
                     onClick={(e) => {
+                      e.stopPropagation()
+                    }}
+                    onPointerDown={(e) => {
                       e.stopPropagation()
                     }}
                   >
@@ -340,6 +350,7 @@ export function OverviewPanels(props: OverviewPanelsProps) {
                             </span>
                           }
                           selected={expanded}
+                          expanded={expanded}
                           onSelect={() => toggleProject(proj.id)}
                         />
                         {expanded ? (
