@@ -27,7 +27,6 @@ import { createGhCi } from './adapters/ghCi.ts'
 import { createGhPulls } from './adapters/ghPulls.ts'
 import { createGhRepositoryFacts } from './adapters/ghRepos.ts'
 import { createNccCheck } from './adapters/projectDrift.ts'
-import { createDiskBrainWrites } from './adapters/diskBrainWrites.ts'
 import { createDiskUploads } from './adapters/diskUploads.ts'
 import { createWebPushSender } from './adapters/webPushSender.ts'
 import { createHerdrAgents } from './adapters/herdrAgents.ts'
@@ -149,16 +148,8 @@ const projects = createProjects({
     env: process.env,
   }),
   agents,
-  // Park and Reopen commit an idea record in the brain, with no push, as the project create does.
-  writes: createDiskBrainWrites({
-    brainDir: config.value.brainDir,
-    chatRoot: config.value.chatRoot,
-    python: 'python3',
-    helper: join(config.value.brainDir, 'toolkit', 'skills', 'project-setup', 'scripts', 'project_setup.py'),
-    env: process.env,
-  }),
   snapshotLock,
-  // New project runs the brain's project-setup helper from its venv (increment four).
+  // Brain writes: New project uses the project-setup venv; Park/Reopen edits the idea file directly.
   writes: createDiskBrainWrites({
     brainDir: config.value.brainDir,
     chatRoot: config.value.chatRoot,

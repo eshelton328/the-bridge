@@ -43,7 +43,6 @@ import { createGhRepositoryFacts } from '../adapters/ghRepos.ts'
 import { createNccCheck } from '../adapters/projectDrift.ts'
 import { createApp } from '../app.ts'
 import { memoryLogger } from '../logger.ts'
-import type { BrainWrites } from '../services/brainWrites.ts'
 import { createProjects, type RepositoryCheck, type SnapshotSource } from '../services/projects.ts'
 import type { CiSource, CiStore, KeptCi } from '../services/repositoryCi.ts'
 
