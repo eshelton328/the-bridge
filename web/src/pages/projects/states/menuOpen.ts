@@ -125,7 +125,7 @@ export const menuOpen = {
       qaGroups: { beforeMerge: 'Before merge', afterMerge: 'After merge' },
       noQa: 'Nothing waits for your check',
       qaStatuses: {
-        waiting: 'Waiting',
+        waiting: 'Waiting for you',
         changesRequested: 'Changes requested',
         ciFailing: 'CI failing',
         approved: 'Approved',
@@ -158,6 +158,28 @@ export const menuOpen = {
         parts: 'Parts',
         running: 'Making the diagram',
         failed: 'Last run failed — {code}, {date}',
+      },
+      qaTools: {
+        search: 'Search QA',
+        chips: 'Repositories',
+        noMatch: 'No QA item matches',
+        heads: {
+          work: 'Work',
+          repository: 'Repository',
+          status: 'Status',
+          worktree: 'Worktree',
+          comments: 'Comments',
+          asked: 'Asked',
+          // No frame draws this head; a screen reader reads it for the row buttons' column.
+          action: 'Actions',
+        },
+        launch: 'Launch',
+        stop: 'Stop',
+        open: 'Open',
+        stopAll: 'Stop all',
+        // No frame draws this line; the rule of brain fadac23 asks each off control to say why, with its issue.
+        offLine: 'Launch, Stop and Stop all are off until NCC-202: the server cannot start or stop a build yet.',
+        ago: { minutes: 'min ago', hours: 'h ago', days: 'd ago' },
       },
     },
     projects: [

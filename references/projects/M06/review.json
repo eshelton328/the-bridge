@@ -1,0 +1,134 @@
+{
+  "frameId": "M06",
+  "inputs": "307633af51872d23cb0bcde1762dbca0d6c062c7bb042ab556e8497dc569c34d",
+  "library": "1.0.0-beta.142",
+  "recordSha256": "d54872eab72971d76d493df9392ae97a0f7cb0e578788b4949d80fa35d8a5793",
+  "record": {
+    "verdict": "differences",
+    "viewport": "390 CSS px wide phone, dark mode",
+    "inputs": {
+      "layout": "separate",
+      "reference": "references/projects/M06/frame.png",
+      "render": "reports/fidelity/projects/M06.render.png",
+      "reference_side": null
+    },
+    "summary": "Apart from the accepted deviations, the render matches the frame except that the rows in both QA cards are packed slightly tighter, so the Before merge card is about 10 px shorter and the After merge card about 5 px shorter.",
+    "findings": [
+      {
+        "id": "F1",
+        "priority": "P3",
+        "kind": "spacing",
+        "region": "Before merge and After merge cards",
+        "reference_location": "Before merge card, from the first row title (y about 441) to the pager (y about 950); After merge card, from its top (y about 1060) to its pager (y about 1321)",
+        "reference_shows": "first row title to pager is about 509 px in Before merge; card top to pager is about 261 px in After merge",
+        "render_location": "Before merge card, from the first row title (y about 446) to the pager (y about 945); After merge card, from its top (y about 1056) to its pager (y about 1312)",
+        "render_shows": "the same spans are about 499 px and 256 px. The rows sit about 1 to 3 px closer each, and both cards end shorter: 561 px against 572 px, and 288 px against 292 px",
+        "accepted": null
+      }
+    ],
+    "accepted_deviations": [
+      {
+        "id": "A1",
+        "as_given": "Row order. The rows are in Asked order, newest first (f-008 increment three, R5): 40 min, 2 h, 5 h and 1 d ago before merge. The frame lists them 2 h, 1 d, 40 min and 5 h ago, though its Asked head has the sort mark.",
+        "status": "as-described",
+        "finding": null,
+        "note": "The render lists #535, #273, #3..., then #541."
+      },
+      {
+        "id": "A2",
+        "as_given": "Section headings. \"Before merge\" and \"After merge\" are PageHeader at its pane size (15 px, the count in mono), where the frame has an 18/24 heading and a 13 px count: no text style is 18 px (LIBRARY_GAPS.md, Section heading 18/24).",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A3",
+        "as_given": "Issue IDs. Before merge, the work's second line is the PR number, as the frame draws it; the issue IDs are in the state's data only.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A4",
+        "as_given": "Row buttons. Launch, Stop and Stop all are off on every row: the server has no launch or stop route yet (NCC-202). The frame draws them on. Open on an After merge row works: it opens the served app in a new tab (R10). The library's disabled secondary button (Launch) draws its label in fg.muted at full strength, where the frame dims its off Launch on the CI failing row (LIBRARY_GAPS.md, Disabled secondary button). A play test checks that every Launch is disabled.",
+        "status": "as-described",
+        "finding": null,
+        "note": "Stop all and Stop are drawn dimmed. All four Launch labels are muted grey."
+      },
+      {
+        "id": "A5",
+        "as_given": "Stars. The page's background stars move with the page height, and at this height two stars fall on the commas after \"learning\" and \"agents\" in the purpose, so they can look like semicolons. The purpose has commas only (states/menuOpen.ts), as M01 shows, and the M06 story's play test reads them.",
+        "status": "as-described",
+        "finding": null,
+        "note": "In the 3x crop, \"learning;\" and \"agents;\" look like semicolons, which matches the description."
+      },
+      {
+        "id": "A6",
+        "as_given": "Tab scroll. The tab row scrolls the selected QA tab just into view, to the row's end, so the tabs sit about 8 px right of the frame's. The frame's row ends 17 px after QA because it has no Ideas tab after it.",
+        "status": "as-described",
+        "finding": null,
+        "note": "QA ends at about x 388, against about 374 in the frame."
+      },
+      {
+        "id": "A7",
+        "as_given": "Tabs. The tab row shows Overview, Repositories, Architecture, QA and Ideas, where the frame has no Ideas tab: Ideas is a shipped tab of the page (d-133), after QA.",
+        "status": "not-seen",
+        "finding": null,
+        "note": "No Ideas tab is visible: the row ends at QA, at the right edge."
+      },
+      {
+        "id": "A8",
+        "as_given": "Quick chat shows as the frame draws it; no frame draws its composer, so it is the library Dialog on every size, and in a state it opens nothing.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A9",
+        "as_given": "Owner's name. NCC-1701's purpose starts \"The owner's personal workspace\", where the frame has the owner's name: the secret scan's personal-term rule keeps the name out of web/, so the purpose breaks its lines at other words. The live page shows the brain's own words.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A10",
+        "as_given": "Name size. The name is the 28 px heading, where the frame draws 24, which no text style has (LIBRARY_GAPS.md, Phone page title 24), so it is wider and its line ends 4 px lower.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A11",
+        "as_given": "Picture. The picture is 64 px square, as on T01b and D01, where this frame draws 56, which no size token has (LIBRARY_GAPS.md, Project picture 56). The name and the purpose keep the frame's 16 px gap, so they start 8 px right of the frame's.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A12",
+        "as_given": "Tab padding. The selected tab is the library's large item tab, 4 px wider than the frame's and 2 px further in from the page's edge (LIBRARY_GAPS.md, Phone item tabs).",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A13",
+        "as_given": "Tab row. The four tabs run past the right edge, as the frame's row of five does, and the row scrolls.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      },
+      {
+        "id": "A14",
+        "as_given": "Tab bar. The tab bar is the app's shared one in the default order (d-105): Home, Inbox, Workspaces, Projects and More. The frame draws Inbox, Workspaces, Projects and More.",
+        "status": "as-described",
+        "finding": null,
+        "note": ""
+      }
+    ],
+    "limits": [
+      "The full images were viewed at about 1x (390 px wide), so differences under about 2 px could not be checked outside the purpose crop.",
+      "The pixel diff image was not used. The row-spacing figures in F1 are estimates from the 1x view."
+    ]
+  }
+}

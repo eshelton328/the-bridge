@@ -4,7 +4,7 @@ The Projects app's home (f-008, d-133): one card per brain project, the
 pinned ones first; and a project's page (`/projects/<slug>`, R4). Its
 frames are PNG references in `references/projects/` (D10, T10, T10b, M10
 for the home, D01, T01, T01b, M01 for a project's page, D02, T02, T02b, M02
-for its Repositories tab), read with
+for its Repositories tab, D06, T06, T06b and M06 for its QA tab), read with
 [../AGENTS.md](../AGENTS.md) and `references/AGENTS.md`.
 
 ## Rules
@@ -129,11 +129,13 @@ for its Repositories tab), read with
     `projects.changed`, and when the feed's stream opens again, the loader
     reads them again (`app/ProjectRepositoriesLive.test.tsx`, 1440, 1024
     and 390 px with the fake).
-  - The QA tab (plain on every size) is `?tab=qa`; only then does the
+  - The QA tab is `?tab=qa`; only then does the
     loader read `GET /api/projects/:slug/qa`, and no chats: the items that
-    wait for the owner's check in two groups, Before merge and After merge,
-    each with its title, issue ID, `<repository>#<pr>`, status and
-    worktree. A miss shows one line ("QA items not read — the server
+    wait for the owner's check in two tables (cards on the phone), Before
+    merge and After merge (`blocks/QaList.tsx`): each item's title, issue
+    ID or PR number, repository, status, worktree, comments and the age of
+    the ask, from the read's time (`readAt`). Search QA, the repository
+    chips, sort and a pager for each table work on the rows read. A miss shows one line ("QA items not read — the server
     answered 503" when the server has no Linear key)
     (`app/ProjectQaLive.test.tsx`, 1440, 1024 and 390 px with the fake).
   - A QA item's page (d-135; plain) is `?tab=qa&qa=<issue>`, read from

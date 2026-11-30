@@ -726,7 +726,7 @@ export async function withLiveQa(
     return { ...state, data: { ...state.data, qa: { rows: [], notRead: missLine('QA items not read', answer.error) } } }
   }
   const { items } = QaListResponse.parse(readJson(answer.value))
-  return { ...state, data: { ...state.data, qa: { rows: items } } }
+  return { ...state, data: { ...state.data, qa: { rows: items, readAt: new Date().toISOString() } } }
 }
 
 /** Pins or unpins the project `slug` (`PUT /api/projects/:slug/pin`); a miss gives its line. */

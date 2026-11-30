@@ -91,7 +91,7 @@ async function open(path: string, width = 1440, height = 900) {
   return router
 }
 
-const group = (name: string) => page.getByRole('list', { name })
+const group = (name: string) => page.getByRole('region', { name })
 
 describe("A project's QA tab (increment three)", () => {
   for (const [width, height] of [
@@ -111,19 +111,15 @@ describe("A project's QA tab (increment three)", () => {
       await userEvent.click(page.getByRole('tab', { name: 'QA' }))
       await expect.element(group('Before merge').getByText('Add the QA tab')).toBeVisible()
       await expect.element(group('After merge').getByText('Fix the composer glide')).toBeVisible()
-      // The phone puts the status and the worktree after the meta, as the Repositories tab puts its counts.
-      const lines: [string, string][] =
-        width === 390
-          ? [
-              ['Before merge', 'NCC-7 · example-app#607 · Waiting · Stopped'],
-              ['After merge', 'NCC-3 · Changes requested · Served app'],
-            ]
-          : [
-              ['Before merge', 'NCC-7 · example-app#607'],
-              ['Before merge', 'Waiting · Stopped'],
-              ['After merge', 'NCC-3'],
-              ['After merge', 'Changes requested · Served app'],
-            ]
+      // The desktop has a Repository column; a tablet and the phone put the repository before the PR number.
+      const lines: [string, string][] = [
+        ['Before merge', width === 1440 ? '#607' : 'example-app · #607'],
+        ['Before merge', 'Waiting for you'],
+        ['Before merge', 'Stopped'],
+        ['After merge', 'NCC-3'],
+        ['After merge', 'Changes requested'],
+        ['After merge', 'Served app'],
+      ]
       for (const [name, text] of lines) await expect.element(group(name).getByText(text, { exact: true })).toBeVisible()
       expect(router.state.location.search).toEqual({ tab: 'qa' })
       expect(projects.calls('qa').map((r) => r.path)).toEqual(['/api/projects/alpha/qa'])

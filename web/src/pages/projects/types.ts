@@ -212,6 +212,21 @@ export const ProjectPageWords = z.object({
     /** The line of the scope's last run when it failed (`{code}`, `{date}`); only a good run clears it. */
     failed: z.string(),
   }),
+  /** The QA tables (R4 to R6; D06, T06b, T06, M06): the search, the chips, the heads, the row buttons and the ages. */
+  qaTools: z.object({
+    search: z.string(),
+    chips: z.string(),
+    noMatch: z.string(),
+    heads: z.record(z.enum(['work', 'repository', 'status', 'worktree', 'comments', 'asked', 'action']), z.string()),
+    launch: z.string(),
+    stop: z.string(),
+    open: z.string(),
+    stopAll: z.string(),
+    /** The line under Before merge that says why Launch, Stop and Stop all are off, with the issue that turns them on. */
+    offLine: z.string(),
+    /** The age of an ask after its number: "min ago", "h ago", "d ago". */
+    ago: z.object({ minutes: z.string(), hours: z.string(), days: z.string() }),
+  }),
 })
 export type ProjectPageWords = z.infer<typeof ProjectPageWords>
 
@@ -427,7 +442,12 @@ export const ProjectRepositories = z.object({ rows: z.array(RepositoryRow), notR
 export type ProjectRepositories = z.infer<typeof ProjectRepositories>
 
 /** The QA tab's items, newest ask first, or none and the line of a read that missed. */
-export const ProjectQa = z.object({ rows: z.array(QaItem), notRead: z.string().optional() })
+export const ProjectQa = z.object({
+  rows: z.array(QaItem),
+  notRead: z.string().optional(),
+  /** The time of the read, from which each row's age counts; with none a row shows no age. */
+  readAt: z.iso.datetime().optional(),
+})
 export type ProjectQa = z.infer<typeof ProjectQa>
 
 /** A scope chip of the Architecture tab (R9): the contract's scope (`@system` or a repository ID) and its label. */

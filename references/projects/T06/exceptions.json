@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {
+      "rule": "hiddenOverflow",
+      "selector": "[data-figma=\"qa · work title\"] > span.data-table__title:nth-of-type(1)",
+      "reason": "The frame (frame.png) cuts each long work title with an ellipsis at the Work column's end, on one line; the title truncates in a minmax(0, 1fr) grid track (QaTable.tsx)."
+    }
+  ]
+}
