@@ -163,3 +163,9 @@ route's statuses are in its file and proven by the test named below.
 - `architecture.ts` (`architecture.test.ts`): a regenerate is 202
   `running`, or 409 `architecture-busy` while another scope runs; a scope
   that is not `@system` or a repository of that `project.yaml` is 404.
+- Increment four (`projects.test.ts`): `GET /-/slug?name=` gives the slug
+  of a name and whether it is free (`-` is not a slug, so no project has
+  the path); `POST /` (name, purpose, icon) makes a project: 201 with its
+  card, 400 for a name that gives no slug, 409 `project-not-ready`
+  `slugTaken` for a folder that is there, 503 `brain-busy` while git runs
+  in the brain. The name and purpose never go into a log or an `ErrorBody`.

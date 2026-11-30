@@ -183,8 +183,8 @@ below is proven by the area's test unless it names another.
   control character or backslash), the first `maxDriftFindings` and a
   `total`.
 - A create or edit body holds a one-line name and purpose (no control
-  character, the contract's limits) and an icon or null, never a slug or
-  a path. An idea state body is `parked` or `open` only.
+  character, the contract's limits) and one of the library's project
+  icons or null, never a slug or a path. An idea state body is `parked` or `open` only.
 - The Queue (`queue.ts`): a `QueueItemId` is 16 hex characters of a
   server-made sha256, an issue a `QaIssueId`, a priority an integer 0 to
   4, and a PR is `local` exactly when it names no issue. A PR's `owner`
