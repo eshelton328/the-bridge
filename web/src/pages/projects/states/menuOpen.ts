@@ -52,8 +52,11 @@ export const menuOpen = {
       },
       ideaTools: {
         search: 'Search ideas',
-        sort: 'Sort by',
+        chips: 'Filter by tag',
+        newIdea: 'New idea',
+        newIdeaLater: 'Comes with increment four (NCC-215)',
         sorts: { updated: 'Updated', title: 'Idea', kind: 'Kind', state: 'State' },
+        tags: 'Tags',
         noMatch: 'No idea matches',
       },
       chats: {

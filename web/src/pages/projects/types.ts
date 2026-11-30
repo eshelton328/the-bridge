@@ -37,10 +37,12 @@ export type ProjectMenuWords = z.infer<typeof ProjectMenuWords>
 export const IdeaSort = z.enum(['updated', 'title', 'kind', 'state'])
 export type IdeaSort = z.infer<typeof IdeaSort>
 
-/** The Ideas tab's search, sort and page, kept while an idea's page shows so Back to Ideas returns to them. */
+/** The Ideas tab's search, tag chips, sort and page, kept while an idea's page shows so Back to Ideas returns to them. */
 export const IdeasView = z.object({
   query: z.string(),
+  tags: z.array(z.string()),
   sort: IdeaSort,
+  dir: z.enum(['asc', 'desc']),
   page: z.number().int().positive(),
   pageSize: z.number().int().positive(),
 })
@@ -74,11 +76,15 @@ export const ProjectPageWords = z.object({
   noIdeas: z.string(),
   ideaKinds: z.record(z.enum(['idea', 'proposal', 'audit']), z.string()),
   ideaStates: z.record(z.enum(['open', 'in-design', 'needs-you', 'decided', 'parked']), z.string()),
-  /** The Ideas tab's search and sort (NCC-132 AC1): their labels, each sort's name and the line when no idea matches. */
+  /** The Ideas tab's table (NCC-132 AC1): the search, the tag chips' name, the heads (each sort's and Tags) and the line when no idea matches. */
   ideaTools: z.object({
     search: z.string(),
-    sort: z.string(),
+    chips: z.string(),
+    /** New idea, off until increment four, and the reason its tooltip gives. */
+    newIdea: z.string(),
+    newIdeaLater: z.string(),
     sorts: z.record(IdeaSort, z.string()),
+    tags: z.string(),
     noMatch: z.string(),
   }),
   /**
@@ -298,14 +304,15 @@ export const ProjectOverview = z.object({
 })
 export type ProjectOverview = z.infer<typeof ProjectOverview>
 
-/** One idea of the Ideas tab (R10): its record's ID, title, tags, kind, state and age ("2d"). */
+/** One idea of the Ideas tab (R10): its record's ID, title, summary, tags, kind, state and day ("Today", "23 Nov"). */
 export const IdeaRow = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
+  summary: z.string(),
   tags: z.array(z.string()),
   kind: z.enum(['idea', 'proposal', 'audit']),
   state: z.enum(['open', 'in-design', 'needs-you', 'decided', 'parked']),
-  age: z.string(),
+  updated: z.string(),
 })
 export type IdeaRow = z.infer<typeof IdeaRow>
 

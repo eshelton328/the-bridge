@@ -36,21 +36,27 @@ moves to `web/src/blocks/`.
   none (NCC-208).
   `ProjectDetail` passes the block as the Overview tab's `content`, so the
   tab's `aria-controls` panel holds it.
-- `IdeasList` is the Ideas tab: a `SearchField` (title, tags, kind and
-  state words) and a `SelectField` sort (Updated, the server's order, or
-  Idea, Kind or State) over compact `ListRow` rows (kind, state and tags in
-  the meta, the age at the end), with the library `Pager` (10, 25 or 50
-  rows). The page keeps the search, sort and page as `ui.ideasView`
-  (`view`, `onViewChange`), so Back to Ideas returns to them; a search or
-  a sort goes back to page 1. A `role="status"` line, always in the
-  page, says when no idea matches, so a screen reader hears it. A row opens its idea.
+- `IdeasList` is the Ideas tab as D08, T08 and M08 draw it: `PageHeader`
+  with the count, `DataTableToolbar` (search over the title, summary,
+  tags, kind and state words, and a chip per tag with its count, the most
+  first) and the library `DataTable` in a `Panel variant="section"`: Idea
+  (the title over the summary, cut to one line by `IdeaSummary`, whose
+  tooltip the row's button owns, so a press on it opens the idea), Tags, Kind, State (a
+  `StatusPill`) and Updated ("Today", "23 Nov"), with the Figma shares
+  (`ideaRows.ts`), the sort on the heads (Updated newest first, the
+  server's order), phone cards and the pager (10, 25 or 50 rows). Tags
+  and Kind are not on a tablet. The page keeps the search, chips, sort and
+  page as `ui.ideasView` (`view`, `onViewChange`), so Back to Ideas
+  returns to them; a search, a chip or a sort goes back to page 1. The
+  table's status line says when no idea matches. A row opens its idea.
+  New idea shows off in the heading, its reason (NCC-215) in a tooltip on
+  a focusable wrapper.
   `IdeaView` is an idea's page: `BackRow` (Back to Ideas), the title as an
   `h2`, and the record's text with `MarkdownText`, less its first `# `
   heading; with `onChat` it shows Chat about this idea (secondary, off
   while `chat.busy`) over a `role="status"` line for a miss. Each takes
-  only the words it draws. The frames' table and page
-  (D08, T08, T08b, M08, D09 and their tablet and phone frames) are a later
-  issue's.
+  only the words it draws. The idea page's frames (D09 and its tablet and
+  phone frames) are a later issue's.
 - `RepositoriesList` is the Repositories tab: a `RepositoryCard` per
   repository (d-135), each after the first under a `border.default` rule 32 under
   the card before and 24 over its head (the frames have 28 and 28, no

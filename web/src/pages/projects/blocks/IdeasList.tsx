@@ -1,118 +1,194 @@
-// The Ideas tab (R10): a compact `ListRow` for each idea record, with its kind,
-// state and tags in the meta and its age at the end; a row opens its idea's
-// page (R11). The search (title, tags, kind and state words) and the sort
-// pick the rows, and the pager shows 10 of them at a time (NCC-132 AC1); a
-// search or a sort goes back to page 1. The page keeps them (`view`), so
-// Back to Ideas returns to them; a status line says when no idea matches.
-// Plain on every size for now; the frames' table (D08, T08, M08) is a later
-// issue's. Props only.
-import { ListRow, Pager, SearchField, SearchIcon, SelectField } from '@eshelton328/component-library-1701'
+// The Ideas tab (R10) as the frames draw it (D08 262:2, T08 264:2, T08b 263:2, M08 265:2): the heading with the
+// count, the toolbar (search and a chip for each tag with its count), then the library `DataTable` in a section
+// panel: Idea (the title over the summary), Tags, Kind, State and Updated, with the sort on the heads, phone cards
+// and the pager (NCC-132 AC1). A row opens its idea's page (R11). A search, a chip or a sort goes back to page 1.
+// The page keeps the view (`view`), so Back to Ideas returns to it. New idea shows off until increment four.
+// Props only.
+import {
+  Button,
+  DataTable,
+  type DataTableColumn,
+  DataTableTitle,
+  DataTableToolbar,
+  MetaLine,
+  PageHeader,
+  Panel,
+  PlusIcon,
+  StatusPill,
+  TagIcon,
+  Tooltip,
+} from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
-import { IdeaRow, IdeaSort, type IdeasView, type ProjectIdeas, type ProjectPageWords } from '../types.ts'
+import { type IdeaRow, IdeaSort, type IdeasView, type ProjectIdeas } from '../types.ts'
+import { IdeaSummary } from './IdeaSummary.tsx'
+import { ideaText, type IdeaWords, pills, shares, sorted, tagChips } from './ideaRows.ts'
 
-const list = css({ display: 'flex', flexDirection: 'column' })
+export { ideaMeta } from './ideaRows.ts'
+
+const column = css({ display: 'flex', flexDirection: 'column', gap: '16', minW: '[0]' })
+const head = {
+  desktop: css({ display: 'flex', alignItems: 'center', minH: 'control.md' }),
+  touch: css({ display: 'flex', alignItems: 'center', minH: 'control.xl' }),
+}
 const line = css({ textStyle: 'small', color: 'fg.muted', px: '10', pt: '12' })
-const tools = css({ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '12', pt: '12', pb: '12' })
+const tagLine = css({ display: 'inline-flex', alignItems: 'center', gap: '6', textStyle: 'monoSm', color: 'fg.muted' })
+const muted = css({ textStyle: 'small', color: 'fg.muted' })
 const pageSizes = [10, 25, 50] as const
-/** The view with no search, the server's order, page 1 and 10 rows. */
-const firstView: IdeasView = { query: '', sort: 'updated', page: 1, pageSize: pageSizes[0] }
+/** The view with no search or chip, the server's order (newest change first), page 1 and 10 rows. */
+const firstView: IdeasView = { query: '', tags: [], sort: 'updated', dir: 'desc', page: 1, pageSize: pageSizes[0] }
 
-/** The words the list draws. */
-export type IdeaWords = Pick<ProjectPageWords, 'ideas' | 'noIdeas' | 'ideaKinds' | 'ideaStates' | 'ideaTools'>
+/** An idea's state as its pill. */
+const statePill = (idea: IdeaRow, words: Pick<IdeaWords, 'ideaStates'>) => (
+  <StatusPill label={words.ideaStates[idea.state]} {...pills[idea.state]} />
+)
+
+/** The table's columns: Idea (the title over the summary), Tags, Kind, State and Updated; Tags and Kind not on a tablet. */
+const ideaColumns = (words: IdeaWords): DataTableColumn<IdeaRow>[] => [
+  {
+    id: 'title',
+    header: words.ideaTools.sorts.title,
+    cell: (i) => (
+      <DataTableTitle title={i.title} detail={i.summary === '' ? undefined : <IdeaSummary text={i.summary} />} />
+    ),
+    sortable: true,
+    share: shares.title,
+  },
+  {
+    id: 'tags',
+    header: words.ideaTools.tags,
+    cell: (i) =>
+      i.tags.length === 0 ? null : (
+        <span className={tagLine}>
+          <TagIcon />
+          {i.tags.join(' · ')}
+        </span>
+      ),
+    tablet: 'hide',
+    share: shares.tags,
+  },
+  {
+    id: 'kind',
+    header: words.ideaTools.sorts.kind,
+    cell: (i) => <span className={muted}>{words.ideaKinds[i.kind]}</span>,
+    sortable: true,
+    tablet: 'hide',
+    share: shares.kind,
+  },
+  {
+    id: 'state',
+    header: words.ideaTools.sorts.state,
+    cell: (i) => statePill(i, words),
+    sortable: true,
+    share: shares.state,
+  },
+  {
+    id: 'updated',
+    header: words.ideaTools.sorts.updated,
+    cell: (i) => <span className={muted}>{i.updated}</span>,
+    align: 'end',
+    sortable: true,
+    sortFirst: 'desc',
+    share: shares.updated,
+  },
+]
 
 export type IdeasListProps = {
   ideas: ProjectIdeas
   words: IdeaWords
   layout: Viewport
-  /** The search, sort and page; the first view when not set. */
+  /** The search, chips, sort and page; the first view when not set. */
   view?: IdeasView | undefined
   onViewChange?: ((view: IdeasView) => void) | undefined
   onOpen?: ((id: string) => void) | undefined
 }
 
-/** The row's meta: its kind, state and tags, as one line. */
-export const ideaMeta = (idea: IdeaRow, words: Pick<IdeaWords, 'ideaKinds' | 'ideaStates'>) =>
-  [words.ideaKinds[idea.kind], words.ideaStates[idea.state], ...idea.tags].join(' · ')
-
-/** `rows` in the order of `sort`; Updated is the server's order (newest change first), and a tie keeps it. */
-function sorted(rows: IdeaRow[], sort: IdeaSort): IdeaRow[] {
-  if (sort === 'updated') return rows
-  const kinds = IdeaRow.shape.kind.options
-  const states = IdeaRow.shape.state.options
-  const key = (r: IdeaRow) => (sort === 'kind' ? kinds.indexOf(r.kind) : states.indexOf(r.state))
-  return rows.toSorted((a, b) => (sort === 'title' ? a.title.localeCompare(b.title) : key(a) - key(b)))
-}
-
 export function IdeasList({ ideas, words, layout, view = firstView, onViewChange, onOpen }: IdeasListProps) {
-  const { query, sort, page, pageSize } = view
+  const { query, tags, sort, dir, page, pageSize } = view
   const change = (next: Partial<IdeasView>) => onViewChange?.({ ...view, ...next })
-  if (ideas.notRead !== undefined)
-    return (
-      <p role="status" className={line}>
-        {ideas.notRead}
-      </p>
-    )
-  if (ideas.rows.length === 0) return <p className={line}>{words.noIdeas}</p>
+  const tools = words.ideaTools
+  const chips = tagChips(ideas.rows)
+  // A refresh can drop a tag's last idea and so its chip: a pick with no chip filters nothing.
+  const active = tags.filter((t) => chips.some((c) => c.value === t))
   const text = query.trim().toLowerCase()
   const shown = sorted(
-    ideas.rows.filter((i) => text === '' || ideaText(i, words).includes(text)),
+    ideas.rows.filter(
+      (i) =>
+        (text === '' || ideaText(i, words).includes(text)) &&
+        (active.length === 0 || active.some((t) => i.tags.includes(t))),
+    ),
     sort,
+    dir,
   )
   const at = Math.min(page, Math.max(1, Math.ceil(shown.length / pageSize)))
-  const sorts = Object.entries(words.ideaTools.sorts).map(([value, label]) => ({ value, label }))
+  const pill = (idea: IdeaRow) => statePill(idea, words)
+  const columns = ideaColumns(words)
+  const read = ideas.notRead === undefined
   return (
-    <div>
-      <div className={tools}>
-        <SearchField
-          label={words.ideaTools.search}
-          placeholder={words.ideaTools.search}
-          icon={<SearchIcon />}
-          value={query}
-          onValueChange={(next) => change({ query: next, page: 1 })}
-        />
-        <SelectField
-          label={words.ideaTools.sort}
-          options={sorts}
-          value={sort}
-          onValueChange={(next) => {
-            const picked = IdeaSort.safeParse(next)
-            if (picked.success) change({ sort: picked.data, page: 1 })
-          }}
-        />
+    <section className={column} aria-label={words.ideas}>
+      <div className={layout === 'desktop' ? head.desktop : head.touch}>
+        <PageHeader title={words.ideas} count={read ? ideas.rows.length : undefined} level={2} size="pane">
+          {/* The frames draw New idea; it is off until increment four, and the focusable wrapper gives the reason. */}
+          <Tooltip content={tools.newIdeaLater}>
+            <span tabIndex={0} aria-label={`${tools.newIdea}: ${tools.newIdeaLater}`}>
+              <Button variant="secondary" size={layout === 'desktop' ? 'md' : 'lg'} disabled>
+                <PlusIcon />
+                {tools.newIdea}
+              </Button>
+            </span>
+          </Tooltip>
+        </PageHeader>
       </div>
-      {/* Always in the page, so a screen reader hears the line when a search empties the list. */}
-      <p role="status" className={shown.length === 0 ? line : undefined}>
-        {shown.length === 0 ? words.ideaTools.noMatch : ''}
-      </p>
-      <ul className={list} aria-label={words.ideas}>
-        {shown.slice((at - 1) * pageSize, at * pageSize).map((idea) => (
-          <li key={idea.id}>
-            <ListRow
-              density="compact"
-              padding={layout === 'phone' ? 'phoneSides' : undefined}
-              title={idea.title}
-              meta={ideaMeta(idea, words)}
-              trailing={idea.age}
-              onSelect={() => onOpen?.(idea.id)}
+      {!read ? (
+        <p role="status" className={line}>
+          {ideas.notRead}
+        </p>
+      ) : ideas.rows.length === 0 ? (
+        <p className={line}>{words.noIdeas}</p>
+      ) : (
+        <>
+          <DataTableToolbar
+            layout={layout}
+            search={{ label: tools.search, value: query, onValueChange: (next) => change({ query: next, page: 1 }) }}
+            chips={{
+              label: tools.chips,
+              items: chips,
+              value: active,
+              onValueChange: (next) => change({ tags: next, page: 1 }),
+            }}
+          />
+          <Panel variant="section">
+            <DataTable
+              label={words.ideas}
+              layout={layout}
+              rows={shown.slice((at - 1) * pageSize, at * pageSize)}
+              rowKey={(i) => i.id}
+              columns={columns}
+              sort={{ column: sort, dir }}
+              onSortChange={(next) => {
+                const picked = IdeaSort.safeParse(next.column)
+                if (picked.success) change({ sort: picked.data, dir: next.dir, page: 1 })
+              }}
+              onRowSelect={(i) => onOpen?.(i.id)}
+              card={(i) => ({
+                title: i.title,
+                detail: i.summary === '' ? undefined : i.summary,
+                meta: <MetaLine leading={pill(i)} items={[words.ideaKinds[i.kind], i.updated]} />,
+              })}
+              status={shown.length === 0 ? 'noMatch' : 'ready'}
+              statusText={tools.noMatch}
+              pager={{
+                page: at,
+                pageSize,
+                total: shown.length,
+                onPageChange: (next) => change({ page: next }),
+                pageSizes,
+                onPageSizeChange: (next) => change({ pageSize: next, page: 1 }),
+              }}
             />
-          </li>
-        ))}
-      </ul>
-      {shown.length === 0 ? null : (
-        <Pager
-          page={at}
-          pageSize={pageSize}
-          total={shown.length}
-          onPageChange={(next) => change({ page: next })}
-          pageSizes={pageSizes}
-          onPageSizeChange={(next) => change({ pageSize: next, page: 1 })}
-          size={layout}
-        />
+          </Panel>
+        </>
       )}
-    </div>
+    </section>
   )
 }
-
-/** The text a search matches: the title, the tags and the kind and state words, in lower case. */
-const ideaText = (idea: IdeaRow, words: IdeaWords) => `${idea.title} ${ideaMeta(idea, words)}`.toLowerCase()

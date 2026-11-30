@@ -404,13 +404,21 @@ export async function withLiveProject(
   return { ...state, ui, data: { ...state.data, projects: [projectCard(project)], live: {}, overview } }
 }
 
+/** The day of `iso` as the Ideas frames write it (D08 262:2): "Today", else "23 Nov", in the device's time zone. */
+function dayOf(iso: string, now: Date): string {
+  const day = new Date(iso)
+  if (day.toDateString() === now.toDateString()) return 'Today'
+  return day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
 const ideaRow = (i: Idea, now: Date): IdeaRow => ({
   id: i.id,
   title: i.title,
+  summary: i.summary,
   tags: i.tags,
   kind: i.kind,
   state: i.state,
-  age: ageOf(i.updated, now),
+  updated: dayOf(i.updated, now),
 })
 
 /**
