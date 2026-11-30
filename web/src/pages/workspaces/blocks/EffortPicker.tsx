@@ -10,7 +10,7 @@
 // only Restart posts, and the chip says "Restarting…" until the restart ends. A miss shows its line beside the chip
 // until the menu opens again. While the chat works, or restarts, every choice is off, and the line says why. Props
 // only.
-import type { ChatEffort, KeyEffort, ModelAlias } from '@bridge/contract'
+import type { AgyModelOption, ChatEffort, KeyEffort, ModelAlias } from '@bridge/contract'
 import { Inline, ModelChip } from '@eshelton328/component-library-1701'
 import { type ReactNode, useRef, useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
@@ -20,24 +20,28 @@ import { ModelConfirm } from './ModelConfirm.tsx'
 /** What an effort pick gives: `true` once the chat's screen shows the level, else the line to show. */
 export type EffortAnswer = true | { line: string }
 
-/** A live Claude chat's model, from the page (useLiveModel.ts). */
+/** A live chat's model control, from the page (useLiveModel.ts): Claude (restart) or Antigravity (immediate `/model`). */
 export type ModelControl = {
-  /** The family to check; none for a model the contract does not name. */
-  current: ModelAlias | undefined
-  /** The chip's model after a restart, until the list shows it; none to show the list's. */
+  /** The current model ID or Claude family to check; none when not known. */
+  current: string | undefined
+  /** The chip's model after a switch/restart, until the list shows it; none to show the list's. */
   label: string | undefined
-  /** A restart of the chat runs. */
+  /** A switch or restart of the chat runs. */
   restarting: boolean
-  /** The line of the last restart, until the menu opens again. */
+  /** The line of the last switch/restart, until the menu opens again. */
   said: string | undefined
-  pick: (model: ModelAlias) => void
+  /** Custom model options (e.g. Antigravity); when omitted, Claude's contract families are offered. */
+  options?: readonly AgyModelOption[] | undefined
+  /** True when picking a model switches in place without asking to restart (Antigravity). */
+  immediate?: boolean | undefined
+  pick: (model: string) => void
   clearSaid: () => void
 }
 
-/** A live Claude chat's chip, from the page: the effort to show (none when not known), the pick and the model. */
+/** A live chat's chip, from the page: optional Claude effort control and/or model control. */
 export type EffortControl = {
   level: ChatEffort | undefined
-  pick: (level: KeyEffort) => Promise<EffortAnswer>
+  pick?: ((level: KeyEffort) => Promise<EffortAnswer>) | undefined
   model?: ModelControl | undefined
 }
 
@@ -72,13 +76,20 @@ export function EffortPicker({ model, effort, working, after }: EffortPickerProp
   const off = working || restarting || pending !== undefined
   const pick = (value: string) => {
     if (off) return
+    if (models?.options !== undefined) {
+      const picked = models.options.find((m) => `model:${m.id}` === value)
+      if (picked !== undefined) {
+        if (picked.id !== models.current) models.pick(picked.id)
+        return
+      }
+    }
     const family = modelChoices.find((m) => `model:${m}` === value)
     if (family !== undefined) {
       if (family !== models?.current) setAsking(family)
       return
     }
     const level = effortChoices.find((c) => `effort:${c}` === value)
-    if (level === undefined) return
+    if (level === undefined || effort.pick === undefined) return
     setPending(level)
     waitingRef.current = true
     void effort.pick(level).then((answer) => {
@@ -88,24 +99,36 @@ export function EffortPicker({ model, effort, working, after }: EffortPickerProp
       setSaid(answer === true ? undefined : answer.line)
     })
   }
-  const options = [
-    ...(models === undefined
+  const modelOptions =
+    models === undefined
       ? []
-      : modelChoices.map((m) => ({ value: `model:${m}`, label: modelFamilies[m], disabled: off }))),
-    ...effortChoices.map((c) => ({
-      value: `effort:${c}`,
-      label: `${c} effort`,
-      disabled: off,
-      ...(pending === c ? { description: 'Setting…' } : effort.level === c ? { description: 'Current' } : {}),
-    })),
-  ]
-  const hint = restarting ? restartingHint : working ? workingHint : undefined
+      : models.options !== undefined
+        ? models.options.map((m) => ({ value: `model:${m.id}`, label: m.label, disabled: off }))
+        : modelChoices.map((m) => ({ value: `model:${m}`, label: modelFamilies[m], disabled: off }))
+  const effortOptions =
+    effort.pick === undefined
+      ? []
+      : effortChoices.map((c) => ({
+          value: `effort:${c}`,
+          label: `${c} effort`,
+          disabled: off,
+          ...(pending === c ? { description: 'Setting…' } : effort.level === c ? { description: 'Current' } : {}),
+        }))
+  const options = [...modelOptions, ...effortOptions]
+  const busyChip = models?.immediate === true ? 'Switching…' : 'Restarting…'
+  const hint = restarting
+    ? models?.immediate === true
+      ? 'Switching model…'
+      : restartingHint
+    : working
+      ? workingHint
+      : undefined
   const shown = said ?? models?.said ?? (open || asking !== undefined ? hint : undefined)
   return (
     <>
       <Inline gap="8" align="center">
         <ModelChip
-          model={restarting ? 'Restarting…' : (models?.label ?? model)}
+          model={restarting ? busyChip : (models?.label ?? model)}
           effort={restarting || effort.level === undefined ? undefined : `${effort.level} effort`}
           options={options}
           // The list's family is checked; with no model control, the effort is, as before W10's model half.

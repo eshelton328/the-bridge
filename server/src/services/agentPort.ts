@@ -8,6 +8,7 @@ import type {
   KeyEffort,
   ChatSkill,
   ChatId,
+  ChatModel,
   ChatStatus,
   MachineId,
   PaneId,
@@ -269,7 +270,7 @@ export type AgentPort = {
    * the chat's command line and keeps only the flags it knows, ends the chat with ctrl+c and starts Claude again
    * with `--resume`. It never passes a flag that skips a permission and answers no prompt of the new chat.
    */
-  restartModel(chat: ChatId, model: ModelAlias): Promise<Result<RestartOutcome, AgentPortError>>
+  restartModel(chat: ChatId, model: ChatModel): Promise<Result<RestartOutcome, AgentPortError>>
   /** Makes the pane of one chat, a shell too, the focused pane of its tab. */
   focusChat(chat: ChatId): Promise<Result<PaneWriteOutcome, AgentPortError>>
   /** Shows only the pane of one chat in its tab, at full size (`zoomed` true), or ends the zoom of its tab. */

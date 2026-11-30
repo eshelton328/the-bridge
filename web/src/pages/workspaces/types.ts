@@ -37,6 +37,8 @@ export const SidebarChat = z.object({
   effortLevel: ChatEffort.optional(),
   /** A live Claude chat's model family as the server lists it (W10, `modelId`): its header's model picker checks it. */
   modelId: ModelAlias.optional(),
+  /** A live Antigravity chat's raw model ID as the server lists it (`gemini-4-neon-high`): its header's model picker checks it. */
+  agyModel: z.string().optional(),
   /**
    * A live chat's pane (W5): opaque, and stable for the pane's life. When the chat's ID leaves the list and a chat on
    * the same pane comes, as after /clear, the page moves what it keeps by chat ID to the new one (`paneFollow.ts`).
@@ -73,6 +75,8 @@ export const PaneHead = z.object({
   effortLevel: ChatEffort.optional(),
   /** A live Claude chat's model family as the server lists it (W10), for the header's model picker; none when unknown. */
   modelId: ModelAlias.optional(),
+  /** A live Antigravity chat's raw model ID, for the header's model picker; none when unknown. */
+  agyModel: z.string().optional(),
   /**
    * `true`: the model chip is text and opens no menu, as a live chat's model is (d-101, W5). A live Claude chat's
    * header chip has its own menu instead (W10, `ChatHead.effortPicker`): its model by restart, its effort by key.

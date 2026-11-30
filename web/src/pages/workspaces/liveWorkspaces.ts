@@ -144,6 +144,7 @@ function sidebarChat(chat: ChatSummary, titles: ReadonlyMap<string, string>): Si
     // W5: the effort as Claude Code's `/effort` names it, as Figma writes "high effort"; none when not known.
     ...(chat.effort === null ? {} : { effort: `${chat.effort} effort`, effortLevel: chat.effort }),
     ...(chat.kind !== 'claude' || chat.modelId === null ? {} : { modelId: chat.modelId }),
+    ...(chat.kind !== 'agy' || chat.model === null ? {} : { agyModel: chat.model }),
     pane: chat.pane,
   }
 }
@@ -199,6 +200,7 @@ export function livePanes(workspaces: readonly Workspace[], machine: string): Wo
         ...(chat.effort === undefined ? {} : { effort: chat.effort }),
         ...(chat.effortLevel === undefined ? {} : { effortLevel: chat.effortLevel }),
         ...(chat.modelId === undefined ? {} : { modelId: chat.modelId }),
+        ...(chat.agyModel === undefined ? {} : { agyModel: chat.agyModel }),
         readOnlyModel: true,
       }
       if (chat.kind === 'shell')

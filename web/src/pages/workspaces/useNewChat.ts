@@ -193,7 +193,7 @@ export function useNewChat(enabled: boolean, deps: NewChatDeps): NewChatStarter 
       const request = StartChatRequest.safeParse({
         kind,
         name,
-        ...(kind === 'claude' && values.model !== 'default' ? { model: values.model } : {}),
+        ...(values.model === 'default' ? {} : { model: values.model }),
         place:
           beside === undefined
             ? { in: 'tab', workspace: `${machine}/${values.workspace}` }

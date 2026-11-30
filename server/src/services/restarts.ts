@@ -4,7 +4,7 @@
 // Both locks are per chat and in memory. `routes/chats.ts` enters each
 // other POST to a chat here before it reads the body, and answers 409
 // `restarting` when a restart of that chat runs.
-import type { ChatId, ModelAlias } from '@bridge/contract'
+import type { ChatId, ChatModel } from '@bridge/contract'
 import { ok, type Result } from '@bridge/shared'
 import type { AgentPort, AgentPortError, RestartOutcome } from './agentPort.ts'
 
@@ -21,7 +21,7 @@ export type Restarts = {
    */
   readonly restart: (
     chat: ChatId,
-    model: ModelAlias,
+    model: ChatModel,
     confirm: ChatId,
   ) => Promise<Result<RestartOutcome | 'notConfirmed' | 'restarting' | 'busy', AgentPortError>>
 }

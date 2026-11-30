@@ -41,6 +41,7 @@ import { z } from 'zod'
 import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { report } from '../../errors/reporter.ts'
+import { useAgyModels } from '../../lib/agyModels.ts'
 import { copyText } from '../../lib/copyText.ts'
 import { readsLive, readsLiveServer } from '../../lib/dataSource.ts'
 import { useInboxBadge, useInboxStreamHost } from '../../lib/inboxFeed.ts'
@@ -159,6 +160,7 @@ export function WorkspacesPage() {
   // Each live Claude chat's model (W10): while a restart runs, the chat's composer is off and says so.
   // A restarted chat reads its transcript again, as its stream may have ended (not-found) while the chat restarted.
   const retryTranscriptRef = useRef<(liveChat: string) => void>(() => undefined)
+  const agyModels = useAgyModels(readsLiveServer() && live)
   const models = useLiveModel(readsLiveServer() && live, state.data, (liveChat) => {
     retryTranscriptRef.current(liveChat)
   })
@@ -471,6 +473,11 @@ export function WorkspacesPage() {
           effortOf={(chat) => {
             const pane = data.panes.find((p) => p.id === chat)
             const head = pane?.type === 'chat' ? pane.head : undefined
+            if (head?.kind === 'agy') {
+              const liveId = data.liveMachine === undefined ? undefined : `${data.liveMachine}/${chat}`
+              const model = models.ofAgy(chat, liveId, head.agyModel, agyModels)
+              return model === undefined ? undefined : { level: undefined, model }
+            }
             const effort = efforts.of(chat, liveChatOf(chat), head?.effortLevel)
             return effort === undefined
               ? undefined

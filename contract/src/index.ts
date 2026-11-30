@@ -227,6 +227,10 @@ export {
   PaneDialogResponse,
 } from './paneDialogs.ts'
 export {
+  AgyModel,
+  AgyModelOption,
+  AgyModelsResponse,
+  ChatModel,
   ChatName,
   RestartModelRequest,
   RestartModelResponse,

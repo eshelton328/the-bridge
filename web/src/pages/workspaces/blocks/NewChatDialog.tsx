@@ -23,6 +23,7 @@ import {
 } from '@eshelton328/component-library-1701'
 import { useRef } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
+import { useAgyModels } from '../../../lib/agyModels.ts'
 import type { NewChatDialogLayers, NewChatForm, Workspace } from '../types.ts'
 import { FormField } from './FormField.tsx'
 import { type NewChatStart, useNewChatValues } from './newChatStart.ts'
@@ -70,6 +71,11 @@ export function NewChatDialog({ form, workspaces, open, onOpenChange, layers = d
   const busy = start?.busy === true
   const name = start === undefined ? form.name.value : values.name
   const kind = start === undefined ? form.runsIn.value : values.kind
+  const agyModels = useAgyModels(start !== undefined)
+  const modelOptions =
+    start !== undefined && kind === 'agy'
+      ? [{ value: 'default', label: 'Default model' }, ...agyModels.map((m) => ({ value: m.id, label: m.label }))]
+      : form.model.options
   const messageRef = useRef<HTMLDivElement>(null)
   const nameRef = useRef<HTMLDivElement>(null)
   return (
@@ -152,7 +158,7 @@ export function NewChatDialog({ form, workspaces, open, onOpenChange, layers = d
               onClick={
                 start !== undefined && o.disabled !== true
                   ? () => {
-                      change({ kind: o.kind })
+                      change({ kind: o.kind, model: 'default' })
                     }
                   : undefined
               }
@@ -210,22 +216,20 @@ export function NewChatDialog({ form, workspaces, open, onOpenChange, layers = d
           </Inline>
         </FormField>
       )}
-      {start !== undefined && kind !== 'claude' ? null : (
-        <FormField label={labels.model} figma={layers.fields.model}>
-          <SelectField
-            label={labels.model}
-            options={form.model.options}
-            value={start === undefined ? form.model.value : values.model}
-            onValueChange={
-              start &&
-              ((model) => {
-                change({ model })
-              })
-            }
-            figma={layers.boxes.model}
-          />
-        </FormField>
-      )}
+      <FormField label={labels.model} figma={layers.fields.model}>
+        <SelectField
+          label={labels.model}
+          options={modelOptions}
+          value={start === undefined ? form.model.value : values.model}
+          onValueChange={
+            start &&
+            ((model) => {
+              change({ model })
+            })
+          }
+          figma={layers.boxes.model}
+        />
+      </FormField>
       <FormField label={labels.message} figma={layers.fields.message}>
         <div ref={messageRef} data-figma={layers.boxes.message} className={wide}>
           {start === undefined ? (

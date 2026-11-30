@@ -12,9 +12,10 @@
 // opens the page's dialog with `claude --resume <session>` (`failed`), as the
 // old chat ended and its pane shows a shell from the next list on. Any other
 // miss is a line beside the chip until its menu opens again.
-import type { ModelAlias } from '@bridge/contract'
+import type { AgyModelOption, ChatModel, ModelAlias } from '@bridge/contract'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { report } from '../../errors/reporter.ts'
+import { agyModelLabel } from '../../lib/agyModels.ts'
 import type { ModelControl } from './blocks/EffortPicker.tsx'
 import { modelFamilies } from '../../lib/modelLabel.ts'
 import type { ModelAnswer } from './liveModel.ts'
@@ -27,11 +28,11 @@ import type { WorkspacesData } from './types.ts'
  * is the chat's pane after an answer that left it running, until a list read lists the chat again: a list read
  * meanwhile may still show the shell of the restart on that pane.
  */
-type ChatModel = {
+type ChatModelEntry = {
   readonly restarting?: { readonly pane?: string | undefined; readonly waitFor?: WorkspacesData } | undefined
   readonly held?: string | undefined
   readonly said?: string | undefined
-  readonly set?: { readonly model: ModelAlias; readonly list: WorkspacesData } | undefined
+  readonly set?: { readonly model: ChatModel; readonly list: WorkspacesData } | undefined
 }
 
 /** The text of a chat's composer while its restart runs. */
@@ -50,8 +51,11 @@ function endOf(data: WorkspacesData, chat: string): { said: string | undefined }
 }
 
 /** The chats whose `starting` restart the list `data` ends: idle, done or needing the owner, or gone. */
-function settled(chats: ReadonlyMap<string, ChatModel>, data: WorkspacesData): ReadonlyMap<string, ChatModel> {
-  let next: Map<string, ChatModel> | undefined
+function settled(
+  chats: ReadonlyMap<string, ChatModelEntry>,
+  data: WorkspacesData,
+): ReadonlyMap<string, ChatModelEntry> {
+  let next: Map<string, ChatModelEntry> | undefined
   const listed = chatPanesOf(data)
   for (const [chat, entry] of chats) {
     if (entry.held !== undefined && listed.has(chat)) {
@@ -73,10 +77,10 @@ function settled(chats: ReadonlyMap<string, ChatModel>, data: WorkspacesData): R
  * Whether `list`, read after the restart began (`before` is the list then), already shows the restarted chat: it lists
  * `model` for it, which the server does only once the new chat runs, and the chat idle, done or needing the owner.
  */
-function restartedIn(list: WorkspacesData, before: WorkspacesData, chat: string, model: ModelAlias) {
+function restartedIn(list: WorkspacesData, before: WorkspacesData, chat: string, model: ChatModel) {
   if (list === before) return undefined
   const pane = list.panes.find((p) => p.id === chat)
-  if (pane?.type !== 'chat' || pane.head.modelId !== model) return undefined
+  if (pane?.type !== 'chat' || (pane.head.modelId !== model && pane.head.agyModel !== model)) return undefined
   return endOf(list, chat)
 }
 
@@ -116,7 +120,7 @@ export function keptOnPane(
  * each chat that restarted, so the page reads its transcript again.
  */
 export function useLiveModel(on: boolean, data: WorkspacesData, onRestarted: (liveChat: string) => void) {
-  const [chats, setChats] = useState<ReadonlyMap<string, ChatModel>>(() => new Map())
+  const [chats, setChats] = useState<ReadonlyMap<string, ChatModelEntry>>(() => new Map())
   const [failed, setFailed] = useState<string | undefined>(undefined)
   // A new list ends each `starting` restart it shows settled, in the render that draws it.
   const [seen, setSeen] = useState(data)
@@ -133,11 +137,11 @@ export function useLiveModel(on: boolean, data: WorkspacesData, onRestarted: (li
     restartedRef.current = onRestarted
   })
   const inFlightRef = useRef(new Set<string>())
-  const change = useCallback((chat: string, entry: ChatModel) => {
+  const change = useCallback((chat: string, entry: ChatModelEntry) => {
     setChats((prev) => new Map(prev).set(chat, entry))
   }, [])
   const pick = useCallback(
-    (chat: string, liveChat: string, model: ModelAlias) => {
+    (chat: string, liveChat: string, model: ChatModel) => {
       if (inFlightRef.current.has(chat)) return
       inFlightRef.current.add(chat)
       const before = dataRef.current
@@ -200,9 +204,10 @@ export function useLiveModel(on: boolean, data: WorkspacesData, onRestarted: (li
     const entry = shown.get(chat)
     // The model a 200 set shows until the next list read, which lists it.
     const set = entry?.set?.list === data ? entry.set.model : undefined
+    const label = set !== undefined && set in modelFamilies ? modelFamilies[set as ModelAlias] : undefined
     return {
       current: set ?? listed,
-      label: set === undefined ? undefined : modelFamilies[set],
+      label,
       restarting: entry?.restarting !== undefined,
       said: entry?.said,
       pick: (model) => {
@@ -216,8 +221,36 @@ export function useLiveModel(on: boolean, data: WorkspacesData, onRestarted: (li
       },
     }
   }
+  const ofAgy = (
+    chat: string,
+    liveChat: string | undefined,
+    listed: string | undefined,
+    options: readonly AgyModelOption[],
+  ): ModelControl | undefined => {
+    if (!on || liveChat === undefined) return undefined
+    const entry = shown.get(chat)
+    const set = entry?.set?.list === data ? entry.set.model : undefined
+    return {
+      current: set ?? listed,
+      label: set === undefined ? undefined : (agyModelLabel(set) ?? set),
+      restarting: entry?.restarting !== undefined,
+      said: entry?.said,
+      options,
+      immediate: true,
+      pick: (model) => {
+        pick(chat, liveChat, model)
+      },
+      clearSaid: () => {
+        setChats((prev) => {
+          const now = prev.get(chat)
+          return now?.said === undefined ? prev : new Map(prev).set(chat, { ...now, said: undefined })
+        })
+      },
+    }
+  }
   return {
     of,
+    ofAgy,
     isRestarting,
     /** Each chat whose restart runs or just ended, with its pane, for pane follow (`keptOnPane`). */
     restarting,

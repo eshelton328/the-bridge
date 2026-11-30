@@ -2623,7 +2623,7 @@ describe('herdr agents: a new chat (slice W3)', () => {
       expect(sent(method)).toEqual([])
   })
 
-  it('starts Antigravity (agy) without Claude flags and returns its chat ID even with no agent_session', async () => {
+  it('starts Antigravity (agy) with optional --model, lists its model, and switches models via /model', async () => {
     const { socket, adapter, sent } = await setup()
     socket.set('agent.wait', {
       agent: {
@@ -2642,6 +2642,7 @@ describe('herdr agents: a new chat (slice W3)', () => {
     const started = await adapter.startChat({
       kind: 'agy',
       name: 'agy-check',
+      model: 'gemini-4-neon-high',
       place: { in: 'tab', workspace: WorkspaceId.parse('test-mac/w17') },
     })
     expect(started).toMatchObject({ ok: true, value: { chat: 'test-mac/t9', state: 'ready' } })
@@ -2650,11 +2651,11 @@ describe('herdr agents: a new chat (slice W3)', () => {
         name: 'agy-check',
         kind: 'agy',
         pane_id: 'w17:p9',
-        args: [],
+        args: ['--model', 'gemini-4-neon-high'],
         timeout_ms: 30000,
       },
     ])
-    // Listing an agy agent maps it as kind 'agy' rather than a shell.
+    // Listing an agy agent maps it as kind 'agy' with its chosen model rather than a shell.
     socket.set('agent.list', {
       agents: [
         {
@@ -2682,9 +2683,24 @@ describe('herdr agents: a new chat (slice W3)', () => {
       ],
     })
     const listed = await adapter.listWorkspaces()
-    await socket.close()
     expect(listed.ok && listed.value.flatMap((w) => w.chats)).toEqual([
-      expect.objectContaining({ id: 'test-mac/t9', kind: 'agy', title: 'agy-check', status: 'idle' }),
+      expect.objectContaining({
+        id: 'test-mac/t9',
+        kind: 'agy',
+        title: 'agy-check',
+        model: 'gemini-4-neon-high',
+        status: 'idle',
+      }),
+    ])
+    // Mid-session model switch sends /model <id> via agent.prompt and updates the listed model.
+    socket.set('agent.prompt', {})
+    const switched = await adapter.restartModel(ChatId.parse('test-mac/t9'), 'gemini-4-carbon-high')
+    expect(switched).toEqual({ ok: true, value: { state: 'ready', chat: 'test-mac/t9' } })
+    expect(sent('agent.prompt')).toEqual([{ target: 'w17:p9', text: '/model gemini-4-carbon-high' }])
+    const afterSwitch = await adapter.listWorkspaces()
+    await socket.close()
+    expect(afterSwitch.ok && afterSwitch.value.flatMap((w) => w.chats)).toEqual([
+      expect.objectContaining({ id: 'test-mac/t9', kind: 'agy', model: 'gemini-4-carbon-high' }),
     ])
   })
 
