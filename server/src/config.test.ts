@@ -30,6 +30,7 @@ describe('config', () => {
         logLevel: 'info',
         pushSubject: 'https://github.com/eshelton328/the-bridge',
         linearKeyFile: null,
+        qaHelperDir: null,
         brainReadOnly: false,
       },
     })

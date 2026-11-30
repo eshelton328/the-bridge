@@ -26,6 +26,7 @@ describe('askOf (AC3)', () => {
     expect(askOf([older, ask('the-bridge', '12'), comment('a plain comment')], repos)).toEqual({
       repository: 'the-bridge',
       pr: 12,
+      owner: 'bridge-projects',
       steps: ['Open the QA tab.', 'Tap a row.'],
       at: '2026-11-27T10:00:00.000Z',
     })
