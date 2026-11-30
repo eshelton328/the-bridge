@@ -23,52 +23,67 @@ const Body = z.object({
   query: z.string(),
   variables: z.object({ team: z.string(), labels: z.array(z.string()), after: z.string().nullable() }),
 })
-const QueueBody = z.object({ variables: z.object({ team: z.string(), numbers: z.array(z.number()) }) })
+const QueueBody = z.object({
+  query: z.string(),
+  variables: z.strictObject({
+    team: z.string().optional(),
+    numbers: z.array(z.number()).optional(),
+    projects: z.array(z.string()).optional(),
+    after: z.string().nullable(),
+  }),
+})
 
-/**
- * Linear's answer to the Queue read for `contractQueues`; each open issue past the listed ones is in progress. `more`
- * marks a next page of the projects or of each project's issues.
- */
-function queueReply(
-  { variables: { team, numbers } }: z.infer<typeof QueueBody>,
-  more: 'projects' | 'issues' | null = null,
-) {
-  const queue = contractQueues[team]
-  const priorities = Object.entries(queue?.priorities ?? {})
-  const issue = (key: string, title: string, priority: number, name: string, type: string) => ({
-    identifier: key,
-    title,
-    priority,
-    state: { name, type },
-  })
-  const projects = (queue?.projects ?? []).map((p) => ({
-    id: p.id,
-    name: p.name,
-    priority: p.priority,
-    status: { name: p.status },
-    issues: {
-      nodes: [
-        ...p.issues.map((i) =>
-          issue(i.key, i.title, i.priority, i.state, i.state === 'Todo' ? 'unstarted' : 'backlog'),
-        ),
-        ...Array.from({ length: p.openIssues - p.issues.length }, (_, n) =>
-          issue(`NCC-${String(90 + n)}`, 't', 0, 'In Progress', 'started'),
-        ),
-      ],
-      pageInfo: { hasNextPage: more === 'issues' },
-    },
-  }))
-  const issues = priorities
-    .filter(([key]) => numbers.includes(Number(key.split('-')[1])))
-    .map(([identifier, p]) => ({
-      identifier,
-      priority: p.issue,
-      project: p.project === 0 ? null : { priority: p.project },
+/** The nodes of one Queue read for `contractQueues`; each open issue past the listed ones is in progress. */
+function queueNodes({ variables: { team, numbers, projects } }: z.infer<typeof QueueBody>): object[] {
+  if (numbers !== undefined)
+    return Object.entries(contractQueues[team ?? '']?.priorities ?? {})
+      .filter(([key]) => numbers.includes(Number(key.split('-')[1])))
+      .map(([identifier, p]) => ({
+        identifier,
+        priority: p.issue,
+        project: p.project === 0 ? null : { priority: p.project },
+      }))
+  if (projects === undefined)
+    return (contractQueues[team ?? '']?.projects ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      priority: p.priority,
+      status: { name: p.status },
     }))
-  return {
-    data: { issues: { nodes: issues }, projects: { nodes: projects, pageInfo: { hasNextPage: more === 'projects' } } },
-  }
+  return Object.values(contractQueues)
+    .flatMap((q) => q.projects)
+    .filter((p) => projects.includes(p.id))
+    .flatMap((p) => {
+      const node = (identifier: string, title: string, priority: number, state: object) => ({
+        identifier,
+        title,
+        priority,
+        state,
+        project: { id: p.id },
+      })
+      const waiting = p.issues.map((i) =>
+        node(i.key, i.title, i.priority, { name: i.state, type: i.state === 'Todo' ? 'unstarted' : 'backlog' }),
+      )
+      const started = Array.from({ length: p.openIssues - p.issues.length }, (_, n) =>
+        node(`NCC-${String(90 + n)}`, 't', 0, { name: 'In Progress', type: 'started' }),
+      )
+      return [...waiting, ...started]
+    })
 }
+
+/** Linear's answer to one Queue read, one node a page; `endless` gives each page a next page. */
+function queueReply(body: z.infer<typeof QueueBody>, endless = false) {
+  const nodes = queueNodes(body)
+  const at = body.variables.after === null ? 0 : Number(body.variables.after)
+  const page = {
+    nodes: nodes.slice(at, at + 1),
+    pageInfo: { hasNextPage: endless || at + 1 < nodes.length, endCursor: String(at + 1) },
+  }
+  const issues = body.variables.projects !== undefined || body.variables.numbers !== undefined
+  return { data: issues ? { issues: page } : { projects: page } }
+}
+/** The query text of each Queue request the stub answered. */
+const queries: string[] = []
 type Sent = { url: string; authorization: string | null; query: string; variables: z.infer<typeof Body>['variables'] }
 
 /** A fetch that answers as Linear for `contractTeams`, a page of one issue at a time, and keeps each request. */
@@ -76,7 +91,10 @@ function linearStub(sent: Sent[] = []): typeof fetch {
   return (input, init) => {
     const json: unknown = JSON.parse(typeof init?.body === 'string' ? init.body : '{}')
     const queue = QueueBody.safeParse(json)
-    if (queue.success) return Promise.resolve(Response.json(queueReply(queue.data)))
+    if (queue.success) {
+      queries.push(queue.data.query)
+      return Promise.resolve(Response.json(queueReply(queue.data)))
+    }
     const { query, variables } = Body.parse(json)
     const url = input instanceof Request ? input.url : input.toString()
     sent.push({ url, authorization: new Headers(init?.headers).get('authorization'), query, variables })
@@ -207,21 +225,18 @@ describe('createLinearIssues', () => {
       error: { reason: 'badReply', code: 'comments' },
     })
   })
-  /** A fetch that answers the Queue read with a next page of `more`. */
-  const queuePaged =
-    (more: 'projects' | 'issues'): typeof fetch =>
-    (_input, init) =>
-      Promise.resolve(
-        Response.json(queueReply(QueueBody.parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}')), more)),
-      )
-  it('refuses a Queue read with a second page of projects, as a cut list would give a wrong Up next', async () => {
-    expect(await createLinearIssues({ keyFile, fetch: queuePaged('projects') }).queue('NCC', ['NCC-1'])).toEqual({
-      ok: false,
-      error: { reason: 'badReply', code: 'too-many' },
-    })
+  it('asks Linear for one connection of at most 250 nodes in each Queue request, under its 10,000-point limit (Codex P1 of #696)', async () => {
+    queries.length = 0
+    await createLinearIssues({ keyFile, fetch: linearStub() }).queue('NCC', ['NCC-1', 'NCC-2'])
+    expect(queries.length).toBeGreaterThan(3)
+    for (const q of queries) expect(q.match(/first: (\d+)/g)).toEqual(['first: 250'])
   })
-  it("refuses a Queue read with a second page of a project's issues, as a cut list would give a wrong open issue count", async () => {
-    expect(await createLinearIssues({ keyFile, fetch: queuePaged('issues') }).queue('NCC', ['NCC-1'])).toEqual({
+  it('refuses a Queue read past 10 pages, as a cut list would give a wrong count (Codex P2 of #696)', async () => {
+    const endless: typeof fetch = (_input, init) =>
+      Promise.resolve(
+        Response.json(queueReply(QueueBody.parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}')), true)),
+      )
+    expect(await createLinearIssues({ keyFile, fetch: endless }).queue('NCC', ['NCC-1'])).toEqual({
       ok: false,
       error: { reason: 'badReply', code: 'too-many' },
     })

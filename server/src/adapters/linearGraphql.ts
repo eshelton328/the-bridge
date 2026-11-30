@@ -25,26 +25,37 @@ const query = `query($team: String!, $labels: [String!]!, $after: String) {
   }
 }`
 
-/** The Queue's read (R9 to R11): the priorities of the PRs' issues and the team's open projects with their issues. */
-const queueQuery = `query($team: String!, $numbers: [Float!]!) {
-  issues(first: 100, filter: { team: { key: { eq: $team } }, number: { in: $numbers } }) {
+// The Queue's reads (R9 to R11): Linear refuses a query over 10,000 points and a connection
+// multiplies its nodes' points by its size, so each asks for one connection of 250 nodes.
+const priorityQuery = `query($team: String!, $numbers: [Float!]!, $after: String) {
+  issues(first: 250, after: $after, filter: { team: { key: { eq: $team } }, number: { in: $numbers } }) {
     nodes { identifier priority project { priority } }
+    pageInfo { hasNextPage endCursor }
   }
-  projects(first: 100, filter: { accessibleTeams: { some: { key: { eq: $team } } }, status: { type: { nin: ["completed", "canceled"] } } }) {
-    nodes { id name priority status { name } issues(first: 250, filter: { state: { type: { nin: ["completed", "canceled"] } } }) { nodes { identifier title priority state { name type } } pageInfo { hasNextPage } } }
-    pageInfo { hasNextPage }
+}`
+const projectsQuery = `query($team: String!, $after: String) {
+  projects(first: 250, after: $after, filter: { accessibleTeams: { some: { key: { eq: $team } } }, status: { type: { nin: ["completed", "canceled"] } } }) {
+    nodes { id name priority status { name } }
+    pageInfo { hasNextPage endCursor }
+  }
+}`
+const openQuery = `query($projects: [ID!]!, $after: String) {
+  issues(first: 250, after: $after, filter: { project: { id: { in: $projects } }, state: { type: { nin: ["completed", "canceled"] } } }) {
+    nodes { identifier title priority state { name type } project { id } }
+    pageInfo { hasNextPage endCursor }
   }
 }`
 
 const cut = (max: number) => z.string().transform((s) => s.slice(0, max))
 const Priority = z.int().min(0).max(4)
-const QueuePage = z.object({
+const PageInfo = z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() })
+const issuesOf = <T extends z.ZodType>(node: T) =>
+  z.object({ data: z.object({ issues: z.object({ nodes: z.array(node), pageInfo: PageInfo }) }) })
+const PriorityPage = issuesOf(
+  z.object({ identifier: z.string(), priority: Priority, project: z.object({ priority: Priority }).nullable() }),
+)
+const ProjectsPage = z.object({
   data: z.object({
-    issues: z.object({
-      nodes: z.array(
-        z.object({ identifier: z.string(), priority: Priority, project: z.object({ priority: Priority }).nullable() }),
-      ),
-    }),
     projects: z.object({
       nodes: z.array(
         z.object({
@@ -52,23 +63,21 @@ const QueuePage = z.object({
           name: cut(maxProjectTitle),
           priority: Priority,
           status: z.object({ name: cut(50) }),
-          issues: z.object({
-            nodes: z.array(
-              z.object({
-                identifier: QaIssueId,
-                title: cut(maxProjectTitle),
-                priority: Priority,
-                state: z.object({ name: cut(50), type: z.string() }),
-              }),
-            ),
-            pageInfo: z.object({ hasNextPage: z.boolean() }),
-          }),
         }),
       ),
-      pageInfo: z.object({ hasNextPage: z.boolean() }),
+      pageInfo: PageInfo,
     }),
   }),
 })
+const OpenPage = issuesOf(
+  z.object({
+    identifier: QaIssueId,
+    title: cut(maxProjectTitle),
+    priority: Priority,
+    state: z.object({ name: cut(50), type: z.string() }),
+    project: z.object({ id: z.string() }).nullable(),
+  }),
+)
 const Page = z.object({
   data: z.object({
     issues: z.object({
@@ -143,6 +152,24 @@ async function pageOf<T>(
   return page.success ? ok(page.data) : err({ reason: 'badReply', code: 'schema' })
 }
 
+type Connection<N> = { readonly nodes: readonly N[]; readonly pageInfo: z.infer<typeof PageInfo> }
+
+/** Each node of a connection, page by page; past `maxPages` the fault `too-many`, as a cut list would give a wrong answer. */
+async function allPages<N>(
+  read: (after: string | null) => Promise<Result<Connection<N>, LinearFault>>,
+): Promise<Result<N[], LinearFault>> {
+  const all: N[] = []
+  let after: string | null = null
+  for (let n = 0; n < maxPages; n++) {
+    const page = await read(after)
+    if (!page.ok) return page
+    all.push(...page.value.nodes)
+    if (!page.value.pageInfo.hasNextPage) return ok(all)
+    after = page.value.pageInfo.endCursor
+  }
+  return err({ reason: 'badReply', code: 'too-many' })
+}
+
 export function createLinearIssues({
   keyFile,
   fetch: send = fetch,
@@ -187,32 +214,43 @@ export function createLinearIssues({
       const key = await keyOf(keyFile)
       if (!key.ok) return key
       const numbers = keys.flatMap((k) => (k.startsWith(`${team}-`) ? [Number(k.slice(team.length + 1))] : []))
-      const read = await pageOf(
-        send,
-        key.value,
-        { query: queueQuery, variables: { team, numbers } },
-        QueuePage,
-        timeoutMs,
-      )
-      if (!read.ok) return read
-      const { issues, projects } = read.value.data
-      // A count or a list past one page would be wrong, so it is no answer.
-      if (projects.pageInfo.hasNextPage || projects.nodes.some((p) => p.issues.pageInfo.hasNextPage))
-        return err({ reason: 'badReply', code: 'too-many' })
+      const post = <T>(query: string, variables: Record<string, unknown>, schema: z.ZodType<T>) =>
+        pageOf(send, key.value, { query, variables }, schema, timeoutMs)
+      const issues = await allPages(async (after) => {
+        const read = numbers.length === 0 ? ok(null) : await post(priorityQuery, { team, numbers, after }, PriorityPage)
+        if (!read.ok) return read
+        return ok(read.value?.data.issues ?? { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } })
+      })
+      if (!issues.ok) return issues
+      const projects = await allPages(async (after) => {
+        const read = await post(projectsQuery, { team, after }, ProjectsPage)
+        return read.ok ? ok(read.value.data.projects) : read
+      })
+      if (!projects.ok) return projects
+      const ids = projects.value.map((p) => p.id)
+      const open = await allPages(async (after) => {
+        const read = ids.length === 0 ? ok(null) : await post(openQuery, { projects: ids, after }, OpenPage)
+        if (!read.ok) return read
+        return ok(read.value?.data.issues ?? { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } })
+      })
+      if (!open.ok) return open
       const priorities = new Map<string, IssuePriority>(
-        issues.nodes.map((i) => [i.identifier, { issue: i.priority, project: i.project?.priority ?? 0 }]),
+        issues.value.map((i) => [i.identifier, { issue: i.priority, project: i.project?.priority ?? 0 }]),
       )
-      const open: LinearProject[] = projects.nodes.map((p) => ({
-        id: p.id,
-        name: p.name,
-        status: p.status.name,
-        priority: p.priority,
-        openIssues: p.issues.nodes.length,
-        issues: p.issues.nodes
-          .filter((i) => i.state.type === 'backlog' || i.state.type === 'unstarted')
-          .map((i) => ({ key: i.identifier, title: i.title, state: i.state.name, priority: i.priority })),
-      }))
-      return ok({ priorities, projects: open })
+      const listed: LinearProject[] = projects.value.map((p) => {
+        const mine = open.value.filter((i) => i.project?.id === p.id)
+        return {
+          id: p.id,
+          name: p.name,
+          status: p.status.name,
+          priority: p.priority,
+          openIssues: mine.length,
+          issues: mine
+            .filter((i) => i.state.type === 'backlog' || i.state.type === 'unstarted')
+            .map((i) => ({ key: i.identifier, title: i.title, state: i.state.name, priority: i.priority })),
+        }
+      })
+      return ok({ priorities, projects: listed })
     },
   }
 }
