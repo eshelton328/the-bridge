@@ -176,7 +176,8 @@ below is proven by the area's test unless it names another.
   run one read gives), each time null (never 0) with no data. In the CI
   response, `ci` null with `reading` false means not read; `ci` null with
   `reading` true, the first read runs; `ci` with `reading` true, a
-  refresh runs. `readAt` is null exactly when `ci` is null.
+  refresh runs. `readAt` is null exactly when `ci` is null. Each job's
+  `url` is an https github.com link or null (NCC-212).
 - A `RepositoryDriftRun` has the snapshot's commit and findings of a
   strict `AgentsMdKind` with a `RepositoryPathOrRoot` ("." or a
   `RepositoryPath`, the one schema of a path in a repository, with no

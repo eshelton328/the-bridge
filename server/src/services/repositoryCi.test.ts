@@ -116,22 +116,42 @@ describe('ciOf', () => {
   it('gives each job its median of the passed jobs that ended, the slowest first', () => {
     const jobs = [
       [
-        { name: 'lint', conclusion: 'success', minutes: 2 },
-        { name: 'test', conclusion: 'success', minutes: 6 },
+        { name: 'lint', conclusion: 'success', minutes: 2, url: null },
+        { name: 'test', conclusion: 'success', minutes: 6, url: null },
       ],
       [
-        { name: 'lint', conclusion: 'success', minutes: 4 },
-        { name: 'test', conclusion: 'skipped', minutes: 0 },
+        { name: 'lint', conclusion: 'success', minutes: 4, url: null },
+        { name: 'test', conclusion: 'skipped', minutes: 0, url: null },
         // A job that has not ended has no minutes, and the median leaves it out.
-        { name: 'build', conclusion: 'success', minutes: null },
+        { name: 'build', conclusion: 'success', minutes: null, url: null },
       ],
     ]
     const ci = ciOf(at(0), [], [], jobs)
     expect(ci.jobs).toEqual([
-      { name: 'test', medianMinutes: 6 },
-      { name: 'lint', medianMinutes: 2 },
+      { name: 'test', medianMinutes: 6, url: null },
+      { name: 'lint', medianMinutes: 2, url: null },
     ])
     expect(ci.jobRuns).toBe(2)
+  })
+
+  it('gives each job the GitHub page of its job in the newest green run that gave one', () => {
+    const page = (run: number) => `https://github.com/example-owner/example-repo/actions/runs/${String(run)}/job/1`
+    const jobs = [
+      [
+        { name: 'lint', conclusion: 'success', minutes: 2, url: null },
+        { name: 'test', conclusion: 'success', minutes: 6, url: page(3) },
+      ],
+      [
+        { name: 'lint', conclusion: 'success', minutes: 4, url: page(2) },
+        { name: 'test', conclusion: 'success', minutes: 5, url: page(2) },
+        // A job that did not pass gives no page.
+        { name: 'build', conclusion: 'failure', minutes: 3, url: page(2) },
+      ],
+    ]
+    expect(ciOf(at(0), [], [], jobs).jobs).toEqual([
+      { name: 'test', medianMinutes: 5, url: page(3) },
+      { name: 'lint', medianMinutes: 2, url: page(2) },
+    ])
   })
 
   it('gives the median and p90 hours from open to merge of the PRs merged in the window', () => {
