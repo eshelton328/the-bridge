@@ -1,1 +1,0 @@
-The hook: every commit it checked, and why it rejected 9 messages.

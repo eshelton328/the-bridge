@@ -1,1 +1,0 @@
-The chat opens full screen, as in M3, with no tab bar. Back returns to Workspaces, where the other chats keep running.

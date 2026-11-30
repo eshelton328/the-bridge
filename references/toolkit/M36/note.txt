@@ -1,1 +1,0 @@
-An agent is one file: the prompt, with its model and tools in the frontmatter.

@@ -1,1 +1,0 @@
-The rule: sessions that opened a skill file, because Claude Code does not log a rule load.

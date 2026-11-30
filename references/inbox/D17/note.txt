@@ -1,1 +1,0 @@
-Each proposed task has a checkbox. Also remove this task does both in one step.

@@ -1,1 +1,0 @@
-The agent: the four steps in its prompt, and the only inputs it gets.
