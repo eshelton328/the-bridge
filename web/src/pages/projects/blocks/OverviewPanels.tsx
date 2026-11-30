@@ -6,6 +6,7 @@
 // `shell.detailWide` (T01b, `useWideCards`); one over the other on a tablet in
 // portrait or a phone. Props only.
 import {
+  Badge,
   GroupHeader,
   KindTile,
   ListRow,
@@ -14,7 +15,7 @@ import {
   Stack,
   StatusPill,
 } from '@eshelton328/component-library-1701'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
 import type { ProjectOverview, ProjectPageWords, ProjectsUi } from '../types.ts'
@@ -52,8 +53,30 @@ const column = css({
   '& > :last-child': { flex: '1' },
 })
 const unreadLine = css({ textStyle: 'small', color: 'fg.muted', px: '10' })
+const nestedIssues = css({
+  pl: '16',
+  borderLeftWidth: 'default',
+  borderLeftStyle: 'solid',
+  borderLeftColor: 'border.default',
+  ml: '10',
+})
 
-type Group = 'needsYou' | 'toReview' | 'inProgress'
+const priorityBadge = (priority: number): { label: string; tone: 'danger' | 'needsYou' | 'running' | 'idle' } => {
+  switch (priority) {
+    case 1:
+      return { label: 'Urgent', tone: 'danger' }
+    case 2:
+      return { label: 'High', tone: 'needsYou' }
+    case 3:
+      return { label: 'Medium', tone: 'running' }
+    case 4:
+      return { label: 'Low', tone: 'idle' }
+    default:
+      return { label: 'No priority', tone: 'idle' }
+  }
+}
+
+type Group = 'needsYou' | 'toReview' | 'inProgress' | 'upNext'
 
 export type OverviewPanelsProps = {
   overview: ProjectOverview
@@ -66,18 +89,30 @@ export type OverviewPanelsProps = {
   onChatOpen?: ((id: string) => void) | undefined
   /** An Inbox row with an ID was pressed: open that item on the Inbox page. */
   onInboxOpen?: ((id: string) => void) | undefined
+  /** Opens a link in a new tab: an In progress PR row. */
+  onLinkOpen?: ((url: string) => void) | undefined
 }
 
 export function OverviewPanels(props: OverviewPanelsProps) {
-  const { overview, words, layout, groupsOpen, onGroupOpen, onRunDrift, onChatOpen, onInboxOpen } = props
+  const { overview, words, layout, groupsOpen, onGroupOpen, onRunDrift, onChatOpen, onInboxOpen, onLinkOpen } = props
   const { inbox, queue } = overview
   const [ref, wide] = useWideCards()
+  const [expandedProjects, setExpandedProjects] = useState<ReadonlySet<string>>(() => new Set())
   const padding = layout === 'phone' ? 'phoneSides' : undefined
   const open = (group: Group) => groupsOpen[group] ?? group !== 'toReview'
+  const labelOf = (name: Group) => (name === 'upNext' ? 'Up next' : words.panels[name])
+  const toggleProject = (id: string) => {
+    setExpandedProjects((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
   const group = (name: Group, count: number, rows: ReactNode) => (
     <>
       <GroupHeader
-        label={words.panels[name]}
+        label={labelOf(name)}
         count={count}
         open={open(name)}
         onOpenChange={(next) => onGroupOpen?.(name, next)}
@@ -132,23 +167,109 @@ export function OverviewPanels(props: OverviewPanelsProps) {
       )}
       {section(
         words.panels.queue,
-        queue.inProgress.length,
+        queue.inProgress.length + (queue.upNext?.length ?? 0),
         <>
           {group(
             'inProgress',
             queue.inProgress.length,
-            queue.inProgress.map((p) => (
-              <ListRow
-                key={p.meta}
-                density="compact"
-                padding={padding}
-                title={p.title}
-                meta={p.meta}
-                trailing={<StatusPill label={words.pulls[p.status]} tone={pullTones[p.status]} dot />}
-              />
-            )),
+            queue.inProgress.map((p) => {
+              const badge =
+                p.local === true
+                  ? { label: 'Local', tone: 'idle' as const }
+                  : p.priority !== undefined && p.priority > 0
+                    ? priorityBadge(p.priority)
+                    : undefined
+              return (
+                <ListRow
+                  key={p.meta}
+                  density="compact"
+                  padding={padding}
+                  title={p.title}
+                  meta={p.meta}
+                  leading={
+                    badge === undefined ? undefined : (
+                      <Badge label={badge.label} variant="pill" tone={badge.tone} size="sm" />
+                    )
+                  }
+                  trailing={<StatusPill label={words.pulls[p.status]} tone={pullTones[p.status]} dot />}
+                  onSelect={
+                    p.url !== undefined && onLinkOpen !== undefined ? () => onLinkOpen(p.url as string) : undefined
+                  }
+                />
+              )
+            }),
           )}
+          {queue.upNext !== undefined || queue.linear !== undefined
+            ? group(
+                'upNext',
+                queue.upNext?.length ?? 0,
+                <>
+                  {queue.linear === 'noTeam' ? (
+                    <p className={unreadLine}>No Linear team in project.yaml</p>
+                  ) : queue.linear === 'notRead' ? (
+                    <p role="status" className={unreadLine}>
+                      Linear queue not read
+                    </p>
+                  ) : null}
+                  {(queue.upNext ?? []).map((proj) => {
+                    const expanded = expandedProjects.has(proj.id)
+                    const badge = priorityBadge(proj.priority)
+                    const openCount = proj.openIssues === 1 ? '1 open issue' : `${String(proj.openIssues)} open issues`
+                    return (
+                      <div key={proj.id}>
+                        <ListRow
+                          density="compact"
+                          padding={padding}
+                          title={proj.name}
+                          meta={`${proj.status} · ${openCount}`}
+                          leading={<Badge label={badge.label} variant="pill" tone={badge.tone} size="sm" />}
+                          selected={expanded}
+                          onSelect={() => toggleProject(proj.id)}
+                        />
+                        {expanded ? (
+                          <div className={nestedIssues}>
+                            <Stack gap="0">
+                              {proj.issues.length === 0 ? (
+                                <p className={unreadLine}>No Backlog or Todo issues</p>
+                              ) : (
+                                proj.issues.map((item) => {
+                                  const issueBadge = priorityBadge(item.priority)
+                                  return (
+                                    <ListRow
+                                      key={item.id}
+                                      density="compact"
+                                      padding={padding}
+                                      title={item.title}
+                                      meta={`${item.issue} · ${item.state}`}
+                                      trailing={
+                                        item.priority > 0 ? (
+                                          <Badge
+                                            label={issueBadge.label}
+                                            variant="pill"
+                                            tone={issueBadge.tone}
+                                            size="sm"
+                                          />
+                                        ) : undefined
+                                      }
+                                    />
+                                  )
+                                })
+                              )}
+                            </Stack>
+                          </div>
+                        ) : null}
+                      </div>
+                    )
+                  })}
+                </>,
+              )
+            : null}
           {queue.unread === undefined ? null : <p className={unreadLine}>{queue.unread}</p>}
+          {queue.notRead === undefined ? null : (
+            <p role="status" className={unreadLine}>
+              {queue.notRead}
+            </p>
+          )}
         </>,
       )}
       {overview.drift === undefined ? null : <ContextDrift drift={overview.drift} layout={layout} onRun={onRunDrift} />}

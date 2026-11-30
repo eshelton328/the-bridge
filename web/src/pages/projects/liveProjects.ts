@@ -49,6 +49,8 @@ import {
   type ProjectSummary,
   QaItemDetailResponse,
   QaListResponse,
+  type QueuePull,
+  QueueResponse,
   RepositoriesResponse,
   RepositoryCiResponse,
   RepositoryDriftResponse,
@@ -93,6 +95,7 @@ type ProjectsMiss = {
 type ProjectsStep =
   | 'list'
   | 'pin'
+  | 'park'
   | 'detail'
   | 'ideas'
   | 'idea'
@@ -105,6 +108,7 @@ type ProjectsStep =
   | 'drift'
   | 'runDrift'
   | 'chats'
+  | 'queue'
   | 'architecture'
   | 'diagram'
   | 'regenerate'
@@ -370,6 +374,34 @@ export async function withLiveProjects(
   return { ...state, data: { ...state.data, projects: projects.map(projectCard), live: {} } }
 }
 
+/** A Queue pull row (increment four, R11): PR details plus Linear issue or Local mark and owner chat. */
+const queuePullRow = (item: QueuePull) => {
+  const base = pullRow(item.pull)
+  const prefix = item.kind === 'local' ? 'Local' : (item.issue ?? undefined)
+  const parts = [prefix, base.meta, item.owner?.title].filter((part): part is string => part !== undefined)
+  return {
+    ...base,
+    meta: parts.join(' · '),
+    priority: item.priority,
+    ...(item.issue === null ? {} : { issue: item.issue }),
+    ...(item.kind === 'local' ? { local: true } : {}),
+    ...(item.owner === null ? {} : { owner: item.owner.title }),
+  }
+}
+
+/** Reads `GET /api/projects/:slug/queue` for the live Overview Queue (R9–R11, R14); misses stay non-fatal. */
+async function readProjectQueue(slug: string, signal?: AbortSignal): Promise<Result<QueueResponse, ProjectsMiss>> {
+  const answer = await send(
+    (init) => api.api.projects[':slug'].queue.$get({ param: { slug } }, { init: { signal: init } }),
+    signal,
+  )
+  if (!answer.ok) {
+    if (answer.error.kind !== 'not-found') reportMiss('queue', answer.error)
+    return err(answer.error)
+  }
+  return ok(QueueResponse.parse(readJson(answer.value)))
+}
+
 /**
  * `state` with the server's project `slug` as its one card, open; with no card and the miss's line when the read
  * missed, or with no card when the server does not know the slug, so the loader says it is not found. With `chats`
@@ -380,11 +412,12 @@ export async function withLiveProject(
   slug: string,
   { signal, chats: readChats = true }: { readonly signal?: AbortSignal | undefined; readonly chats?: boolean } = {},
 ): Promise<ProjectsState> {
-  const [answer, inbox, drift, chats] = await Promise.all([
+  const [answer, inbox, drift, chats, liveQueue] = await Promise.all([
     send((init) => api.api.projects[':slug'].$get({ param: { slug } }, { init: { signal: init } }), signal),
     readProjectInbox(slug, signal),
     readDrift(slug, signal),
     readChats ? readProjectChats(slug, signal) : undefined,
+    readChats ? readProjectQueue(slug, signal) : undefined,
   ])
   const ui = { ...state.ui, open: slug }
   if (!answer.ok) {
@@ -396,13 +429,41 @@ export async function withLiveProject(
   const { project, repositories, queue } = ProjectDetailResponse.parse(readJson(answer.value))
   // Only a GitHub repository has a snapshot to check.
   const repos = repositories.filter((r) => r.github !== null).map((r) => r.id)
+  const queuePanel =
+    liveQueue?.ok === true
+      ? {
+          inProgress: liveQueue.value.inProgress.map(queuePullRow),
+          ...(liveQueue.value.unread.length === 0
+            ? {}
+            : { unread: `PRs not read: ${liveQueue.value.unread.join(', ')}` }),
+          unreadRepositories: liveQueue.value.unread,
+          upNext: liveQueue.value.upNext.map((p) => ({
+            id: p.id,
+            name: p.name,
+            status: p.status,
+            priority: p.priority,
+            openIssues: p.openIssues,
+            issues: p.issues.map((i) => ({
+              id: i.id,
+              issue: i.issue,
+              title: i.title,
+              state: i.state,
+              priority: i.priority,
+            })),
+          })),
+          linear: liveQueue.value.linear,
+        }
+      : {
+          inProgress: queue.inProgress.map(pullRow),
+          ...(queue.unread.length === 0 ? {} : { unread: `PRs not read: ${queue.unread.join(', ')}` }),
+          unreadRepositories: queue.unread,
+          ...(liveQueue !== undefined && !liveQueue.ok && liveQueue.error.kind !== 'not-found'
+            ? { notRead: missLine('Queue not read', liveQueue.error) }
+            : {}),
+        }
   const overview = {
     inbox: inbox.inbox,
-    queue: {
-      inProgress: queue.inProgress.map(pullRow),
-      ...(queue.unread.length === 0 ? {} : { unread: `PRs not read: ${queue.unread.join(', ')}` }),
-      unreadRepositories: queue.unread,
-    },
+    queue: queuePanel,
     drift: withGroups(drift, repos),
     ...(chats === undefined ? {} : { chats }),
   }
@@ -762,6 +823,19 @@ export async function withLiveQa(
   }
   const { items } = QaListResponse.parse(readJson(answer.value))
   return { ...state, data: { ...state.data, qa: { rows: items, readAt: new Date().toISOString() } } }
+}
+
+/**
+ * Parks the idea `id` of the project `slug`, or reopens it (`PUT /api/projects/:slug/ideas/:id/state`, R17); a miss
+ * gives its line. The page then reads the idea again.
+ */
+export async function setIdeaState(slug: string, id: string, state: 'parked' | 'open'): Promise<Result<void, string>> {
+  const sent = await send((signal) =>
+    api.api.projects[':slug'].ideas[':id'].state.$put({ param: { slug, id }, json: { state } }, { init: { signal } }),
+  )
+  if (sent.ok) return ok(undefined)
+  reportMiss('park', sent.error)
+  return err(missLine(state === 'parked' ? 'Not parked' : 'Not reopened', sent.error))
 }
 
 /** Pins or unpins the project `slug` (`PUT /api/projects/:slug/pin`); a miss gives its line. */

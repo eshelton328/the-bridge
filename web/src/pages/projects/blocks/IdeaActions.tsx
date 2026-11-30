@@ -1,8 +1,8 @@
 // The action card of an idea's page (d-135, D09): Chat about this idea
 // across the card (NCC-132 AC2: off while busy, with a status line for a
-// start or send that missed), then Make a feature and Park, which the
-// frames draw and the app cannot run yet: both are off, and a line under
-// them names their issues (NCC-199, NCC-200). Props only.
+// start or send that missed), then Make a feature, which the frames draw
+// and the app cannot run yet (off, with a line that names NCC-199), and
+// Park, or Reopen on a Parked idea (R17; off while busy). Props only.
 import { Button, ChatIcon, ClockIcon, FeatureIcon, Panel } from '@eshelton328/component-library-1701'
 import { css } from '../../../../styled-system/css/index.js'
 import type { Viewport } from '../../../lib/screenState.ts'
@@ -19,25 +19,38 @@ const card = {
 const chatRow = css({ display: 'flex', flexDirection: 'column' })
 // About 10 under the chat button, with the panel's gap of 8.
 const later = css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12', pt: '2' })
-// Why Make a feature and Park are off.
+// Why Make a feature is off.
 const reason = css({ textStyle: 'small', color: 'fg.muted' })
 // An empty status line keeps its place for a screen reader and takes no height.
 const line = css({ textStyle: 'small', color: 'fg.muted', _empty: { display: 'contents' } })
 
 export type IdeaActionsProps = {
   words: Pick<ProjectPageWords, 'ideaChat'> & {
-    ideaPage: Pick<ProjectPageWords['ideaPage'], 'makeFeature' | 'park'> & {
+    ideaPage: Pick<ProjectPageWords['ideaPage'], 'makeFeature' | 'park' | 'reopen'> & {
       notBuilt: Pick<ProjectPageWords['ideaPage']['notBuilt'], 'actions'>
     }
   }
   /** The chat start's status: busy, or the line of a miss. */
   chat?: QuickChatStatus | undefined
+  /** Park's status: busy, or the line of a write that missed. */
+  park?: QuickChatStatus | undefined
+  /** True on a Parked idea: the button reads Reopen. */
+  parked?: boolean | undefined
   /** The buttons are 32 high on the desktop and 36 on a touch screen, as the frames draw them. */
   layout?: Viewport | undefined
   onChat?: (() => void) | undefined
+  onPark?: (() => void) | undefined
 }
 
-export function IdeaActions({ words, chat, layout = 'desktop', onChat }: IdeaActionsProps) {
+export function IdeaActions({
+  words,
+  chat,
+  park,
+  parked = false,
+  layout = 'desktop',
+  onChat,
+  onPark,
+}: IdeaActionsProps) {
   const size = layout === 'desktop' ? 'md' : 'lg'
   return (
     <Panel>
@@ -53,14 +66,14 @@ export function IdeaActions({ words, chat, layout = 'desktop', onChat }: IdeaAct
             <FeatureIcon />
             {words.ideaPage.makeFeature}
           </Button>
-          <Button variant="text" size={size} disabled>
+          <Button variant="text" size={size} disabled={park?.busy === true} onClick={onPark}>
             <ClockIcon />
-            {words.ideaPage.park}
+            {parked ? words.ideaPage.reopen : words.ideaPage.park}
           </Button>
         </div>
         <p className={reason}>{words.ideaPage.notBuilt.actions}</p>
         <p role="status" className={line}>
-          {chat?.line ?? ''}
+          {park?.line ?? chat?.line ?? ''}
         </p>
       </div>
     </Panel>

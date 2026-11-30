@@ -58,6 +58,8 @@ export type ProjectDetailProps = {
   onInboxOpen?: ((id: string) => void) | undefined
   /** Opens a link in a new tab: an Open PR row's PR. */
   onLinkOpen?: ((url: string) => void) | undefined
+  /** Parks the open idea, or reopens a Parked one (R17). */
+  onIdeaPark?: (() => void) | undefined
 }
 
 export function ProjectDetail(props: ProjectDetailProps) {
@@ -80,6 +82,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
     onQaBack,
     onInboxOpen,
     onLinkOpen,
+    onIdeaPark,
   } = props
   // On the phone the tab row scrolls; keep the selected tab in view, as M06 draws QA at the row's end. The row is an
   // element in state, so a new row (Back to Ideas mounts it again, scrolled to its start) scrolls again too.
@@ -103,6 +106,7 @@ export function ProjectDetail(props: ProjectDetailProps) {
         onRunDrift={onRunDrift}
         onChatOpen={onChatOpen}
         onInboxOpen={onInboxOpen}
+        onLinkOpen={onLinkOpen}
       />
     ) : null
   const repositories =
@@ -146,8 +150,10 @@ export function ProjectDetail(props: ProjectDetailProps) {
           words={words}
           layout={layout}
           chat={ui.ideaChat}
+          park={ui.ideaPark}
           onBack={onIdeaBack}
           onChat={onIdeaChat}
+          onPark={onIdeaPark}
           onIdeaOpen={onIdeaOpen}
         />
       </div>

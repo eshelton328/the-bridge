@@ -52,12 +52,11 @@ moves to `web/src/blocks/`.
   table's status line says when no idea matches. A row opens its idea.
   New idea shows off in the heading, its reason (NCC-215) in a tooltip on
   a focusable wrapper.
-  `IdeaView` is an idea's page: `BackRow` (Back to Ideas), the title as an
-  `h2`, and the record's text with `MarkdownText`, less its first `# `
-  heading; with `onChat` it shows Chat about this idea (secondary, off
-  while `chat.busy`) over a `role="status"` line for a miss. Each takes
-  only the words it draws. The idea page's frames (D09 and its tablet and
-  phone frames) are a later issue's.
+  `IdeaView` is an idea's page (d-135, D09, T09b, T09, M09): `IdeaHeader`,
+  the record's text with `MarkdownText` in a `Panel`, `IdeaQuestions`,
+  `IdeaLinks`, and `IdeaActions` (Chat about this idea, Make a feature off
+  with NCC-199, and Park / Reopen on a Parked idea, R17, off while
+  `park.busy`, over a `role="status"` line for a miss).
 - `RepositoriesList` is the Repositories tab: a `RepositoryCard` per
   repository (d-135), each after the first under a `border.default` rule 32 under
   the card before and 24 over its head (the frames have 28 and 28, no
