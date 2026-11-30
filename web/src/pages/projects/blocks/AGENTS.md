@@ -11,8 +11,10 @@ moves to `web/src/blocks/`.
   project's page; the ⋯ button lifts over the card's button.
 - `ProjectTile` draws the project's library icon when its `icon` names one
   in the tile's list, else the first letter of its name in capitals; its
-  `picture` size is the 64 px square of a project's page. Its
-  `projectIcons` map satisfies the contract's `ProjectIconName`, so the
+  `picture` size is the 64 px square of a project's page, and
+  `pictureSmall` the 56 px one (`thumbnail.xs`) that `ProjectHeader`
+  draws on a tablet narrower than `shell.detailWide` (T01) and the phone
+  (M01). Its `projectIcons` map satisfies the contract's `ProjectIconName`, so the
   two lists cannot drift.
 - `NewProjectForm` is New project's form: the library `Dialog` on the
   desktop, else `BackRow` (Projects, Create project) over the fields.
