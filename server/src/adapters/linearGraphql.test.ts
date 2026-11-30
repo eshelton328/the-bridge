@@ -20,16 +20,17 @@ beforeEach(async () => {
 afterEach(() => rm(dir, { recursive: true, force: true }))
 
 const Body = z.object({
+  query: z.string(),
   variables: z.object({ team: z.string(), labels: z.array(z.string()), after: z.string().nullable() }),
 })
-type Sent = { url: string; authorization: string | null; variables: z.infer<typeof Body>['variables'] }
+type Sent = { url: string; authorization: string | null; query: string; variables: z.infer<typeof Body>['variables'] }
 
 /** A fetch that answers as Linear for `contractTeams`, a page of one issue at a time, and keeps each request. */
 function linearStub(sent: Sent[] = []): typeof fetch {
   return (input, init) => {
-    const { variables } = Body.parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}'))
+    const { query, variables } = Body.parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}'))
     const url = input instanceof Request ? input.url : input.toString()
-    sent.push({ url, authorization: new Headers(init?.headers).get('authorization'), variables })
+    sent.push({ url, authorization: new Headers(init?.headers).get('authorization'), query, variables })
     const all = (contractTeams[variables.team] ?? []).filter((i) => i.labels.some((l) => variables.labels.includes(l)))
     const at = variables.after === null ? 0 : Number(variables.after)
     const node = (i: (typeof all)[number]) => ({
@@ -58,7 +59,48 @@ function linearStub(sent: Sent[] = []): typeof fetch {
 
 linearPortContract(() => createLinearIssues({ keyFile, fetch: linearStub() }))
 
+/**
+ * A query's complexity by Linear's published rules (linear.app/developers/rate-limiting): a property is 0.1, an
+ * object 1, and a connection (a field with `first`) adds its children times `first`. The total is rounded up.
+ */
+function complexity(query: string): number {
+  const tokens: string[] = query.match(/\([^)]*\)|[{}]|[A-Za-z_$][\w$]*/g) ?? []
+  let at = tokens.indexOf('{')
+  const selection = (): number => {
+    let sum = 0
+    at++
+    while (at < tokens.length && tokens[at] !== '}') {
+      at++
+      const args = tokens[at]?.startsWith('(') === true ? tokens[at++] : ''
+      if (tokens[at] !== '{') {
+        sum += 0.1
+        continue
+      }
+      const first = /\bfirst:\s*(\d+)/.exec(args ?? '')?.[1]
+      const children = selection()
+      sum += first === undefined ? 1 + children : Number(first) * children
+    }
+    at++
+    return sum
+  }
+  return Math.ceil(Math.round(selection() * 10) / 10)
+}
+
 describe('createLinearIssues', () => {
+  it("scores Linear's own examples as its rate-limit page does", () => {
+    expect(complexity('query { viewer { name } }')).toBe(2)
+    expect(complexity('query { viewer { createdIssues(first: 10) { nodes { id title createdAt } } } }')).toBe(14)
+  })
+
+  it('sends a QA query under the limit of 10,000 complexity points that Linear takes (NCC-225)', async () => {
+    const sent: Sent[] = []
+    await createLinearIssues({ keyFile, fetch: linearStub(sent) }).qaIssues('NCC', ['Branch'])
+    const [first] = sent
+    if (first === undefined) throw new Error('no request')
+    expect(complexity(first.query)).toBe(7715)
+    expect(complexity(first.query)).toBeLessThanOrEqual(10_000)
+  })
+
   it('sends the key from the file only in the Authorization header, to api.linear.app', async () => {
     const sent: Sent[] = []
     await createLinearIssues({ keyFile, fetch: linearStub(sent) }).qaIssues('NCC', ['Branch'])
