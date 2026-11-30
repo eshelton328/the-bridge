@@ -72,7 +72,9 @@ moves to `web/src/blocks/`.
   `RepositoryPullsPanel` lists the open PRs as compact `ListRow`s ("#535"
   and a `StatusPill` toned by `repositoryPullTones` in `pullTones.ts`:
   Passing green (`done`), Failing `danger`, Draft `idle`); a row opens
-  nothing, as in the Queue. `RepositoryJobsPanel` is the library
+  nothing, as in the Queue. Over 10 PRs the library `Pager` shows 10 at a
+  time (NCC-205; the frames draw 2 and no pager). Each stat tile fills its
+  grid cell, so a two-line caption makes its whole row taller. `RepositoryJobsPanel` is the library
   `HorizontalBarChart` of the slowest jobs with the line of the others (and
   a run's minutes where no CI run time tile shows: a tablet in portrait or
   the phone).

@@ -17,6 +17,8 @@ import { statTiles } from './repositoryStats.ts'
 
 const card = css({ display: 'flex', flexDirection: 'column', gap: '16' })
 const line = css({ textStyle: 'small', color: 'fg.muted' })
+// Each tile fills its grid cell, so a caption on two lines (an old CI read's "as of") makes the whole row taller, never one tile.
+const tileCell = css({ display: 'flex', '& > *': { flex: '1', minW: '[0]' } })
 
 /** The words the card draws. */
 export type RepositoryCardWords = Pick<
@@ -53,7 +55,7 @@ export function RepositoryCard({ row, words, layout, wide, onArchitecture, onRun
       {tiles.length === 0 ? null : (
         <Grid columns={columns} gap="12" data-figma="stat row">
           {tiles.map((tile) => (
-            <div key={tile.key} data-figma={`stat · ${tile.label}`}>
+            <div key={tile.key} className={tileCell} data-figma={`stat · ${tile.label}`}>
               <KpiTile label={tile.label} value={tile.value} caption={tile.caption} captionLines={2} />
             </div>
           ))}
