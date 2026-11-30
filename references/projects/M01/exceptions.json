@@ -9,6 +9,11 @@
       "rule": "hiddenOverflow",
       "selector": "[data-figma=\"overview panels\"] > section:nth-of-type(4) > div.data-table-toolbar__root:nth-of-type(2) > div.data-table-toolbar__chips:nth-of-type(2) > div.filter-chips__root",
       "reason": "The area chips scroll sideways: the frame (frame.png) draws the row of four chips past the right edge, the fourth cut at the screen's edge, and DataTableToolbar puts the chips on a row of their own that scrolls on a phone; a tap on a chip filters the table at 390 px (app/ProjectChatsTable.test.tsx)."
+    },
+    {
+      "rule": "hiddenOverflow",
+      "selector": "div > div.backdrop > div.backdrop > div.app-shell__root > main.app-shell__detail",
+      "reason": "The page scrolls 27 px (scrollHeight 2587 against the frame's 2560): the chat cards are taller than the frame's (deviations.md: Chat cards, Card lines), so the Chats panel's bottom edge sits under the tab bar. Its pager shows over the tab bar, and a scroll shows the rest."
     }
   ]
 }
