@@ -38,7 +38,7 @@ async function fileTaker(
   const found = listed.value.flatMap((w) => w.chats).find((c) => c.id === chat)
   if (found === undefined) return ok('notFound')
   if (found.kind === 'shell') return ok('shell')
-  return ok(found.kind === 'claude' ? 'claude' : 'noAttachments')
+  return ok(found.kind === 'claude' || found.kind === 'agy' ? 'claude' : 'noAttachments')
 }
 
 /** The line before the paths; the transcript reads it to show the files apart from the prompt's text. */

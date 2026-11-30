@@ -585,11 +585,15 @@ export function createHerdrAgents({
     const model = path === undefined ? undefined : await keptModel(agent.pane_id, path)
     const agyModel =
       kind === 'agy' ? (agyModels.get(agent.pane_id) ?? (await agyModelFromProcess(agent.pane_id))) : undefined
+    const titleFromTerminal =
+      kind === 'agy' && agent.terminal_title_stripped?.trim().toLowerCase() === 'agy'
+        ? undefined
+        : agent.terminal_title_stripped
     return {
       id: chatIdOf(agent, shared),
       kind,
-      // The owner's name for the pane comes first (a rename from the app), then the agent's own title.
-      title: [label, agent.terminal_title_stripped, agent.name].find((t): t is string => Boolean(t)) ?? kind,
+      // The owner's name for the pane comes first (a rename from the app), then the agent's own title (skipping agy's generic "agy" terminal title so the chat's herdr name shows).
+      title: [label, titleFromTerminal, agent.name].find((t): t is string => Boolean(t)) ?? kind,
       model: model ?? agyModel ?? session.model,
       modelId: model ?? modelAliasOf(session.model),
       effort: kept ?? session.effort,

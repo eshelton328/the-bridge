@@ -328,44 +328,56 @@ export function WorkspacesPage() {
     pending.set(key, running)
     return running
   }
-  // The server ID of the live Claude chat whose pane is `chat`, read when its composer sends: none for a sample chat.
+  // The server ID of the live Claude chat whose pane is `chat`: none for a sample chat or an agent without a transcript stream.
   const liveChatOf = (chat: string) => {
     if (!readsLiveServer() || !live) return undefined
     const pane = data.panes.find((p) => p.id === chat)
     return pane?.type === 'chat' ? pane.liveChat : undefined
+  }
+  // The server ID of any live interactive chat (`claude` or `agy`) that accepts prompts, stops, and attachments.
+  const sendChatOf = (chat: string) => {
+    if (!readsLiveServer() || !live) return undefined
+    const pane = data.panes.find((p) => p.id === chat)
+    if (pane?.type !== 'chat') return undefined
+    if (pane.liveChat !== undefined) return pane.liveChat
+    return pane.head.kind === 'agy' && data.liveMachine !== undefined ? `${data.liveMachine}/${chat}` : undefined
   }
   const onSend = (chat: string, text: string): Promise<ComposerAnswer> =>
     pendingRef.current.has(`clear:${chat}`)
       ? Promise.resolve(false)
       : once(`send:${chat}`, () => {
           const liveChat = liveChatOf(chat)
-          if (liveChat !== undefined) {
+          const targetChat = liveChat ?? sendChatOf(chat)
+          if (targetChat !== undefined) {
             const attached = files.readyOf(chat)
             const names = files.sending(attached)
             let sendId = ''
             const settled = () => {
-              dropSend(search.state, sendId)
+              if (liveChat !== undefined) dropSend(search.state, sendId)
             }
             let bubble: ReturnType<typeof pendings.start>
             try {
               // A new ID for each send: the server refuses one it has seen (409 duplicateSend).
               sendId = newSendId()
-              // A send whose request got no answer before is settled by this one: the owner acted on its text.
-              dropRestored(search.state, chat)
-              keepSend(search.state, { chat, liveChat, sendId, text, files: [...names], at: Date.now() })
-              bubble = pendings.start(liveChat, text, names, settled)
+              if (liveChat !== undefined) {
+                // A send whose request got no answer before is settled by this one: the owner acted on its text.
+                dropRestored(search.state, chat)
+                keepSend(search.state, { chat, liveChat, sendId, text, files: [...names], at: Date.now() })
+                bubble = pendings.start(liveChat, text, names, settled)
+              }
             } catch (error) {
               // A throw before the request gives the files back with the text (`once` answers `false`, NCC-213).
               files.settled(attached, false)
               throw error
             }
-            const posted = viaLive((m) => m.sendPrompt(liveChat, text, attached, sendId, report))
+            const posted = viaLive((m) => m.sendPrompt(targetChat, text, attached, sendId, report))
             // An answer settles the kept send: a miss puts the text back in the draft, which is saved. With no answer
             // the server may have it, and a reload ends the request so in the second before the page goes: the text
             // goes back in the draft, and the kept send stays, marked, for the next load to read (keptSends.ts).
             void posted.then(
               (answer) => {
-                if (typeof answer === 'object' && answer.noAnswer === true) markRestored(search.state, sendId)
+                if (liveChat !== undefined && typeof answer === 'object' && answer.noAnswer === true)
+                  markRestored(search.state, sendId)
                 else settled()
                 if (answer === true) bubble?.sent()
                 else bubble?.missed()
@@ -467,7 +479,7 @@ export function WorkspacesPage() {
                     : Promise.resolve(false)
                 }
           }
-          filesOf={(chat) => files.filesOf(chat, liveChatOf(chat))}
+          filesOf={(chat) => files.filesOf(chat, sendChatOf(chat))}
           pendingOf={(chat) => pendings.pendingOf(liveChatOf(chat))}
           dialogOf={(chat) => dialogs(liveChatOf(chat))}
           effortOf={(chat) => {
@@ -484,10 +496,10 @@ export function WorkspacesPage() {
               : { ...effort, model: models.of(chat, liveChatOf(chat), head?.modelId) }
           }}
           onStop={(chat) => {
-            const liveChat = liveChatOf(chat)
-            return liveChat === undefined
+            const targetChat = sendChatOf(chat)
+            return targetChat === undefined
               ? Promise.resolve(false)
-              : once(`stop:${chat}`, () => viaLive((m) => m.stopChat(liveChat, report)))
+              : once(`stop:${chat}`, () => viaLive((m) => m.stopChat(targetChat, report)))
           }}
           onCommand={(chat, request) => {
             const liveChat = liveChatOf(chat)
