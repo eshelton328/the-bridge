@@ -562,7 +562,8 @@ describe('New chat on the live page (W3)', () => {
       .poll(() => fakes.list.models)
       .toEqual([{ chat: 'mac-mini/new1', body: { model: 'gemini-4-carbon-high', confirm: 'mac-mini/new1' } }])
     await expect.element(page.getByRole('button', { name: 'Model: Gemini 4 Carbon (High)' })).toBeVisible()
-    // The Antigravity chat's own composer is enabled and sends follow-up messages straight to the server.
+    // The Antigravity chat's own composer is enabled, sends follow-up messages, and streams live transcript entries.
+    await expect.element(page.getByText(/Transcript not live yet/)).not.toBeInTheDocument()
     const agyBox = page.getByRole('textbox', { name: 'Message Antigravity' })
     await expect.element(agyBox).toBeEnabled()
     await userEvent.fill(agyBox, 'second turn from composer')
@@ -573,6 +574,11 @@ describe('New chat on the live page (W3)', () => {
         { chat: 'mac-mini/new1', text: 'hello antigravity' },
         { chat: 'mac-mini/new1', text: 'second turn from composer' },
       ])
+    fakes.chats.push('mac-mini/new1', [
+      { type: 'user', id: 'agy:0', text: 'second turn from composer', cut: false },
+      { type: 'assistant', id: 'agy:1:text', text: 'Streaming back from Antigravity!', cut: false },
+    ])
+    await expect.element(page.getByText('Streaming back from Antigravity!')).toBeVisible()
   })
 })
 

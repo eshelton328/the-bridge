@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  rmSync,
   statSync,
   symlinkSync,
   watch,
@@ -12,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { TabId, ChatId, MachineId, type StartChatRequest, WorkspaceId } from '@bridge/contract'
 import { ok } from '@bridge/shared'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { AgentEvent, SideRunner } from '../services/agentPort.ts'
 import { describeAgentPort } from './agentPortContract.ts'
 import {
@@ -3249,5 +3250,114 @@ describe('herdr agents: a dialog on a chat that waits (R69)', () => {
     })
     expect(await port().readDialog(ChatId.parse('test-mac/term_2'))).toEqual({ ok: true, value: 'noCommands' })
     expect(reads()).toBe(before)
+  })
+})
+
+describe('herdr agents: Antigravity (agy) live transcript', () => {
+  it('resolves an agy conversation from open files, reads its transcript, and streams updates when a brand-new conversation starts', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'herdr-agy-tx-'))
+    const agyDir = join(dir, 'agy-cli')
+    const presenceDir = join(agyDir, 'presence')
+    mkdirSync(presenceDir, { recursive: true })
+    const repo = join(dir, 'repo')
+    mkdirSync(repo, { recursive: true })
+    const socket = await startFakeHerdrSocket({
+      'agent.list': {
+        agents: [
+          {
+            agent: 'agy',
+            agent_session: null,
+            agent_status: 'idle',
+            cwd: repo,
+            name: 'research',
+            pane_id: 'w1D:p2',
+            terminal_id: 'term_agy1',
+            terminal_title_stripped: 'agy',
+            workspace_id: 'w1D',
+          },
+        ],
+      },
+      'pane.list': {
+        panes: [
+          {
+            pane_id: 'w1D:p2',
+            terminal_id: 'term_agy1',
+            workspace_id: 'w1D',
+            cwd: repo,
+            agent_status: 'idle',
+          },
+        ],
+      },
+      'pane.process_info': {
+        process_info: {
+          shell_pid: 40000,
+          foreground_process_group_id: 40377,
+          foreground_processes: [{ pid: 40377, name: 'agy', argv0: 'agy', argv: ['agy'], cwd: repo }],
+        },
+      },
+    })
+    let openFiles: string[] = []
+    const adapter = createHerdrAgents({
+      socket: socket.path,
+      machine,
+      claudeProjects: join(dir, 'claude-projects'),
+      agyDir,
+      openFilesOfPid: async () => openFiles,
+      home: dir,
+      log,
+    })
+    const chat = ChatId.parse('test-mac/term_agy1')
+    try {
+      // Before the first message is sent, no conversation exists yet -> empty transcript.
+      expect(await adapter.readTranscript(chat)).toEqual({ ok: true, value: { entries: [], earlier: false } })
+      let changes = 0
+      const watch = adapter.watchTranscript(
+        chat,
+        () => {
+          changes += 1
+        },
+        () => undefined,
+      )
+      await watch.ready
+      // Simulate agy starting a conversation: creates presence/<id>.lock and writes brain/<id>/.system_generated/logs/transcript_full.jsonl.
+      const convId = '00000000-0000-4000-8000-000000000001'
+      const logsDir = join(agyDir, 'brain', convId, '.system_generated', 'logs')
+      mkdirSync(logsDir, { recursive: true })
+      const txPath = join(logsDir, 'transcript_full.jsonl')
+      writeFileSync(
+        txPath,
+        `${JSON.stringify({ step_index: 0, source: 'USER_EXPLICIT', type: 'USER_INPUT', status: 'DONE', content: '<USER_REQUEST>\nTest\n</USER_REQUEST>' })}\n`,
+      )
+      openFiles = [join(presenceDir, `${convId}.lock`)]
+      writeFileSync(join(presenceDir, `${convId}.lock`), '')
+      await vi.waitFor(() => expect(changes).toBeGreaterThanOrEqual(1))
+      const first = await adapter.readTranscript(chat)
+      expect(first).toEqual({
+        ok: true,
+        value: { entries: [{ type: 'user', id: 'agy:0', text: 'Test', cut: false }], earlier: false },
+      })
+      // Appending the assistant reply triggers another live update on the watched file.
+      const beforeReply = changes
+      writeFileSync(
+        txPath,
+        `${JSON.stringify({ step_index: 0, source: 'USER_EXPLICIT', type: 'USER_INPUT', status: 'DONE', content: '<USER_REQUEST>\nTest\n</USER_REQUEST>' })}\n${JSON.stringify({ step_index: 1, source: 'MODEL', type: 'PLANNER_RESPONSE', status: 'DONE', content: 'Ready!' })}\n`,
+      )
+      await vi.waitFor(() => expect(changes).toBeGreaterThan(beforeReply))
+      const second = await adapter.readTranscript(chat)
+      expect(second).toEqual({
+        ok: true,
+        value: {
+          entries: [
+            { type: 'user', id: 'agy:0', text: 'Test', cut: false },
+            { type: 'assistant', id: 'agy:1:text', text: 'Ready!', cut: false },
+          ],
+          earlier: false,
+        },
+      })
+      watch.close()
+    } finally {
+      await socket.close()
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

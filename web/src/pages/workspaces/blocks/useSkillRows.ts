@@ -78,7 +78,8 @@ export function liveSkillList(
   pane: WorkbenchPane,
   change: ((next: Partial<WorkspacesUi>) => void) | undefined,
 ): LiveSkillList | undefined {
-  if (lists === undefined || pane.type !== 'chat' || pane.liveChat === undefined) return undefined
+  if (lists === undefined || pane.type !== 'chat' || pane.liveChat === undefined || pane.takesCommands === undefined)
+    return undefined
   return {
     lists,
     takesCommands: pane.takesCommands === true,

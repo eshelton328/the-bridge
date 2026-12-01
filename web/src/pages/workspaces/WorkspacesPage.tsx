@@ -328,56 +328,50 @@ export function WorkspacesPage() {
     pending.set(key, running)
     return running
   }
-  // The server ID of the live Claude chat whose pane is `chat`: none for a sample chat or an agent without a transcript stream.
+  // The server ID of a live chat with a transcript stream (`claude` or `agy`): none for a sample chat or Codex.
   const liveChatOf = (chat: string) => {
     if (!readsLiveServer() || !live) return undefined
     const pane = data.panes.find((p) => p.id === chat)
     return pane?.type === 'chat' ? pane.liveChat : undefined
   }
-  // The server ID of any live interactive chat (`claude` or `agy`) that accepts prompts, stops, and attachments.
-  const sendChatOf = (chat: string) => {
+  // The server ID of a live Claude chat (`takesCommands` set): used for Claude-only dialogs and commands.
+  const claudeChatOf = (chat: string) => {
     if (!readsLiveServer() || !live) return undefined
     const pane = data.panes.find((p) => p.id === chat)
-    if (pane?.type !== 'chat') return undefined
-    if (pane.liveChat !== undefined) return pane.liveChat
-    return pane.head.kind === 'agy' && data.liveMachine !== undefined ? `${data.liveMachine}/${chat}` : undefined
+    return pane?.type === 'chat' && pane.takesCommands !== undefined ? pane.liveChat : undefined
   }
   const onSend = (chat: string, text: string): Promise<ComposerAnswer> =>
     pendingRef.current.has(`clear:${chat}`)
       ? Promise.resolve(false)
       : once(`send:${chat}`, () => {
           const liveChat = liveChatOf(chat)
-          const targetChat = liveChat ?? sendChatOf(chat)
-          if (targetChat !== undefined) {
+          if (liveChat !== undefined) {
             const attached = files.readyOf(chat)
             const names = files.sending(attached)
             let sendId = ''
             const settled = () => {
-              if (liveChat !== undefined) dropSend(search.state, sendId)
+              dropSend(search.state, sendId)
             }
             let bubble: ReturnType<typeof pendings.start>
             try {
               // A new ID for each send: the server refuses one it has seen (409 duplicateSend).
               sendId = newSendId()
-              if (liveChat !== undefined) {
-                // A send whose request got no answer before is settled by this one: the owner acted on its text.
-                dropRestored(search.state, chat)
-                keepSend(search.state, { chat, liveChat, sendId, text, files: [...names], at: Date.now() })
-                bubble = pendings.start(liveChat, text, names, settled)
-              }
+              // A send whose request got no answer before is settled by this one: the owner acted on its text.
+              dropRestored(search.state, chat)
+              keepSend(search.state, { chat, liveChat, sendId, text, files: [...names], at: Date.now() })
+              bubble = pendings.start(liveChat, text, names, settled)
             } catch (error) {
               // A throw before the request gives the files back with the text (`once` answers `false`, NCC-213).
               files.settled(attached, false)
               throw error
             }
-            const posted = viaLive((m) => m.sendPrompt(targetChat, text, attached, sendId, report))
+            const posted = viaLive((m) => m.sendPrompt(liveChat, text, attached, sendId, report))
             // An answer settles the kept send: a miss puts the text back in the draft, which is saved. With no answer
             // the server may have it, and a reload ends the request so in the second before the page goes: the text
             // goes back in the draft, and the kept send stays, marked, for the next load to read (keptSends.ts).
             void posted.then(
               (answer) => {
-                if (liveChat !== undefined && typeof answer === 'object' && answer.noAnswer === true)
-                  markRestored(search.state, sendId)
+                if (typeof answer === 'object' && answer.noAnswer === true) markRestored(search.state, sendId)
                 else settled()
                 if (answer === true) bubble?.sent()
                 else bubble?.missed()
@@ -479,30 +473,30 @@ export function WorkspacesPage() {
                     : Promise.resolve(false)
                 }
           }
-          filesOf={(chat) => files.filesOf(chat, sendChatOf(chat))}
+          filesOf={(chat) => files.filesOf(chat, liveChatOf(chat))}
           pendingOf={(chat) => pendings.pendingOf(liveChatOf(chat))}
-          dialogOf={(chat) => dialogs(liveChatOf(chat))}
+          dialogOf={(chat) => dialogs(claudeChatOf(chat))}
           effortOf={(chat) => {
             const pane = data.panes.find((p) => p.id === chat)
             const head = pane?.type === 'chat' ? pane.head : undefined
             if (head?.kind === 'agy') {
-              const liveId = data.liveMachine === undefined ? undefined : `${data.liveMachine}/${chat}`
+              const liveId = liveChatOf(chat)
               const model = models.ofAgy(chat, liveId, head.agyModel, agyModels)
               return model === undefined ? undefined : { level: undefined, model }
             }
-            const effort = efforts.of(chat, liveChatOf(chat), head?.effortLevel)
+            const effort = efforts.of(chat, claudeChatOf(chat), head?.effortLevel)
             return effort === undefined
               ? undefined
-              : { ...effort, model: models.of(chat, liveChatOf(chat), head?.modelId) }
+              : { ...effort, model: models.of(chat, claudeChatOf(chat), head?.modelId) }
           }}
           onStop={(chat) => {
-            const targetChat = sendChatOf(chat)
-            return targetChat === undefined
+            const liveChat = liveChatOf(chat)
+            return liveChat === undefined
               ? Promise.resolve(false)
-              : once(`stop:${chat}`, () => viaLive((m) => m.stopChat(targetChat, report)))
+              : once(`stop:${chat}`, () => viaLive((m) => m.stopChat(liveChat, report)))
           }}
           onCommand={(chat, request) => {
-            const liveChat = liveChatOf(chat)
+            const liveChat = claudeChatOf(chat)
             return liveChat === undefined
               ? Promise.resolve(false)
               : once(`command:${chat}`, () =>
