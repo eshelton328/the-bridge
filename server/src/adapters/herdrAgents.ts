@@ -69,6 +69,14 @@ import { readClaudeSkills } from './claudeSkills.ts'
 import { readCompactWindows } from './claudeSettings.ts'
 import { claudeProjectFolder, modelAliasOf, readClaudeSession } from './sessionFile.ts'
 import { launchArgsOf, restartArgs } from './claudeArgs.ts'
+import {
+  agyConversationFromArgv,
+  agyConversationFromOpenFiles,
+  agyTranscriptPath,
+  defaultAgyDir,
+  openFilesOfPid,
+} from './agySession.ts'
+import { readAgyTranscript, readAgyTranscriptPage } from './agyTranscript.ts'
 
 const HerdrStatus = z.enum(['idle', 'working', 'blocked', 'done', 'unknown'])
 
@@ -359,6 +367,10 @@ export type HerdrAgentsOptions = {
   readonly claudeProjects: string
   /** Claude Code's settings file, read only for each model's auto-compact window; none: the model's window. */
   readonly claudeSettings?: string
+  /** Where Antigravity CLI keeps its state (`presence/`, `brain/`, `conversations/`); defaults to ~/.gemini/antigravity-cli. */
+  readonly agyDir?: string
+  /** Lists open file paths of a process ID (used to resolve an `agy` pane's active conversation); injectable for tests. */
+  readonly openFilesOfPid?: (pid: number) => Promise<readonly string[]>
   /** Starts a file system watch; a test can give one that loses events, as a macOS folder watch can. */
   readonly watch?: (path: string, listener: (event: string, name: string | null) => void) => FSWatcher
   /** The folder of the owner's uploads; a transcript shows a prompt's files in it by name. */
@@ -445,6 +457,8 @@ export function createHerdrAgents({
   machine,
   claudeProjects,
   claudeSettings,
+  agyDir,
+  openFilesOfPid: readOpenFiles = openFilesOfPid,
   home,
   uploads,
   log,
@@ -458,6 +472,7 @@ export function createHerdrAgents({
   realFolder = realFolderOf,
   timings,
 }: HerdrAgentsOptions): AgentPort {
+  const agyRoot = agyDir ?? defaultAgyDir(home)
   const settleWaitMs = timings?.settleMs ?? settleMs
   const maxLayoutMs = timings?.maxLayoutWaitMs ?? maxLayoutWaitMs
   const lateSessionWaitMs = timings?.lateSessionMs ?? lateSessionMs
@@ -527,6 +542,37 @@ export function createHerdrAgents({
   const setModels = new Map<string, { readonly model: ModelAlias; readonly mtimeMs: number }>()
   /** The model of each Antigravity (`agy`) pane started or switched through this port. */
   const agyModels = new Map<string, string>()
+  /** The resolved Antigravity conversation ID for each pane, cached briefly to avoid redundant `lsof` calls during streaming. */
+  const agyConversations = new Map<
+    string,
+    { readonly pid: number; readonly conversationId: string; readonly checkedAt: number }
+  >()
+  const agyConversationCacheMs = 2_000
+  /** Resolves an Antigravity (`agy`) pane's transcript path from `agent_session`, open files (`lsof`), or CLI argv. */
+  const agySessionPath = async (agent: HerdrAgent): Promise<string | undefined> => {
+    const session = agent.agent_session
+    if (session?.kind === 'path') {
+      const rel = relative(agyRoot, resolve(session.value))
+      return rel.startsWith('..') || isAbsolute(rel) || !rel.endsWith('.jsonl') ? undefined : session.value
+    }
+    if (session?.kind === 'id') return agyTranscriptPath(agyRoot, session.value)
+    const info = await call('pane.process_info', ProcessInfo, { pane_id: agent.pane_id })
+    if (!info.ok) return undefined
+    const proc = info.value.process_info.foreground_processes.find((p) => processName(p) === 'agy')
+    if (proc === undefined) return undefined
+    const cached = agyConversations.get(agent.pane_id)
+    if (cached !== undefined && cached.pid === proc.pid && now() - cached.checkedAt < agyConversationCacheMs) {
+      return agyTranscriptPath(agyRoot, cached.conversationId)
+    }
+    const open = await readOpenFiles(proc.pid)
+    const conversationId = agyConversationFromOpenFiles(open, agyRoot) ?? agyConversationFromArgv(proc.argv)
+    if (conversationId === undefined) {
+      agyConversations.delete(agent.pane_id)
+      return undefined
+    }
+    agyConversations.set(agent.pane_id, { pid: proc.pid, conversationId, checkedAt: now() })
+    return agyTranscriptPath(agyRoot, conversationId)
+  }
   /** Reads `--model <id>` or `--model=<id>` from a running `agy` foreground process's argv, if present. */
   const agyModelFromProcess = async (pane: string): Promise<string | undefined> => {
     const info = await call('pane.process_info', ProcessInfo, { pane_id: pane })
@@ -761,8 +807,10 @@ export function createHerdrAgents({
     }
     // Only this chat's session is read. A Codex transcript is not read yet.
     const status = statusOf(agent.agent_status)
+    const path =
+      agent.agent === 'claude' ? sessionPath(agent) : agent.agent === 'agy' ? await agySessionPath(agent) : undefined
     return ok({
-      path: agent.agent === 'claude' ? sessionPath(agent) : undefined,
+      path,
       working: status === 'working',
       status,
       cwd: agent.cwd ?? undefined,
@@ -920,6 +968,8 @@ export function createHerdrAgents({
   const repane = (from: string, to: string) => {
     moveKey(stoppedAt, from, to)
     moveKey(lastSent, from, to)
+    moveKey(agyModels, from, to)
+    moveKey(agyConversations, from, to)
     // An effort or model key starts with its pane: the JSON of [pane, path].
     const head = (pane: string) => JSON.stringify([pane]).slice(0, -1)
     const renamed = (key: string) => head(to) + key.slice(head(from).length)
@@ -1886,17 +1936,25 @@ export function createHerdrAgents({
       const located = await locate(chat)
       if (!located.ok) return located
       if (located.value === null) return ok(null)
-      const { path, working, cwd } = located.value
+      const { path, working, cwd, kind } = located.value
       if (path === undefined) return ok({ entries: [], earlier: false })
-      return ok(await readClaudeTranscript(path, { working, cwd, home, uploads }))
+      return ok(
+        kind === 'agy'
+          ? await readAgyTranscript(path, { working, cwd, home, uploads })
+          : await readClaudeTranscript(path, { working, cwd, home, uploads }),
+      )
     },
     async readTranscriptPage(chat, page) {
       const located = await locate(chat)
       if (!located.ok) return located
       if (located.value === null) return ok(null)
-      const { path, working, cwd } = located.value
+      const { path, working, cwd, kind } = located.value
       if (path === undefined) return ok(page.before === undefined ? { entries: [], earlier: false } : 'entryNotFound')
-      return ok(await readClaudeTranscriptPage(path, { working, cwd, home, uploads }, page))
+      return ok(
+        kind === 'agy'
+          ? await readAgyTranscriptPage(path, { working, cwd, home, uploads }, page)
+          : await readClaudeTranscriptPage(path, { working, cwd, home, uploads }, page),
+      )
     },
     async chatTags() {
       const panes = await call('pane.list', PaneList)
@@ -1940,12 +1998,15 @@ export function createHerdrAgents({
     watchTranscript(chat, onChange, onEnd) {
       let over = false
       let watcher: FSWatcher | undefined
+      let presenceWatcher: FSWatcher | undefined
       let stream: HerdrStream | undefined
       const close = () => {
         over = true
         moveTellers.delete(onMoved)
         watcher?.close()
         watcher = undefined
+        presenceWatcher?.close()
+        presenceWatcher = undefined
         stream?.close()
         stream = undefined
       }
@@ -1963,17 +2024,19 @@ export function createHerdrAgents({
       }
       let session: string | undefined
       let onFile = false
+      let isAgy = false
+      let currentPane: string | undefined
+      let resolvingAgy = false
+      let resolveAgyAgain = false
       /**
        * Watches the session file itself once it is there. On macOS a folder watch (FSEvents) can lose a write while
-       * it starts, and a file watch (kqueue) cannot. Until the file is there, a watch of its folder, or of the
-       * projects folder until the folder is there, and each status change of the chat look for it again; when it
-       * comes, `tell` makes the reader read it.
+       * it starts, and a file watch (kqueue) cannot. Until the file is there, a watch of the deepest existing parent
+       * folder and each status change of the chat look for it again; when it comes, `tell` makes the reader read it.
        */
       const attach = (told: boolean) => {
         if (over || onFile || session === undefined) return
         const path = session
-        const folder = dirname(path)
-        // What the watch waits for: the file, or its folder when the folder is not there yet.
+        // What the watch waits for: the file, or the highest missing ancestor folder when it is not there yet.
         let awaited = path
         watcher?.close()
         watcher = undefined
@@ -1981,14 +2044,16 @@ export function createHerdrAgents({
           if (existsSync(path)) {
             watcher = watchFs(path, tell)
             onFile = true
-          } else if (existsSync(folder)) {
-            watcher = watchFs(folder, (_, name) => {
-              if (name === basename(path)) attach(true)
-            })
           } else {
-            awaited = folder
-            watcher = watchFs(dirname(folder), (_, name) => {
-              if (name === basename(folder)) attach(true)
+            let target = path
+            let parent = dirname(path)
+            while (!existsSync(parent) && parent !== dirname(parent)) {
+              target = parent
+              parent = dirname(parent)
+            }
+            awaited = target
+            watcher = watchFs(parent, (_, name) => {
+              if (name === basename(target) || (name === null && existsSync(target))) attach(true)
             })
           }
           watcher.on('error', failed)
@@ -2003,6 +2068,54 @@ export function createHerdrAgents({
         // What the watch waits for can come between the check and the watch.
         if (existsSync(awaited)) attach(true)
       }
+      /** Re-checks an Antigravity pane's active conversation when presence changes or status flips before a file exists. */
+      const refreshAgySession = async (): Promise<void> => {
+        if (over || !isAgy) return
+        if (resolvingAgy) {
+          resolveAgyAgain = true
+          return
+        }
+        resolvingAgy = true
+        if (currentPane !== undefined) agyConversations.delete(currentPane)
+        const located = await locate(chat)
+        resolvingAgy = false
+        if (over) return
+        if (
+          located.ok &&
+          located.value !== null &&
+          located.value.path !== undefined &&
+          located.value.path !== session
+        ) {
+          session = located.value.path
+          onFile = false
+          attach(true)
+        }
+        if (resolveAgyAgain) {
+          resolveAgyAgain = false
+          void refreshAgySession()
+        }
+      }
+      /** Watches Antigravity's `presence/` folder so a brand-new or switched conversation attaches immediately. */
+      const watchAgyPresence = () => {
+        if (over || !isAgy) return
+        const presenceDir = join(agyRoot, 'presence')
+        const targetDir = existsSync(presenceDir) ? presenceDir : existsSync(agyRoot) ? agyRoot : undefined
+        if (targetDir === undefined) return
+        presenceWatcher?.close()
+        presenceWatcher = undefined
+        try {
+          presenceWatcher = watchFs(targetDir, () => {
+            if (targetDir !== presenceDir && existsSync(presenceDir)) watchAgyPresence()
+            void refreshAgySession()
+          })
+          presenceWatcher.on('error', () => {
+            presenceWatcher?.close()
+            presenceWatcher = undefined
+          })
+        } catch {
+          presenceWatcher = undefined
+        }
+      }
       /** A tool stops running when its chat stops working, which can come with no write to the session file. */
       const statusWatch = (pane: string) =>
         new Promise<void>((started) => {
@@ -2010,7 +2123,8 @@ export function createHerdrAgents({
             onStart: started,
             onEvent: (line) => {
               if (!StatusChanged.safeParse(line).success) return
-              attach(true)
+              if (isAgy && session === undefined) void refreshAgySession()
+              else attach(true)
               tell()
             },
             onEnd: (failure) => {
@@ -2032,6 +2146,7 @@ export function createHerdrAgents({
       const onMoved = (moved: ChatId, pane: string) => {
         if (over || moved !== chat) return
         movedTo = pane
+        currentPane = pane
         if (!watching) return
         const old = stream
         stream = undefined
@@ -2047,9 +2162,12 @@ export function createHerdrAgents({
         }
         const found = located.value
         if (found === null) return
-        const { path, pane } = found
+        const { path, pane, kind } = found
+        isAgy = kind === 'agy'
+        currentPane = movedTo ?? pane
         session = path
         attach(false)
+        if (isAgy) watchAgyPresence()
         if (pane === undefined) return
         watching = true
         await statusWatch(movedTo ?? pane)

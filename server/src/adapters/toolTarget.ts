@@ -15,16 +15,41 @@ export type TargetContext = {
 
 const maxTarget = 200
 
-const shellTools = new Set(['Bash', 'PowerShell'])
-const fileTools = new Set(['Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Grep', 'Glob'])
-const webTools = new Set(['WebFetch'])
+const shellTools = new Set(['Bash', 'PowerShell', 'run_command'])
+const fileTools = new Set([
+  'Read',
+  'Write',
+  'Edit',
+  'MultiEdit',
+  'NotebookEdit',
+  'Grep',
+  'Glob',
+  'read_file',
+  'write_file',
+  'edit_file',
+  'view_file',
+  'write_to_file',
+  'replace_file_content',
+  'multi_replace_file_content',
+  'grep_search',
+  'find_by_name',
+  'list_dir',
+])
+const webTools = new Set(['WebFetch', 'read_url_content'])
 
 const Input = z.object({
   command: z.string().optional(),
+  CommandLine: z.string().optional(),
   file_path: z.string().optional(),
   notebook_path: z.string().optional(),
   path: z.string().optional(),
+  Path: z.string().optional(),
+  TargetFile: z.string().optional(),
+  AbsolutePath: z.string().optional(),
+  DirectoryPath: z.string().optional(),
+  SearchPath: z.string().optional(),
   url: z.string().optional(),
+  Url: z.string().optional(),
 })
 
 /** A word that is a program name, with no quote, dollar sign or slash after basename. */
@@ -88,13 +113,28 @@ function hostOf(url: string): string {
 export function toolTarget(name: string, input: unknown, context: TargetContext): string {
   const parsed = Input.safeParse(input)
   if (!parsed.success) return ''
-  const { command, file_path, notebook_path, path, url } = parsed.data
+  const {
+    command,
+    CommandLine,
+    file_path,
+    notebook_path,
+    path,
+    Path,
+    TargetFile,
+    AbsolutePath,
+    DirectoryPath,
+    SearchPath,
+    url,
+    Url,
+  } = parsed.data
   let target = ''
-  if (shellTools.has(name) && command !== undefined) target = programsOf(command)
+  const shellCmd = command ?? CommandLine
+  const webUrl = url ?? Url
+  if (shellTools.has(name) && shellCmd !== undefined) target = programsOf(shellCmd)
   else if (fileTools.has(name)) {
-    const file = file_path ?? notebook_path ?? path
+    const file = file_path ?? notebook_path ?? path ?? Path ?? TargetFile ?? AbsolutePath ?? DirectoryPath ?? SearchPath
     target = file === undefined ? '' : pathTarget(file, context)
-  } else if (webTools.has(name) && url !== undefined) target = hostOf(url)
+  } else if (webTools.has(name) && webUrl !== undefined) target = hostOf(webUrl)
   // A control character never reaches the client.
   return target.replace(/\p{Cc}/gu, '').slice(0, maxTarget)
 }

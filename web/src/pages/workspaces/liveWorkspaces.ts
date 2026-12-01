@@ -223,11 +223,9 @@ export function livePanes(workspaces: readonly Workspace[], machine: string): Wo
         },
         ...(claude
           ? { liveChat: `${machine}/${chat.id}`, takesCommands: takesCommands(chat.status) }
-          : {
-              notLive: agy
-                ? 'Transcript not live yet — messages sent below go straight to Antigravity'
-                : notLiveText.transcript,
-            }),
+          : agy
+            ? { liveChat: `${machine}/${chat.id}` }
+            : { notLive: notLiveText.transcript }),
       }
     }),
   )
