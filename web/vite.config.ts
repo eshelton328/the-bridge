@@ -11,9 +11,9 @@ type Env = Record<string, string | undefined>
  * no default target: http://127.0.0.1:5181 is the served server with the owner's real herdr session, and a probe's
  * taps on it start real chats there. With the variable unset or empty, there is no proxy.
  */
-export function apiProxy(env: Env = process.env): Record<string, string> {
+export function apiProxy(env: Env = process.env): Record<string, { readonly target: string; readonly ws: true }> {
   const target = env.BRIDGE_SERVER_URL?.trim() ?? ''
-  return target === '' ? {} : { '/api': target }
+  return target === '' ? {} : { '/api': { target, ws: true } }
 }
 
 /**

@@ -13,7 +13,7 @@ import {
 } from 'react'
 import { createSlotRecipeContext } from '../../styled-system/jsx'
 import { composer } from '../../styled-system/recipes'
-import { ArrowUpIcon, ClipIcon, CloseIcon, StopIcon, WarningIcon } from '../foundations/icons'
+import { ArrowUpIcon, ClipIcon, CloseIcon, MicIcon, StopIcon, WarningIcon } from '../foundations/icons'
 import { Button } from '../controls/button'
 import { Inline } from '../controls/layout'
 import { TextArea } from '../controls/text-field'
@@ -35,6 +35,9 @@ const AttachmentProgressFill = withContext('span', 'attachmentProgressFill')
 
 /** Where an attached file is: on its way up, ready to send, or failed. */
 export type ComposerAttachmentStatus = 'uploading' | 'ready' | 'failed'
+
+/** Live voice dictation state shown by the composer's microphone control. */
+export type ComposerVoiceState = 'idle' | 'connecting' | 'listening' | 'stopping'
 
 /** The share of an upload done, 0 to 1, as a whole per cent from 0 to 100. */
 function percentOf(progress: number | undefined): number | undefined {
@@ -202,6 +205,14 @@ export type ComposerProps = {
   running?: boolean | undefined
   /** Called when the user presses Stop. */
   onStop?: (() => void) | undefined
+  /** Live dictation state; renders active styling on the mic button and composer border when not `'idle'`. */
+  voiceState?: ComposerVoiceState | undefined
+  /** Called synchronously on press/keyboard activation to start live dictation (works inside iOS Safari tap gestures). */
+  onVoiceStart?: (() => void) | undefined
+  /** Called to stop live dictation (on second tap, hold release, or keyboard toggle). */
+  onVoiceStop?: (() => void) | undefined
+  /** Disables the microphone control independently of the composer. */
+  voiceDisabled?: boolean | undefined
   /**
    * Turns Send off while true, as `aria-disabled` is not enough for a
    * keyboard user: the send button is disabled and Enter sends nothing. The
@@ -340,6 +351,10 @@ export function Composer({
   onSend,
   running = false,
   onStop,
+  voiceState = 'idle',
+  onVoiceStart,
+  onVoiceStop,
+  voiceDisabled = false,
   sendDisabled = false,
   attachments = [],
   onRemoveAttachment,
@@ -574,6 +589,61 @@ export function Composer({
       Stop
     </Button>
   ) : null
+  // Supports both tap-to-toggle (< 350 ms) and press-and-hold (>= 350 ms) on the mic button,
+  // starting synchronously inside pointerdown for iOS Safari AudioContext gesture unlock.
+  const voicePress = useRef<{ downAt: number; startedOnDown: boolean; handledPointer: boolean }>({
+    downAt: 0,
+    startedOnDown: false,
+    handledPointer: false,
+  })
+  const voiceActive = voiceState !== 'idle'
+  const voiceControl =
+    onVoiceStart === undefined && onVoiceStop === undefined ? null : (
+      <Button
+        data-keyboard-keep=""
+        data-voice-button=""
+        variant={voiceActive ? 'dangerSoft' : undefined}
+        size={buttonSize}
+        iconOnly
+        keepIconSize
+        aria-label={voiceActive ? 'Stop dictation' : 'Start dictation'}
+        aria-pressed={voiceActive}
+        disabled={disabled || voiceDisabled}
+        onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
+          if (event.button !== 0 && event.pointerType === 'mouse') return
+          voicePress.current.handledPointer = true
+          voicePress.current.downAt = performance.now()
+          if (voiceState === 'idle') {
+            voicePress.current.startedOnDown = true
+            onVoiceStart?.()
+          } else {
+            voicePress.current.startedOnDown = false
+            onVoiceStop?.()
+          }
+        }}
+        onPointerUp={() => {
+          if (!voicePress.current.startedOnDown) return
+          const heldMs = performance.now() - voicePress.current.downAt
+          voicePress.current.startedOnDown = false
+          if (heldMs >= 350) onVoiceStop?.()
+        }}
+        onPointerCancel={() => {
+          if (!voicePress.current.startedOnDown) return
+          voicePress.current.startedOnDown = false
+          onVoiceStop?.()
+        }}
+        onClick={() => {
+          if (voicePress.current.handledPointer) {
+            voicePress.current.handledPointer = false
+            return
+          }
+          if (voiceState === 'idle') onVoiceStart?.()
+          else onVoiceStop?.()
+        }}
+      >
+        <MicIcon size={sendIconSize} />
+      </Button>
+    )
   const send = (
     <Button
       data-keyboard-keep=""
@@ -590,13 +660,14 @@ export function Composer({
   )
   if (inline) {
     return (
-      <Root layout="inline" {...fileDrop} {...focusChange}>
+      <Root layout="inline" data-voice-state={voiceState} {...fileDrop} {...focusChange}>
         {chips}
         <Row>
           {attach}
           <Text>{textArea}</Text>
           {model === undefined || model === null ? null : <Model>{model}</Model>}
           {stop}
+          {voiceControl}
           {send}
         </Row>
       </Root>
@@ -605,6 +676,7 @@ export function Composer({
   return (
     <Root
       ref={rootRef}
+      data-voice-state={voiceState}
       {...(folded ? { collapsed: true, 'data-collapsed': '' } : {})}
       {...fileDrop}
       {...focusChange}
@@ -619,6 +691,7 @@ export function Composer({
         </Inline>
         <Inline data-composer-group="end" gap="6">
           {stop}
+          {voiceControl}
           {send}
         </Inline>
       </Inline>

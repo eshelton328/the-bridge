@@ -75,6 +75,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { css, cx } from '../../../../styled-system/css/index.js'
+import { useDictation } from '../../../lib/dictation.ts'
 import { KEYBOARD_PROXY_EVENT } from '../../../lib/keyboardProxyEvent.ts'
 import { dropSkillWord, pickSkill, skillQuery } from '../../../lib/skillQuery.ts'
 import type { ChatEntry, ComposerState } from '../types.ts'
@@ -631,9 +632,25 @@ export function ChatPane(props: ChatPaneProps) {
     filesHeld: filesView?.blocked === true,
     notice,
   })
+  const voice = useDictation({
+    getText: () => latestRef.current,
+    onTextChange: onValueChange,
+    disabled: composer.notLive !== undefined,
+    hotkey: size !== 'side' && size !== 'sheet',
+  })
   // A chat that cannot send yet (d-117, a Codex chat until W8): its disabled composer sends nothing.
-  const send = (submitted: string): boolean | Promise<boolean> =>
-    composer.notLive !== undefined ? false : actions.send(submitted)
+  // Tapping Send while dictating flushes the trailing speech tail first and submits the full message in one tap.
+  const send = (submitted: string): boolean | Promise<boolean> => {
+    if (composer.notLive !== undefined) return false
+    if (voice.state !== 'idle') {
+      return voice.flushBeforeSend().then((flushed) => {
+        const finalText = flushed ?? submitted
+        if (finalText.trim() === '' && (filesView?.ready ?? 0) === 0) return false
+        return actions.send(finalText)
+      })
+    }
+    return actions.send(submitted)
+  }
   // With every file ready and no text, the composer submits '' (library beta.95).
   const sendDisabled = actions.tooLong || actions.sending || filesView?.blocked === true
   const onPicked = (event: ChangeEvent<HTMLInputElement>) => {
@@ -686,6 +703,13 @@ export function ChatPane(props: ChatPaneProps) {
       onSend={send}
       running={composer.running}
       onStop={actions.stop}
+      {...(voice.available
+        ? {
+            voiceState: voice.state,
+            onVoiceStart: voice.start,
+            onVoiceStop: voice.stop,
+          }
+        : {})}
       sendDisabled={sendDisabled}
       {...attachProps}
       // With the folders control (D4 137:2) the attach button is Figma's add button (137:5), a + that offers Add folder
@@ -769,6 +793,8 @@ export function ChatPane(props: ChatPaneProps) {
       <ComposerLine text={actions.line} onRetry={actions.retry} onClearInput={actions.clearInput} />
     ) : filesView?.line !== undefined ? (
       <ComposerLine text={filesView.line} />
+    ) : voice.line !== undefined ? (
+      <ComposerLine text={voice.line} />
     ) : null
   // The device's file picker, which the paperclip opens: any type, and no capture, so a phone offers Photos, Camera and
   // Files.

@@ -4,6 +4,7 @@
 // question here. Attach opens nothing: no file flow is designed (deviations).
 // Props only.
 import { Composer, ModelChip } from '@eshelton328/component-library-1701'
+import { useDictation } from '../../../lib/dictation.ts'
 import type { ToolkitDiscussion } from '../types.ts'
 
 export type ToolkitDiscussComposerProps = {
@@ -29,6 +30,10 @@ export function ToolkitDiscussComposer({
   onDraftChange,
   onSend,
 }: ToolkitDiscussComposerProps) {
+  const voice = useDictation({
+    getText: () => draft,
+    onTextChange: onDraftChange,
+  })
   return (
     <div data-figma={layer} data-keyboard-keep="">
       <Composer
@@ -36,8 +41,26 @@ export function ToolkitDiscussComposer({
         placeholder={discussion.placeholder}
         value={draft}
         onValueChange={onDraftChange}
-        onSubmit={onSend}
+        onSend={(text) => {
+          if (voice.state === 'idle') {
+            onSend(text)
+            return true
+          }
+          return voice.flushBeforeSend().then((flushed) => {
+            const finalText = flushed ?? text
+            if (finalText.trim() === '') return false
+            onSend(finalText)
+            return true
+          })
+        }}
         onAttach={attachWaits}
+        {...(voice.available
+          ? {
+              voiceState: voice.state,
+              onVoiceStart: voice.start,
+              onVoiceStop: voice.stop,
+            }
+          : {})}
         model={
           model ? (
             <span data-figma="model">
