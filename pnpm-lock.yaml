@@ -57,6 +57,9 @@ catalogs:
     '@types/web-push':
       specifier: 3.6.4
       version: 3.6.4
+    '@types/ws':
+      specifier: 8.18.1
+      version: 8.18.1
     '@vitejs/plugin-react':
       specifier: 6.3.0
       version: 6.3.0
@@ -117,6 +120,9 @@ catalogs:
     web-push:
       specifier: 3.6.7
       version: 3.6.7
+    ws:
+      specifier: 8.23.1
+      version: 8.23.1
     yaml:
       specifier: 2.9.1
       version: 2.9.1
@@ -195,6 +201,9 @@ importers:
       web-push:
         specifier: 'catalog:'
         version: 3.6.7(supports-color@8.1.1)
+      ws:
+        specifier: 'catalog:'
+        version: 8.23.1
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -205,6 +214,9 @@ importers:
       '@types/web-push':
         specifier: 'catalog:'
         version: 3.6.4
+      '@types/ws':
+        specifier: 'catalog:'
+        version: 8.18.1
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -1441,6 +1453,9 @@ packages:
 
   '@types/web-push@3.6.4':
     resolution: {integrity: sha512-GnJmSr40H3RAnj0s34FNTcJi1hmWFV5KXugE0mYWnYhgTAHLJ/dJKAwDmvPJYMke0RplY2XE9LnM4hqSqKIjhQ==}
+
+  '@types/ws@8.18.1':
+    resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
@@ -4172,6 +4187,10 @@ snapshots:
   '@types/unist@3.0.3': {}
 
   '@types/web-push@3.6.4':
+    dependencies:
+      '@types/node': 24.19.2
+
+  '@types/ws@8.18.1':
     dependencies:
       '@types/node': 24.19.2
 

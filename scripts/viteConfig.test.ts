@@ -25,7 +25,7 @@ void test("the check adds no preview server hook, which would turn off vite prev
 void test('with BRIDGE_SERVER_URL set, the servers start and the proxy sends /api to it', () => {
   const env = { BRIDGE_SERVER_URL: 'http://127.0.0.1:5999' }
   requireServerUrl(env).config({}, serve)
-  assert.deepEqual(apiProxy(env), { '/api': 'http://127.0.0.1:5999' })
+  assert.deepEqual(apiProxy(env), { '/api': { target: 'http://127.0.0.1:5999', ws: true } })
 })
 
 void test('the build, Vitest and Storybook start without BRIDGE_SERVER_URL, with no proxy', () => {

@@ -1017,3 +1017,14 @@ export function GitHubIcon(props: IconProps) {
     </Svg>
   )
 }
+
+/** A microphone, for live voice dictation in Composer. Drawn on the 24 grid in the set's style (stroke 2, round caps and joins). */
+export function MicIcon(props: IconProps) {
+  return (
+    <Svg {...props} strokeWidth="2">
+      <path d="M12 2C10.343 2 9 3.343 9 5V11C9 12.657 10.343 14 12 14C13.657 14 15 12.657 15 11V5C15 3.343 13.657 2 12 2Z" />
+      <path d="M19 10V11C19 14.866 15.866 18 12 18C8.134 18 5 14.866 5 11V10" />
+      <path d="M12 18V22M8 22H16" />
+    </Svg>
+  )
+}

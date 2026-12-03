@@ -332,6 +332,16 @@ export {
   NoteMessage,
 } from './transcripts.ts'
 export {
+  maxSttAudioChunkBytes,
+  maxSttDelayMs,
+  maxSttTextChars,
+  minSttDelayMs,
+  SttClientMessage,
+  SttErrorCode,
+  SttServerMessage,
+  SttStatusResponse,
+} from './stt.ts'
+export {
   ChatEffort,
   ChatKind,
   ChatParent,

@@ -72,6 +72,14 @@ export const composer = defineSlotRecipe({
       borderStyle: 'solid',
       borderColor: 'border.default',
       _focusWithin: { borderColor: 'border.selected' },
+      // Active live voice dictation highlights the composer border so listening state is unmistakable.
+      '&[data-voice-state="connecting"], &[data-voice-state="connecting"]:focus-within': {
+        borderColor: 'border.active',
+      },
+      '&[data-voice-state="listening"], &[data-voice-state="listening"]:focus-within, &[data-voice-state="stopping"], &[data-voice-state="stopping"]:focus-within':
+        {
+          borderColor: 'status.danger.border',
+        },
       // A file is over the composer (onAddFiles); it wins over the focus colour.
       '&[data-drop-target], &[data-drop-target]:focus-within': { borderColor: 'border.active', borderStyle: 'dashed' },
       // The caret is the accent colour, as Workbench D1 105:240 draws it.

@@ -8,9 +8,11 @@
 // box each sit in a library `ChatColumn`, so on a wide screen they keep one readable column in the middle and line
 // up (R1); the panel and the pages of the Figma frames are narrower than it, so there they fill. Props only.
 import { ChatColumn, Composer, ScrollFrame, Stack } from '@eshelton328/component-library-1701'
+import { useState } from 'react'
+import { useDictation } from '../../../lib/dictation.ts'
 import type { ComponentProps, ReactNode } from 'react'
 import { css, cx } from '../../../../styled-system/css/index.js'
-import { draftProps, type InboxDiscussion, type InboxDrafts } from '../types.ts'
+import type { InboxDiscussion, InboxDrafts } from '../types.ts'
 import { DiscussionEmpty } from './DiscussionEmpty.tsx'
 import { DiscussionEntry } from './DiscussionEntry.tsx'
 import type { ProposalControl } from './ProposalCard.tsx'
@@ -70,6 +72,16 @@ export function DiscussionThread({
   gap = '12',
 }: DiscussionThreadProps) {
   const empty = discussion.entries.length === 0 ? discussion.empty : undefined
+  const [localDraft, setLocalDraft] = useState('')
+  const draftValue = drafts === undefined ? localDraft : (drafts.values.discussion ?? '')
+  const setDraftValue = (next: string) => {
+    if (drafts === undefined) setLocalDraft(next)
+    else drafts.onChange('discussion', next)
+  }
+  const voice = useDictation({
+    getText: () => draftValue,
+    onTextChange: setDraftValue,
+  })
   return (
     <ScrollFrame
       className={frameClassName}
@@ -85,11 +97,27 @@ export function DiscussionThread({
           <Composer
             label={discussion.placeholder}
             placeholder={discussion.placeholder}
-            {...draftProps(drafts, 'discussion')}
+            value={draftValue}
+            onValueChange={setDraftValue}
+            {...(voice.available
+              ? {
+                  voiceState: voice.state,
+                  onVoiceStart: voice.start,
+                  onVoiceStop: voice.stop,
+                }
+              : {})}
             onSend={(text) => {
-              if (onSend !== undefined) return onSend(text)
-              drafts?.onChange('discussion', '')
-              return true
+              const submit = (finalText: string) => {
+                if (onSend !== undefined) return onSend(finalText)
+                setDraftValue('')
+                return true
+              }
+              if (voice.state === 'idle') return submit(text)
+              return voice.flushBeforeSend().then((flushed) => {
+                const finalText = flushed ?? text
+                if (finalText.trim() === '') return false
+                return submit(finalText)
+              })
             }}
           />
         </ChatColumn>

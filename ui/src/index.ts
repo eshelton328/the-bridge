@@ -273,6 +273,7 @@ export {
   LoopIcon,
   MapIcon,
   MaximizeIcon,
+  MicIcon,
   MoreIcon,
   MoveIcon,
   NextIcon,
@@ -348,7 +349,12 @@ export type {
 export { Message } from './parts/message'
 export type { MessageFrom, MessageProps } from './parts/message'
 export { Composer } from './parts/composer'
-export type { ComposerAttachment, ComposerAttachmentStatus, ComposerProps } from './parts/composer'
+export type {
+  ComposerAttachment,
+  ComposerAttachmentStatus,
+  ComposerProps,
+  ComposerVoiceState,
+} from './parts/composer'
 export { NavRail } from './parts/nav-rail'
 export type { NavRailProps } from './parts/nav-rail'
 export type { NavItem } from './parts/nav-item'

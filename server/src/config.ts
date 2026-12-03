@@ -24,6 +24,13 @@ const Env = z.object({
   BRIDGE_LINEAR_KEY_FILE: path.optional(),
   BRIDGE_QA_HELPER_DIR: path.optional(),
   BRIDGE_BRAIN_READ_ONLY: z.literal('1', 'must be unset or 1').optional(),
+  BRIDGE_STT_URL: z
+    .string()
+    .regex(/^wss?:\/\/127\.0\.0\.1:\d+\/\S*$/, 'must be a loopback ws:// or wss:// URL')
+    .optional(),
+  BRIDGE_STT_PYTHON: path.optional(),
+  BRIDGE_STT_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  BRIDGE_STT_MODEL: z.string().min(1).max(200).optional(),
   BRIDGE_PUSH_SUBJECT: z
     .string()
     .regex(/^(mailto:|https:\/\/)\S+$/, 'must be a mailto: or https:// URL')
@@ -60,6 +67,14 @@ export type Config = {
    * each write fails, and no other port may write in the brain folder.
    */
   readonly brainReadOnly: boolean
+  /** Optional external loopback WebSocket URL for the local STT worker. */
+  readonly sttUrl: string | null
+  /** Python interpreter for spawning the local STT worker; defaults to <brainDir>/_local/venvs/stt/bin/python. */
+  readonly sttPython: string
+  /** Loopback port for the managed STT worker when spawned on demand (defaults to port + 1). */
+  readonly sttPort: number
+  /** MLX model ID for the local STT worker. */
+  readonly sttModel: string
 }
 
 /** The config from the environment, or one line for each variable that is missing or wrong. */
@@ -83,5 +98,9 @@ export function readConfig(env: Readonly<Record<string, string | undefined>>): R
     linearKeyFile: e.BRIDGE_LINEAR_KEY_FILE ?? null,
     qaHelperDir: e.BRIDGE_QA_HELPER_DIR ?? null,
     brainReadOnly: e.BRIDGE_BRAIN_READ_ONLY === '1',
+    sttUrl: e.BRIDGE_STT_URL ?? null,
+    sttPython: e.BRIDGE_STT_PYTHON ?? join(e.BRIDGE_BRAIN_DIR, '_local', 'venvs', 'stt', 'bin', 'python'),
+    sttPort: e.BRIDGE_STT_PORT ?? (e.BRIDGE_PORT < 65535 ? e.BRIDGE_PORT + 1 : 5182),
+    sttModel: e.BRIDGE_STT_MODEL ?? 'mlx-community/Voxtral-Mini-4B-Realtime-2602-4bit',
   })
 }

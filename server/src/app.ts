@@ -20,6 +20,7 @@ import { createSideAnswers } from './services/sideAnswers.ts'
 import { clientErrorsRoutes } from './routes/clientErrors.ts'
 import { eventsRoutes } from './routes/events.ts'
 import { pushRoutes } from './routes/push.ts'
+import { sttRoutes } from './routes/stt.ts'
 import { uploadsRoutes } from './routes/uploads.ts'
 import { workspacesRoutes } from './routes/workspaces.ts'
 import type { AgentPort } from './services/agentPort.ts'
@@ -33,6 +34,7 @@ import { noQueue, type Queue } from './services/queue.ts'
 import { createLiveEvents, type InboxWatch } from './services/liveEvents.ts'
 import { createNewChats } from './services/newChats.ts'
 import { createPushSeen, type PushSeen, type PushStore } from './services/push.ts'
+import { noStt, type SttPort } from './services/stt.ts'
 import { defaultChunkBytes, type UploadStore } from './services/uploadStore.ts'
 
 export type AppDeps = {
@@ -66,6 +68,8 @@ export type AppDeps = {
   readonly queue?: Queue
   /** The Architecture tab (f-008 increment two); with none, each architecture route answers 500. */
   readonly architecture?: Architecture
+  /** Live speech-to-text (ideas/speech-to-text.md); with none, status reports unavailable. */
+  readonly stt?: SttPort
 }
 
 /** The store of an app with none: each call fails, so an upload answers 500 and is logged. */
@@ -135,6 +139,7 @@ export function createApp({
   qa = noQa,
   queue = noQueue,
   architecture = noArchitecture,
+  stt = noStt,
 }: AppDeps) {
   const live = createLiveEvents(
     agents,
@@ -184,6 +189,7 @@ export function createApp({
       .route('/api/projects', queueRoutes(queue, log))
       .route('/api/projects', projectsRoutes(projects, log))
       .route('/api/projects', architectureRoutes(architecture, log))
+      .route('/api/stt', sttRoutes(stt))
       .route('/api/client-errors', clientErrorsRoutes(log, createRateLimit(60, 60_000)))
       .notFound((c) => errorJson(c, 'not-found', { path: c.req.path, message: 'no route has this path' }))
       // A throw that no route caught: the log gets the error and its causes, the client the request ID.

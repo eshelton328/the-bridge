@@ -4,6 +4,7 @@
 // readable lines when the terminal is a TTY (d-115).
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { serve } from '@hono/node-server'
 import { createClaudeArtifactFinder } from './adapters/claudeArtifacts.ts'
 import { claudeSideRunner, claudeVersion } from './adapters/claudeSide.ts'
@@ -35,6 +36,7 @@ import { createDiskUploads } from './adapters/diskUploads.ts'
 import { createWebPushSender } from './adapters/webPushSender.ts'
 import { createHerdrAgents } from './adapters/herdrAgents.ts'
 import { createHerdrBranchOwners } from './adapters/herdrBranchOwners.ts'
+import { createLocalStt } from './adapters/localStt.ts'
 import { processAncestors } from './adapters/processAncestors.ts'
 import { sipsConvert } from './adapters/sipsConvert.ts'
 import { createApp } from './app.ts'
@@ -57,6 +59,7 @@ import { createQueue } from './services/queue.ts'
 import { createLinearIssues } from './adapters/linearGraphql.ts'
 import { createPushSeen } from './services/push.ts'
 import { createPushNotifier } from './services/pushNotifier.ts'
+import { attachSttWebSocket } from './routes/stt.ts'
 
 const config = readConfig(process.env)
 if (!config.ok) {
@@ -181,6 +184,15 @@ const architecture = createArchitecture({
     log.warn('architecture run failed', { code: fault.code })
   },
 })
+const stt = createLocalStt({
+  url: config.value.sttUrl,
+  python: config.value.sttPython,
+  script: join(dirname(fileURLToPath(import.meta.url)), '..', 'stt', 'worker.py'),
+  port: config.value.sttPort,
+  model: config.value.sttModel,
+  env: process.env,
+  log,
+})
 const server = serve(
   {
     fetch: createApp({
@@ -212,6 +224,7 @@ const server = serve(
       }),
       queue: createQueue({ brain: brainProjects, projects, linear, localStore: createDiskQueueStore(projectsRoot) }),
       architecture,
+      stt,
     }).fetch,
     port,
     hostname: '127.0.0.1',
@@ -224,6 +237,13 @@ const server = serve(
     })
   },
 )
+attachSttWebSocket(server, { stt, owner, log })
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.once(signal, () => {
+    stt.shutdown?.()
+    server.close()
+  })
+}
 server.on('error', (err) => {
   log.fatal('server error', { err })
   process.exitCode = 1

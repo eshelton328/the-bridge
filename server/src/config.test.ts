@@ -32,8 +32,18 @@ describe('config', () => {
         linearKeyFile: null,
         qaHelperDir: null,
         brainReadOnly: false,
+        sttUrl: null,
+        sttPython: '/tmp/brain/_local/venvs/stt/bin/python',
+        sttPort: 5182,
+        sttModel: 'mlx-community/Voxtral-Mini-4B-Realtime-2602-4bit',
       },
     })
+  })
+
+  it('validates optional BRIDGE_STT_URL as loopback only', () => {
+    const okRead = readConfig({ ...env, BRIDGE_STT_URL: 'ws://127.0.0.1:5189/v1/stt' })
+    expect(okRead.ok ? okRead.value.sttUrl : undefined).toBe('ws://127.0.0.1:5189/v1/stt')
+    expect(readConfig({ ...env, BRIDGE_STT_URL: 'ws://example.com:5189/v1/stt' }).ok).toBe(false)
   })
 
   it('takes the Claude settings file from BRIDGE_CLAUDE_SETTINGS when it is set', () => {
