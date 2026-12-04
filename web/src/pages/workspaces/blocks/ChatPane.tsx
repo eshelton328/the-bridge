@@ -683,6 +683,7 @@ export function ChatPane(props: ChatPaneProps) {
     collapsible &&
     !focused &&
     text === '' &&
+    voice.state === 'idle' &&
     (files === undefined ? composer.attachments.length : (filesView?.chips.length ?? 0)) === 0 &&
     composer.notLive === undefined
   const chip =
