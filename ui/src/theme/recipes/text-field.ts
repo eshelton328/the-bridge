@@ -102,6 +102,7 @@ export const textField = defineSlotRecipe({
       py: '8',
       minH: 'control.xl',
       resize: 'vertical',
+      '&[data-autoresize]': { resize: 'none' },
       '&[data-icon]': { ps: iconStart('10') },
     },
     helperText: { textStyle: 'small', color: 'fg.muted' },

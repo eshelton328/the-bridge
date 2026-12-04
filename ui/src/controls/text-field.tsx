@@ -1,5 +1,5 @@
 import { Field } from '@ark-ui/react/field'
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { createSlotRecipeContext } from '../../styled-system/jsx'
 import { textField, type TextFieldVariantProps } from '../../styled-system/recipes'
 import type { Scalar } from './scalar'
@@ -158,16 +158,86 @@ export type TextAreaProps = TextFieldBaseProps & {
 }
 
 /**
+ * Measures and updates an auto-resizing textarea without collapsing its parent container during reflow.
+ *
+ * `@zag-js/auto-resize` sets `height: auto` inside `requestAnimationFrame` on every value update; inside a
+ * `ScrollFrame` footer, that momentary shrink expands the sibling scroller, clamps its `scrollTop` upward, and fires
+ * a stray scroll event that unpins the transcript when live dictation or typing streams past line 2. Locking the
+ * parent's `minHeight` around the `height: auto` measurement keeps the footer height constant during measurement so
+ * sibling scrollers never clamp or jump.
+ */
+function syncTextareaHeight(el: HTMLTextAreaElement) {
+  const style = getComputedStyle(el)
+  const parent = el.parentElement
+  const prevParentHeight = parent !== null ? parent.offsetHeight : 0
+  if (parent !== null && prevParentHeight > 0) parent.style.minHeight = `${String(prevParentHeight)}px`
+  try {
+    el.style.height = 'auto'
+    const raw =
+      style.boxSizing === 'content-box'
+        ? el.scrollHeight - (Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom))
+        : el.scrollHeight + Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth)
+    const max = style.maxHeight !== 'none' ? Number.parseFloat(style.maxHeight) : Number.POSITIVE_INFINITY
+    const capped = Number.isFinite(max) && raw > max
+    const nextHeight = capped ? max : raw
+    const nextOverflow = capped ? 'scroll' : 'hidden'
+    if (el.style.overflowY !== nextOverflow) el.style.overflowY = nextOverflow
+    el.style.height = `${String(nextHeight)}px`
+  } finally {
+    if (parent !== null) parent.style.minHeight = ''
+  }
+}
+
+/**
  * A text input of more than one line with a label, such as the notes field or a prompt. `textSize="sm"` sets the
  * text in `bodySm`, as the Inbox prompt editor does.
  */
 export function TextArea({ autoresize, rows, onKeyDown, ...props }: TextAreaProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const resize = autoresize === true
+
+  useLayoutEffect(() => {
+    const el = textareaRef.current
+    if (!resize || el === null) return
+    syncTextareaHeight(el)
+  }, [resize, props.value, props.placeholder, rows])
+
+  useEffect(() => {
+    const el = textareaRef.current
+    if (!resize || el === null) return undefined
+    const onSync = () => {
+      syncTextareaHeight(el)
+    }
+    el.addEventListener('input', onSync)
+    const form = el.form
+    form?.addEventListener('reset', onSync)
+    let lastWidth = el.clientWidth
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? el.clientWidth
+      if (Math.abs(width - lastWidth) < 0.5) return
+      lastWidth = width
+      syncTextareaHeight(el)
+    })
+    observer.observe(el)
+    const doc = el.ownerDocument
+    doc.fonts?.addEventListener('loadingdone', onSync)
+    return () => {
+      el.removeEventListener('input', onSync)
+      form?.removeEventListener('reset', onSync)
+      observer.disconnect()
+      doc.fonts?.removeEventListener('loadingdone', onSync)
+      el.style.height = ''
+      el.style.overflowY = ''
+    }
+  }, [resize])
+
   return (
     <Frame {...props}>
       <WithIcon icon={props.icon} multiline>
         <Textarea
+          ref={textareaRef}
           {...inputProps(props)}
-          {...(autoresize === undefined ? {} : { autoresize })}
+          {...(resize ? { 'data-autoresize': '' } : {})}
           {...(rows === undefined ? {} : { rows })}
           {...(onKeyDown === undefined ? {} : { onKeyDown })}
           {...(hasIcon(props.icon) ? { 'data-icon': '' } : {})}
