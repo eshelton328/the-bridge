@@ -19,6 +19,7 @@ import {
   WorkspaceId,
   type AnswerDialogRequest,
   type PaneDialog,
+  type TerminalInputRequest,
 } from '@bridge/contract'
 import { err, ok, type Result } from '@bridge/shared'
 import { builtinCommands } from './claudeSkills.ts'
@@ -171,6 +172,10 @@ export type FakeAgents = AgentPort & {
   readonly showDialog: (chat: ChatId, dialog: PaneDialog | null) => void
   /** Each dialog answer that reached a chat, in order. */
   readonly dialogAnswers: () => ({ readonly chat: ChatId } & AnswerDialogRequest)[]
+  /** Sets a shell chat's terminal output text, bumping its revision. */
+  readonly setTerminal: (chat: ChatId, text: string, truncated?: boolean) => void
+  /** Each terminal input sent to a shell chat, in order. */
+  readonly terminalInputs: () => ({ readonly chat: ChatId } & TerminalInputRequest)[]
   /** Each prompt and stop that a chat got, in order. */
   readonly inputs: () => FakeInput[]
   /** Puts `text` in a chat's input box, as the owner typing in its terminal; '' empties the box. */
@@ -305,6 +310,8 @@ export function createFakeAgents(
   const dropEnter = new Set<ChatId>()
   const dialogs = new Map<ChatId, PaneDialog>()
   const answered: ({ readonly chat: ChatId } & AnswerDialogRequest)[] = []
+  const terminals = new Map<ChatId, { text: string; revision: number; truncated: boolean }>()
+  const sentTerminal: ({ readonly chat: ChatId } & TerminalInputRequest)[] = []
   /** The dialog a chat shows while it needs the owner, as the port reads it. */
   const dialogOf = (chat: ChatId): Result<DialogRead, AgentPortError> => {
     if ('error' in answer) return err(answer.error)
@@ -863,6 +870,26 @@ export function createFakeAgents(
         return Promise.resolve(ok('dialogChanged'))
       dialogs.delete(chat)
       answered.push({ chat, id, n })
+      return Promise.resolve(ok('sent'))
+    },
+    setTerminal: (chat, text, truncated = false) => {
+      const prev = terminals.get(chat)
+      terminals.set(chat, { text, revision: (prev?.revision ?? 0) + 1, truncated })
+    },
+    terminalInputs: () => [...sentTerminal],
+    readTerminal(chat) {
+      if ('error' in answer) return Promise.resolve(err(answer.error))
+      const found = chatOf(chat)
+      if (found === undefined) return Promise.resolve(ok('notFound'))
+      if (found.kind !== 'shell') return Promise.resolve(ok('notShell'))
+      return Promise.resolve(ok(terminals.get(chat) ?? { text: '', revision: 0, truncated: false }))
+    },
+    sendTerminalInput(chat, input) {
+      if ('error' in answer) return Promise.resolve(err(answer.error))
+      const found = chatOf(chat)
+      if (found === undefined) return Promise.resolve(ok('notFound'))
+      if (found.kind !== 'shell') return Promise.resolve(ok('notShell'))
+      sentTerminal.push({ chat, ...input })
       return Promise.resolve(ok('sent'))
     },
     clearInputBox(chat) {

@@ -25,6 +25,7 @@ import type {
   RestartModelResponse,
   AnswerDialogRequest,
   PaneDialog,
+  TerminalInputRequest,
 } from '@bridge/contract'
 import type { Result } from '@bridge/shared'
 
@@ -339,10 +340,24 @@ export type AgentPort = {
    * nothing. The answer ends when `signal` aborts.
    */
   askSide(chat: ChatId, question: string, signal: AbortSignal): Promise<Result<SideOutcome, AgentPortError>>
-  /** The dialog that a Claude chat that waits for the owner shows on its screen (R69, d-125). */
+  /** The dialog that a Claude or Antigravity chat that waits for the owner shows on its screen (R69, d-125). */
   readDialog(chat: ChatId): Promise<Result<DialogRead, AgentPortError>>
   /** Picks option `n` of the dialog `id`, only while the chat's screen shows that dialog (R69). */
   answerDialog(chat: ChatId, answer: AnswerDialogRequest): Promise<Result<DialogOutcome, AgentPortError>>
+  /** Reads recent ANSI terminal output for a shell pane (`notShell` for an agent chat, `notFound` when missing). */
+  readTerminal(
+    chat: ChatId,
+  ): Promise<
+    Result<
+      { readonly text: string; readonly revision: number; readonly truncated: boolean } | 'notFound' | 'notShell',
+      AgentPortError
+    >
+  >
+  /** Sends literal text and/or allowlisted key presses to a shell pane (`notShell` for an agent chat). */
+  sendTerminalInput(
+    chat: ChatId,
+    input: TerminalInputRequest,
+  ): Promise<Result<'sent' | 'notFound' | 'notShell', AgentPortError>>
   /**
    * Gives the split of `tab` at `path` (from the tree's root; empty for the root) the share `ratio` for its first
    * part; `notFound` for no such tab or split.

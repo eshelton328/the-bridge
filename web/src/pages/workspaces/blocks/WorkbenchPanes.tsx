@@ -26,6 +26,7 @@
 import { SplitPanes } from '@eshelton328/component-library-1701'
 import type { ChatWidth } from '../../../lib/deviceSettings.ts'
 import type { ResizePart, WorkbenchPane, WorkspacesData, WorkspacesUi } from '../types.ts'
+import type { TerminalSource } from '../liveTerminal.ts'
 import type { CopyReply } from './ChatEntryView.tsx'
 import type { SkillLists } from './skillLists.ts'
 import { liveSkillList } from './useSkillRows.ts'
@@ -83,6 +84,8 @@ export type WorkbenchPanesProps = {
   dialogOf?: ((chat: string) => ChatDialog | undefined) | undefined
   /** Reads each live chat's transcript while its pane shows (ChatPane); fixtures have none. */
   transcripts?: TranscriptWatch | undefined
+  /** A live shell pane's terminal source, by pane id; none for sample shells or non-shell panes. */
+  terminalOf?: ((chat: string) => TerminalSource | undefined) | undefined
   /** How wide the chat draws on the tablet and the desktop (Settings → Appearance); full when not set. */
   chatWidth?: ChatWidth | undefined
   /** Reads each live Claude chat's "/" list each time it opens (review R34); fixtures have none. */
@@ -118,6 +121,7 @@ export function WorkbenchPanes({
   pendingOf,
   dialogOf,
   transcripts,
+  terminalOf,
   chatWidth,
   skillLists,
   onCopy,
@@ -355,6 +359,14 @@ export function WorkbenchPanes({
             lines={pane.lines}
             prompt={pane.prompt}
             notLive={pane.notLive}
+            terminal={terminalOf?.(pane.id)}
+            onFocusPane={
+              live === undefined
+                ? undefined
+                : () => {
+                    live.focus(pane.id)
+                  }
+            }
             figma={data.layers?.shell}
           />
         )}

@@ -13,6 +13,7 @@ import type { ChatWidth } from '../../../lib/deviceSettings.ts'
 import type { ReactNode } from 'react'
 import { css } from '../../../../styled-system/css/index.js'
 import type { WorkspacesData, WorkspacesUi } from '../types.ts'
+import type { TerminalSource } from '../liveTerminal.ts'
 import type { CopyReply } from './ChatEntryView.tsx'
 import type { ChatDialog } from './chatDialog.ts'
 import type { ChatFiles, ChatPending, TranscriptWatch } from './ChatPane.tsx'
@@ -44,6 +45,8 @@ export type WorkspaceTabsProps = {
   dialogOf?: ((chat: string) => ChatDialog | undefined) | undefined
   /** Reads each live chat's transcript while its pane shows (ChatPane); fixtures have none. */
   transcripts?: TranscriptWatch | undefined
+  /** A live shell pane's terminal source, by pane id; none for sample shells or non-shell panes. */
+  terminalOf?: ((chat: string) => TerminalSource | undefined) | undefined
   /** How wide the chat draws on the tablet and the desktop (Settings → Appearance); full when not set. */
   chatWidth?: ChatWidth | undefined
   /** Reads each live Claude chat's "/" list each time it opens (review R34); fixtures have none. */
@@ -85,6 +88,7 @@ export function WorkspaceTabs({
   pendingOf,
   dialogOf,
   transcripts,
+  terminalOf,
   chatWidth,
   skillLists,
   onCopy,
@@ -120,6 +124,7 @@ export function WorkspaceTabs({
         pendingOf={pendingOf}
         dialogOf={dialogOf}
         transcripts={transcripts}
+        terminalOf={terminalOf}
         chatWidth={chatWidth}
         skillLists={skillLists}
         onCopy={onCopy}

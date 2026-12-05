@@ -30,6 +30,7 @@ import {
   ModelAlias,
   LocalIdPart,
   type MachineId,
+  maxTerminalChars,
   PaneId,
   type RestartModelResponse,
   SessionId,
@@ -442,6 +443,14 @@ type SendSteps = { boxMs?: number; promptMs?: number; checkMs?: number; checkRea
 const msSince = (start: number) => Date.now() - start
 
 const PaneRead = z.object({ read: z.object({ text: z.string() }) })
+const TerminalPaneRead = z.object({
+  read: z.object({
+    text: z.string(),
+    revision: z.number().int().nonnegative().optional(),
+    truncated: z.boolean().optional(),
+  }),
+})
+const shellReadLines = 400
 
 /** The hash of a prompt as the box can show it (`promptKey`). */
 const hashOf = (key: string) => createHash('sha256').update(key).digest('hex')
@@ -1537,6 +1546,53 @@ export function createHerdrAgents({
       if (!sent.ok) answered.delete(pane)
       if (!sent.ok) return sent
       return ok(sent.value === 'sent' ? 'sent' : 'dialogChanged')
+    },
+    async readTerminal(chat) {
+      const { machine: on } = splitId(chat)
+      if (on !== machine) return ok('notFound')
+      const [agents, panes] = await Promise.all([call('agent.list', AgentList), call('pane.list', PaneList)])
+      if (!agents.ok) return agents
+      if (!panes.ok) return panes
+      const shared = sharedSessions(agents.value.agents)
+      if (agents.value.agents.filter(isChat).some((a) => chatIdOf(a, shared) === chat)) return ok('notShell')
+      const agentPanes = new Set(agents.value.agents.filter(isChat).map((a) => a.pane_id))
+      const pane = panes.value.panes.find((p) => !agentPanes.has(p.pane_id) && shellIdOf(p) === chat)
+      if (pane === undefined) return ok('notFound')
+      const read = await paneWrite('pane.read', TerminalPaneRead, {
+        pane_id: pane.pane_id,
+        source: 'recent',
+        lines: shellReadLines,
+        format: 'ansi',
+        strip_ansi: false,
+      })
+      if (!read.ok) return read
+      if (read.value === 'notFound') return ok('notFound')
+      const raw = read.value.read.text
+      const cut = raw.length > maxTerminalChars
+      return ok({
+        text: cut ? raw.slice(-maxTerminalChars) : raw,
+        revision: read.value.read.revision ?? 0,
+        truncated: (read.value.read.truncated ?? false) || cut,
+      })
+    },
+    async sendTerminalInput(chat, { text, keys }) {
+      const { machine: on } = splitId(chat)
+      if (on !== machine) return ok('notFound')
+      const [agents, panes] = await Promise.all([call('agent.list', AgentList), call('pane.list', PaneList)])
+      if (!agents.ok) return agents
+      if (!panes.ok) return panes
+      const shared = sharedSessions(agents.value.agents)
+      if (agents.value.agents.filter(isChat).some((a) => chatIdOf(a, shared) === chat)) return ok('notShell')
+      const agentPanes = new Set(agents.value.agents.filter(isChat).map((a) => a.pane_id))
+      const pane = panes.value.panes.find((p) => !agentPanes.has(p.pane_id) && shellIdOf(p) === chat)
+      if (pane === undefined) return ok('notFound')
+      const sent = await paneWrite('pane.send_input', AnyReply, {
+        pane_id: pane.pane_id,
+        ...(text !== undefined ? { text } : {}),
+        ...(keys !== undefined ? { keys } : {}),
+      })
+      if (!sent.ok) return sent
+      return ok(sent.value === 'notFound' ? 'notFound' : 'sent')
     },
     async clearInputBox(chat) {
       const target = await agentPane(chat)

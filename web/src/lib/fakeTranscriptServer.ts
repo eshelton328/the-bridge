@@ -78,6 +78,8 @@ import {
   ChatCommandRequest,
   ClearInputRequest,
   ErrorBody,
+  TerminalInputRequest,
+  TerminalResponse,
   maxTranscriptEntries,
   SendPromptRequest,
   type SendResult,
@@ -207,6 +209,12 @@ export function fakeTranscriptServer({ streams: mode = 'open', uploads: uploadOp
   /** The send ID of each result read, in order. */
   const resultReads: string[] = []
   let resultAnswer: ((chat: string, send: string) => Response | Promise<Response>) | undefined
+  /** Live shell terminal output by server chat ID. */
+  const terminals = new Map<string, { text: string; revision: number; truncated: boolean }>()
+  /** The chat of each terminal read, in order. */
+  const terminalReads: string[] = []
+  /** Each terminal input sent, in order. */
+  const terminalInputs: { chat: string; request: TerminalInputRequest }[] = []
 
   /** The result of a send's answer, as the server's `resultOf` maps its outcome. */
   const resultOfAnswer = async (res: Response): Promise<SendResult> => {
@@ -417,6 +425,13 @@ export function fakeTranscriptServer({ streams: mode = 'open', uploads: uploadOp
     commands,
     skillReads,
     skillPaths,
+    terminalReads,
+    terminalInputs,
+    /** Sets the live terminal ANSI output of shell `chat`. */
+    setTerminal: (chat: string, text: string, truncated = false) => {
+      const prev = terminals.get(chat)
+      terminals.set(chat, { text, revision: (prev?.revision ?? 0) + 1, truncated })
+    },
     /** Sets the skills of `chat` after the built-ins, as the server reads them from its folders. */
     setSkills: (chat: string, list: readonly ChatSkill[]) => {
       skills.set(chat, [...list])
@@ -578,6 +593,31 @@ export function fakeTranscriptServer({ streams: mode = 'open', uploads: uploadOp
         return act(decodeURIComponent(action[1] ?? ''), route, init)
       }
       const [pathname = '', search = ''] = path.split('?')
+      const termRead = /^\/api\/chats\/([^/]+)\/terminal$/.exec(pathname)
+      if (termRead !== null && (init?.method ?? 'GET') === 'GET') {
+        const chat = decodeURIComponent(termRead[1] ?? '')
+        terminalReads.push(chat)
+        const state = terminals.get(chat) ?? { text: '$ ', revision: 1, truncated: false }
+        const body = TerminalResponse.parse({
+          chat,
+          text: state.text,
+          revision: state.revision,
+          truncated: state.truncated,
+        })
+        return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+      }
+      const termInput = /^\/api\/chats\/([^/]+)\/terminal\/input$/.exec(pathname)
+      if (termInput !== null && init?.method === 'POST') {
+        const chat = decodeURIComponent(termInput[1] ?? '')
+        const parsed = TerminalInputRequest.safeParse(readBody(init))
+        if (!parsed.success)
+          return errorAnswer(
+            { kind: 'invalid-input', issues: ['the body'], message: 'Invalid input', requestId: 'r-400' },
+            400,
+          )
+        terminalInputs.push({ chat, request: parsed.data })
+        return new Response(null, { status: 204 })
+      }
       const route = /^\/api\/chats\/([^/]+)\/transcript(\/events)?$/.exec(pathname)
       if (!route) return undefined
       const chat = decodeURIComponent(route[1] ?? '')

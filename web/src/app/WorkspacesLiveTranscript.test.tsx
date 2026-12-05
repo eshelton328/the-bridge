@@ -223,11 +223,12 @@ describe("a live chat's transcript (slice 3b)", () => {
     await userEvent.click(page.getByRole('button', { name: 'Hide the workspace sidebar' }))
     await expect.element(page.getByText('Fix the build')).toBeVisible()
     await expect.element(page.getByText('Review the notes')).toBeVisible()
-    // Only the Claude chats read: the Codex chat's transcript and the shell's terminal are not live yet.
+    // Only the Claude chats read transcripts; the Codex chat's transcript is not live yet and the shell reads its live terminal.
     await expect.poll(() => [...server.openStreams()].sort()).toEqual([plan, review])
     expect([...new Set(server.reads)].sort()).toEqual([plan, review])
     expect(workbenchPane('drift check')?.textContent).toContain('Transcript not live yet')
-    expect(workbenchPane('tail logs')?.textContent).toContain('Terminal not live yet')
+    await expect.poll(() => server.terminalReads).toContain(logs)
+    expect(workbenchPane('tail logs')?.querySelector('[role="log"]')).not.toBeNull()
     server.push(review, [reply('a9', 'Two notes need a source.')])
     await expect.element(page.getByText('Two notes need a source.')).toBeVisible()
     expect(workbenchPane('review notes')?.textContent).toContain('Two notes need a source.')

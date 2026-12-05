@@ -149,6 +149,7 @@ function fakeServer(first: (() => Response) | 'down') {
   )
   return {
     reads,
+    transcripts,
     answer: (next: (() => Response) | 'down', { stream = true }: { readonly stream?: boolean } = {}) => {
       reply = next
       if (stream) streamUp = next !== 'down'
@@ -256,13 +257,42 @@ describe('Workspaces on the live source by default (d-117)', () => {
     await expect.element(page.getByText('Terminal not live yet')).not.toBeInTheDocument()
   })
 
-  it('shows that the terminal of a live shell is not live yet, in the workbench on a desktop', async () => {
-    fakeServer(ok([logs]))
+  it('opens a live shell on the phone as an ANSI terminal with command and quick-key input', async () => {
+    const server = fakeServer(ok([plan, logs]))
+    server.transcripts.setTerminal(
+      'mac-mini/s1',
+      '\u001b[1m\u001b[38;5;2m➜  \u001b[0m\u001b[38;5;6mworkspace\u001b[0m git status\nOn branch main\n',
+    )
+    await tapWorkspacesOnPhone()
+    await expect.element(page.getByText('tail logs')).toBeVisible()
+    await userEvent.click(page.getByRole('button', { name: 'tail logs', exact: true }))
+    await expect.element(page.getByRole('heading', { name: 'tail logs' })).toBeVisible()
+    await expect.element(page.getByRole('log', { name: 'tail logs' })).toBeVisible()
+    await expect.element(page.getByText('On branch main')).toBeVisible()
+    await userEvent.fill(page.getByRole('textbox', { name: 'Command for tail logs' }), 'ls -la')
+    await userEvent.click(page.getByRole('button', { name: 'Run command' }))
+    await expect
+      .poll(() => server.transcripts.terminalInputs)
+      .toEqual([{ chat: 'mac-mini/s1', request: { text: 'ls -la', keys: ['enter'] } }])
+    await userEvent.click(page.getByRole('button', { name: 'Send Ctrl+C' }))
+    await expect
+      .poll(() => server.transcripts.terminalInputs)
+      .toEqual([
+        { chat: 'mac-mini/s1', request: { text: 'ls -la', keys: ['enter'] } },
+        { chat: 'mac-mini/s1', request: { keys: ['ctrl+c'] } },
+      ])
+    await expect.element(page.getByText('Terminal not live yet')).not.toBeInTheDocument()
+  })
+
+  it('shows the live terminal of a shell in the workbench on a desktop', async () => {
+    const server = fakeServer(ok([logs]))
+    server.transcripts.setTerminal('mac-mini/s1', '$ tail -f app.log\nready on 5181\n')
     await setViewport(1512, 982)
     await openApp()
     await userEvent.click(page.getByRole('button', { name: 'Workspaces', exact: true }))
     await expect.poll(() => router?.state.location.pathname).toBe('/workspaces')
-    await expect.element(page.getByText('Terminal not live yet')).toBeVisible()
+    await expect.element(page.getByText('ready on 5181')).toBeVisible()
+    await expect.element(page.getByRole('textbox', { name: 'Command for tail logs' })).toBeVisible()
     await expect.element(page.getByText('Transcript not live yet')).not.toBeInTheDocument()
     await expectNoSample()
   })

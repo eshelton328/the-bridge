@@ -311,6 +311,14 @@ export {
   WorkspacesChangedEvent,
 } from './liveEvents.ts'
 export {
+  maxTerminalChars,
+  maxTerminalInputChars,
+  maxTerminalKeys,
+  TerminalInputRequest,
+  TerminalKey,
+  TerminalResponse,
+} from './terminal.ts'
+export {
   AssistantEntry,
   ErrorEntry,
   maxErrorText,
