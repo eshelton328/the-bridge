@@ -3360,4 +3360,83 @@ describe('herdr agents: Antigravity (agy) live transcript', () => {
       rmSync(dir, { recursive: true, force: true })
     }
   })
+
+  it('reads and answers a blocked Antigravity (agy) terminal dialog', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'herdr-agy-dlg-'))
+    const repo = join(dir, 'repo')
+    mkdirSync(repo, { recursive: true })
+    const agyCommandScreen = [
+      'Command',
+      '─'.repeat(60),
+      '',
+      'Run this command?',
+      '> 1. Yes, run command',
+      '  2. Yes, and always allow',
+      '  3. No, cancel',
+      '',
+      '  ↑/↓ Navigate · tab Amend',
+      'esc to cancel   auto · Gemini 4 Neon · high',
+    ].join('\n')
+    const socket = await startFakeHerdrSocket({
+      'agent.list': {
+        agents: [
+          {
+            agent: 'agy',
+            agent_session: null,
+            agent_status: 'blocked',
+            cwd: repo,
+            name: 'iosdev',
+            pane_id: 'w1C:p9',
+            terminal_id: 'term_agy_dlg',
+            terminal_title_stripped: 'agy',
+            workspace_id: 'w1C',
+          },
+        ],
+      },
+      'pane.list': {
+        panes: [
+          {
+            pane_id: 'w1C:p9',
+            terminal_id: 'term_agy_dlg',
+            workspace_id: 'w1C',
+            cwd: repo,
+            agent_status: 'blocked',
+          },
+        ],
+      },
+      'pane.read': paneRead('w1C:p9', agyCommandScreen),
+      'agent.send_keys': {},
+    })
+    const adapter = createHerdrAgents({
+      socket: socket.path,
+      machine,
+      claudeProjects: join(dir, 'claude-projects'),
+      agyDir: join(dir, 'agy-cli'),
+      openFilesOfPid: async () => [],
+      home: dir,
+      log,
+    })
+    const chat = ChatId.parse('test-mac/term_agy_dlg')
+    try {
+      const read = await adapter.readDialog(chat)
+      const dialog = read.ok && read.value !== null && typeof read.value === 'object' ? read.value : undefined
+      expect(dialog?.title).toBe('Command')
+      expect(dialog?.options).toEqual([
+        { n: 1, label: 'Yes, run command' },
+        { n: 2, label: 'Yes, and always allow' },
+        { n: 3, label: 'No, cancel' },
+      ])
+      const answered = await adapter.answerDialog(chat, { id: dialog?.id ?? '', n: 2 })
+      expect(answered).toEqual({ ok: true, value: 'sent' })
+      expect(
+        socket
+          .requests()
+          .filter((r) => r.method === 'agent.send_keys')
+          .map((r) => r.params),
+      ).toEqual([{ target: 'w1C:p9', keys: ['down', 'enter'] }])
+    } finally {
+      await socket.close()
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 })

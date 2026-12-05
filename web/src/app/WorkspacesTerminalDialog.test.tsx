@@ -698,4 +698,76 @@ describe("a chat's terminal dialog (R69)", () => {
     await expect.poll(() => last.getBoundingClientRect().bottom <= composer.getBoundingClientRect().top).toBe(true)
     expect(last.getBoundingClientRect().top).toBeGreaterThanOrEqual(scroller.getBoundingClientRect().top)
   })
+
+  it('shows and answers a blocked Antigravity (agy) chat dialog on the phone', async () => {
+    const agyId = 'mac-mini/agy1'
+    const chats = fakeTranscriptServer()
+    chats.set(agyId, [user('agy:0', 'Build the canary app')])
+    const agyList = {
+      machine: 'mac-mini',
+      workspaces: [
+        {
+          id: workspace,
+          label: 'live work',
+          chats: [
+            {
+              id: agyId,
+              kind: 'agy',
+              title: 'iosdev',
+              model: 'gemini-4-neon-high',
+              contextUsed: null,
+              modelId: null,
+              effort: null,
+              pane: `${agyId}-pane`,
+              status: 'idle',
+              parent: null,
+            },
+          ],
+        },
+      ],
+    }
+    const workspaces = fakeWorkspacesServer(chats, agyList)
+    const commandDialog = {
+      id: 'e1b2c3d4e5f60718',
+      title: 'Command',
+      body: 'Run this command?',
+      options: [
+        { n: 1, label: 'Yes, run command' },
+        { n: 2, label: 'No, cancel' },
+      ],
+      raw: 'Command\nRun this command?\n> 1. Yes, run command\n  2. No, cancel',
+    }
+    workspaces.showDialog(agyId, commandDialog)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+        const path = new URL(url, window.location.origin).pathname
+        const a = chats.handle(path, init) ?? workspaces.handle(path, init)
+        return a !== undefined ? Promise.resolve(a) : Promise.reject(new TypeError(`no stub for ${url}`))
+      }),
+    )
+    await setViewport(phone[0], phone[1])
+    const router = createRouter({
+      routeTree,
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+      defaultErrorComponent: RouteError,
+    })
+    view = await testRender(
+      <>
+        <RouterProvider router={router} />
+        <ErrorTray />
+      </>,
+      rootErrorOptions,
+    )
+    await userEvent.click(page.getByRole('button', { name: 'Workspaces', exact: true }))
+    await userEvent.click(page.getByText('iosdev', { exact: true }).first())
+    const region = page.getByRole('region', { name: 'iosdev' })
+    const dlg = region.getByRole('group', { name: 'Waiting for your answer' })
+    await expect.element(dlg.getByText('Command', { exact: true })).toBeVisible()
+    await userEvent.click(dlg.getByText('Yes, run command', { exact: true }))
+    await userEvent.click(dlg.getByRole('button', { name: 'Send answer', exact: true }))
+    await expect.poll(() => workspaces.dialogAnswers).toEqual([{ chat: agyId, body: { id: commandDialog.id, n: 1 } }])
+    expect(getReports()).toEqual([])
+  })
 })

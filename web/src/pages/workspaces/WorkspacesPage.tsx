@@ -475,7 +475,7 @@ export function WorkspacesPage() {
           }
           filesOf={(chat) => files.filesOf(chat, liveChatOf(chat))}
           pendingOf={(chat) => pendings.pendingOf(liveChatOf(chat))}
-          dialogOf={(chat) => dialogs(claudeChatOf(chat))}
+          dialogOf={(chat) => dialogs(liveChatOf(chat))}
           effortOf={(chat) => {
             const pane = data.panes.find((p) => p.id === chat)
             const head = pane?.type === 'chat' ? pane.head : undefined

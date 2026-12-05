@@ -63,6 +63,7 @@ import {
   switchModelDialogOf,
 } from './claudeInput.ts'
 import { dialogKeys, dialogOf, type ScreenDialog } from './claudeDialog.ts'
+import { agyDialogOf } from './agyDialog.ts'
 import { readCodeMode, sideRecord } from './claudeSide.ts'
 import { readClaudeTranscript, readClaudeTranscriptPage } from './claudeTranscript.ts'
 import { readClaudeSkills } from './claudeSkills.ts'
@@ -998,11 +999,11 @@ export function createHerdrAgents({
     const target = await agentPane(chat)
     if (!target.ok) return target
     if (typeof target.value === 'string') return ok(target.value)
-    const { pane, status, claude } = target.value
-    if (!claude) return ok('noCommands')
+    const { pane, status, kind } = target.value
+    if (kind !== 'claude' && kind !== 'agy') return ok('noCommands')
     if (status !== 'needsYou') return ok(null)
     const screen = await screenOf(pane)
-    return screen.ok ? ok({ pane, shown: dialogOf(screen.value) }) : screen
+    return screen.ok ? ok({ pane, shown: kind === 'agy' ? agyDialogOf(screen.value) : dialogOf(screen.value) }) : screen
   }
 
   /** The input box of a Claude chat's pane, from its screen; null when the screen shows none. */
