@@ -64,6 +64,7 @@ import { ModelRestartFailed } from './blocks/ModelRestartFailed.tsx'
 import { useLiveEffort } from './useLiveEffort.ts'
 import { keptOnPane, useLiveModel, withRestarting } from './useLiveModel.ts'
 import { useLiveSkills } from './useLiveSkills.ts'
+import { useLiveTerminal } from './useLiveTerminal.ts'
 import { useLiveTranscripts } from './useLiveTranscripts.ts'
 import { useLayoutWrites } from './useLayoutWrites.ts'
 import { useWorkspaceEdits } from './useWorkspaceEdits.ts'
@@ -207,6 +208,8 @@ export function WorkspacesPage() {
   const pendings = useLivePending(readsLiveServer() && live, search.state, drafts)
   // Each live Claude chat's terminal dialog while it needs the owner (R69).
   const dialogs = useLiveDialogs(readsLiveServer() && live)
+  // Each live shell pane's terminal output & input store.
+  const terminals = useLiveTerminal(readsLiveServer() && live)
   // Each live Claude chat's "/" list, read from the server each time it opens (review R34).
   const skillLists = useLiveSkills(readsLiveServer() && live)
   // Each live Claude chat's effort (W10): a set level shows until the next list read.
@@ -340,6 +343,12 @@ export function WorkspacesPage() {
     const pane = data.panes.find((p) => p.id === chat)
     return pane?.type === 'chat' && pane.takesCommands !== undefined ? pane.liveChat : undefined
   }
+  // The server ID of a live shell pane (`liveTerminal` set).
+  const liveTerminalOf = (chat: string) => {
+    if (!readsLiveServer() || !live) return undefined
+    const pane = data.panes.find((p) => p.id === chat)
+    return pane?.type === 'shell' ? pane.liveTerminal : undefined
+  }
   const onSend = (chat: string, text: string): Promise<ComposerAnswer> =>
     pendingRef.current.has(`clear:${chat}`)
       ? Promise.resolve(false)
@@ -448,6 +457,7 @@ export function WorkspacesPage() {
           onUiChange={changeUi}
           onRetry={() => void router.invalidate()}
           transcripts={transcripts}
+          terminalOf={(chat) => terminals(liveTerminalOf(chat))}
           chatWidth={chatWidth}
           skillLists={skillLists}
           onCopy={copyReply}

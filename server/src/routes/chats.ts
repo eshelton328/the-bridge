@@ -44,6 +44,7 @@ import {
   MoveToWorkspaceResponse,
   maxCompactChars,
   maxPromptChars,
+  maxTerminalInputChars,
   SendPromptRequest,
   SplitChatRequest,
   SplitChatResponse,
@@ -52,6 +53,8 @@ import {
   StopChatRequest,
   SetEffortRequest,
   SwapChatsRequest,
+  TerminalInputRequest,
+  TerminalResponse,
   TranscriptChangedEvent,
   TranscriptQuery,
   TranscriptResponse,
@@ -90,8 +93,10 @@ import {
   clearInput,
   readDialog,
   readSkills,
+  readTerminal,
   readTranscriptPage,
   sendCommand,
+  sendTerminalInput,
   setEffort,
   stopChat,
 } from '../services/chats.ts'
@@ -124,6 +129,8 @@ const retryMs = 5_000
 const maxPromptBytes = maxPromptChars * 6 + 1024
 /** The largest command body: the longest instructions with each character as a JSON escape, and room for the rest. */
 const maxCommandBytes = maxCompactChars * 6 + 1024
+/** The largest terminal input body: max literal text with JSON escapes, plus keys. */
+const maxTerminalInputBytes = maxTerminalInputChars * 6 + 1024
 
 const sendError = (stream: SSEStreamingApi, body: ErrorBody) =>
   stream.writeSSE({ event: 'error', data: JSON.stringify(ErrorBody.parse(body)) })
@@ -457,6 +464,39 @@ export function chatsRoutes(
         message: 'the chat no longer shows that dialog or option, so nothing was sent; read the dialog again',
       })
     })
+    .get('/:chat/terminal', async (c) => {
+      const id = chatOf(c)
+      if (!id.success) return invalid(c)
+      const read = await readTerminal(agents, id.data)
+      if (!read.ok) return failed(c, read.error)
+      if (read.value === 'notFound') return notFound(c)
+      if (read.value === 'notShell')
+        return errorJson(c, 'chat-not-ready', { state: 'notShell', message: 'only a shell pane has a terminal view' })
+      return c.json(TerminalResponse.parse(read.value), 200)
+    })
+    .post(
+      '/:chat/terminal/input',
+      bodyLimit({
+        maxSize: maxTerminalInputBytes,
+        onError: (c: Context<AppEnv>) =>
+          errorJson(c, 'invalid-input', { message: 'the input is too long', issues: ['the body is too large'] }),
+      }),
+      jsonOnly,
+      jsonBody(TerminalInputRequest),
+      async (c) => {
+        const id = chatOf(c)
+        if (!id.success) return invalid(c)
+        const sent = await sendTerminalInput(agents, id.data, c.req.valid('json'))
+        if (!sent.ok) return failed(c, sent.error)
+        if (sent.value === 'notFound') return notFound(c)
+        if (sent.value === 'notShell')
+          return errorJson(c, 'chat-not-ready', {
+            state: 'notShell',
+            message: 'only a shell pane takes terminal input',
+          })
+        return c.body(null, 204)
+      },
+    )
     .post('/:chat/focus', smallJson, jsonOnly, jsonBody(FocusChatRequest), async (c) => {
       const id = chatOf(c)
       if (!id.success) return invalid(c)

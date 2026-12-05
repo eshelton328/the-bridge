@@ -6,6 +6,8 @@ import {
   type ChatSkillsResponse,
   type KeyEffort,
   maxTranscriptEntries,
+  type TerminalInputRequest,
+  type TerminalResponse,
   type TranscriptQuery,
   type TranscriptResponse,
 } from '@bridge/contract'
@@ -77,4 +79,24 @@ export const answerDialog = (agents: AgentPort, chat: ChatId, answer: AnswerDial
 /** Stops the work of `chat`, when it works. */
 export function stopChat(agents: AgentPort, chat: ChatId): Promise<Result<CancelOutcome, AgentPortError>> {
   return agents.cancel(chat)
+}
+
+/** Recent ANSI output of a shell pane (`notFound` or `notShell` when not a shell). */
+export async function readTerminal(
+  agents: AgentPort,
+  chat: ChatId,
+): Promise<Result<TerminalResponse | 'notFound' | 'notShell', AgentPortError>> {
+  const read = await agents.readTerminal(chat)
+  if (!read.ok) return read
+  if (typeof read.value === 'string') return ok(read.value)
+  return ok({ chat, ...read.value })
+}
+
+/** Sends literal text and/or allowlisted key presses to a shell pane. */
+export function sendTerminalInput(
+  agents: AgentPort,
+  chat: ChatId,
+  input: TerminalInputRequest,
+): Promise<Result<'sent' | 'notFound' | 'notShell', AgentPortError>> {
+  return agents.sendTerminalInput(chat, input)
 }

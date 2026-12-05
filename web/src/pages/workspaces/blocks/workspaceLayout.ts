@@ -142,12 +142,12 @@ export const maxPanes = 4
 const ownerOf = (data: WorkspacesData, chat: string) => data.workspaces.find((w) => w.chats?.some((c) => c.id === chat))
 
 /**
- * The chats a sidebar row can open alone: the chat panes of the shown workspace, and those of the state's own panes,
- * which a live state gives every chat of every workspace (d-117).
+ * The chats and shells a sidebar row can open alone: the chat and shell panes of the shown workspace, and those of the
+ * state's own panes, which a live state gives every chat and shell of every workspace (d-117).
  */
 export function openableChats(data: WorkspacesData, ui: WorkspacesUi): string[] {
   const shown = shownView(data, ui).data.panes
-  return [...new Set([...shown, ...data.panes].flatMap((p) => (p.type === 'chat' ? [p.id] : [])))]
+  return [...new Set([...shown, ...data.panes].flatMap((p) => (p.type === 'chat' || p.type === 'shell' ? [p.id] : [])))]
 }
 
 /**

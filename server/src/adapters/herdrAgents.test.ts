@@ -3439,4 +3439,96 @@ describe('herdr agents: Antigravity (agy) live transcript', () => {
       rmSync(dir, { recursive: true, force: true })
     }
   })
+
+  it('reads ANSI terminal output and sends input to a shell pane, rejecting agent panes with notShell', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'herdr-shell-term-'))
+    const repo = join(dir, 'repo')
+    mkdirSync(repo, { recursive: true })
+    const socket = await startFakeHerdrSocket({
+      'agent.list': {
+        agents: [
+          {
+            agent: 'claude',
+            agent_session: { agent: 'claude', kind: 'id', source: 'herdr:claude', value: 'sess-1' },
+            agent_status: 'idle',
+            cwd: repo,
+            name: 'agent-chat',
+            pane_id: 'w1C:p1',
+            terminal_id: 'term_agent',
+            terminal_title_stripped: 'claude',
+            workspace_id: 'w1C',
+          },
+        ],
+      },
+      'pane.list': {
+        panes: [
+          {
+            pane_id: 'w1C:p1',
+            terminal_id: 'term_agent',
+            workspace_id: 'w1C',
+            cwd: repo,
+            agent_status: 'idle',
+          },
+          {
+            pane_id: 'w1C:p2',
+            terminal_id: 'term_zsh',
+            workspace_id: 'w1C',
+            cwd: repo,
+            agent_status: 'unknown',
+          },
+        ],
+      },
+      'pane.read': {
+        read: {
+          pane_id: 'w1C:p2',
+          revision: 7,
+          text: '\u001b[1;32m➜\u001b[0m repo $ ls\nREADME.md\n',
+          truncated: false,
+        },
+      },
+      'pane.send_input': {},
+    })
+    const adapter = createHerdrAgents({
+      socket: socket.path,
+      machine,
+      claudeProjects: join(dir, 'claude-projects'),
+      home: dir,
+      log,
+    })
+    try {
+      const shell = ChatId.parse('test-mac/term_zsh')
+      const agent = ChatId.parse('test-mac/sess-1')
+
+      const read = await adapter.readTerminal(shell)
+      expect(read).toEqual({
+        ok: true,
+        value: {
+          text: '\u001b[1;32m➜\u001b[0m repo $ ls\nREADME.md\n',
+          revision: 7,
+          truncated: false,
+        },
+      })
+      expect(
+        socket
+          .requests()
+          .filter((r) => r.method === 'pane.read')
+          .map((r) => r.params),
+      ).toEqual([{ pane_id: 'w1C:p2', source: 'recent', lines: 400, format: 'ansi', strip_ansi: false }])
+
+      const sent = await adapter.sendTerminalInput(shell, { text: 'git status', keys: ['enter'] })
+      expect(sent).toEqual({ ok: true, value: 'sent' })
+      expect(
+        socket
+          .requests()
+          .filter((r) => r.method === 'pane.send_input')
+          .map((r) => r.params),
+      ).toEqual([{ pane_id: 'w1C:p2', text: 'git status', keys: ['enter'] }])
+
+      expect(await adapter.readTerminal(agent)).toEqual({ ok: true, value: 'notShell' })
+      expect(await adapter.sendTerminalInput(agent, { keys: ['ctrl+c'] })).toEqual({ ok: true, value: 'notShell' })
+    } finally {
+      await socket.close()
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
 })

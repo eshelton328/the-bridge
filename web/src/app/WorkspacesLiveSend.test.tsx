@@ -741,8 +741,8 @@ describe('Send and Stop on the desktop workbench (W1)', () => {
     // The idle chat has no Stop; the Codex chat's composer stays off.
     expect(paneOf('review notes').getByRole('button', { name: 'Stop' }).elements()).toHaveLength(0)
     await expect.element(paneOf('drift check').getByRole('textbox')).toBeDisabled()
-    // A shell's pane has no composer: its terminal is not live yet.
-    expect(workbenchPane('tail logs')?.textContent).toContain('Terminal not live yet')
+    // A shell's pane has a terminal command input instead of a chat composer textarea.
+    expect(workbenchPane('tail logs')?.querySelector('input[type="text"]')).not.toBeNull()
     expect(workbenchPane('tail logs')?.querySelector('textarea')).toBeNull()
     expect(getReports()).toEqual([])
   })

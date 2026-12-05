@@ -63,6 +63,7 @@ import { ChatToast } from '../blocks/ChatToast.tsx'
 import { ForkDialog } from '../blocks/ForkDialog.tsx'
 import { NewChatDialog } from '../blocks/NewChatDialog.tsx'
 import { PhoneChat } from '../blocks/PhoneChat.tsx'
+import { PhoneShell } from '../blocks/PhoneShell.tsx'
 import { moveOrAsk } from '../blocks/moveToWorkspace.ts'
 import { PhoneChatActions } from '../blocks/PhoneChatActions.tsx'
 import { PhoneFolders } from '../blocks/PhoneFolders.tsx'
@@ -88,6 +89,7 @@ import { modelText } from '../blocks/modelText.ts'
 import { openChat } from '../blocks/workspaceLayout.ts'
 import { type NewChatStarter, startOf } from '../blocks/newChatStart.ts'
 import type { PhoneText, WorkspaceEdits, WorkspacesData, WorkspacesUi } from '../types.ts'
+import type { TerminalSource } from '../liveTerminal.ts'
 import type { ComposerAnswer } from '../blocks/useComposerActions.ts'
 import { type ChatWidth, defaultVisiblePages, type BarPage, navLayout } from '../../../lib/deviceSettings.ts'
 
@@ -121,6 +123,8 @@ export type WorkspacesPhoneProps = {
   effortOf?: ((chat: string) => EffortControl | undefined) | undefined
   /** Reads each live chat's transcript while its pane shows (ChatPane); fixtures have none. */
   transcripts?: TranscriptWatch | undefined
+  /** A live shell pane's terminal source, by pane id; none for sample shells or non-shell panes. */
+  terminalOf?: ((chat: string) => TerminalSource | undefined) | undefined
   /** How wide the chat draws on the tablet and the desktop (Settings → Appearance); full when not set. */
   chatWidth?: ChatWidth | undefined
   /** Reads each live Claude chat's "/" list each time it opens (review R34); fixtures have none. */
@@ -163,6 +167,7 @@ export function WorkspacesPhone({
   dialogOf,
   effortOf,
   transcripts,
+  terminalOf,
   chatWidth,
   skillLists,
   onCopy,
@@ -178,12 +183,14 @@ export function WorkspacesPhone({
   const [moreOpen, setMoreOpen] = useState(false)
   const focused = data.panes.find((p) => p.id === ui.focusedPane)
   const chat = ui.phoneView === 'chat' && focused?.type === 'chat' ? focused : undefined
-  // The workspace that holds the open chat: a live state's panes hold every chat of every workspace (d-117), so the
-  // chat may be another workspace's than `data.current`. A chat no workspace lists (a fixture's) is the current one's.
+  const shell = ui.phoneView === 'chat' && focused?.type === 'shell' ? focused : undefined
+  const activePane = chat ?? shell
+  // The workspace that holds the open chat or shell: a live state's panes hold every chat/shell of every workspace
+  // (d-117), so the pane may be another workspace's than `data.current`. A pane no workspace lists is the current one's.
   const chatWorkspace =
-    chat === undefined
+    activePane === undefined
       ? data.current
-      : (data.workspaces.find((w) => w.chats?.some((c) => c.id === chat.id))?.id ?? data.current)
+      : (data.workspaces.find((w) => w.chats?.some((c) => c.id === activePane.id))?.id ?? data.current)
   // M9: the chat of the list whose actions are open, and its workspace. Its row takes `heldRowRef`, and the actions
   // sheet lifts a copy of the row over its scrim there (BottomSheet `lifted`).
   const heldRowRef = useRef<HTMLDivElement>(null)
@@ -247,8 +254,8 @@ export function WorkspacesPhone({
       })
     },
   }
-  // On the tablet New chat opens over the chat as D3's dialog (T7), drawn with the chat below.
-  if (ui.newChatOpen === true && data.newChat !== undefined && (device === 'phone' || chat === undefined))
+  // On the tablet New chat opens over the chat or shell as D3's dialog (T7), drawn with the detail view below.
+  if (ui.newChatOpen === true && data.newChat !== undefined && (device === 'phone' || activePane === undefined))
     return (
       <Backdrop size={device}>
         <AppShell
@@ -402,25 +409,150 @@ export function WorkspacesPhone({
     if (action === 'close' && layoutWrites !== undefined && tabOf(data, ui.focusedPane) !== undefined)
       onUiChange({ chatDialog: 'close', commandFor: ui.focusedPane, menuFor: null, moveOpen: false })
   }
-  // A live chat's Move to workspace (backend #435): it moves, or the screen asks first when it is its workspace's last.
-  const moving = chat?.id
+  // A live chat's or shell's Move to workspace (backend #435): it moves, or the screen asks first when it is its workspace's last.
+  const moving = activePane?.id
   const moveChat =
     edits === undefined || moving === undefined
       ? undefined
       : (workspace: string) => {
           onUiChange(moveOrAsk(data, edits, moving, workspace))
         }
-  // The chat's actions with a live Claude chat's commands after them (W5): the tablet's menu and the phone's sheet.
-  const liveChat = layoutWrites === undefined ? undefined : chat?.id
+  // The chat's or shell's actions with a live Claude chat's commands after them (W5): the tablet's menu and the phone's sheet.
+  const liveChat = layoutWrites === undefined ? undefined : activePane?.id
   const tabletActions =
     data.chatMenu === undefined
       ? undefined
-      : withCommands(withLayoutActions(data.chatMenu, data, liveChat, 'chat'), chat, data.chatCommands)
+      : withCommands(withLayoutActions(data.chatMenu, data, liveChat, 'chat'), activePane, data.chatCommands)
   const phoneActions = withCommands(
     withLayoutActions(text.chatMenu ?? [], data, liveChat, 'chat'),
-    chat,
+    activePane,
     data.chatCommands,
   )
+  if (shell !== undefined)
+    return (
+      <Backdrop size={device}>
+        <AppShell
+          onDiagnostic={reportShellDiagnostic}
+          size={device}
+          view="detail"
+          detail={
+            <SlotBoundary contentKey={shell.id} secondary={backToList}>
+              <PhoneShell
+                pane={shell}
+                workspace={data.workspaces.find((w) => w.id === chatWorkspace)?.label ?? chatWorkspace ?? ''}
+                backLabel={text.back ?? text.title}
+                notice={notice}
+                terminal={terminalOf?.(shell.id)}
+                onBack={() => {
+                  onUiChange({
+                    phoneView: 'list',
+                    menuFor: null,
+                    moveOpen: false,
+                  })
+                }}
+                rename={
+                  ui.renaming === true ? (
+                    <ChatNameField
+                      name={shell.head.title}
+                      onSave={(name) => {
+                        if (edits === undefined)
+                          onUiChange({ ...afterRename, names: { ...ui.names, [shell.id]: name } })
+                        else {
+                          edits.renameChat(shell.id, name, shell.head.title)
+                          onUiChange(afterRename)
+                        }
+                      }}
+                      onCancel={() => {
+                        onUiChange(afterRename)
+                      }}
+                      figma={data.layers?.renameField}
+                      size={device === 'tablet' ? 'full' : 'phone'}
+                    />
+                  ) : undefined
+                }
+                renderMenu={
+                  device === 'tablet' && tabletActions !== undefined
+                    ? (trigger) => (
+                        <ChatActionsMenu
+                          title={shell.head.title}
+                          actions={tabletActions}
+                          targets={data.workspaces.filter((w) => w.id !== chatWorkspace)}
+                          newWorkspace={data.newWorkspace}
+                          trigger={trigger}
+                          onMove={moveChat}
+                          open={ui.menuFor === shell.id}
+                          onOpenChange={(open) => {
+                            onUiChange({ menuFor: open ? shell.id : null, moveOpen: false })
+                          }}
+                          moveOpen={ui.menuFor === shell.id && ui.moveOpen}
+                          onMoveOpenChange={(moveOpen) => {
+                            onUiChange({ moveOpen })
+                          }}
+                          highlighted={ui.menuHighlight}
+                          onHighlightChange={(menuHighlight) => {
+                            onUiChange({ menuHighlight })
+                          }}
+                          moveTarget={ui.moveTarget}
+                          onMoveTargetChange={(moveTarget) => {
+                            onUiChange({ moveTarget })
+                          }}
+                          onSelect={(action) => {
+                            onUiChange({ menuFor: null, moveOpen: false })
+                            pickChatAction(action)
+                          }}
+                          figma={{ menu: data.layers?.chatMenu }}
+                        />
+                      )
+                    : phoneActions.length === 0
+                      ? undefined
+                      : (trigger) => (
+                          <PhoneChatActions
+                            title={shell.head.title}
+                            actions={phoneActions}
+                            targets={data.workspaces.filter((w) => w.id !== chatWorkspace)}
+                            newWorkspace={data.newWorkspace}
+                            trigger={trigger}
+                            onMove={moveChat}
+                            open={ui.menuFor === shell.id}
+                            onOpenChange={(open) => {
+                              onUiChange({ menuFor: open ? shell.id : null, moveOpen: false })
+                            }}
+                            moveOpen={ui.menuFor === shell.id && ui.moveOpen}
+                            onMoveOpenChange={(moveOpen) => {
+                              onUiChange({ moveOpen })
+                            }}
+                            moveTarget={ui.moveTarget}
+                            onMoveTargetChange={(moveTarget) => {
+                              onUiChange({ moveTarget })
+                            }}
+                            highlight={ui.menuHighlight}
+                            onSelect={pickChatAction}
+                            layers={data.layers?.sheetIcons}
+                          />
+                        )
+                }
+                noActions={data.chatActions === false}
+                device={device}
+                layers={data.layers}
+              />
+            </SlotBoundary>
+          }
+        />
+        {device === 'phone' || data.newChat === undefined ? null : (
+          <NewChatDialog
+            key={ui.newChatOpen === true ? 'open' : 'closed'}
+            form={{ ...data.newChat, workspace: ui.newChatWorkspace ?? data.newChat.workspace }}
+            workspaces={data.workspaces}
+            open={ui.newChatOpen === true}
+            onOpenChange={(newChatOpen) => {
+              onUiChange(newChatOpen ? { newChatOpen } : { newChatOpen, newChatStart: null, newChatBeside: null })
+            }}
+            layers={data.layers?.newChatDialog}
+            start={startOf(newChat, data, ui)}
+          />
+        )}
+      </Backdrop>
+    )
   if (chat !== undefined)
     return (
       <Backdrop size={device}>
@@ -694,7 +826,7 @@ export function WorkspacesPhone({
               device={device}
               text={text}
               workspaces={data.workspaces}
-              openable={data.panes.flatMap((p) => (p.type === 'chat' ? [p.id] : []))}
+              openable={data.panes.flatMap((p) => (p.type === 'chat' || p.type === 'shell' ? [p.id] : []))}
               ui={ui}
               onUiChange={onUiChange}
               onAdd={add}

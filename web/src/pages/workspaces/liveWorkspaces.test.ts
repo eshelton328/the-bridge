@@ -420,7 +420,8 @@ describe('withLiveWorkspaces', () => {
         }
       } else if (pane.type === 'shell') {
         expect(pane.lines).toEqual([])
-        expect(pane.notLive).toBe('Terminal not live yet')
+        expect(pane.notLive).toBeUndefined()
+        expect(pane.liveTerminal).toBe(`${response.machine}/${pane.id}`)
       }
     }
     expect(state.data.panes.find((p) => p.id === 'brain-git')?.type).toBe('shell')

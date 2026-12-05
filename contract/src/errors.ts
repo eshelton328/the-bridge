@@ -73,6 +73,7 @@ export const ErrorKind = z.discriminatedUnion('kind', [
       'sideBusy',
       'entryNotFound',
       'dialogChanged',
+      'notShell',
     ]),
     ...common,
   }),

@@ -257,6 +257,8 @@ export const WorkbenchPane = z.discriminatedUnion('type', [
     head: PaneHead,
     lines: z.array(ShellLine),
     prompt: z.string(),
+    /** A live shell's server chat ID (`<machine>/<local>`); when set, the pane reads live ANSI terminal output. */
+    liveTerminal: z.string().optional(),
     /** A live shell (d-117): the text in place of its terminal, such as "Terminal not live yet"; none when not set. */
     notLive: z.string().optional(),
   }),

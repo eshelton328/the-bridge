@@ -17,6 +17,7 @@ import {
   SideAnswer,
   SideStarted,
   PaneDialogResponse,
+  TerminalResponse,
 } from '@bridge/contract'
 import { ok, type Result } from '@bridge/shared'
 import { testClient } from 'hono/testing'
@@ -953,5 +954,64 @@ describe('POST /api/chats/:chat/side and its answer', () => {
     for (const body of [{ question: '  ' }, { question: 'Why?', model: 'opus' }, {}])
       expect((await ask(app, themes, body)).status).toBe(400)
     expect(agents.sideQuestions()).toEqual([])
+  })
+})
+
+describe('GET /api/chats/:chat/terminal and POST /api/chats/:chat/terminal/input', () => {
+  const shell = 'test-mac/brain-git'
+  const termPath = (chat: string) => `/api/chats/${encodeURIComponent(chat)}/terminal`
+
+  it('reads ANSI terminal output of a shell pane and sends text and keys without logging them', async () => {
+    const agents = createFakeAgents(machine)
+    agents.setTerminal(ChatId.parse(shell), '\u001b[32m➜\u001b[0m secret-dir $ ')
+    const { log, lines } = memoryLogger()
+    const app = createApp({ agents, owner, log })
+
+    const read = await app.request(termPath(shell), { headers: local })
+    expect(read.status).toBe(200)
+    expect(TerminalResponse.parse(await read.json())).toEqual({
+      chat: shell,
+      text: '\u001b[32m➜\u001b[0m secret-dir $ ',
+      revision: 1,
+      truncated: false,
+    })
+
+    const send = await app.request(`${termPath(shell)}/input`, {
+      method: 'POST',
+      headers: { ...local, 'content-type': 'application/json' },
+      body: JSON.stringify({ text: 'secret-cmd', keys: ['enter'] }),
+    })
+    expect(send.status).toBe(204)
+    expect(agents.terminalInputs()).toEqual([{ chat: shell, text: 'secret-cmd', keys: ['enter'] }])
+    expect(JSON.stringify(lines())).not.toMatch(/secret-dir|secret-cmd/)
+  })
+
+  it('answers 409 notShell for a non-shell chat, 404 for unknown chat, and 400 for invalid input', async () => {
+    const agents = createFakeAgents(machine)
+    const app = createApp({ agents, owner, log: memoryLogger().log })
+
+    const notShellRead = await app.request(termPath(themes), { headers: local })
+    expect(notShellRead.status).toBe(409)
+    expect(await notShellRead.json()).toMatchObject({ error: { kind: 'chat-not-ready', state: 'notShell' } })
+
+    const notShellSend = await app.request(`${termPath(themes)}/input`, {
+      method: 'POST',
+      headers: { ...local, 'content-type': 'application/json' },
+      body: JSON.stringify({ keys: ['ctrl+c'] }),
+    })
+    expect(notShellSend.status).toBe(409)
+    expect(await notShellSend.json()).toMatchObject({ error: { kind: 'chat-not-ready', state: 'notShell' } })
+
+    expect((await app.request(termPath('test-mac/missing'), { headers: local })).status).toBe(404)
+
+    for (const bad of [{}, { text: '' }, { keys: [] }, { keys: ['not-a-key'] }]) {
+      const res = await app.request(`${termPath(shell)}/input`, {
+        method: 'POST',
+        headers: { ...local, 'content-type': 'application/json' },
+        body: JSON.stringify(bad),
+      })
+      expect(res.status).toBe(400)
+    }
+    expect(agents.terminalInputs()).toEqual([])
   })
 })

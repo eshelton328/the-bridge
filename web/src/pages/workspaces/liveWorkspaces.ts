@@ -175,16 +175,15 @@ export function toWorkspaces(response: WorkspacesResponse): Workspace[] {
  */
 const notLiveText = {
   transcript: 'Transcript not live yet',
-  terminal: 'Terminal not live yet',
   sending: 'Sending not live yet',
 } as const
 
 /**
- * A pane for each live chat, with its header from the sidebar row and no sample text: a shell's terminal and a Codex
- * chat's transcript say they are not live yet, and a Codex chat's composer is disabled and says sending is not live
- * yet. A Claude chat's pane has no entries and names its server chat ID, `<machine>/<local>` (`liveChat`), so the page
- * reads its transcript while the pane shows (liveTranscript.ts) and sends its prompts and stops to it (lib/chatSend.ts);
- * its composer shows Stop while the chat works. A Codex chat's pane names none, so the page reads nothing.
+ * A pane for each live chat, with its header from the sidebar row and no sample text: a live shell names its server
+ * chat ID (`liveTerminal`) so the pane reads live ANSI output and forwards terminal input (`liveTerminal.ts`), while a
+ * Codex chat's transcript says it is not live yet and its composer is disabled. A Claude or Antigravity chat's pane
+ * names its server chat ID (`liveChat`) so the page reads its transcript while the pane shows (`liveTranscript.ts`)
+ * and sends its prompts and stops to it (`lib/chatSend.ts`).
  */
 export function livePanes(workspaces: readonly Workspace[], machine: string): WorkbenchPane[] {
   return workspaces.flatMap((w) =>
@@ -204,7 +203,7 @@ export function livePanes(workspaces: readonly Workspace[], machine: string): Wo
         readOnlyModel: true,
       }
       if (chat.kind === 'shell')
-        return { type: 'shell', id: chat.id, head, lines: [], prompt: '', notLive: notLiveText.terminal }
+        return { type: 'shell', id: chat.id, head, lines: [], prompt: '', liveTerminal: `${machine}/${chat.id}` }
       const claude = chat.kind === 'claude'
       const agy = chat.kind === 'agy'
       const interactive = claude || agy

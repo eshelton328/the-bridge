@@ -360,7 +360,7 @@ describe("a live workspace's herdr layout on the desktop (slice 3a)", () => {
     expect(a.bottom).toBeLessThanOrEqual(b.top)
     expect(Math.abs(a.left - b.left)).toBeLessThan(1)
     await expect.element(page.getByRole('separator', { name: 'Resize rows' })).toHaveAttribute('aria-valuenow', '40')
-    await expect.element(page.getByText('Terminal not live yet')).toBeVisible()
+    await expect.element(page.getByRole('log', { name: 'tail logs' })).toBeVisible()
     expect(focusedTitle()).toBe('plan the slice')
   })
 

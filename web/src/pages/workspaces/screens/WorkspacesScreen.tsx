@@ -51,7 +51,9 @@ import type { Viewport } from '../../../lib/screenState.ts'
 import { css } from '../../../../styled-system/css/index.js'
 import { LiveNotice } from '../blocks/LiveNotice.tsx'
 import { TranscriptProblem } from '../blocks/TranscriptProblem.tsx'
+import { ChatHead } from '../blocks/ChatHead.tsx'
 import { MainChat } from '../blocks/MainChat.tsx'
+import { ShellPane } from '../blocks/ShellPane.tsx'
 import { NewChatDialog } from '../blocks/NewChatDialog.tsx'
 import { SubagentsPane } from '../blocks/SubagentsPane.tsx'
 import { SubtaskDialog } from '../blocks/SubtaskDialog.tsx'
@@ -84,11 +86,20 @@ import { liveSkillList } from '../blocks/useSkillRows.ts'
 import { createDraftBook, type DraftBook } from '../blocks/draftBook.ts'
 import { openableChats, openChat, shownView } from '../blocks/workspaceLayout.ts'
 import type { WorkspaceEdits, WorkspacesData, WorkspacesUi } from '../types.ts'
+import type { TerminalSource } from '../liveTerminal.ts'
 import { WorkspacesPhone } from './WorkspacesPhone.tsx'
 import type { ComposerAnswer } from '../blocks/useComposerActions.ts'
 
 // The rail's slot is a flex column; the rail fills it.
 const railSlot = css({ display: 'flex', flexDirection: 'column', flex: '1', minH: '[0]' })
+const shellColumn = css({
+  position: 'relative',
+  display: 'flex',
+  flexDirection: 'column',
+  flex: '1',
+  minW: '[0]',
+  minH: '[0]',
+})
 
 export type WorkspacesScreenProps = {
   /** Draws the Settings gear in the rail and the Settings row in the More drawer (d-119): the page entry passes it; a Figma state does not. */
@@ -118,6 +129,8 @@ export type WorkspacesScreenProps = {
   onRetry?: (() => void) | undefined
   /** Reads each live chat's transcript while its pane shows (ChatPane); fixtures have none. */
   transcripts?: TranscriptWatch | undefined
+  /** A live shell pane's terminal source, by pane id; none for sample shells or non-shell panes. */
+  terminalOf?: ((chat: string) => TerminalSource | undefined) | undefined
   /** How wide the chat draws on the tablet and the desktop (Settings → Appearance); full when not set. */
   chatWidth?: ChatWidth | undefined
   /** Reads each live Claude chat's "/" list each time it opens (review R34); fixtures have none. */
@@ -163,6 +176,7 @@ export function WorkspacesScreen({
   onCommand,
   onRetry,
   transcripts,
+  terminalOf,
   chatWidth,
   skillLists,
   onCopy,
@@ -331,6 +345,7 @@ export function WorkspacesScreen({
             dialogOf={dialogOf}
             effortOf={effortOf}
             transcripts={transcripts}
+            terminalOf={terminalOf}
             chatWidth={chatWidth}
             skillLists={skillLists}
             onCopy={onCopy}
@@ -414,6 +429,7 @@ function WorkspacesLayout({
   dialogOf,
   effortOf,
   transcripts,
+  terminalOf,
   chatWidth,
   skillLists,
   onCopy,
@@ -446,7 +462,7 @@ function WorkspacesLayout({
         : { ...w, label, chats: w.chats.map((c) => ({ ...c, title: names[c.id] ?? c.title })) }
     })
   const panes = data.panes.map((p) =>
-    p.type === 'chat' ? { ...p, head: { ...p.head, title: names[p.id] ?? p.head.title } } : p,
+    p.type === 'chat' || p.type === 'shell' ? { ...p, head: { ...p.head, title: names[p.id] ?? p.head.title } } : p,
   )
   const named = { ...data, workspaces, panes }
   // T1: a state with `tabletList` draws the phone's views at a tablet's width too, with the tablet's tab bar.
@@ -470,6 +486,7 @@ function WorkspacesLayout({
         dialogOf={dialogOf}
         effortOf={effortOf}
         transcripts={transcripts}
+        terminalOf={terminalOf}
         chatWidth={chatWidth}
         skillLists={skillLists}
         onCopy={onCopy}
@@ -527,21 +544,32 @@ function WorkspacesLayout({
         />
       </Backdrop>
     )
-  // The focused pane when it is a chat: only a chat can show alone. Beside the workbench any pane can be focused.
+  // The focused pane when it is a chat or a shell: either can show alone beside the sidebar.
   const focused = shown.panes.find((p) => p.id === ui.focusedPane)
   const chat = focused?.type === 'chat' ? focused : undefined
+  const shell = focused?.type === 'shell' ? focused : undefined
+  const activePane = chat ?? shell
   // With no workspace (an empty or failed live read, d-117) the sidebar still shows, with the notice at its top: the
   // workbench's tabs have no workspace to draw it in.
   const empty = workspaces.length === 0
-  if (ui.sidebar === true && data.sidebar !== undefined && (ui.workbench === true || chat !== undefined || empty)) {
-    const menuOpen = ui.menuFor === chat?.id
+  if (
+    ui.sidebar === true &&
+    data.sidebar !== undefined &&
+    (ui.workbench === true || activePane !== undefined || empty)
+  ) {
+    const menuOpen = ui.menuFor === activePane?.id
     const chatMenu =
-      data.chatMenu === undefined || chat === undefined ? undefined : (
+      data.chatMenu === undefined || activePane === undefined ? undefined : (
         <ChatActionsMenu
-          title={chat.head.title}
+          title={activePane.head.title}
           actions={withCommands(
-            withLayoutActions(data.chatMenu, data, layoutWrites === undefined ? undefined : chat.id, 'desktopChat'),
-            chat,
+            withLayoutActions(
+              data.chatMenu,
+              data,
+              layoutWrites === undefined ? undefined : activePane.id,
+              'desktopChat',
+            ),
+            activePane,
             data.chatCommands,
           )}
           targets={workspaces.filter((w) => w.id !== shown.current)}
@@ -550,12 +578,12 @@ function WorkspacesLayout({
             moveChat === undefined
               ? undefined
               : (workspace) => {
-                  moveChat(chat.id, workspace)
+                  moveChat(activePane.id, workspace)
                 }
           }
           open={menuOpen}
           onOpenChange={(open) => {
-            change({ menuFor: open ? chat.id : null, moveOpen: false })
+            change({ menuFor: open ? activePane.id : null, moveOpen: false })
           }}
           moveOpen={menuOpen && ui.moveOpen}
           onMoveOpenChange={(open) => {
@@ -566,33 +594,33 @@ function WorkspacesLayout({
             change({ menuHighlight })
           }}
           onSelect={(action) => {
-            // D2b: New chat opens D3 in the chat's workspace; a live chat starts beside this one (W3).
+            // D2b: New chat opens D3 in the pane's workspace; a live chat starts beside this one (W3).
             if (action === 'newChat' && data.newChat !== undefined)
               change({
                 menuFor: null,
                 moveOpen: false,
                 newChatOpen: true,
                 newChatWorkspace: shown.current,
-                newChatBeside: chat.id,
+                newChatBeside: activePane.id,
                 newChatStart: null,
               })
             if (action === 'rename') change({ menuFor: null, moveOpen: false, renaming: true })
             // A live Claude chat's Fork starts its copy beside it (backend #443).
-            if (action === 'fork' && edits !== undefined) {
+            if (action === 'fork' && edits !== undefined && chat !== undefined) {
               change({ menuFor: null, moveOpen: false })
               edits.forkChat(chat.id)
             }
             // The side chat opens beside the chat (D2); a live one asks about this chat.
-            if (action === 'sideChat' && (data.sideChat !== undefined || onSideAsk !== undefined))
+            if (action === 'sideChat' && chat !== undefined && (data.sideChat !== undefined || onSideAsk !== undefined))
               change({ menuFor: null, moveOpen: false, sideChatOpen: true, sideChatFor: chat.id })
-            if (isChatCommand(action))
+            if (isChatCommand(action) && chat !== undefined)
               change({ menuFor: null, moveOpen: false, chatDialog: action, commandFor: chat.id })
             if (action === 'focus' && layoutWrites !== undefined) {
               change({ menuFor: null, moveOpen: false })
-              layoutWrites.focus(chat.id)
+              layoutWrites.focus(activePane.id)
             }
-            if (action === 'close' && layoutWrites !== undefined && tabOf(data, chat.id) !== undefined)
-              change({ menuFor: null, moveOpen: false, chatDialog: 'close', commandFor: chat.id })
+            if (action === 'close' && layoutWrites !== undefined && tabOf(data, activePane.id) !== undefined)
+              change({ menuFor: null, moveOpen: false, chatDialog: 'close', commandFor: activePane.id })
           }}
           moveTarget={ui.moveTarget}
           onMoveTargetChange={(moveTarget) => {
@@ -658,14 +686,14 @@ function WorkspacesLayout({
         />
       )
     const rename =
-      ui.renaming === true && chat !== undefined ? (
+      ui.renaming === true && activePane !== undefined ? (
         <ChatNameField
-          name={chat.head.title}
+          name={activePane.head.title}
           onSave={(name) => {
             // Live, the name goes to the server and shows from the next list read, never from `ui`.
-            if (edits === undefined) change({ renaming: false, names: { ...names, [chat.id]: name } })
+            if (edits === undefined) change({ renaming: false, names: { ...names, [activePane.id]: name } })
             else {
-              edits.renameChat(chat.id, name, chat.head.title)
+              edits.renameChat(activePane.id, name, activePane.head.title)
               change({ renaming: false })
             }
           }}
@@ -721,7 +749,7 @@ function WorkspacesLayout({
             </SlotBoundary>
           }
           detail={
-            ui.workbench === true || chat === undefined ? (
+            ui.workbench === true || activePane === undefined ? (
               <SlotBoundary contentKey="workbench">
                 <WorkspaceTabs
                   data={named}
@@ -735,6 +763,7 @@ function WorkspacesLayout({
                   pendingOf={pendingOf}
                   dialogOf={dialogOf}
                   transcripts={transcripts}
+                  terminalOf={terminalOf}
                   chatWidth={chatWidth}
                   skillLists={skillLists}
                   onCopy={onCopy}
@@ -745,7 +774,43 @@ function WorkspacesLayout({
                   onSideStop={onSideStop}
                 />
               </SlotBoundary>
-            ) : (
+            ) : shell !== undefined ? (
+              <SlotBoundary contentKey={shell.id}>
+                <section aria-label={shell.head.title} className={shellColumn}>
+                  <ChatHead
+                    key={`head:${shell.id}`}
+                    head={shell.head}
+                    workspace={current?.label ?? shown.current ?? ''}
+                    contextLabel=""
+                    meta={
+                      (current?.label ?? shown.current ?? '') === ''
+                        ? shell.head.model
+                        : `${current?.label ?? shown.current ?? ''} · ${shell.head.model}`
+                    }
+                    menu={data.chatActions === false ? null : chatMenu}
+                    rename={rename}
+                    figma={{ head: data.layers?.chatHead, actions: data.layers?.chatActions }}
+                  />
+                  <ShellPane
+                    key={shell.id}
+                    paneId={shell.id}
+                    label={shell.head.title}
+                    lines={shell.lines}
+                    prompt={shell.prompt}
+                    notLive={shell.notLive}
+                    terminal={terminalOf?.(shell.id)}
+                    onFocusPane={
+                      layoutWrites === undefined
+                        ? undefined
+                        : () => {
+                            layoutWrites.focus(shell.id)
+                          }
+                    }
+                    figma={data.layers?.shell}
+                  />
+                </section>
+              </SlotBoundary>
+            ) : chat === undefined ? null : (
               <SlotBoundary contentKey={chat.id}>
                 <MainChat
                   pane={chat}
@@ -854,6 +919,7 @@ function WorkspacesLayout({
               pendingOf={pendingOf}
               dialogOf={dialogOf}
               transcripts={transcripts}
+              terminalOf={terminalOf}
               chatWidth={chatWidth}
               skillLists={skillLists}
               onCopy={onCopy}
